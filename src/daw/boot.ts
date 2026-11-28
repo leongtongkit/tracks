@@ -31,7 +31,7 @@ import { fileBase, hasContent } from './library'
 import { buildTemplate, emptySong, isTemplateId, TEMPLATE_IDS, type TemplateId } from './templates'
 import { buildSongsPanel, songTitle } from './ui/songs-panel'
 import { confirmStart } from './ui/start-confirm'
-import { defaultEqBands, defaultMixer, defaultProject, newId, newTrack, projectEndBeat, type Project } from './project'
+import { defaultEqBands, defaultMixer, defaultProject, migrateProject, newId, newTrack, projectEndBeat, type Project } from './project'
 import { collectEvents } from './transport'
 import { saveSettings, settings } from './settings'
 import { sampleStore } from './samples'
@@ -552,22 +552,25 @@ fileInput.addEventListener('change', () => {
 openBtn.addEventListener('click', () => fileInput.click())
 let sheetStatus: HTMLElement | null = null
 let sheetClose: (() => void) | null = null
-// `from` is 'sheet-music' when the sheet music editor sent the score here
-async function importSheet(file: File, from: 'file' | 'sheet-music' = 'file'): Promise<void> {
+// `from` is 'sheet-music' when the sheet music editor sent the score here; `lyrics` when it was
+// singing the Vocal part, which then comes in as a Singing voice track with those lyrics
+async function importSheet(file: File, from: 'file' | 'sheet-music' = 'file', lyrics?: string): Promise<void> {
   try {
     const abc = await import('./abc')
     const parsed = abc.parseAbc(await file.text())
     if (parsed.error) { if (sheetStatus) sheetStatus.textContent = parsed.error; else toast(parsed.error); return }
-    const project = abc.abcToProject(parsed, file.name)
+    let project = abc.abcToProject(parsed, file.name)
+    const sings = lyrics !== undefined
+    if (sings) project = migrateProject((await import('../sheet/sing')).withSinging(project, lyrics))
     const notes = parsed.voices.reduce((n, v) => n + v.notes.length, 0)
     const replace = (): void => {
       loadSong(project, null)
       sheetClose?.()
-      toast(`Opened ${project.name}: ${notes} notes, ${parsed.chords.length} chords.${parsed.lyrics ? " Lyrics weren't imported." : ''}${parsed.skipped.length ? ` Skipped: ${parsed.skipped.join(', ')}.` : ''}`)
+      toast(`Opened ${project.name}: ${notes} notes, ${parsed.chords.length} chords.${sings ? ' The Vocal part sings your lyrics.' : parsed.lyrics ? " Lyrics weren't imported." : ''}${parsed.skipped.length ? ` Skipped: ${parsed.skipped.join(', ')}.` : ''}`)
       if (from === 'file') track('abc_import', { notes, chords: parsed.chords.length, skipped: parsed.skipped.length, lyrics: parsed.lyrics ? 1 : 0 })
     }
     if (from === 'sheet-music') {
-      track('sheet_to_studio', { notes, chords: parsed.chords.length })
+      track('sheet_to_studio', { notes, chords: parsed.chords.length, sings: sings ? 1 : 0 })
       switchSong({ message: openMessage, startLabel: 'Open score', go: replace })
       return
     }
@@ -1245,7 +1248,7 @@ window.__tracksRenderTest = async () => {
     url.searchParams.delete('from')
     history.replaceState(null, '', url.pathname + url.search + url.hash)
     const sent = takeScore('studio')
-    if (sent) void importSheet(new File([sent.text], sent.name, { type: 'text/vnd.abc' }), 'sheet-music')
+    if (sent) void importSheet(new File([sent.text], sent.name, { type: 'text/vnd.abc' }), 'sheet-music', sent.lyrics)
   }
 }
 

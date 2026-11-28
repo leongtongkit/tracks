@@ -34,7 +34,7 @@ const LENGTH_NAMES: Record<number, string> = {
 }
 
 declare global {
-  interface Window { __tracksSheet?: { state: string; peak: number; seconds: number; renders: number } }
+  interface Window { __tracksSheet?: { state: string; peak: number; seconds: number; renders: number; sung?: string[]; vocal?: [number, number][]; voiceLevels?: () => Promise<number[]> } }
 }
 
 const $ = <T extends Element>(sel: string): T => document.querySelector<T>(sel)!
@@ -53,6 +53,7 @@ const playBtn = $<HTMLButtonElement>('[data-act=play]')
 const studioBtn = $<HTMLButtonElement>('[data-act=studio]')
 const chordInput = $<HTMLInputElement>('.se-chord input')
 const lyrics = $<HTMLTextAreaElement>('.se-lyrics textarea')
+const singBox = $<HTMLInputElement>('.se-sing input')
 const newDialog = $<HTMLDialogElement>('.se-new')
 window.__tracksSheet = { state: 'stopped', peak: 0, seconds: 0, renders: 0 }
 
@@ -306,7 +307,7 @@ function edited(): void {
 
 function store(): void {
   clearTimeout(storeTimer)
-  try { localStorage.setItem(STORE, JSON.stringify({ text, name, lyrics: lyrics.value })) } catch { /* storage full or blocked */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ text, name, lyrics: lyrics.value, sing: singBox.checked })) } catch { /* storage full or blocked */ }
 }
 function remember(): void {
   clearTimeout(storeTimer)
@@ -332,6 +333,7 @@ ta.addEventListener('beforeinput', e => {
 ta.addEventListener('scroll', syncScroll)
 document.addEventListener('selectionchange', () => { if (document.activeElement === ta) followCaret() })
 lyrics.addEventListener('input', remember)
+singBox.addEventListener('change', () => { remember(); if (singBox.checked) leaving.markUsed() })
 
 // ---- buttons and keys --------------------------------------------------------
 
@@ -456,7 +458,7 @@ const act: Record<string, () => void> = {
   print: () => window.print(),
   play: () => { void play() },
   studio: () => {
-    if (!sendScore('studio', { text, name })) { say("This browser wouldn't hand the score over. Save it, then open it in the studio."); return }
+    if (!sendScore('studio', { text, name, ...(singBox.checked ? { lyrics: lyrics.value } : {}) })) { say("This browser wouldn't hand the score over. Save it, then open it in the studio."); return }
     location.assign('/studio?from=sheet-music')
   },
   lyrics: () => {
@@ -504,11 +506,25 @@ let context: AudioContext | null = null
 let source: AudioBufferSourceNode | null = null
 let startedAt = 0
 let playingBpm = 120
-let prepared: { text: string; buffer: AudioBuffer; bpm: number } | null = null
+let prepared: { key: string; buffer: AudioBuffer; bpm: number } | null = null
 let preparing = 0
 
 function playBeat(): number {
   return source && context ? ((context.currentTime - startedAt - 0.05) * playingBpm) / 60 : -1
+}
+
+/** loudness (RMS) of the first channel every half second */
+function levels(buffer: AudioBuffer): number[] {
+  const d = buffer.getChannelData(0)
+  const step = Math.round(buffer.sampleRate / 2)
+  const out: number[] = []
+  for (let i = 0; i < d.length; i += step) {
+    let sum = 0
+    const end = Math.min(d.length, i + step)
+    for (let j = i; j < end; j++) sum += d[j] * d[j]
+    out.push(Math.sqrt(sum / Math.max(1, end - i)))
+  }
+  return out
 }
 
 function stopPlaying(): void {
@@ -528,20 +544,48 @@ async function play(): Promise<void> {
   void context.resume()
   const mine = ++preparing
   const wanted = text
+  const words = singBox.checked ? lyrics.value : null // null: the Vocal part plays on its instrument
+  const key = words === null ? wanted : `${wanted}\u0000${words}`
   try {
-    if (!prepared || prepared.text !== wanted) {
+    if (!prepared || prepared.key !== key) {
       playBtn.disabled = true
       playBtn.textContent = 'Preparing…'
-      const [{ parseAbc, abcToProject }, { renderProject }] = await Promise.all([import('../daw/abc'), import('../daw/render')])
+      const [{ parseAbc, abcToProject }, { renderProject }, singing] = await Promise.all([
+        import('../daw/abc'),
+        import('../daw/render'),
+        words === null ? null : import('./sing'), // the singing voice loads only when it is asked for
+      ])
       const parsed = parseAbc(wanted)
       if (parsed.error) throw new Error(parsed.error)
-      const project = abcToProject(parsed, name)
+      let project = abcToProject(parsed, name)
       if (!project.tracks.some(t => t.clips.some(c => c.notes.length))) throw new Error('There are no notes to play yet.')
-      const buffer = await renderProject(project)
+      if (singing && words !== null) project = singing.withSinging(project, words)
+      const voice = singing ? await import('../daw/voice/voice-clips') : null
+      const unwatch = voice?.onVoiceChange(() => {
+        const s = voice.voiceStatus()
+        if (mine === preparing && (s.state === 'loading' || s.state === 'rendering')) tell(s.message)
+      })
+      let buffer: AudioBuffer
+      try { buffer = await renderProject(project) } finally { unwatch?.() }
       let peak = 0
       for (let c = 0; c < buffer.numberOfChannels; c++) { const d = buffer.getChannelData(c); for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i])) }
-      prepared = { text: wanted, buffer, bpm: project.bpm }
-      Object.assign(window.__tracksSheet!, { peak, seconds: buffer.duration })
+      prepared = { key, buffer, bpm: project.bpm }
+      const hook = window.__tracksSheet!
+      Object.assign(hook, { peak, seconds: buffer.duration, sung: undefined, vocal: undefined, voiceLevels: undefined })
+      const sung = voice ? project.tracks.filter(t => t.kind === 'voice').flatMap(t => t.clips.flatMap(c => voice.sungSyllables(c.id) ?? [])) : []
+      if (voice && mine === preparing) {
+        const s = voice.voiceStatus()
+        if (s.state === 'error') say(`${s.message} The score plays without singing.`)
+        else if (sung.length) tell(`Singing ${sung.length} notes of the Vocal part.`)
+        else say('There is no Vocal part to sing.')
+        // for tests and checks: what each note sings, when the Vocal notes sound (seconds), and how
+        // loud the singing alone is every half second
+        const only = { ...project, tracks: project.tracks.filter(t => t.kind === 'voice') }
+        const { TempoMap } = await import('../daw/project')
+        const map = new TempoMap(project.bpm, project.tempoMap)
+        const vocal = only.tracks.flatMap(t => t.clips.flatMap(c => c.notes.map(n => [map.secAtBeat(c.start + n.start), map.secAtBeat(c.start + n.start + n.dur)] as [number, number])))
+        Object.assign(hook, { sung, vocal, voiceLevels: async () => levels(await renderProject(only)) })
+      }
     }
     if (mine !== preparing) return
     source = context.createBufferSource()
@@ -565,11 +609,12 @@ async function play(): Promise<void> {
 // ---- start -------------------------------------------------------------------------
 
 function start(): void {
-  let saved: { text?: unknown; name?: unknown; lyrics?: unknown } | null = null
+  let saved: { text?: unknown; name?: unknown; lyrics?: unknown; sing?: unknown } | null = null
   try { saved = JSON.parse(localStorage.getItem(STORE) || 'null') } catch { saved = null }
   text = typeof saved?.text === 'string' ? saved.text : EXAMPLE
   if (typeof saved?.name === 'string') name = saved.name
   if (typeof saved?.lyrics === 'string') lyrics.value = saved.lyrics
+  singBox.checked = saved?.sing === true
   ta.value = text
   let from = saved ? 'saved' : 'new'
   const url = new URL(location.href)
