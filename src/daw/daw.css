@@ -2026,6 +2026,7 @@
   gap: 8px;
   font-family: var(--font-mono);
   font-size: 0.68rem;
+  color: var(--ink);
 }
 .voice-slider output {
   min-width: 5.5em;
@@ -2039,7 +2040,15 @@
   left: 0;
   bottom: 0;
   max-width: 100%;
+  box-sizing: border-box;
+  padding: 0 4px 1px 6px;
+  border-top-right-radius: 3px;
+  background: color-mix(in srgb, var(--panel-grey) 85%, transparent);
+  color: var(--ink);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+.voice-status:empty {
+  display: none;
 }
