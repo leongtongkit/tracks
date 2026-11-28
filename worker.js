@@ -1,3 +1,5 @@
+import { handleFeedback } from './feedback-api.js'
+
 // Only the small player (/embed) may be framed by other sites; every other
 // page may be framed only by freetracks.app itself.
 export function pageHeaders(path, contentType) {
@@ -21,6 +23,7 @@ export default {
       url.hostname = 'freetracks.app'
       return Response.redirect(url.toString(), 301)
     }
+    if (url.pathname === '/api/feedback') return handleFeedback(request, env)
     const response = await env.ASSETS.fetch(request)
     const headers = new Headers(response.headers)
     for (const [name, value] of Object.entries(pageHeaders(url.pathname, headers.get('content-type')))) headers.set(name, value)

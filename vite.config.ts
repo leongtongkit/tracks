@@ -14,6 +14,7 @@ export default defineConfig({
         synth: resolve(__dirname, 'synth.html'),
         styletile: resolve(__dirname, 'styletile.html'),
         sheet: resolve(__dirname, 'sheet-music.html'),
+        feedback: resolve(__dirname, 'feedback.html'),
       },
     },
   },

@@ -1,5 +1,5 @@
 // freetracks.app has its own privacy page, and every page with the site footer
-// links to it and to "Cookie settings" (which reopens the consent notice).
+// links to it, to "Cookie settings" (which reopens the consent notice) and to "Send feedback".
 // The daily blog writer clones an existing article as its template, so a post
 // that drops these links would seed every later post: CI stops it here.
 import { readFileSync, readdirSync } from 'node:fs'
@@ -39,12 +39,20 @@ describe('privacy page', () => {
     expect(page).toContain('id="cookie-settings"')
   })
 
+  test('says what feedback keeps, that the email is only for replying, and for how long', () => {
+    const section = page.split('id="feedback"')[1].split('<h2')[0]
+    expect(section).toContain('only to reply')
+    expect(section).toContain('12 months')
+    expect(section).toContain('IP address is never stored')
+    expect(page).toContain('<code>tracks.feedback.v1</code>')
+  })
+
   test('is listed in the sitemap', () => {
     expect(read('public/sitemap.xml')).toContain('<loc>https://freetracks.app/privacy</loc>')
   })
 })
 
-describe('every page with the site footer links Privacy and Cookie settings', () => {
+describe('every page with the site footer links Privacy, Cookie settings and Send feedback', () => {
   const footed = htmlFiles().filter((rel) => read(rel).includes('class="site-foot"'))
 
   test('finds the footed pages to check', () => {
@@ -56,6 +64,7 @@ describe('every page with the site footer links Privacy and Cookie settings', ()
       const foot = read(rel).split('class="site-foot"')[1]
       expect(foot).toContain('<a href="/privacy">Privacy</a>')
       expect(foot).toMatch(/<a [^>]*data-cookie-settings[^>]*>Cookie settings<\/a>/)
+      expect(foot).toContain('<a href="/feedback">Send feedback</a>')
     })
   }
 })

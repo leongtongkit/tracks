@@ -44,7 +44,7 @@
     <main>
       <article class="article privacy">
         <h1>Privacy &amp; cookies</h1>
-        <p class="art-meta">Last updated November 27, 2026</p>
+        <p class="art-meta">Last updated November 29, 2026</p>
 
         <p class="lede">Your music stays on your device unless you choose to share a link to it. Tracks has no accounts and no upload, so your projects, recordings and sounds are never sent to us. Google Analytics and Google ads load only if you choose <strong>Allow</strong> in the privacy notice.</p>
 
@@ -53,13 +53,23 @@
         <h2>Your music stays on your device</h2>
         <p>The studio and the synth run entirely in your browser. Everything you make is saved in your browser's own storage on your device, not on a server:</p>
         <ul>
-          <li><strong>Local storage:</strong> your current studio project (<code>tracks.session.v1</code>), songs you keep in this browser (<code>tracks.songs.v1</code>), studio settings (<code>tracks.settings.v1</code>), whether you closed the first-visit tip (<code>tracks.tip.v1</code>), and the synth's sound, saved patches and sequencer pattern (<code>synth.session.v1</code>, <code>synth.patches.v1</code>, <code>synth.seq.v1</code>).</li>
+          <li><strong>Local storage:</strong> your current studio project (<code>tracks.session.v1</code>), songs you keep in this browser (<code>tracks.songs.v1</code>), studio settings (<code>tracks.settings.v1</code>), whether you closed the first-visit tip (<code>tracks.tip.v1</code>), whether you sent feedback or saw the leaving question (<code>tracks.feedback.v1</code>, see <a href="#feedback">Feedback you send us</a>), and the synth's sound, saved patches and sequencer pattern (<code>synth.session.v1</code>, <code>synth.patches.v1</code>, <code>synth.seq.v1</code>).</li>
           <li><strong>IndexedDB:</strong> samples and SoundFonts you load (<code>tracks-samples</code>, <code>tracks-soundfonts</code>).</li>
         </ul>
         <p>Microphone recording and MIDI keyboards are handled in your browser too. The browser asks your permission first, and the sound never leaves your device. Saving a project or exporting audio downloads a file to your computer. We cannot see, back up or recover any of this. Clearing your browser's site data deletes it.</p>
 
         <h2>Sharing a song</h2>
         <p>When you share a song, it travels inside the link, in the part after # which browsers do not send to servers. We store nothing on our servers. Anyone with the link can listen and make their own copy. Your own recordings and samples are never included. The small player for other sites works the same way. It never shows the privacy notice, and it counts a play only if you already chose Allow on Tracks in that browser.</p>
+
+        <h2 id="feedback">Feedback you send us</h2>
+        <p>The <strong>Feedback</strong> button in the studio and the sheet music editor, the <a href="/feedback">Send feedback</a> page, and the one-time question "Before you go: how was Tracks today?" send what you choose to tell us. For each message we keep:</p>
+        <ul>
+          <li>what you wrote, and the face you picked, if any;</li>
+          <li>your email address, only if you give one. We use it only to reply to you: no newsletters, nothing else, and we never share it;</li>
+          <li>the page you sent it from, which version of Tracks was running, your browser and operating system (the browser's user-agent text), your screen size, and the time.</li>
+        </ul>
+        <p>Sending feedback sets no cookies, and your IP address is never stored. So that no one can flood the form, a scrambled code made from your IP address and browser (a salted hash, which cannot be turned back into the address) is kept with your message for one hour, then deleted. Feedback is stored in a Cloudflare database that only the people who make Tracks can read, and is deleted after 12 months. To have yours deleted sooner, write to <a href="mailto:support@ocari.co">support@ocari.co</a>.</p>
+        <p>The leaving question appears at most once every 90 days, only on a computer (never on a phone or tablet), only in the studio and the sheet music editor, and only after you have used it for a few minutes. It never appears if you already sent feedback. Your browser remembers when it was shown and when you sent feedback, in local storage (<code>tracks.feedback.v1</code>), so it doesn't ask again.</p>
 
         <h2>The privacy notice: Allow or Decline</h2>
         <p>On your first visit a small notice asks whether to allow Google Analytics and ads. Nothing is sent to Google until you answer, and nothing is sent at all if you decline. Your answer is saved in this browser's local storage (<code>jfound_cookie_consent</code>) so the notice doesn't ask again.</p>
@@ -81,6 +91,7 @@
           <tbody>
             <tr><td><code>cf_zaraz_client</code> (cookie)</td><td>First visit</td><td>Set by Cloudflare Zaraz, the tool that loads Google Analytics. We saw it stay empty, before and after Allow.</td><td>1 year</td></tr>
             <tr><td><code>jfound_cookie_consent</code> (local storage)</td><td>After Allow or Decline</td><td>Remembers your answer.</td><td>Until you clear site data</td></tr>
+            <tr><td><code>tracks.feedback.v1</code> (local storage)</td><td>After you send feedback, or after the leaving question shows</td><td>Remembers when, so the leaving question doesn't ask again for 90 days, or at all once you have sent feedback.</td><td>Until you clear site data</td></tr>
             <tr><td><code>zaraz-consent</code> (cookie)</td><td>After Allow or Decline</td><td>Zaraz's copy of your answer, so it knows whether it may load Google Analytics.</td><td>1 year</td></tr>
             <tr><td><code>cfz_zaraz-analytics</code> (cookie)</td><td>After Allow only</td><td>A random visitor ID and session ID, so Google Analytics can tell a returning visit from a new one.</td><td>1 year</td></tr>
             <tr><td><code>cfz_google-analytics_v4</code> (cookie)</td><td>After Allow only</td><td>How long you spent on a page and how many events were counted, for Google Analytics.</td><td>1 year</td></tr>
@@ -111,7 +122,7 @@
           <a href="https://synth.freetracks.app/">Synth</a>
         </nav>
       </div>
-      <p class="foot-fine">Built by JFound · Your music never leaves your device. · <a href="/privacy">Privacy</a> · <a href="/privacy#cookie-settings" data-cookie-settings>Cookie settings</a></p>
+      <p class="foot-fine">Built by JFound · Your music never leaves your device. · <a href="/privacy">Privacy</a> · <a href="/privacy#cookie-settings" data-cookie-settings>Cookie settings</a> · <a href="/feedback">Send feedback</a></p>
     </footer>
   </body>
 </html>

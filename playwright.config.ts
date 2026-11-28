@@ -22,7 +22,9 @@ if ((localTracks || localSynth) && !process.env.E2E_BUILT && !process.env.E2E_SK
 const webServer = [
   ...(localTracks
     ? [{
-        command: 'npx --yes wrangler@4 dev --port 8787 --inspector-port 9329',
+        // a fresh local feedback store each run (so its hourly limit starts empty), with the
+        // schema the real one has, and a stand-in for the secret salt
+        command: 'state=$(mktemp -d) && npx --yes wrangler@4 d1 execute FEEDBACK_DB --local --persist-to "$state" --file db/feedback.sql --yes >/dev/null && exec npx --yes wrangler@4 dev --port 8787 --inspector-port 9329 --persist-to "$state" --var FEEDBACK_SALT:local-e2e-salt-not-a-secret',
         url: tracksUrl,
         reuseExistingServer: false,
         timeout: 120_000,

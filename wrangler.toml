@@ -7,6 +7,13 @@ directory = "./dist"
 binding = "ASSETS"
 run_worker_first = true
 
+# Feedback from the Feedback button and the leaving prompt (feedback-api.js, db/feedback.sql).
+# FEEDBACK_SALT is a secret set by the deploy workflow.
+[[d1_databases]]
+binding = "FEEDBACK_DB"
+database_name = "tracks-feedback"
+database_id = "55d085b2-f6a7-49a0-b1eb-c62595102622"
+
 [env.staging]
 name = "tracks-jfound-staging"
 main = "staging-worker.js"
@@ -16,3 +23,8 @@ workers_dev = true
 directory = "./dist"
 binding = "ASSETS"
 run_worker_first = true
+
+[[env.staging.d1_databases]]
+binding = "FEEDBACK_DB"
+database_name = "tracks-feedback-staging"
+database_id = "32bc9bbb-5afa-4f86-badc-4251cab7197a"

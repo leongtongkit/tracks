@@ -54,6 +54,7 @@ import { confirmReplace } from './ui/replace-confirm'
 import { takeScore } from '../sheet/handoff'
 import { buildSettingsPanel } from './ui/settings-panel'
 import { isSongInProgress, track } from './analytics'
+import { watchLeave } from '../feedback/leave'
 
 const app = new DawApp()
 // recover persisted samples (recordings/imports) before anything plays
@@ -620,7 +621,25 @@ fileBar.appendChild(saveBtn)
 fileBar.appendChild(shareBtn)
 fileBar.appendChild(openBtn)
 fileBar.appendChild(sheetBtn)
+const feedbackBtn = document.createElement('button')
+feedbackBtn.type = 'button'
+feedbackBtn.className = 'seg-btn'
+feedbackBtn.textContent = 'Feedback'
+feedbackBtn.title = "Tell us what works, what doesn't, or what you'd like next"
+feedbackBtn.addEventListener('click', () => {
+  void import('../feedback/form')
+    .then(({ openFeedbackDialog }) => openFeedbackDialog('studio', feedbackBtn))
+    .catch(() => toast('Could not open the feedback form. Check your connection and try again.'))
+})
+fileBar.appendChild(feedbackBtn)
 fileBar.appendChild(fileInput)
+// the "how was it?" card as a desktop visitor leaves, only once they have edited or played
+const leaving = watchLeave('studio')
+for (const ev of ['tracks', 'clips', 'mixer', 'transport'] as const) {
+  app.on(ev, () => {
+    if (app.history.canUndo() || app.transport.playing) leaving.markUsed()
+  })
+}
 const backupNotice = document.createElement('div')
 backupNotice.className = 'backup-notice'
 const noticeText = document.createElement('span')

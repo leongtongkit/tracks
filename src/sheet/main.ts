@@ -3,6 +3,7 @@
 // and keys change the text through yue-abc.ts so the score keeps YuE2's shape;
 // typing re-checks and redraws as you go. Nothing leaves the browser.
 import { track } from '../daw/analytics'
+import { watchLeave } from '../feedback/leave'
 import type { DrawnSheet } from '../daw/sheet-render'
 import { isPhone } from '../mobile-gate'
 import { fromFile, isMidi, toFile } from './file'
@@ -46,6 +47,8 @@ const verdict = $<HTMLElement>('.se-verdict')
 const problemList = $<HTMLElement>('.se-problems')
 const nameEl = $<HTMLElement>('.se-name')
 const fileInput = $<HTMLInputElement>('.se-files input[type=file]')
+// the "how was it?" card as a desktop visitor leaves, only once they have edited or played
+const leaving = watchLeave('sheet')
 const playBtn = $<HTMLButtonElement>('[data-act=play]')
 const studioBtn = $<HTMLButtonElement>('[data-act=studio]')
 const chordInput = $<HTMLInputElement>('.se-chord input')
@@ -292,6 +295,7 @@ function restore(snap: Snap): void {
 
 /** count the first edit of a visit, once things settle */
 function edited(): void {
+  leaving.markUsed()
   try { if (sessionStorage.getItem(EDITED)) return } catch { /* counted below anyway */ }
   clearTimeout(editTimer)
   editTimer = setTimeout(() => {
@@ -459,6 +463,12 @@ const act: Record<string, () => void> = {
     download(lyrics.value, `${base()}-lyrics.txt`, 'text/plain')
     tell(`Saved ${base()}-lyrics.txt.`)
   },
+  feedback: () => {
+    const opener = $<HTMLButtonElement>('[data-act=feedback]')
+    void import('../feedback/form')
+      .then(({ openFeedbackDialog }) => openFeedbackDialog('sheet', opener))
+      .catch(() => say('Could not open the feedback form. Check your connection and try again.'))
+  },
 }
 $('.se-files').addEventListener('click', e => {
   const b = (e.target as Element).closest<HTMLButtonElement>('button[data-act]')
@@ -513,6 +523,7 @@ function stopPlaying(): void {
 
 async function play(): Promise<void> {
   if (source) { stopPlaying(); return }
+  leaving.markUsed()
   context ??= new AudioContext() // made inside the click, so the browser lets it sound
   void context.resume()
   const mine = ++preparing

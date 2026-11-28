@@ -1,0 +1,220 @@
+/* The feedback form and the leaving card. Works on the studio's styles and the site's. */
+
+.fb-dialog {
+  box-sizing: border-box;
+  width: min(30rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  margin: auto; /* centred over the page, even under a stylesheet that zeroes margins */
+  padding: 0;
+  color: var(--ink, #1d1d1b);
+  background: var(--body-grey, #e2e1dc);
+  border: 1px solid #b5b4ab;
+  border-radius: 6px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-text, system-ui, sans-serif);
+  font-size: 15px;
+}
+.fb-dialog::backdrop {
+  background: rgba(20, 20, 22, 0.55);
+}
+
+.fb-form,
+.fb-leave[open] {
+  display: grid;
+  gap: 10px;
+  padding: 18px 20px 20px;
+}
+.fb-page .fb-form {
+  max-width: 32rem;
+  margin-top: 20px;
+  padding: 0;
+}
+
+.fb-title {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink, #1d1d1b);
+}
+.fb-page .fb-title,
+.fb-page .fb-lede {
+  display: none; /* the page has its own heading and introduction */
+}
+/* on the site's dark pages */
+.fb-page .fb-close {
+  color: var(--bone, #efeada);
+  border-color: var(--bone-dim, #8f8e86);
+}
+.fb-page .fb-count,
+.fb-page .fb-opt {
+  color: var(--bone-dim, #8f8e86);
+}
+.fb-page .fb-error:not(:empty) {
+  color: var(--led, #ff6a2b);
+}
+.fb-leave .fb-title {
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+  padding-right: 28px;
+}
+.fb-lede,
+.fb-count,
+.fb-error,
+.fb-thanks {
+  margin: 0;
+}
+.fb-lede,
+.fb-count,
+.fb-opt {
+  color: var(--ink-soft, #6e6d66);
+  font-weight: 400;
+}
+.fb-count {
+  font-size: 0.75rem;
+  text-align: right;
+  margin-top: -6px;
+}
+.fb-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.fb-field textarea,
+.fb-field input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  font: inherit;
+  font-size: 16px; /* no zoom-in on phones */
+  color: var(--ink, #1d1d1b);
+  background: #fbfaf6;
+  border: 1px solid var(--edge, #c4c3ba);
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+.fb-field textarea {
+  resize: vertical;
+  min-height: 5.5rem;
+}
+.fb-field textarea[aria-invalid='true'],
+.fb-field input[aria-invalid='true'] {
+  border-color: var(--accent-deep, #cc3d00);
+}
+.fb-error:not(:empty) {
+  color: var(--accent-deep, #cc3d00);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.fb-thanks {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.fb-face-row {
+  display: flex;
+  gap: 8px;
+}
+.fb-face {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 6px 4px;
+  font: inherit;
+  color: var(--ink, #1d1d1b);
+  background: #fbfaf6;
+  border: 1px solid var(--edge, #c4c3ba);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.fb-face-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.fb-face-name {
+  font-size: 0.75rem;
+}
+.fb-face:hover:not(:disabled) {
+  border-color: var(--ink-soft, #6e6d66);
+}
+.fb-face[aria-pressed='true'] {
+  border-color: var(--accent, #ff4d00);
+  box-shadow: 0 0 0 2px var(--accent, #ff4d00) inset;
+}
+.fb-face:disabled:not([aria-pressed='true']) {
+  opacity: 0.5;
+}
+
+.fb-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.fb-btn {
+  min-height: 40px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--ink, #1d1d1b);
+  background: transparent;
+  border: 1px solid var(--edge, #c4c3ba);
+}
+.fb-send {
+  color: #fff;
+  background: var(--accent-deep, #cc3d00);
+  border-color: var(--accent-deep, #cc3d00);
+}
+.fb-send:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.fb-dialog :focus-visible {
+  outline: 2px solid var(--accent, #ff4d00);
+  outline-offset: 2px;
+}
+
+/* the hidden field people never see; form-filling robots do */
+.fb-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* the leaving card: top of the window, nothing behind it covered */
+.fb-leave {
+  position: fixed;
+  top: 12px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  z-index: 1000;
+  width: min(24rem, calc(100vw - 24px));
+}
+.fb-x {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--ink, #1d1d1b);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.fb-x:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
