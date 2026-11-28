@@ -6,10 +6,12 @@ import { scheduleAutomation } from './automation'
 import { projectEndBeat, TempoMap, warpRate, type AutoTarget, type Project } from './project'
 import { SongEngine } from './song-engine'
 import { audioSegments, collectEvents, scheduledAudioClips } from './transport'
+import { ensureVoices } from './voice/voice-clips'
 
 const TAIL_S = 2.5 // let releases/delays/reverbs ring out
 
 export async function renderProject(project: Project, sampleRate = 44100, opts: { neutralMaster?: boolean } = {}): Promise<AudioBuffer> {
+  await ensureVoices(project) // a singing voice track renders its singing first
   const map = new TempoMap(project.bpm, project.tempoMap)
   const endBeat = projectEndBeat(project)
   const duration = map.secAtBeat(endBeat) + TAIL_S

@@ -379,6 +379,7 @@ export class ArrangeView {
       ['+ Pads', 'pads', 'Add a 16-pad sample bank (drop audio on pads, finger-drum them)'],
       ['+ Audio', 'audio', 'Add an audio track (record mic / import files)'],
       ['+ SoundFont', 'soundfont', 'Add a SoundFont track — load a .sf2 bank of multisampled instruments'],
+      ['+ Singing voice', 'voice', 'Add a singing voice: each clip sings the lyrics you type, one syllable per note'],
       ['+ Group', 'bus', 'Add a group bus — route other tracks into it for shared EQ/comp/FX and one fader'],
     ] as const) {
       const b = btn(label, title)
@@ -427,7 +428,7 @@ export class ArrangeView {
     })
     top.appendChild(arm)
     top.appendChild(name)
-    if (track.kind !== 'bus') {
+    if (track.kind !== 'bus' && track.kind !== 'voice') {
       const busy = this.app.freezing === track.id
       const frz = document.createElement('button')
       frz.type = 'button'
@@ -652,6 +653,13 @@ export class ArrangeView {
       drawNotes(preview, clip, this.ppb)
       el.appendChild(preview)
       el.title = `${clip.notes.length} notes`
+      if (clip.lyrics && track.kind === 'voice') {
+        const words = document.createElement('span')
+        words.className = 'clip-label clip-lyrics'
+        words.textContent = clip.lyrics
+        el.appendChild(words)
+        el.title = `${clip.notes.length} notes: ${clip.lyrics}`
+      }
     } else {
       const label = document.createElement('span')
       label.className = 'clip-label'

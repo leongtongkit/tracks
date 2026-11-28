@@ -3,6 +3,7 @@
 // re-anchor the beat→time mapping so timing stays exact across passes.
 
 import { beatsPerBar, TempoMap, warpRate, type AudioRegion, type Clip, type Project, type TrackData } from './project'
+import { voiceClips } from './voice/voice-clips'
 
 // the leading silence renderProject prepends to every bounce (see render.ts
 // startAt); a frozen clip skips it so the bounce sits flush on the timeline.
@@ -24,6 +25,7 @@ export function frozenClip(track: TrackData): Clip | null {
 // frozen, otherwise its real audio clips. (Frozen tracks mute their own notes
 // and original clips — the bounce already contains them.)
 export function scheduledAudioClips(track: TrackData): Clip[] {
+  if (track.kind === 'voice') return voiceClips(track.id)
   if (track.frozen) {
     const c = frozenClip(track)
     return c ? [c] : []

@@ -6,6 +6,7 @@ import { buildAudioClipEditor } from './audio-editor'
 import { MixerView } from './mixer'
 import { PianoRoll } from './piano-roll'
 import { StepGrid } from './step-grid'
+import { buildLyricsBar } from './voice-editor'
 
 type Tab = 'clip' | 'instrument' | 'mixer'
 
@@ -141,6 +142,7 @@ export class BottomPanel {
     this.mixer.unmount()
     this.body.innerHTML = ''
     this.body.classList.toggle('bottom-body-scroll', this.tab === 'instrument')
+    this.body.classList.remove('bottom-body-voice')
     if (this.tab === 'clip') {
       if (clip?.audio && sel) {
         this.body.appendChild(buildAudioClipEditor(this.app, sel.trackId, clip))
@@ -149,6 +151,10 @@ export class BottomPanel {
         this.body.appendChild(this.steps.el)
       } else if (clip && sel) {
         this.roll.show(sel.trackId, clip)
+        if (this.app.track(sel.trackId)?.kind === 'voice') {
+          this.body.classList.add('bottom-body-voice')
+          this.body.appendChild(buildLyricsBar(this.app, sel.trackId, clip.id))
+        }
         this.body.appendChild(this.roll.el)
       } else {
         this.hint('Select a clip to edit notes. Double-click an empty lane to create one. Draw notes by dragging; double-click a note to delete it.')

@@ -63,6 +63,16 @@ export class SampleStore {
     void this.persist(id, name, buffer)
   }
 
+  // Register a buffer for this visit only (never saved): sound the app makes again when needed.
+  putTransient(id: string, name: string, buffer: AudioBuffer): void {
+    this.mem.set(id, { id, name, buffer })
+  }
+
+  // Drop a buffer from memory only (for putTransient buffers).
+  forget(id: string): void {
+    this.mem.delete(id)
+  }
+
   async remove(id: string): Promise<void> {
     this.mem.delete(id)
     const db = await this.getDb()

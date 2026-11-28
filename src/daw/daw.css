@@ -1993,3 +1993,53 @@
   .sheet-cursor { display: none; }
   .sheet-score .sheet-now { fill: currentColor; }
 }
+
+/* ---------- singing voice ---------- */
+
+.bottom-body-voice {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.voice-lyrics {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--edge);
+}
+.voice-lyrics input {
+  flex: 1 1 260px;
+  min-width: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 5px 8px;
+}
+.voice-sung {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--ink-soft);
+}
+.voice-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+.voice-slider output {
+  min-width: 5.5em;
+  color: var(--ink-soft);
+}
+.voice-credit a {
+  color: inherit;
+}
+.clip-lyrics {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

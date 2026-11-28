@@ -40,6 +40,8 @@ import { buildDrumEditor } from './ui/drum-editor'
 import { buildPadsEditor } from './ui/pads-editor'
 import { buildSamplerEditor } from './ui/sampler-editor'
 import { buildSoundFontEditor } from './ui/soundfont-editor'
+import { buildVoiceEditor } from './ui/voice-editor'
+import { syncVoices } from './voice/voice-clips'
 import { soundFontStore } from './soundfont-store'
 import { renderProjectToWav } from './render'
 import { renderProject } from './render'
@@ -65,6 +67,7 @@ library.untouched = [demoSong(), ...TEMPLATE_IDS.map(buildTemplate)]
 // first run with the song list: a song in progress becomes its first entry
 library.adoptSession(savedSession)
 app.project = savedSession ?? demoSong()
+syncVoices(app.project, 0) // a song with a voice track starts rendering its singing
 track('studio_open')
 if (isSongInProgress(savedSession, demoSong())) track('resume_project')
 
@@ -171,7 +174,9 @@ bottom.setInstrumentMount((host, trackId) => {
             ? buildPadsEditor(app, trackId)
             : track.kind === 'soundfont'
               ? buildSoundFontEditor(app, trackId)
-              : buildAudioTrackEditor(app, trackId)
+              : track.kind === 'voice'
+                ? buildVoiceEditor(app, trackId)
+                : buildAudioTrackEditor(app, trackId)
     host.appendChild(editor)
     const rack = trackFxRack(trackId)
     if (rack) editor.appendChild(rack)

@@ -2,6 +2,8 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  // the singing voice's worker is a module, so it can load the engine on demand
+  worker: { format: 'es' },
   build: {
     target: 'es2022',
     rollupOptions: {

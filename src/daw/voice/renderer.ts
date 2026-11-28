@@ -1,0 +1,167 @@
+// The singing voice, main-thread side (loaded only when a song has a voice track): works out what
+// each voice clip sings, has the voice worker render the clips that changed, and publishes the
+// results as audio clips. Renders are kept by their content while something plays them, so an
+// unchanged clip is not rendered again.
+
+import type { Syllable } from '../../vendor/chimera/types'
+import { TempoMap, type Clip, type Project } from '../project'
+import { sampleStore } from '../samples'
+import { placedClip, planVoiceTrack, VOICE_RATE, type VoiceJob } from './plan'
+import { playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
+
+type Ask = { type: 'syllables'; texts: string[] } | { type: 'render'; job: VoiceJob }
+export type VoiceRequest = Ask & { id: number }
+export type VoiceResponse =
+  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer> }
+  | { id: number; ok: false; error: string }
+
+const ENGINE_BUILD = 'chimera-68b4bc7b' // part of every render's key: a new engine renders afresh
+
+let worker: Worker | null = null
+let nextId = 1
+const pending = new Map<number, { resolve: (r: VoiceResponse) => void; reject: (e: Error) => void }>()
+
+function ask(req: Ask): Promise<VoiceResponse> {
+  if (!worker) {
+    worker = new Worker(new URL('./voice-worker.ts', import.meta.url), { type: 'module' })
+    worker.onmessage = (e: MessageEvent<VoiceResponse>) => {
+      const p = pending.get(e.data.id)
+      pending.delete(e.data.id)
+      p?.resolve(e.data)
+    }
+    worker.onerror = e => {
+      e.preventDefault()
+      worker?.terminate()
+      worker = null
+      for (const p of pending.values()) p.reject(new Error(e.message || 'the voice engine stopped'))
+      pending.clear()
+    }
+  }
+  const id = nextId++
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject })
+    worker!.postMessage({ ...req, id })
+  })
+}
+
+const syllableCache = new Map<string, Syllable[]>()
+const rendered = new Set<string>() // sample ids this module put in the store
+
+// a short hash of a job (cyrb53), for the sample id
+function hash(text: string): string {
+  let h1 = 0xdeadbeef
+  let h2 = 0x41c6ce57
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i)
+    h1 = Math.imul(h1 ^ c, 2654435761)
+    h2 = Math.imul(h2 ^ c, 1597334677)
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36)
+}
+
+async function syllables(texts: string[]): Promise<void> {
+  const missing = [...new Set(texts)].filter(t => !syllableCache.has(t))
+  if (!missing.length) return
+  const res = await ask({ type: 'syllables', texts: missing })
+  if (!res.ok || !res.syllables) throw new Error(res.ok ? 'no syllables' : res.error)
+  missing.forEach((t, i) => syllableCache.set(t, res.syllables![i]))
+}
+
+/** the parts of the song the voice needs, copied, so edits during a render don't mix in */
+function snapshot(project: Project): Pick<Project, 'bpm' | 'tempoMap' | 'tracks'> {
+  return {
+    bpm: project.bpm,
+    tempoMap: structuredClone(project.tempoMap),
+    tracks: structuredClone(project.tracks.filter(t => t.kind === 'voice')),
+  }
+}
+
+async function render(song: ReturnType<typeof snapshot>): Promise<void> {
+  const map = new TempoMap(song.bpm, song.tempoMap)
+  const first = !syllableCache.has('la')
+  if (first) setVoiceStatus({ state: 'loading', message: 'Loading the singing voice…' })
+  await syllables(['la', ...song.tracks.flatMap(t => t.clips.map(c => c.lyrics ?? '').filter(Boolean))])
+  const la = syllableCache.get('la')![0]
+
+  const plans = song.tracks.map(t => ({ track: t, parts: planVoiceTrack(t, map, l => syllableCache.get(l) ?? [], la) }))
+  const todo = plans.flatMap(p => p.parts).filter(part => !sampleStore.has(sampleIdOf(part.job))).length
+  let done = 0
+  const errors: string[] = []
+  const tracks = new Map<string, Clip[]>()
+  const sung = new Map<string, string[]>()
+  for (const { track, parts } of plans) {
+    const clips: Clip[] = []
+    for (const part of parts) {
+      const id = sampleIdOf(part.job)
+      let buffer = sampleStore.get(id)
+      if (!buffer) {
+        setVoiceStatus({ state: 'rendering', message: `Singing… (${done + 1} of ${todo})` })
+        const res = await ask({ type: 'render', job: part.job }).catch((e: Error) => ({ id: 0, ok: false as const, error: e.message }))
+        done++
+        if (!res.ok || !res.samples) {
+          errors.push(res.ok ? 'no sound' : res.error)
+          continue
+        }
+        buffer = new AudioBuffer({ length: res.samples.length, numberOfChannels: 1, sampleRate: VOICE_RATE })
+        buffer.copyToChannel(res.samples, 0)
+        sampleStore.putTransient(id, 'Singing voice', buffer)
+        rendered.add(id)
+      }
+      clips.push(placedClip(part, id, buffer.duration, map))
+      sung.set(part.clipId, part.sung)
+    }
+    tracks.set(track.id, clips)
+  }
+  publishVoices(tracks, sung)
+  // let go of renders nothing plays any more
+  const playing = playingSamples()
+  for (const id of rendered) {
+    if (!playing.has(id)) {
+      sampleStore.forget(id)
+      rendered.delete(id)
+    }
+  }
+  setVoiceStatus(errors.length ? { state: 'error', message: `Some notes could not be sung (${errors[0]}).` } : { state: 'ready', message: '' })
+}
+
+function sampleIdOf(job: VoiceJob): string {
+  return `voice-${hash(ENGINE_BUILD + JSON.stringify(job))}`
+}
+
+// one render at a time; a call made while one runs waits for the newest song to be rendered
+let queued: { song: ReturnType<typeof snapshot>; waiters: (() => void)[] } | null = null
+let running = false
+
+export function renderVoices(project: Project): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const song = snapshot(project)
+    if (queued) {
+      queued.song = song
+      queued.waiters.push(resolve)
+    } else {
+      queued = { song, waiters: [resolve] }
+    }
+    if (!running) void pump().catch(reject)
+  })
+}
+
+async function pump(): Promise<void> {
+  running = true
+  try {
+    while (queued) {
+      const q = queued
+      queued = null
+      try {
+        await render(q.song)
+      } catch (e) {
+        setVoiceStatus({ state: 'error', message: `The singing voice could not load (${e instanceof Error ? e.message : String(e)}).` })
+      } finally {
+        for (const w of q.waiters) w()
+      }
+    }
+  } finally {
+    running = false
+  }
+}

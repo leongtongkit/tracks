@@ -1,0 +1,129 @@
+// Singing voice: the track's voice (male, female, child), its vibrato and breathiness, and the
+// lyrics box shown above a voice clip's piano roll. The engine itself loads only when a song has
+// a voice track with notes (see voice/voice-clips.ts).
+
+import type { DawApp } from '../daw-app'
+import { MAX_LYRICS, type VoiceBody } from '../project'
+import { onVoiceChange, sungSyllables, voiceStatus } from '../voice/voice-clips'
+
+const BODIES: [VoiceBody, string][] = [
+  ['male', 'Male'],
+  ['female', 'Female'],
+  ['child', 'Child'],
+]
+
+/** Keep `el` up to date with the singing while it is on the page. */
+function live(el: HTMLElement, update: () => void): void {
+  update()
+  const stop = onVoiceChange(() => {
+    if (!el.isConnected) stop()
+    else update()
+  })
+}
+
+function statusText(): string {
+  const s = voiceStatus()
+  return s.state === 'ready' || s.state === 'idle' ? '' : s.message
+}
+
+function slider(label: string, value: number, max: number, fmt: (v: number) => string, commit: (v: number) => void): HTMLElement {
+  const row = document.createElement('label')
+  row.className = 'voice-slider'
+  const name = document.createElement('span')
+  name.textContent = label
+  const input = document.createElement('input')
+  input.type = 'range'
+  input.min = '0'
+  input.max = String(max)
+  input.step = '1'
+  input.value = String(value)
+  input.setAttribute('aria-label', label)
+  const out = document.createElement('output')
+  out.textContent = fmt(value)
+  input.addEventListener('input', () => (out.textContent = fmt(Number(input.value))))
+  input.addEventListener('change', () => commit(Number(input.value)))
+  row.append(name, input, out)
+  return row
+}
+
+export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
+  const root = document.createElement('div')
+  root.className = 'sampler-editor voice-editor'
+  const voice = app.track(trackId)?.voice
+  if (!voice) return root
+
+  const intro = document.createElement('p')
+  intro.className = 'sampler-info'
+  intro.textContent =
+    'Sings the words you type, one syllable per note. Make a clip, draw a melody, and type its lyrics above the piano roll. Extra notes hold the last vowel; extra words wait for the next clip.'
+
+  const bodies = document.createElement('div')
+  bodies.className = 'sampler-row'
+  bodies.setAttribute('role', 'group')
+  bodies.setAttribute('aria-label', 'Voice')
+  for (const [body, label] of BODIES) {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'seg-btn'
+    b.textContent = label
+    b.setAttribute('aria-pressed', String(voice.body === body))
+    b.classList.toggle('seg-on', voice.body === body)
+    b.addEventListener('click', () => app.setVoice(trackId, { body }))
+    bodies.appendChild(b)
+  }
+
+  const controls = document.createElement('div')
+  controls.className = 'sampler-row'
+  controls.append(
+    slider('Vibrato', voice.vibrato, 100, v => `${v} cents`, v => app.setVoice(trackId, { vibrato: v })),
+    slider('Breathiness', Math.round(voice.breathiness * 100), 100, v => `${v}%`, v => app.setVoice(trackId, { breathiness: v / 100 })),
+  )
+
+  const status = document.createElement('p')
+  status.className = 'sampler-info voice-status'
+  status.setAttribute('aria-live', 'polite')
+  live(status, () => (status.textContent = statusText()))
+
+  const credit = document.createElement('p')
+  credit.className = 'sampler-info voice-credit'
+  const link = document.createElement('a')
+  link.href = 'https://github.com/jamesondh/chimera-vocal-synth'
+  link.target = '_blank'
+  link.rel = 'noopener'
+  link.textContent = 'CHIMERA'
+  credit.append('Voice engine: ', link, ' by Jameson Hodge (MIT licence).')
+
+  root.append(intro, bodies, controls, status, credit)
+  return root
+}
+
+/** The lyrics box for a voice clip, and what its notes will sing. */
+export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HTMLElement {
+  const bar = document.createElement('div')
+  bar.className = 'voice-lyrics'
+  const clip = app.track(trackId)?.clips.find(c => c.id === clipId)
+
+  const input = document.createElement('input')
+  input.type = 'text'
+  input.maxLength = MAX_LYRICS
+  input.value = clip?.lyrics ?? ''
+  input.placeholder = 'Type the words this clip sings, e.g. Hello there, I am a voice'
+  input.setAttribute('aria-label', 'Lyrics')
+  input.spellcheck = true
+  input.addEventListener('change', () => app.setClipLyrics(trackId, clipId, input.value))
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') input.blur() // commits the words (a change event)
+  })
+
+  const sung = document.createElement('p')
+  sung.className = 'voice-sung'
+  sung.setAttribute('aria-live', 'polite')
+  live(sung, () => {
+    const syllables = sungSyllables(clipId)
+    const status = statusText()
+    sung.textContent = status || (syllables?.length ? `Sings: ${syllables.join(' ')}` : clip?.notes.length ? '' : 'Draw notes below: each note sings one syllable.')
+  })
+
+  bar.append(input, sung)
+  return bar
+}

@@ -9,6 +9,7 @@ import {
   beatsPerBar,
   defaultMixer,
   defaultProject,
+  MAX_LYRICS,
   newId,
   newTrack,
   projectEndBeat,
@@ -20,6 +21,7 @@ import {
   type Project,
   type TrackData,
   type TrackKind,
+  type VoicePatch,
 } from './project'
 import { renderProject } from './render'
 import { sampleStore } from './samples'
@@ -28,6 +30,7 @@ import { settings } from './settings'
 import { SongEngine } from './song-engine'
 import { Transport } from './transport'
 import { trackOnce } from './analytics'
+import { syncVoices } from './voice/voice-clips'
 
 export type DawEvent = 'project' | 'tracks' | 'clips' | 'selection' | 'transport' | 'mixer' | 'arm'
 
@@ -82,6 +85,8 @@ export class DawApp {
   }
 
   emit(...events: DawEvent[]): void {
+    // a voice track sings what its notes and lyrics say: keep the singing in step
+    if (events.some(ev => ev === 'project' || ev === 'tracks' || ev === 'clips')) syncVoices(this.project)
     for (const ev of events) {
       for (const fn of this.listeners.get(ev) ?? []) fn()
     }
@@ -359,7 +364,7 @@ export class DawApp {
       track = newTrack(preset, { preset })
       track.nameFromPreset = true
     } else {
-      const names: Record<TrackKind, string> = { synth: 'Synth', drums: 'Drums', sampler: 'Sampler', pads: 'Pads', audio: 'Audio', bus: 'Group', soundfont: 'SoundFont' }
+      const names: Record<TrackKind, string> = { synth: 'Synth', drums: 'Drums', sampler: 'Sampler', pads: 'Pads', audio: 'Audio', bus: 'Group', soundfont: 'SoundFont', voice: 'Voice' }
       track = newTrack(names[kind], { kind })
     }
     this.project.tracks.push(track)
@@ -386,7 +391,7 @@ export class DawApp {
   freezing: string | null = null
   async freezeTrack(id: string): Promise<boolean> {
     const track = this.track(id)
-    if (!track || track.kind === 'bus' || track.frozen || this.freezing) return false
+    if (!track || track.kind === 'bus' || track.kind === 'voice' || track.frozen || this.freezing) return false
     this.freezing = id
     this.emit('tracks')
     try {
@@ -429,6 +434,25 @@ export class DawApp {
     Object.assign(track.soundfont, patch)
     void this.song?.syncTracks(this.project)
     this.emit('tracks')
+  }
+
+  setVoice(id: string, patch: Partial<VoicePatch>): void {
+    const track = this.track(id)
+    if (!track?.voice) return
+    this.checkpoint(`voice ${id} ${Object.keys(patch).join(',')}`)
+    Object.assign(track.voice, patch)
+    this.emit('tracks')
+  }
+
+  // the words a voice clip sings; empty text removes them
+  setClipLyrics(trackId: string, clipId: string, text: string): void {
+    const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
+    const next = text.slice(0, MAX_LYRICS)
+    if (!clip || (clip.lyrics ?? '') === next) return
+    this.checkpoint('lyrics')
+    if (next.trim()) clip.lyrics = next
+    else delete clip.lyrics
+    this.emit('clips')
   }
 
   renameTrack(id: string, name: string): void {

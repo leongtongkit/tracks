@@ -69,6 +69,7 @@
             <a href="#shortcuts">Keyboard shortcuts</a>
             <a href="#privacy">Your data &amp; privacy</a>
             <a href="#trouble">Troubleshooting</a>
+            <a href="#credits">Credits</a>
           </nav>
         </aside>
 
@@ -148,6 +149,9 @@
             <p>Load a <code>.sf2</code> SoundFont file and choose one of its presets. SoundFont files stay on your device and are never included in shared exports.</p>
             <h3>Pads</h3>
             <p>A 4×4 grid of 16 sample pads. Drop an audio file onto a pad (or select one and use <strong>Load sample</strong>). Per pad: <strong>Gain</strong>, <strong>Tune</strong>, and a <strong>One-shot / Gate</strong> mode (one-shot plays the whole sample; gate stops on release). Pads sit on piano-roll rows P1–P16 so you can sequence them. Each pad shows its trigger key.</p>
+            <h3 id="singing-voice">Singing voice</h3>
+            <p>A track that sings the words you type. Add one with <strong>+ Singing voice</strong>, double-click its lane to make a clip, and draw a melody in the piano roll. Type the clip's words in the <strong>Lyrics</strong> box above the piano roll: each note sings one syllable, in order, with the consonants landing just before the beat. If a clip has more notes than syllables, the last vowel holds; if it has more syllables than notes, the rest carry on into the voice track's next clip. The line under the box shows what each note will sing.</p>
+            <p>In the Instrument tab choose a <strong>Male</strong>, <strong>Female</strong> or <strong>Child</strong> voice and set <strong>Vibrato</strong> and <strong>Breathiness</strong>. The voice plays in the song, in WAV and MP3 exports and in share links. The voice engine (about 1.3 MB) downloads only when a song has a singing voice track, and the singing is made on your device. English words work best.</p>
           </section>
 
           <section id="piano-roll">
@@ -313,6 +317,15 @@
               <dt>MIDI keyboard not detected</dt><dd>Web MIDI works in Chrome and Edge. Connect the device, then select it under MIDI in, in Settings.</dd>
               <dt>Best browser</dt><dd>Use a current Chrome, Edge, Firefox, or Safari on a desktop or laptop for the full experience.</dd>
             </dl>
+          </section>
+
+          <section id="credits">
+            <h2>Credits</h2>
+            <dl class="kv">
+              <dt>Singing voice</dt><dd>Voice engine: <a href="https://github.com/jamesondh/chimera-vocal-synth" rel="noopener">CHIMERA</a> by Jameson Hodge, MIT licence.</dd>
+              <dt>Pronunciation</dt><dd>The <a href="http://www.speech.cs.cmu.edu/cgi-bin/cmudict" rel="noopener">CMU Pronouncing Dictionary</a>, Carnegie Mellon University, BSD-style licence.</dd>
+            </dl>
+            <p>The full licence texts are in <a href="https://github.com/leongtongkit/tracks/blob/main/THIRD_PARTY_NOTICES.md" rel="noopener">THIRD_PARTY_NOTICES.md</a>.</p>
           </section>
 
           <div class="cta-card">

@@ -7,7 +7,7 @@ Tracks is made by JFound and is open source under the GNU Affero General Public 
 What the studio does:
 
 - Arrange: multi-track timeline, piano roll with velocity, quantize, swing, tempo map, time signatures, markers, and a session (clip-launch) view.
-- Instruments: subtractive and FM synthesizer, 808 and 909 drum machines, a 16-pad sampler, and SoundFont (.sf2) playback.
+- Instruments: subtractive and FM synthesizer, 808 and 909 drum machines, a 16-pad sampler, SoundFont (.sf2) playback, and a singing voice that sings typed lyrics one syllable per note (male, female or child voice).
 - Record: microphone input or a MIDI keyboard (Web MIDI), with count-in and take comping.
 - Mix: per-track parametric EQ, compressor, gate, de-esser, reverb and delay sends, group buses, sidechain ducking, and automation of any parameter.
 - Vocals and audio: built-in autotune, time-stretch and repitch, and stem extraction (drums, bass, vocals, other).

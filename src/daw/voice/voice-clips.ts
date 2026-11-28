@@ -1,0 +1,97 @@
+// Singing voice tracks play as audio. Each voice clip's singing is rendered off the main thread
+// into a sample, and the transport, the bounce and the share player play that sample like an
+// audio clip. This is the small, always-loaded part: it holds what was rendered and loads the
+// engine only once a song has a voice track with notes in it.
+
+import type { Clip, Project } from '../project'
+import { hasVoice } from './plan'
+
+export type VoiceState = 'idle' | 'loading' | 'rendering' | 'ready' | 'error'
+export interface VoiceStatus {
+  state: VoiceState
+  message: string
+}
+
+const playable = new Map<string, Clip[]>() // track id → the audio clips that play its singing
+const sungByClip = new Map<string, string[]>() // clip id → what each of its notes sings
+let status: VoiceStatus = { state: 'idle', message: '' }
+const listeners = new Set<() => void>()
+
+let renderer: Promise<typeof import('./renderer')> | null = null
+let timer: ReturnType<typeof setTimeout> | undefined
+
+/** The audio clips a voice track plays (empty until its singing is rendered). */
+export function voiceClips(trackId: string): Clip[] {
+  return playable.get(trackId) ?? []
+}
+
+/** What each note of a voice clip sings, once known. */
+export function sungSyllables(clipId: string): string[] | undefined {
+  return sungByClip.get(clipId)
+}
+
+export function voiceStatus(): VoiceStatus {
+  return status
+}
+
+export function onVoiceChange(fn: () => void): () => void {
+  listeners.add(fn)
+  return () => listeners.delete(fn)
+}
+
+function changed(): void {
+  for (const fn of listeners) fn()
+}
+
+/** for the renderer: new results for some tracks */
+export function publishVoices(tracks: Map<string, Clip[]>, sung: Map<string, string[]>): void {
+  for (const [id, clips] of tracks) playable.set(id, clips)
+  for (const [id, s] of sung) sungByClip.set(id, s)
+  changed()
+}
+
+export function setVoiceStatus(next: VoiceStatus): void {
+  status = next
+  changed()
+}
+
+/** sample ids the rendered clips play */
+export function playingSamples(): Set<string> {
+  const ids = new Set<string>()
+  for (const clips of playable.values()) for (const c of clips) if (c.audio) ids.add(c.audio.sampleId)
+  return ids
+}
+
+/** Forget tracks the song no longer has. */
+function prune(project: Project): void {
+  const tracks = new Set(project.tracks.filter(t => t.kind === 'voice').map(t => t.id))
+  for (const id of playable.keys()) if (!tracks.has(id)) playable.delete(id)
+  const clips = new Set(project.tracks.flatMap(t => t.clips.map(c => c.id)))
+  for (const id of sungByClip.keys()) if (!clips.has(id)) sungByClip.delete(id)
+}
+
+/**
+ * Bring the singing up to date with the song: now (for an export) or after `delay` ms (while
+ * editing). Never throws: a failure shows in the voice status.
+ */
+export async function ensureVoices(project: Project): Promise<void> {
+  clearTimeout(timer)
+  prune(project)
+  if (!renderer && !hasVoice(project)) return
+  renderer ??= import('./renderer')
+  try {
+    await (await renderer).renderVoices(project)
+  } catch (e) {
+    renderer = null // a failed download is tried again next time
+    setVoiceStatus({ state: 'error', message: `The singing voice could not load (${e instanceof Error ? e.message : String(e)}).` })
+  }
+}
+
+export function syncVoices(project: Project, delay = 250): void {
+  clearTimeout(timer)
+  if (!renderer && !hasVoice(project)) {
+    prune(project)
+    return
+  }
+  timer = setTimeout(() => void ensureVoices(project), delay)
+}

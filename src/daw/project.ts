@@ -13,8 +13,9 @@ import { defaultPatch, migrate, type Patch } from '../patch/schema'
 export const PROJECT_VERSION = 2
 
 // 'bus' = a group/summing track: no instrument or clips, just a channel strip
-// other tracks route their output into.
-export type TrackKind = 'synth' | 'drums' | 'sampler' | 'pads' | 'audio' | 'bus' | 'soundfont'
+// other tracks route their output into. 'voice' = a singing voice: its clips'
+// notes sing the clip's lyrics, one syllable per note.
+export type TrackKind = 'synth' | 'drums' | 'sampler' | 'pads' | 'audio' | 'bus' | 'soundfont' | 'voice'
 
 export interface Note {
   start: number // beats, relative to clip start
@@ -57,6 +58,8 @@ export interface Clip {
   // swipe-comp: breakpoints (clip-relative beats, sorted) selecting which take
   // plays from each point. Empty/absent → the whole clip uses activeTake.
   comp?: { atBeat: number; take: number }[]
+  // voice tracks: the words this clip sings, one syllable per note
+  lyrics?: string
 }
 
 export type CurveShape = 'linear' | 'hold' | 'exp'
@@ -157,6 +160,20 @@ export interface SoundFontPatch {
   presetIndex: number
 }
 
+// A singing voice track's settings.
+export type VoiceBody = 'male' | 'female' | 'child'
+export interface VoicePatch {
+  body: VoiceBody
+  vibrato: number // cents, 0..100
+  breathiness: number // 0..1
+}
+
+export const MAX_LYRICS = 500
+
+export function defaultVoice(): VoicePatch {
+  return { body: 'female', vibrato: 35, breathiness: 0.15 }
+}
+
 export const PAD_COUNT = 16
 export const PAD_BASE_PITCH = 36
 
@@ -182,6 +199,8 @@ export interface TrackData {
   // synth tracks named after their preset: picking another preset renames the
   // track until it is renamed by hand. Missing = false (keeps the saved name).
   nameFromPreset?: boolean
+  // voice tracks only
+  voice?: VoicePatch
 }
 
 export interface SampleMeta {
@@ -338,6 +357,7 @@ export function newTrack(name: string, opts: { preset?: string; kind?: TrackKind
     auto: {},
     clips: [],
     session: [],
+    ...(opts.kind === 'voice' ? { voice: defaultVoice() } : {}),
   }
 }
 
@@ -396,7 +416,18 @@ const clamp = (v: unknown, min: number, max: number, fallback: number): number =
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback
 }
 
-const KINDS: TrackKind[] = ['synth', 'drums', 'sampler', 'pads', 'audio', 'bus', 'soundfont']
+const KINDS: TrackKind[] = ['synth', 'drums', 'sampler', 'pads', 'audio', 'bus', 'soundfont', 'voice']
+const BODIES: VoiceBody[] = ['male', 'female', 'child']
+
+function migrateVoice(raw: unknown): VoicePatch {
+  const v = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
+  const d = defaultVoice()
+  return {
+    body: BODIES.includes(v.body as VoiceBody) ? (v.body as VoiceBody) : d.body,
+    vibrato: clamp(v.vibrato, 0, 100, d.vibrato),
+    breathiness: clamp(v.breathiness, 0, 1, d.breathiness),
+  }
+}
 const SCALES: ScaleName[] = ['chromatic', 'major', 'minor']
 
 // Accepts parsed JSON (v1 or v2); returns a valid v2 Project or throws.
@@ -479,10 +510,11 @@ function migrateTrack(raw: unknown, index: number): TrackData {
     patch = defaultPatch()
   }
   const clips = Array.isArray(t.clips) ? t.clips : []
+  const kind = KINDS.includes(t.kind as TrackKind) ? (t.kind as TrackKind) : 'synth'
   return {
     id: typeof t.id === 'string' && t.id ? t.id : newId(),
     name: typeof t.name === 'string' && t.name.trim() ? t.name.slice(0, 24) : `Track ${index + 1}`,
-    kind: KINDS.includes(t.kind as TrackKind) ? (t.kind as TrackKind) : 'synth',
+    kind,
     patch,
     drums: migrateDrums(t.drums),
     sampler: migrateSampler(t.sampler),
@@ -523,6 +555,7 @@ function migrateTrack(raw: unknown, index: number): TrackData {
     },
     auto: migrateAuto(auto),
     ...(t.nameFromPreset === true ? { nameFromPreset: true } : {}),
+    ...(kind === 'voice' ? { voice: migrateVoice(t.voice) } : {}),
     clips: clips.slice(0, 256).map(migrateClip).filter((c): c is Clip => c !== null),
     session: (Array.isArray(t.session) ? t.session : []).slice(0, 64).map(s => (s === null ? null : migrateClip(s))),
     ...(() => {
@@ -720,5 +753,6 @@ function migrateClip(raw: unknown): Clip | null {
     // keep the active take and `audio` in sync after migration
     ...(audio && takes ? { audio: takes[activeTake ?? 0], takes, activeTake } : {}),
     ...(comp && comp.length ? { comp } : {}),
+    ...(typeof c.lyrics === 'string' && c.lyrics.trim() ? { lyrics: c.lyrics.slice(0, MAX_LYRICS) } : {}),
   }
 }

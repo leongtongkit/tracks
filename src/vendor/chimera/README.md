@@ -1,0 +1,30 @@
+# CHIMERA voice engine (vendored)
+
+The singing voice engine from https://github.com/jamesondh/chimera-vocal-synth (MIT, Jameson Hodge),
+built from a pinned commit so the site build needs no Rust toolchain.
+
+| | |
+|---|---|
+| Upstream commit | `68b4bc7b68c33a458ec784f3f58a76672f1c7a19` |
+| Rust toolchain | 1.100.1, target `wasm32-unknown-unknown` |
+| `chimera.wasm` | 1,253,035 bytes, sha256 `131bfc6106716bd04004fe0caf8a7c7c3a7da14d0a15ce319c608737faf4754b` |
+| `cmudict.txt.gz` | 868,793 bytes, sha256 `336293a10a93c3ba183483308a22eab8e2b6a5e1ac91262dd0d3d4b85da285b5` |
+
+Files: `chimera.wasm` (the engine), `chimera.ts`, `wire.ts` and `types.ts` (its JavaScript interface),
+`cmudict.txt.gz` (the CMU Pronouncing Dictionary), `LICENSE` and `CMUDICT-LICENSE.txt`.
+
+## Rebuilding
+
+```
+scripts/build-voice-engine.sh
+```
+
+The script clones the upstream repository, checks out the pinned commit, builds the engine with the
+pinned toolchain (paths are remapped, so the output does not depend on where it was built) and
+copies the files here. Two edits are made to the interface so it type-checks inside this project:
+`wire.ts` imports `./types` without the `.ts` extension, and the one UI-only type in `types.ts`
+(`CreatureVisual`) becomes `unknown`. A rebuild from the same commit gives the same `chimera.wasm`.
+
+To move to a newer upstream commit, change `COMMIT` in the script, rebuild, run `npm test` (the voice
+tests render real singing with this engine), and update the table above, `ENGINE_BUILD` in
+`src/daw/voice/renderer.ts` (so saved songs re-render) and `THIRD_PARTY_NOTICES.md`.
