@@ -193,6 +193,11 @@ export class ArrangeView {
 
     const spacer = document.createElement('span')
     spacer.className = 'bar-space'
+    const topRight = document.createElement('span')
+    topRight.className = 'bar-top-right'
+    const rowBreak = document.createElement('span')
+    rowBreak.className = 'bar-break'
+    rowBreak.setAttribute('aria-hidden', 'true')
 
     bar.appendChild(brand)
     bar.appendChild(rewind)
@@ -205,6 +210,8 @@ export class ArrangeView {
     bar.appendChild(bpm)
     bar.appendChild(sig)
     bar.appendChild(key)
+    bar.appendChild(topRight)
+    bar.appendChild(rowBreak)
     bar.appendChild(spacer)
     bar.appendChild(session)
     bar.appendChild(zoomOut)

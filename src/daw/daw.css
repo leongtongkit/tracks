@@ -15,17 +15,16 @@
   background: var(--desk);
 }
 
-.transport-bar {
-  height: 46px;
-}
-
 /* ---------- transport bar ---------- */
 
 .transport-bar {
   display: flex;
+  flex-wrap: wrap;
+  height: auto;
   align-items: center;
   gap: 8px;
-  padding: 0 12px;
+  row-gap: 6px;
+  padding: 6px 12px;
   background: var(--body-grey);
   border-bottom: 1px solid #b5b4ab;
   color: var(--ink);
@@ -64,6 +63,16 @@
   justify-content: flex-end;
   gap: 6px;
 }
+
+.bar-top-right {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.bar-break { flex-basis: 100%; height: 0; }
+.coffee-short { display: none; }
 
 /* ---------- mini dial ---------- */
 
@@ -1217,6 +1226,8 @@
     font-size: 0.54rem;
   }
 
+  .bar-space { flex-wrap: wrap; }
+
   .seg-btn {
     min-height: 30px; /* touch targets */
   }
@@ -1806,11 +1817,6 @@
   text-decoration: underline;
   cursor: pointer;
 }
-@media (max-width: 1300px) {
-  .transport-bar { height: auto; flex-wrap: wrap; padding: 6px 10px; }
-  .bar-space { flex: 1 1 auto; flex-wrap: wrap; }
-}
-
 /* ---------- songs panel ---------- */
 .song-name {
   max-width: 14ch;
@@ -1825,6 +1831,14 @@
   font-size: 0.72rem;
   color: var(--ink);
   cursor: pointer;
+}
+@media (max-width: 1140px) {
+  .transport-bar { gap: 5px; padding-left: 8px; padding-right: 8px; }
+  .transport-bar .brand { margin-right: 4px; }
+  .bar-top-right .coffee-long { display: none; }
+  .bar-top-right .coffee-short { display: inline; }
+  .bar-top-right .seg-btn { padding-left: 7px; padding-right: 7px; }
+  .song-name { max-width: 10ch; }
 }
 .songs-card { width: min(520px, 92vw); }
 .songs-heading {
