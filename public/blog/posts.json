@@ -1,5 +1,18 @@
 [
   {
+    "slug": "bitwig-alternative-browser",
+    "title": "A free Bitwig Studio alternative that runs in your browser",
+    "dek": "Bitwig Studio is a paid desktop DAW built around clip launching and modular sound design. Here is an honest look at what a free browser DAW covers, and where Bitwig still wins.",
+    "date": "2026-11-30",
+    "tags": [
+      "bitwig",
+      "alternative",
+      "comparison",
+      "daw"
+    ],
+    "readingTime": 6
+  },
+  {
     "slug": "make-country-music-browser",
     "title": "Make country music in your browser: guitar-style chords, backbeat and twang",
     "dek": "A practical guide to writing a country track free in your browser: I-IV-V chords, a train-beat backbeat, a walking bass and a pedal-steel style lead.",
