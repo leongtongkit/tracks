@@ -4,6 +4,12 @@ import { bestLiveBenchmark, fastEnough, shiftGestures, scheduleSyllable, Syllabl
 
 const syl = (text: string): Syllable => ({ text, onset: [], nucleus: { ipa: 'a' }, coda: [], wordEnd: true, phraseEnd: false })
 describe('live singing', () => {
+  it('seeks the next syllable for a specific key', () => {
+    const c = new SyllableCursor(), la = syl('la'), words = [syl('one'), syl('two')]
+    c.seek('a', 1)
+    expect(c.next('a', words, la).text).toBe('two')
+    expect(c.next('b', words, la).text).toBe('one')
+  })
   it('advances in order, wraps, falls back to la, and resets for another clip', () => {
     const c = new SyllableCursor(), la = syl('la'), words = [syl('one'), syl('two')]
     expect([c.next('a', words, la), c.next('a', words, la), c.next('a', words, la)].map(s => s.text)).toEqual(['one', 'two', 'one'])

@@ -3,17 +3,17 @@
 // results as audio clips. Renders are kept by their content while something plays them, so an
 // unchanged clip is not rendered again.
 
-import type { Syllable } from '../../vendor/chimera/types'
+import type { DemoSong, Syllable } from '../../vendor/chimera/types'
 import { TempoMap, type Clip, type Project } from '../project'
 import { sampleStore } from '../samples'
 import { lyricNoteCount, placedClip, planVoiceTrack, VOICE_RATE, type VoiceJob } from './plan'
 import { lyricTexts, type SlotSource } from './lyrics'
 import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
 
-type Ask = { type: 'syllables'; texts: string[] } | { type: 'render'; job: VoiceJob } | { type: 'benchmark' }
+type Ask = { type: 'syllables'; texts: string[] } | { type: 'render'; job: VoiceJob } | { type: 'benchmark' } | { type: 'catalog' }
 export type VoiceRequest = Ask & { id: number }
 export type VoiceResponse =
-  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number }
+  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number; demos?: DemoSong[] }
   | { id: number; ok: false; error: string }
 
 const ENGINE_BUILD = 'chimera-3bcba2f0' // part of every render's key: a new engine renders afresh
@@ -42,6 +42,14 @@ function ask(req: Ask): Promise<VoiceResponse> {
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject })
     worker!.postMessage({ ...req, id })
+  })
+}
+
+let catalogPromise: Promise<DemoSong[]> | undefined
+export function voiceCatalog(): Promise<DemoSong[]> {
+  return catalogPromise ??= ask({ type: 'catalog' }).then(res => {
+    if (!res.ok || !res.demos) throw new Error('Could not read tunes')
+    return res.demos
   })
 }
 
@@ -80,6 +88,12 @@ export async function syllablesForWords(text: string): Promise<Syllable[]> {
   const clean = text.replace(/_/g, '').replace(/\+/g, ' ')
   await syllables([clean])
   return syllableCache.get(clean) ?? []
+}
+
+export async function readLyricSlots(text: string, rules: 1 | 2) {
+  await syllables(lyricTexts(text))
+  const { lyricSlots } = await import('./lyrics')
+  return lyricSlots(text, t => syllableCache.get(t) ?? [], rules)
 }
 
 export async function voiceNoteCount(text: string, rules: 1 | 2 = 1): Promise<number> {

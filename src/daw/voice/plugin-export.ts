@@ -32,6 +32,7 @@ export function pluginLyrics(track: TrackData, notes: PluginNote[], syllablesOf:
   const clips = [...track.clips].filter(c => !c.audio).sort((a, b) => a.start - b.start)
   const tokens: string[] = []
   for (const n of notes) {
+    if (n.syllable.melisma) { tokens.push('~'); continue }
     if (!n.from) { tokens.push(n.syllable.melisma ? '~' : 'la'); continue }
     const { clip, src } = n.from
     if (src.kind === 'mark') { tokens.push('~'); continue }

@@ -1,6 +1,6 @@
 import { normaliseVoiceControls } from './project'
 import { normaliseMix } from './voice/body'
-import { liveVoiceInfo } from './voice/voice-clips'
+import { liveVoiceInfo, voiceSources } from './voice/voice-clips'
 // Central DAW state: the project document, the audio graph, the transport,
 // selection/arm state, undo history, and a coarse change bus the UI
 // re-renders from.
@@ -34,7 +34,7 @@ import { SongEngine } from './song-engine'
 import { Transport } from './transport'
 import { trackOnce } from './analytics'
 import { ensureVoices, syncVoices } from './voice/voice-clips'
-import { hasVoice } from './voice/plan'
+import { fitMatches, hasVoice } from './voice/plan'
 import { voiceMelody } from './voice/melody'
 
 export type DawEvent = 'project' | 'tracks' | 'clips' | 'selection' | 'transport' | 'mixer' | 'arm'
@@ -95,6 +95,9 @@ export class DawApp {
   emit(...events: DawEvent[]): void {
     // a voice track sings what its notes and lyrics say: keep the singing in step
     if (events.some(ev => ev === 'project' || ev === 'tracks' || ev === 'clips')) {
+      for (const track of this.project.tracks) for (const clip of track.clips) {
+        if (clip.fit && !fitMatches(clip)) delete clip.fit
+      }
       syncVoices(this.project)
       const live = this.liveVoice
       if (live) for (const clip of this.track(live.trackId)?.clips ?? []) {
@@ -493,6 +496,7 @@ export class DawApp {
     const next = text.slice(0, MAX_LYRICS)
     if (!clip || (clip.lyrics ?? '') === next) return
     this.checkpoint('lyrics', coalesce)
+    delete clip.fit
     if (next.trim()) clip.lyrics = next
     else delete clip.lyrics
     this.emit('clips')
@@ -502,9 +506,33 @@ export class DawApp {
     const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
     if (!clip || count < 1) return
     this.checkpoint('notes from words', false)
+    delete clip.fit
     clip.notes = voiceMelody(this.project.key, count, 1)
     clip.length = Math.max(clip.length, count)
     this.emit('clips')
+  }
+
+  applyVoiceFit(trackId: string, clipId: string, lyrics: string, result: { notes: { midi: number; beats: number; syl: { phraseEnd: boolean } }[]; from: number[] }, bpm?: number): void {
+    const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
+    if (!clip || !result.notes.length) return
+    this.checkpoint('fit tune', false)
+    let beat = 0
+    clip.notes = result.notes.map(n => { const start = beat; beat += n.beats; return { start, dur: n.beats, pitch: n.midi, vel: 0.8 } })
+    clip.length = Math.max(clip.length, beat)
+    clip.lyrics = lyrics
+    clip.fit = { lyrics, starts: clip.notes.map(n => n.start), from: result.from, ends: result.notes.flatMap((n, i) => n.syl.phraseEnd ? [i] : []) }
+    if (bpm !== undefined) { this.project.bpm = bpm; this.transport.reanchor() }
+    this.emit('clips', 'project')
+  }
+
+  /** A syllable chip (or From the start) was clicked: the next live key on this track sings from there. */
+  seekLiveSyllable(trackId: string, clipId: string, chip: number | 'start', label = ''): void {
+    const live = this.liveVoice
+    const clip = this.clip({ trackId, clipId })
+    if (!live || live.trackId !== trackId || !clip || this.selectedClip?.trackId !== trackId || this.selectedClip.clipId !== clipId) return
+    const rules = this.track(trackId)?.voice?.lyricRules ?? 1
+    if (chip === 'start') live.instance.seekStart(clipId, clip.lyrics ?? '', rules)
+    else live.instance.seekWord(clipId, clip.lyrics ?? '', rules, voiceSources(clipId)?.[chip], label)
   }
 
   renameTrack(id: string, name: string): void {

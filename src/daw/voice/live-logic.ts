@@ -3,6 +3,10 @@ import type { Gesture, Syllable } from '../../vendor/chimera/types'
 export class SyllableCursor {
   private index = 0
   private key = ''
+  seek(key: string, index: number): void {
+    this.key = key
+    this.index = Math.max(0, Math.trunc(index))
+  }
   next(key: string, syllables: Syllable[], la: Syllable): Syllable {
     if (key !== this.key) { this.key = key; this.index = 0 }
     if (!syllables.length) return la

@@ -334,12 +334,17 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `voice.blend` | Voice editor: body blend |
 | `voice.credit` | Voice editor: credit |
 | `voice.lyrics` | Voice editor: lyrics |
+| `voice.tune` | Voice editor: tune selection |
+| `voice.tune_key` | Voice editor: tune key |
+| `voice.tune_fit` | Voice editor: fit tune |
+| `voice.tune_tempo` | Voice editor: set tune tempo |
 | `voice.lyrics_to_notes` | Voice editor: lyrics to notes |
 | `voice.parameter` | Voice editor: parameter |
 | `voice.vibrato_rate` | Voice editor: vibrato rate |
 | `voice.ring` | Voice editor: ring |
 | `voice.bright` | Voice editor: brightness |
 | `voice.syllable_chip` | Voice editor: seek to syllable |
+| `voice.from_start` | Voice editor: sing from the first syllable |
 | `voice.syllable` | Piano roll: syllable |
 | `voice.video_close` | Voice editor: video close |
 | `voice.video_open` | Voice editor: video open |

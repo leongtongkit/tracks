@@ -47,6 +47,12 @@ export function warpRate(region: AudioRegion, bpm: number): number {
   return region.warp === 'off' ? 1 : bpm / region.origBpm
 }
 
+function validFit(value: unknown): value is NonNullable<Clip['fit']> {
+  if (!value || typeof value !== 'object') return false
+  const f = value as Record<string, unknown>
+  return typeof f.lyrics === 'string' && ['starts', 'from', 'ends'].every(k => Array.isArray(f[k]) && (f[k] as unknown[]).every(n => typeof n === 'number' && Number.isFinite(n)))
+}
+
 export interface Clip {
   id: string
   start: number // beats, on the song timeline
@@ -62,6 +68,7 @@ export interface Clip {
   comp?: { atBeat: number; take: number }[]
   // voice tracks: the words this clip sings, one syllable per note
   lyrics?: string
+  fit?: { lyrics: string; starts: number[]; from: number[]; ends: number[] }
 }
 
 export type CurveShape = 'linear' | 'hold' | 'exp'
@@ -788,5 +795,6 @@ function migrateClip(raw: unknown): Clip | null {
     ...(audio && takes ? { audio: takes[activeTake ?? 0], takes, activeTake } : {}),
     ...(comp && comp.length ? { comp } : {}),
     ...(typeof c.lyrics === 'string' && c.lyrics.trim() ? { lyrics: c.lyrics.slice(0, MAX_LYRICS) } : {}),
+    ...(validFit(c.fit) ? { fit: c.fit } : {}),
   }
 }

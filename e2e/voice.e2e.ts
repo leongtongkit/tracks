@@ -164,6 +164,70 @@ test('a lone hyphen holds a syllable on a new voice track', async ({ page }) => 
   await expect(page.locator('.voice-sung')).toHaveText('Sings: Hap ~ py', { timeout: 60_000 })
 })
 
+test('fits a mood and a ready song to the words, with undo and tempo kept', async ({ page }) => {
+  test.setTimeout(120_000)
+  // Observe the real catalog response so the expected song length follows the engine's data.
+  await page.addInitScript(() => {
+    const NativeWorker = window.Worker
+    window.Worker = class extends NativeWorker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options)
+        this.addEventListener('message', event => {
+          if (event.data?.demos) (window as any).__voiceTestCatalog = event.data.demos
+        })
+      }
+    }
+  })
+  await openStudio(page)
+  const songs = await openSongsPanel(page)
+  await songs.getByRole('button', { name: 'New empty song', exact: true }).click()
+  await page.getByRole('button', { name: '+ Singing voice' }).click()
+  await page.getByRole('button', { name: 'Clip', exact: true }).click()
+  const lyrics = page.getByRole('textbox', { name: 'Lyrics' })
+  const words = 'Twin-kle, twin-kle, lit-tle star ~, how I won-der what you are.'
+  await lyrics.fill(words)
+  await lyrics.press('Enter')
+
+  const tune = page.locator('[data-track="voice.tune"]')
+  const fit = page.getByRole('button', { name: 'Fit the tune to my words' })
+  const chips = page.locator('.voice-sung button')
+  const clipState = () => page.evaluate(() => {
+    const app = (window as any).__tracksApp
+    const clip = app.project.tracks.find((t: any) => t.kind === 'voice').clips[0]
+    return { starts: clip.notes.map((n: any) => n.start) as number[], from: clip.fit?.from as number[] | undefined }
+  })
+  await expect(tune.locator('option', { hasText: 'Joyful' })).toHaveCount(1, { timeout: 60_000 })
+  const before = await clipState()
+  const bpm = (await voiceTrack(page))!.bpm
+  await tune.selectOption({ label: 'Joyful' })
+  await fit.click()
+  await expect.poll(async () => (await clipState()).from?.length ?? 0, { timeout: 60_000 }).toBeGreaterThan(0)
+  const fitted = await clipState()
+  expect(fitted.starts).toHaveLength(fitted.from!.length)
+  await expect(chips).toHaveCount(fitted.starts.length, { timeout: 60_000 })
+  const chipTexts = await chips.allTextContents()
+  expect(chipTexts.includes('~') || fitted.from!.some((n, i, from) => i > 0 && n === from[i - 1])).toBe(true)
+  expect((await voiceTrack(page))!.bpm).toBe(bpm)
+
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect.poll(async () => (await clipState()).starts, { timeout: 60_000 }).toEqual(before.starts)
+
+  await expect(tune.locator('optgroup[label="Ready songs"] option', { hasText: 'Daisy Bell' })).toHaveCount(1, { timeout: 60_000 })
+  const daisy = await page.evaluate(() => (window as any).__voiceTestCatalog.find((song: any) => song.name === 'Daisy Bell') as { notes: unknown[] })
+  expect(daisy.notes.length).toBeGreaterThan(0)
+  await tune.selectOption({ label: 'Daisy Bell' })
+  const tempo = page.locator('[data-track="voice.tune_tempo"]')
+  const tempoLabel = await tempo.locator('..').innerText()
+  const expectedBpm = Number(tempoLabel.match(/\((\d+) BPM\)/)?.[1])
+  expect(expectedBpm).toBeGreaterThan(0)
+  await tempo.check()
+  await fit.click()
+  await expect.poll(async () => (await voiceTrack(page))?.clips[0].notes, { timeout: 60_000 }).toBe(daisy.notes.length)
+  await expect.poll(async () => (await voiceTrack(page))?.bpm, { timeout: 60_000 }).toBe(expectedBpm)
+  await expect.poll(async () => lyrics.inputValue(), { timeout: 60_000 }).not.toBe(words)
+  expect((await lyrics.inputValue()).trim()).not.toBe('')
+})
+
 test('syllable chips follow playback and seek while stopped or playing', async ({ page }) => {
   test.setTimeout(90_000)
   await openStudio(page)

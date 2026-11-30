@@ -351,6 +351,50 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     }).finally(updateButton)
   })
 
+  const tuneLabel = document.createElement('label')
+  tuneLabel.textContent = 'Tune '
+  const tuneSelect = document.createElement('select')
+  tuneSelect.dataset.track = 'voice.tune'
+  tuneSelect.setAttribute('aria-label', 'Tune')
+  const keyLabel = document.createElement('label')
+  keyLabel.textContent = 'Key '
+  const keySelect = document.createElement('select')
+  keySelect.dataset.track = 'voice.tune_key'
+  keySelect.setAttribute('aria-label', 'Key')
+  for (let i = -12; i <= 12; i++) { const option = document.createElement('option'); option.value = String(i); option.textContent = String(i); option.selected = i === 0; keySelect.append(option) }
+  keyLabel.append(keySelect)
+  const tempoLabel = document.createElement('label')
+  const tempo = document.createElement('input')
+  tempo.type = 'checkbox'; tempo.dataset.track = 'voice.tune_tempo'
+  const tempoText = document.createTextNode('')
+  tempoLabel.append(tempo, tempoText)
+  const fit = document.createElement('button')
+  fit.type = 'button'; fit.className = 'seg-btn'; fit.dataset.track = 'voice.tune_fit'; fit.textContent = 'Fit the tune to my words'; fit.disabled = true
+  tuneLabel.append(tuneSelect)
+  fit.addEventListener('pointerdown', e => e.preventDefault())
+  void Promise.all([import('../voice/renderer'), import('../voice/tunes')]).then(async ([renderer, module]) => {
+    const tunes = module.tunes(await renderer.voiceCatalog())
+    const group = document.createElement('optgroup'); group.label = 'Ready songs'
+    tunes.forEach(t => { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; (t.lyrics ? group : tuneSelect).append(o) })
+    tuneSelect.append(group)
+    const chosen = () => tunes.find(t => t.id === tuneSelect.value)!
+    const update = () => { tempoText.textContent = `Also set the song tempo to the tune's (${chosen().bpm} BPM)` }
+    tuneSelect.addEventListener('change', update); update(); fit.disabled = false
+    fit.addEventListener('click', () => {
+      fit.disabled = true
+      void (async () => {
+        const { la } = await import('../voice/fit')
+        const { fitClip } = await import('../voice/fit-clip')
+        const t = chosen(), words = t.lyrics ?? (input.value.trim() ? input.value : la(t))
+        const voice = app.track(trackId)?.voice
+        if (!voice) return
+        const slots = await renderer.readLyricSlots(words, voice.lyricRules ?? 1)
+        const result = fitClip(t, words, slots, voice, Number(keySelect.value))
+        app.applyVoiceFit(trackId, clipId, words, result, tempo.checked ? t.bpm : undefined)
+      })().catch(() => { hint.textContent = 'Could not fit the tune. Please try again.' }).finally(() => { fit.disabled = false })
+    })
+  }).catch(() => { fit.title = 'Could not load tunes' })
+
   const watch = document.createElement('button')
   watch.dataset.track = 'voice.video_open'
   watch.type = 'button'
@@ -360,6 +404,18 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
 
   const sung = document.createElement('p')
   sung.className = 'voice-sung'
+  // as on the site: back to the first syllable, for the song and for the next live key
+  const fromStart = document.createElement('button')
+  fromStart.type = 'button'; fromStart.className = 'seg-btn voice-from-start'; fromStart.dataset.track = 'voice.from_start'
+  fromStart.textContent = 'From the start'; fromStart.hidden = true
+  fromStart.addEventListener('click', () => {
+    const current = app.clip({ trackId, clipId })
+    if (!current) return
+    app.seekLiveSyllable(trackId, clipId, 'start')
+    app.transport.setPosition(current.start + (sungIntervals(clipId)?.[0]?.start ?? 0))
+    if (!app.transport.playing) app.togglePlay()
+    else app.emit('transport')
+  })
   let frame = 0
   const draw = (): void => {
     frame = 0
@@ -395,12 +451,14 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
       button.addEventListener('click', () => {
         const current = app.clip({ trackId, clipId })
         if (!current || !intervals[i]) return
+        app.seekLiveSyllable(trackId, clipId, i, text)
         app.transport.setPosition(current.start + intervals[i].start)
         if (!app.transport.playing) app.togglePlay()
         else app.emit('transport')
       })
       sung.append(button, ' ')
     })
+    fromStart.hidden = !syllables.length
     follow()
   })
   app.on('transport', follow)
@@ -418,6 +476,6 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   const guide = document.createElement('p')
   guide.className = 'voice-guide'
   guide.textContent = 'Click a syllable on a note to change it · hap-py splits a word · _ holds a note longer · of+the shares a note. A lone - or ~ also holds, as in other singing apps.'
-  bar.append(label, input, make, watch, hint, guide, sung)
+  bar.append(label, input, make, tuneLabel, keyLabel, fit, tempoLabel, watch, hint, guide, sung, fromStart)
   return bar
 }

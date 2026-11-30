@@ -2,7 +2,7 @@ import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
 import type { Gesture, Syllable } from '../../vendor/chimera/types'
 import workletUrl from './live-worklet.ts?worker&url'
 import type { VoicePatch } from '../project'
-import { lyricSlots, lyricTexts, mayDifferUnderRules2 } from './lyrics'
+import { lyricSlots, lyricTexts, mayDifferUnderRules2, type SlotSource } from './lyrics'
 import { assignSyllables, bodyMix, lyricNoteCount } from './plan'
 import { fastEnough, shiftGestures, SyllableCursor } from './live-logic'
 import { liveBenchmark, syllablesForWords } from './renderer'
@@ -57,6 +57,26 @@ export class LiveSinging {
     }
     this.words.set(key, entry)
     return entry.pending
+  }
+
+  /** From the start: the next live key sings this clip's first syllable. */
+  seekStart(key: string, words: string, rules: 1 | 2): void {
+    this.cursor.seek(key + '\0' + rules + '\0' + words, 0)
+  }
+
+  seekWord(key: string, words: string, rules: 1 | 2, source: { clipId: string; src: SlotSource } | null | undefined, label: string): void {
+    const entry = this.words.get(key)
+    if (source?.clipId !== key || source.src.kind !== 'syllable' || entry?.text !== words || entry.rules !== rules || !entry.value || label.startsWith('~')) return
+    let word = 0, index = 0
+    for (let i = 0; i < entry.value.length; i++) {
+      const syllable = entry.value[i]
+      if (syllable.melisma) continue
+      if (word === source.src.word && index === source.src.index) {
+        if (syllable.text === label.split(/\s+/)[0]) this.cursor.seek(key + '\0' + rules + '\0' + words, i)
+        return
+      }
+      if (syllable.wordEnd) { word++; index = 0 } else index++
+    }
   }
 
   on(pitch: number, key: string, words: string, voice: VoicePatch): void | Promise<void> {

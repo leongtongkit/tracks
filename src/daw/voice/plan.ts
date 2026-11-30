@@ -65,6 +65,26 @@ export interface AssignedNote {
   syllables: Syllable[]
   from?: { clip: number; src: SlotSource }
 }
+/** A fitted clip's record still holds while its words and its note starts are the ones it was fitted to. */
+export function fitMatches(clip: Clip): boolean {
+  const fit = clip.fit
+  if (!fit || clip.lyrics !== fit.lyrics) return false
+  const starts = clip.notes.map(n => n.start).sort((a, b) => a - b)
+  return starts.length === fit.starts.length && starts.every((n, j) => n === fit.starts[j])
+}
+
+/** The syllables a clip's words sing, one by one, as the tune fitter reads them: a hold repeats the vowel before it. */
+export function flatSyllables(slots: NoteSlot[]): { syl: Syllable; src: SlotSource }[] {
+  const out: { syl: Syllable; src: SlotSource }[] = []
+  for (const slot of slots) {
+    if (slot.hold) {
+      const previous = out.at(-1)
+      if (previous) out.push({ syl: { ...hold(previous.syl), phraseEnd: !!slot.phraseEnd }, src: slot.src })
+    } else for (const syl of slot.syllables) out.push({ syl, src: slot.src })
+  }
+  return out
+}
+
 export function assignSyllables(clips: { notes: number; slots: NoteSlot[] }[], la: Syllable): AssignedNote[][] {
   let waiting: { slot: NoteSlot; clip: number }[] = []
   let previous: Syllable | undefined
@@ -125,7 +145,7 @@ const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12)
  * Split one clip's line into phrases at rests, with times counted from the sample's start. Inside
  * a phrase each note lasts until the next one starts (a short rest is sung through).
  */
-function phrases(notes: VoiceNote[], syllables: AssignedNote[]): VoicePhrase[] {
+function phrases(notes: VoiceNote[], syllables: AssignedNote[], ends?: number[]): VoicePhrase[] {
   const out: VoicePhrase[] = []
   let cur: VoicePhrase | null = null
   notes.forEach((n, i) => {
@@ -134,7 +154,7 @@ function phrases(notes: VoiceNote[], syllables: AssignedNote[]): VoicePhrase[] {
     const through = next !== undefined && next.start - n.end < PHRASE_GAP_SEC
     const beats = through ? next.start - n.start : Math.max(n.end - n.start, MIN_NOTE_SEC)
     for (const syl of syllables[i].syllables) cur.notes.push({ midi: n.pitch, beats: beats / syllables[i].syllables.length, syl })
-    if (!through) cur = null
+    if (!through || ends?.includes(i)) cur = null
   })
   return out
 }
@@ -146,6 +166,17 @@ export function sungLines(track: TrackData, map: TempoMap, syllablesOf: (lyrics:
     clips.map((c, i) => ({ notes: lines[i].length, slots: c.lyrics ? lyricSlots(c.lyrics, syllablesOf, track.voice?.lyricRules ?? 1) : [] })),
     la,
   )
+  clips.forEach((clip, i) => {
+    const fit = clip.fit
+    if (!fit || !clip.lyrics || !fitMatches(clip) || lines[i].length !== fit.starts.length || fit.from.length !== fit.starts.length) return
+    const flat = flatSyllables(lyricSlots(clip.lyrics, syllablesOf, track.voice?.lyricRules ?? 1))
+    if (fit.from.some(n => !Number.isInteger(n) || !flat[n])) return
+    sung[i] = fit.from.map((n, j) => {
+      const held = j > 0 && fit.from[j - 1] === n
+      const syl = held ? hold(flat[n].syl) : { ...flat[n].syl }
+      return { syllables: [{ ...syl, phraseEnd: fit.ends.includes(j) }], from: { clip: i, src: flat[n].src } }
+    })
+  })
   const allSung = sung.flat().flatMap(n => n.syllables)
   const labels = tidySyllableLabels(allSung.map(s => s.text), allSung.map(s => s.wordEnd))
   return { clips, lines, sung, labels }
@@ -173,7 +204,7 @@ export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (ly
         vibrato: voice.vibrato,
         breathiness: voice.breathiness,
         firstHz: hz(lines[i][0].pitch),
-        phrases: phrases(lines[i], sung[i]),
+        phrases: phrases(lines[i], sung[i], clip.fit && fitMatches(clip) ? clip.fit.ends : undefined),
         ...normaliseVoiceControls(voice),
       },
       sung: clipLabels,

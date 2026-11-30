@@ -3,7 +3,7 @@
 // tests), never on the page's main thread.
 
 import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
-import type { Gesture, Syllable } from '../../vendor/chimera/types'
+import type { DemoSong, Gesture, Syllable } from '../../vendor/chimera/types'
 import { writeGestures } from '../../vendor/chimera/wire'
 import { VOICE_RATE, type VoiceJob } from './plan'
 import { bestLiveBenchmark } from './live-logic'
@@ -43,6 +43,10 @@ export async function loadEngine(wasm: BufferSource, dictionary: string | null):
 
 export function lyricsToSyllables(text: string): Syllable[] {
   return call<Syllable[]>('lyricsToSyllables', { text })
+}
+
+export function demoSongs(): DemoSong[] {
+  return call<{ demoSongs: DemoSong[] }>('catalog', {}).demoSongs.filter(d => ['Made of air', 'Twinkle, twinkle', 'Daisy Bell'].includes(d.name))
 }
 
 /** Render one clip's singing, mono, at VOICE_RATE. */
