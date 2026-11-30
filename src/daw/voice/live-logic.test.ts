@@ -27,8 +27,8 @@ describe('live singing', () => {
     expect(gestures[0].t0).toBe(-0.2)
     expect(scheduleSyllable(4, [], 9, null)).toEqual({ gestures: [], release: null })
   })
-  it('requires less than 300 ms', () => {
-    expect(fastEnough(299.99)).toBe(true)
-    expect(fastEnough(300)).toBe(false)
+  it('requires less than 500 ms', () => {
+    expect(fastEnough(499.99)).toBe(true)
+    expect(fastEnough(500)).toBe(false)
   })
 })

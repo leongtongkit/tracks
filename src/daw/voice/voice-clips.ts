@@ -15,6 +15,9 @@ export interface VoiceStatus {
 const playable = new Map<string, Clip[]>() // track id → the audio clips that play its singing
 const sungByClip = new Map<string, string[]>() // clip id → what each of its notes sings
 let liveSlow = false
+let liveBenchmarkMs: number | null = null
+export function liveVoiceInfo(): { slow: boolean; benchmarkMs: number | null } { return { slow: liveSlow, benchmarkMs: liveBenchmarkMs } }
+export function setLiveBenchmarkMs(ms: number): void { liveBenchmarkMs = ms }
 export function liveVoiceSlow(): boolean { return liveSlow }
 export function setLiveVoiceSlow(): void { if (!liveSlow) { liveSlow = true; changed() } }
 
