@@ -370,6 +370,7 @@ body {
 }
 
 .seg-btn {
+  text-decoration: none;
   font-family: var(--font-text);
   font-size: 0.6rem;
   font-weight: 600;
