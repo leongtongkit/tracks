@@ -56,6 +56,7 @@ import { buildSettingsPanel } from './ui/settings-panel'
 import { isSongInProgress, track } from './analytics'
 import { coffeeLink } from '../feedback/coffee'
 import { watchLeave } from '../feedback/leave'
+import { BackupNudge } from './backup-nudge'
 
 const app = new DawApp()
 // recover persisted samples (recordings/imports) before anything plays
@@ -375,6 +376,21 @@ arrange.el.querySelector('.brand')?.after(songLabel)
 // file actions live on the transport bar's right side
 const fileBar = document.querySelector('.bar-space')!
 const topRight = document.querySelector('.bar-top-right')!
+const offer = document.createElement('div')
+offer.className = 'export-share-offer'
+offer.setAttribute('role', 'status')
+offer.hidden = true
+offer.innerHTML = '<span>Exported. Share a link to this song?</span> <button type="button">Share a link</button> <button type="button" aria-label="Close">×</button>'
+let offerTimer: ReturnType<typeof setTimeout>
+const hideOffer = (): void => { offer.hidden = true; clearTimeout(offerTimer) }
+const showOffer = (): void => {
+  clearTimeout(offerTimer)
+  offer.hidden = false
+  offerTimer = setTimeout(hideOffer, 15_000)
+}
+offer.querySelectorAll('button')[0].addEventListener('click', () => { hideOffer(); openShare('export') })
+offer.querySelectorAll('button')[1].addEventListener('click', hideOffer)
+offer.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); hideOffer() } })
 const wavBtn = document.createElement('button')
 wavBtn.type = 'button'
 wavBtn.className = 'seg-btn'
@@ -389,6 +405,7 @@ wavBtn.addEventListener('click', () => {
       const blob = await renderProjectToWav(app.project, settings.exportRate)
       downloadBlob(blob, `${fileBase(app.project.name)}.wav`)
       track('export_audio', { format: 'wav' })
+      showOffer()
     } finally {
       wavBtn.disabled = false
       wavBtn.textContent = 'Export WAV'
@@ -412,6 +429,7 @@ mp3Btn.addEventListener('click', () => {
       const blob = encodeMp3(buf, settings.mp3Kbps)
       downloadBlob(blob, `${fileBase(app.project.name)}.mp3`)
       track('export_audio', { format: 'mp3' })
+      showOffer()
     } finally {
       mp3Btn.disabled = false
       mp3Btn.textContent = 'MP3'
@@ -427,6 +445,7 @@ midiBtn.addEventListener('click', () => {
   const bytes = exportMidi(app.project)
   downloadBlob(new Blob([bytes.buffer as ArrayBuffer], { type: 'audio/midi' }), `${fileBase(app.project.name)}.mid`)
   track('export_audio', { format: 'midi' })
+  showOffer()
 })
 const stemsBtn = document.createElement('button')
 stemsBtn.type = 'button'
@@ -451,7 +470,7 @@ stemsBtn.addEventListener('click', () => {
         downloadBlob(blob, `${base}-${tracks[i].name.replaceAll(/\W+/g, '-')}.wav`)
         await new Promise(r => setTimeout(r, 400)) // keep the browser's download UI happy
       }
-      if (tracks.length) track('export_audio', { format: 'stems' })
+      if (tracks.length) { track('export_audio', { format: 'stems' }); showOffer() }
     } finally {
       stemsBtn.disabled = false
       stemsBtn.textContent = 'Stems'
@@ -466,13 +485,43 @@ saveBtn.title = 'Download the project as a file'
 const saveProject = (): void => {
   downloadProjectJson(app)
   track('project_save')
+  nudge.save(Date.now(), library.currentId(), document.visibilityState === 'visible')
 }
+const nudgeLine = document.createElement('div')
+nudgeLine.className = 'backup-nudge'
+nudgeLine.hidden = true
+nudgeLine.innerHTML = 'Keep a copy: <button type="button">download a backup.</button> <button type="button" aria-label="Close">×</button>'
+arrange.el.prepend(nudgeLine)
+const nudge = new BackupNudge(localStorage, Date.now(), document.visibilityState === 'visible', () => {
+  nudgeLine.hidden = false
+  track('backup_nudge_shown')
+})
+let nudgeSong: string | null = null
+const nudgeTick = (): void => {
+  const id = library.currentId()
+  if (id !== nudgeSong) nudgeLine.hidden = true
+  nudge.tick(Date.now(), id, document.visibilityState === 'visible')
+  nudgeSong = id
+}
+for (const ev of ['project', 'tracks', 'clips', 'mixer'] as const) {
+  app.on(ev, () => {
+    const id = library.currentId()
+    if (id !== nudgeSong) nudgeLine.hidden = true
+    nudge.change(Date.now(), id, document.visibilityState === 'visible')
+    nudgeSong = id
+  })
+}
+setInterval(nudgeTick, 1000)
+document.addEventListener('visibilitychange', nudgeTick)
+nudgeLine.querySelectorAll('button')[0].addEventListener('click', () => { saveProject(); nudgeLine.hidden = true })
+nudgeLine.querySelectorAll('button')[1].addEventListener('click', () => { nudgeLine.hidden = true })
 saveBtn.addEventListener('click', saveProject)
 const shareBtn = document.createElement('button')
 shareBtn.type = 'button'
 shareBtn.className = 'seg-btn'
 shareBtn.textContent = 'Share'
-shareBtn.addEventListener('click', () => {
+const openShare = (from: 'button' | 'export'): void => {
+  hideOffer()
   void (async () => {
     app.song?.collectPatches(app.project)
     const { song, leftOut } = shareableSong(app.project)
@@ -518,9 +567,10 @@ shareBtn.addEventListener('click', () => {
     card.appendChild(close)
     overlay.appendChild(card)
     document.body.appendChild(overlay)
-    track('share_link', { tracks: song.tracks.length, left_out: leftOut.length })
+    track('share_link', { tracks: song.tracks.length, left_out: leftOut.length, from })
   })()
-})
+}
+shareBtn.addEventListener('click', () => openShare('button'))
 const openBtn = document.createElement('button')
 openBtn.type = 'button'
 openBtn.className = 'seg-btn'
@@ -625,6 +675,7 @@ fileBar.appendChild(songsBtn)
 fileBar.appendChild(saveBtn)
 fileBar.appendChild(shareBtn)
 fileBar.appendChild(openBtn)
+fileBar.appendChild(offer)
 fileBar.appendChild(sheetBtn)
 const feedbackBtn = document.createElement('button')
 feedbackBtn.type = 'button'
