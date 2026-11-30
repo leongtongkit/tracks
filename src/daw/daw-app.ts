@@ -573,11 +573,7 @@ export class DawApp {
   }
 
   armTrack(id: string): void {
-    if (id !== this.armedTrackId && this.liveVoicePitch !== null) {
-      this.liveVoice?.instance.off(this.liveVoicePitch)
-      this.liveVoicePitch = null
-      ++this.liveVoiceRequest
-    }
+    if (id !== this.armedTrackId) this.stopLiveVoice()
     this.armedTrackId = id
     this.emit('tracks', 'arm')
   }
@@ -733,44 +729,51 @@ export class DawApp {
   // live keyboard/MIDI input goes to the armed track
   private liveVoice: { trackId: string; instance: import('./voice/live').LiveSinging } | null = null
   private liveVoiceModule: typeof import('./voice/live') | null = null
-  private liveVoiceRequest = 0
-  private liveVoicePitch: number | null = null
+  private liveVoiceQueue: Promise<void> | null = null
   private readonly heldRec = new Map<number, { startBeat: number; vel: number }>()
 
-  liveNoteOn(pitch: number, vel = 1): void {
+  stopLiveVoice(): void {
+    if (this.liveVoiceQueue) {
+      const pending = this.liveVoiceQueue.then(() => this.liveVoice?.instance.stop())
+      this.liveVoiceQueue = pending
+      void pending.finally(() => { if (this.liveVoiceQueue === pending) this.liveVoiceQueue = null })
+    } else this.liveVoice?.instance.stop()
+  }
+
+  liveNoteOn(pitch: number, vel?: number): void {
     if (!this.armedTrackId) return
     const track = this.track(this.armedTrackId)
     const song = this.ensureAudio()
     if (track?.kind === 'voice' && track.voice) {
-      const request = ++this.liveVoiceRequest
-      if (this.liveVoicePitch !== null) this.liveVoice?.instance.off(this.liveVoicePitch)
-      this.liveVoicePitch = pitch
       const clip = (this.selectedClip?.trackId === track.id && track.clips.find(c => c.id === this.selectedClip?.clipId)) || track.clips[0]
       const input = song.channel(track.id)?.input
       const ctx = this.ctx
       if (input && ctx) {
         const start = ({ LiveSinging }: typeof import('./voice/live')) => {
-          if (request !== this.liveVoiceRequest) return
           if (this.liveVoice?.trackId !== track.id) this.liveVoice = { trackId: track.id, instance: new LiveSinging(ctx, input) }
-          void this.liveVoice.instance.on(pitch, clip?.id ?? track.id, clip?.lyrics ?? '', track.voice!)
+          void this.liveVoice.instance.on(pitch, vel === undefined ? 96 : Math.round(vel * 127), clip?.id ?? track.id, clip?.lyrics ?? '', track.voice!)
         }
-        if (this.liveVoiceModule) start(this.liveVoiceModule)
-        else void import('./voice/live').then(module => { this.liveVoiceModule = module; start(module) })
+        if (this.liveVoiceModule && !this.liveVoiceQueue) start(this.liveVoiceModule)
+        else {
+          const pending = (this.liveVoiceQueue ?? import('./voice/live').then(module => { this.liveVoiceModule = module })).then(() => start(this.liveVoiceModule!))
+          this.liveVoiceQueue = pending
+          void pending.finally(() => { if (this.liveVoiceQueue === pending) this.liveVoiceQueue = null })
+        }
       }
-    } else song.noteOn(this.armedTrackId, pitch, vel)
+    } else song.noteOn(this.armedTrackId, pitch, vel ?? 1)
     if (this.recording && this.transport.playing) {
-      this.heldRec.set(pitch, { startBeat: this.transport.positionBeat(), vel })
+      this.heldRec.set(pitch, { startBeat: this.transport.positionBeat(), vel: vel ?? 1 })
     }
   }
 
   liveNoteOff(pitch: number): void {
     if (!this.armedTrackId) return
     if (this.track(this.armedTrackId)?.kind === 'voice') {
-      if (this.liveVoicePitch === pitch) {
-        ++this.liveVoiceRequest
-        this.liveVoicePitch = null
-        this.liveVoice?.instance.off(pitch)
-      }
+      if (this.liveVoiceQueue) {
+        const pending = this.liveVoiceQueue.then(() => this.liveVoice?.instance.off(pitch))
+        this.liveVoiceQueue = pending
+        void pending.finally(() => { if (this.liveVoiceQueue === pending) this.liveVoiceQueue = null })
+      } else this.liveVoice?.instance.off(pitch)
     } else this.song?.noteOff(this.armedTrackId, pitch)
     const held = this.heldRec.get(pitch)
     if (held) {

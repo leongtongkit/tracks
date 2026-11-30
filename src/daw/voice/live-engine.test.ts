@@ -41,9 +41,25 @@ describe('chip seeks with real syllables', () => {
       notes.forEach((note, i) => {
         if (note.from?.src.kind !== 'syllable') return
         live.seekWord('clip', text, rules, { clipId: 'clip', src: note.from.src }, labels[i])
-        live.on(60, 'clip', text, voice)
-        expect(vi.mocked(call).mock.lastCall?.[1]).toMatchObject({ notes: [{ syl: { text: note.syllables[0].text } }] })
+        live.on(60, 96, 'clip', text, voice)
+        expect(vi.mocked(call).mock.lastCall?.[1]).toMatchObject({ syl: { text: note.syllables[0].text } })
       })
     })
   }
+})
+
+
+describe('live legato planning', () => {
+  it('includes the previous LO off-glide only for legato', () => {
+    const syllables = lyricsToSyllables('hello world')
+    const lo = syllables[1], world = syllables[2]
+    const body = { female: 0, child: 0 }
+    const options = { body, vibrato: 35, tag: 2 }
+    const detached = call<import('../../vendor/chimera/types').Gesture[]>('planNoteOn', { syl: world, midi: 52, options })
+    const legato = call<import('../../vendor/chimera/types').Gesture[]>('planNoteOn', { syl: world, midi: 52, options: { ...options, legatoFrom: { syl: lo, midi: 50 } } })
+    expect(detached.some(g => g.label === 'u')).toBe(false)
+    const u = legato.findIndex(g => g.label === 'u')
+    expect(u).toBeGreaterThanOrEqual(0)
+    expect(legato.findIndex(g => g.label === 'ɝ')).toBeGreaterThan(u)
+  })
 })

@@ -4,7 +4,7 @@ import workletUrl from './live-worklet.ts?worker&url'
 import type { VoicePatch } from '../project'
 import { lyricSlots, lyricTexts, mayDifferUnderRules2, type SlotSource } from './lyrics'
 import { assignSyllables, bodyMix, lyricNoteCount } from './plan'
-import { fastEnough, shiftGestures, SyllableCursor } from './live-logic'
+import { fastEnough, LiveLegato, SyllableCursor } from './live-logic'
 import { liveBenchmark, syllablesForWords } from './renderer'
 import { setLiveBenchmarkMs, setLiveVoiceSlow, setVoiceStatus, voiceStatus } from './voice-clips'
 
@@ -16,7 +16,10 @@ export class LiveSinging {
   private la: Syllable[] | null = null
   private laPending: Promise<Syllable[]> | null = null
   private serial = 0
-  private activePitch: number | null = null
+  private readonly held = new Map<number, number>()
+  private queue: Promise<void> | null = null
+  private logic: LiveLegato | null = null
+  private current: { key: string; syllables: Syllable[]; body: ReturnType<typeof bodyMix> } | null = null
   constructor(private ctx: AudioContext, private input: AudioNode) {}
 
   private prepare(): Promise<AudioWorkletNode | null> {
@@ -79,34 +82,54 @@ export class LiveSinging {
     }
   }
 
-  on(pitch: number, key: string, words: string, voice: VoicePatch): void | Promise<void> {
+  on(pitch: number, velocity: number, key: string, words: string, voice: VoicePatch): void | Promise<void> {
     const serial = ++this.serial
-    this.activePitch = pitch
+    this.held.set(pitch, serial)
     const entry = this.words.get(key)
-    if (this.node && entry?.text === words && entry.rules === (voice.lyricRules ?? 1) && entry.value && this.la) {
-      this.postOn(this.node, pitch, key, words, voice, entry.value, this.la)
+    if (!this.queue && this.node && entry?.text === words && entry.rules === (voice.lyricRules ?? 1) && entry.value && this.la) {
+      this.postOn(this.node, pitch, velocity, key, words, voice, entry.value, this.la)
       return
     }
     const la = this.laPending ??= syllablesForWords('la').then(value => { this.la = value; return value }).catch(error => {
       this.laPending = null
       throw error
     })
-    return Promise.all([this.prepare(), this.refreshWords(key, words, voice.lyricRules ?? 1), la]).then(([node, syllables, fallback]) => {
-      if (node && serial === this.serial) this.postOn(node, pitch, key, words, voice, syllables, fallback)
-    }).catch(e => { console.error('Live singing could not start', e) })
+    const ready = Promise.all([this.prepare(), this.refreshWords(key, words, voice.lyricRules ?? 1), la])
+    return this.enqueue(async () => {
+      const [node, syllables, fallback] = await ready
+      if (node && this.held.get(pitch) === serial) this.postOn(node, pitch, velocity, key, words, voice, syllables, fallback)
+    })
   }
 
-  private postOn(node: AudioWorkletNode, pitch: number, key: string, words: string, voice: VoicePatch, syllables: Syllable[], la: Syllable[]): void {
-    const syl = this.cursor.next(key + '\0' + (voice.lyricRules ?? 1) + '\0' + words, syllables, la[0])
+  private enqueue(action: () => void | Promise<void>): Promise<void> {
+    const pending = (this.queue ?? Promise.resolve()).then(action).catch(e => { console.error('Live singing could not start', e) })
+    this.queue = pending
+    void pending.then(() => { if (this.queue === pending) this.queue = null })
+    return pending
+  }
+
+  private postOn(node: AudioWorkletNode, pitch: number, velocity: number, key: string, words: string, voice: VoicePatch, syllables: Syllable[], la: Syllable[]): void {
+    this.logic ??= new LiveLegato(msg => node.port.postMessage(msg), {
+      noteOn: (syl, midi, options) => call<Gesture[]>('planNoteOn', { syl, midi, options }),
+      melisma: (midi, options) => call<Gesture[]>('planMelisma', { midi, options }),
+      noteOff: (syl, midi, body) => call<Gesture[]>('planNoteOff', { syl, midi, body }),
+    }, call<{ exhaleLabel: string }>('catalog', {}).exhaleLabel)
+    const cursorKey = key + '\0' + (voice.lyricRules ?? 1) + '\0' + words
+    const item = this.cursor.take(cursorKey, syllables, la[0])
     const body = bodyMix(voice)
-    const plan = call<{ gestures: Gesture[] }>('planSong', { notes: [{ midi: pitch, beats: 30, syl }], options: { body, bpm: 60, t0: 0, vibrato: voice.vibrato } })
-    node.port.postMessage({ type: 'on', pitch, ...body, breathiness: voice.breathiness, vibratoRate: voice.vibratoRate, epilarynx: voice.epilarynx, brightness: voice.brightness, gestures: shiftGestures(plan.gestures, 0) })
+    this.current = { key: cursorKey, syllables: item.syllables, body }
+    this.logic.press(pitch, velocity, item.syllables, item.index, body, voice.vibrato, { type: 'voice', pitch, ...body, breathiness: voice.breathiness, vibratoRate: voice.vibratoRate, epilarynx: voice.epilarynx, brightness: voice.brightness }, la[0])
   }
   off(pitch: number): void {
-    if (this.activePitch !== pitch) return
-    this.activePitch = null
-    ++this.serial
-    if (this.node) this.node.port.postMessage({ type: 'off' })
-    else void this.ready?.then(node => node?.port.postMessage({ type: 'off' }))
+    this.held.delete(pitch)
+    const release = () => {
+      if (this.current) this.logic?.release(pitch, !!this.cursor.peek(this.current.key, this.current.syllables)?.melisma, this.current.body)
+    }
+    if (this.queue) void this.enqueue(release); else release()
+  }
+  stop(): void {
+    this.held.clear()
+    const stop = () => { this.logic?.stop(); this.current = null }
+    if (this.queue) void this.enqueue(stop); else stop()
   }
 }

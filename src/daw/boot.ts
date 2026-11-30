@@ -9,6 +9,7 @@ import '@fontsource/ibm-plex-mono/500.css'
 
 import { analyzeBuffer } from '../test/offline'
 import { KeyboardInput } from '../input/keyboard'
+import { VoiceKeys } from '../input/voice-keys'
 import { initMidi, type MidiSession } from '../input/midi'
 import { registerMidiControl } from './midi-control'
 import { buildInstrumentEditor, fxRack } from '../ui/panels'
@@ -236,17 +237,27 @@ new KeyboardInput({
   },
   allNotesOff: () => {
     app.song?.allNotesOff()
+    app.stopLiveVoice()
     playPiano.clearHighlights()
   },
   octaveChanged: o => playPiano.setOctave(o),
   bend: s => app.liveBend(s),
   // drum/pad tracks remap keys to specific voices instead of chromatic notes
-  noteForCode: code => {
-    const kind = app.armedTrackId ? app.track(app.armedTrackId)?.kind : undefined
-    if (kind === 'drums') return drumKeyNote(code) ?? null
-    if (kind === 'pads') return padKeyNote(code) ?? null
-    return undefined
-  },
+  noteForCode: (() => {
+    const voiceKeys = new VoiceKeys()
+    return code => {
+      const track = app.armedTrackId ? app.track(app.armedTrackId) : undefined
+      const kind = track?.kind
+      if (kind === 'voice') {
+        const voice = track?.voice
+        const mix = voice?.mix ?? { female: voice?.body === 'female' ? 1 : 0, child: voice?.body === 'child' ? 1 : 0 }
+        return voiceKeys.noteFor(code, mix)
+      }
+      if (kind === 'drums') return drumKeyNote(code) ?? null
+      if (kind === 'pads') return padKeyNote(code) ?? null
+      return undefined
+    }
+  })(),
 })
 
 // hardware MIDI keyboard plays + records into the armed track (velocity +
@@ -297,6 +308,7 @@ function loadSong(project: Project, kept: string | null): Promise<void> {
   app.transport.stop()
   app.emit('transport')
   app.song?.allNotesOff()
+  app.stopLiveVoice()
   app.history.clear()
   app.project = project
   app.selectedClip = null
