@@ -282,5 +282,6 @@ describe('voice control render compatibility', () => {
     rate.forEach((v, i) => { maxDifference = Math.max(maxDifference, Math.abs(v - plain[i])) })
     console.log('zero vibrato rate measurement', 'samples', plain.length, 'different', different, 'max difference', maxDifference)
     expect(bytes(rate).equals(bytes(plain))).toBe(true)
-  }, 120000)
+    // about 14 full renders: a slower build machine has taken 141 s
+  }, 600_000)
 })
