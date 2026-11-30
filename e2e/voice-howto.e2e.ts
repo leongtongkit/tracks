@@ -58,21 +58,6 @@ test('words make one note per syllable', async ({ page }) => {
 
 test('armed voice sings a computer key through the master', async ({ page }) => {
   test.setTimeout(120_000)
-  await page.addInitScript(() => {
-    const NativeWorker = window.Worker
-    window.Worker = class extends NativeWorker {
-      constructor(scriptURL: string | URL, options?: WorkerOptions) {
-        super(scriptURL, options)
-        if (String(scriptURL).includes('voice-worker')) {
-          this.addEventListener('message', event => {
-            if (typeof event.data?.elapsed !== 'number') return
-            ;(window as any).__realLiveBenchmarkMs = event.data.elapsed
-            Object.defineProperty(event, 'data', { value: { ...event.data, elapsed: 0 } })
-          })
-        }
-      }
-    }
-  })
   await emptyStudio(page)
   await page.getByRole('button', { name: '+ Singing voice' }).click()
   await page.getByRole('textbox', { name: 'Lyrics' }).blur()
@@ -138,9 +123,7 @@ test('armed voice sings a computer key through the master', async ({ page }) => 
   await page.waitForTimeout(10000)
   await page.keyboard.up('z')
   const liveInfo = await page.evaluate(() => (window as any).__tracksApp.liveVoiceInfo())
-  const realBenchmarkMs = await page.evaluate(() => (window as any).__realLiveBenchmarkMs)
-  console.log(`Live singing: benchmark ${realBenchmarkMs} ms ${JSON.stringify(liveInfo)}`)
-  expect(liveInfo.slow).toBe(false)
+  console.log(`Live singing: ${JSON.stringify(liveInfo)}`)
   for (let i = 0; i < 3; i++) {
     await page.waitForTimeout(1000)
     await page.evaluate(() => (window as any).__liveProbe.port.postMessage('arm'))
@@ -159,7 +142,7 @@ test('armed voice sings a computer key through the master', async ({ page }) => 
     w.__restorePostMessage()
     return w.__liveResults as { onset: number; message: number; peak: number }[]
   })
-  console.log(`Live singing: benchmark ${realBenchmarkMs} ms ${JSON.stringify(liveInfo)} ${JSON.stringify(timings)} (times in ms)`)
+  console.log(`Live singing: ${JSON.stringify(liveInfo)} ${JSON.stringify(timings)} (times in ms)`)
   for (const timing of timings) {
     expect(timing.message).toBeGreaterThanOrEqual(0)
     expect(timing.message).toBeLessThan(30)

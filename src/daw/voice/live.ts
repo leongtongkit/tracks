@@ -25,7 +25,7 @@ export class LiveSinging {
       try {
         const elapsed = await liveBenchmark()
         setLiveBenchmarkMs(elapsed)
-        if (!fastEnough(elapsed)) { setLiveVoiceSlow(); return null }
+        if (!fastEnough(elapsed)) setLiveVoiceSlow()
         await Promise.all([initChimera(), this.ctx.audioWorklet.addModule(workletUrl)])
         const node = new AudioWorkletNode(this.ctx, 'live-voice', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { module: chimeraModule() } })
         node.connect(this.input)

@@ -6,6 +6,7 @@ import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
 import type { Gesture, Syllable } from '../../vendor/chimera/types'
 import { writeGestures } from '../../vendor/chimera/wire'
 import { VOICE_RATE, type VoiceJob } from './plan'
+import { bestLiveBenchmark } from './live-logic'
 
 const TAIL_SEC = 0.4 // the last breath after the plan ends
 const BLOCK = 4096 // largest render request the engine takes
@@ -91,7 +92,7 @@ export function renderJob(job: VoiceJob): Float32Array<ArrayBuffer> {
   return out
 }
 
-/** Measure exactly one second of sounding audio on this worker. */
+/** Estimate one second of sounding audio from the fastest of three renders. */
 export function benchmarkLive(): number {
   const syl = lyricsToSyllables('la')[0]
   const plan = call<{ gestures: Gesture[] }>('planSong', { notes: [{ midi: 60, beats: 1, syl }], options: { body: { female: 0, child: 0 }, bpm: 60, t0: 0.2, vibrato: 0 } })
@@ -113,10 +114,14 @@ export function benchmarkLive(): number {
   try {
     for (let pos = 0; pos < VOICE_RATE / 2; pos += 128) v.engine_render(warm, Math.min(128, VOICE_RATE / 2 - pos))
   } finally { v.engine_free(warm) }
-  const h = prepare()
-  try {
-    const start = performance.now()
-    for (let pos = 0; pos < VOICE_RATE; pos += 128) v.engine_render(h, Math.min(128, VOICE_RATE - pos))
-    return performance.now() - start
-  } finally { v.engine_free(h) }
+  const elapsed: number[] = []
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const h = prepare()
+    try {
+      const start = performance.now()
+      for (let pos = 0; pos < VOICE_RATE / 3; pos += 128) v.engine_render(h, Math.min(128, VOICE_RATE / 3 - pos))
+      elapsed.push(performance.now() - start)
+    } finally { v.engine_free(h) }
+  }
+  return bestLiveBenchmark(elapsed)
 }

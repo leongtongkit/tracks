@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Gesture, Syllable } from '../../vendor/chimera/types'
-import { fastEnough, shiftGestures, scheduleSyllable, SyllableCursor } from './live-logic'
+import { bestLiveBenchmark, fastEnough, shiftGestures, scheduleSyllable, SyllableCursor } from './live-logic'
 
 const syl = (text: string): Syllable => ({ text, onset: [], nucleus: { ipa: 'a' }, coda: [], wordEnd: true, phraseEnd: false })
 describe('live singing', () => {
@@ -26,6 +26,9 @@ describe('live singing', () => {
     expect(next.gestures.map(g => g.tag)).toEqual([8, 8])
     expect(gestures[0].t0).toBe(-0.2)
     expect(scheduleSyllable(4, [], 9, null)).toEqual({ gestures: [], release: null })
+  })
+  it('scales the fastest of three renders to one second', () => {
+    expect(bestLiveBenchmark([220, 90, 160])).toBe(270)
   })
   it('requires less than 500 ms', () => {
     expect(fastEnough(499.99)).toBe(true)

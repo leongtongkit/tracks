@@ -4,14 +4,34 @@ import { newTrack } from '../project'
 
 vi.mock('../../vendor/chimera/chimera', () => ({ call: vi.fn(() => ({ gestures: [] })), chimeraModule: vi.fn(), initChimera: vi.fn() }))
 vi.mock('./renderer', () => ({ liveBenchmark: vi.fn(), syllablesForWords: vi.fn() }))
-vi.mock('./voice-clips', () => ({ setLiveVoiceSlow: vi.fn(), setVoiceStatus: vi.fn(), voiceStatus: vi.fn() }))
 
 import { LiveSinging } from './live'
-import { syllablesForWords } from './renderer'
+import { liveBenchmark, syllablesForWords } from './renderer'
+import { liveVoiceInfo } from './voice-clips'
 
 const syl = (text: string): Syllable => ({ text, onset: [], nucleus: { ipa: 'a' }, coda: [], wordEnd: true, phraseEnd: false })
 
 describe('live singing readiness', () => {
+  it('creates a voice and sings while flagging a slow benchmark', async () => {
+    const postMessage = vi.fn()
+    const connect = vi.fn()
+    const addModule = vi.fn().mockResolvedValue(undefined)
+    const input = {} as AudioNode
+    vi.stubGlobal('AudioWorkletNode', vi.fn().mockImplementation(() => ({ port: { postMessage }, connect })))
+    vi.mocked(liveBenchmark).mockResolvedValueOnce(600)
+    vi.mocked(syllablesForWords).mockImplementation(async text => [syl(text)])
+    try {
+      const live = new LiveSinging({ audioWorklet: { addModule } } as unknown as AudioContext, input)
+      await live.on(60, 'clip', 'hello', newTrack('Voice', { kind: 'voice' }).voice!)
+      expect(liveVoiceInfo()).toEqual({ slow: true, benchmarkMs: 600 })
+      expect(addModule).toHaveBeenCalledOnce()
+      expect(connect).toHaveBeenCalledWith(input)
+      expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'on', pitch: 60 }))
+    } finally {
+      vi.unstubAllGlobals()
+      vi.mocked(syllablesForWords).mockReset()
+    }
+  })
   it('posts in the caller task when ready, and waits only for new words', async () => {
     const postMessage = vi.fn()
     const live = new LiveSinging({} as AudioContext, {} as AudioNode)
