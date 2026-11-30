@@ -37,6 +37,7 @@ const remembered = (page: Page) => page.evaluate(() => JSON.parse(localStorage.g
 test('feedback and coffee sit at the top right', async ({ page }) => {
   await openStudio(page)
   await expect(page.locator('.bar-top-right').getByRole('link')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
   const layout = await page.evaluate(() => {
     const bar = document.querySelector('.transport-bar')!
     const rect = (element: Element) => {

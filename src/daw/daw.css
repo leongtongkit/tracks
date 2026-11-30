@@ -1819,6 +1819,8 @@
 }
 /* ---------- songs panel ---------- */
 .song-name {
+  flex: 1 1 0;
+  min-width: 40px;
   max-width: 14ch;
   overflow: hidden;
   text-overflow: ellipsis;
