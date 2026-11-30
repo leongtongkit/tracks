@@ -13,10 +13,14 @@ export class LiveKeysCounter {
   ) {}
 
   note(method: Method): void {
-    this.counts[method]++
-    this.last = this.now()
-    if (this.timer !== undefined) this.cancel(this.timer)
-    this.timer = this.later(() => this.check(), 20_000)
+    try {
+      this.counts[method]++
+      this.last = this.now()
+      if (this.timer !== undefined) this.cancel(this.timer)
+      this.timer = this.later(() => this.check(), 20_000)
+    } catch {
+      // counting must never get in the way of playing
+    }
   }
 
   private check(): void {

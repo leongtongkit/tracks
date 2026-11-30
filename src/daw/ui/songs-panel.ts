@@ -132,7 +132,7 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
       when.textContent = new Date(s.updatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
       info.append(name, when)
       const open = document.createElement('button')
-  open.dataset.track = 'menu.song_open'
+      open.dataset.track = 'menu.song_open'
       open.type = 'button'
       open.className = 'seg-btn'
       open.textContent = 'Open'

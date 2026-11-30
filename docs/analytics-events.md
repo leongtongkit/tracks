@@ -8,6 +8,7 @@
 | begin_checkout **NEW** | Coffee link clicked in studio, sheet editor, site or feedback thanks | value, currency, where, products |
 | embed_play | Embedded player plays | — |
 | export_audio | Studio audio, MIDI or stems export | format |
+| feature_use **NEW** | A feature is used in the studio or sheet editor (see below) | feature, action, method, control (some), count (live_keys) |
 | feedback_opened | Feedback form opens | where |
 | feedback_sent | Feedback form or leaving card submitted | source, where, rating, topic, comment (leaving card) |
 | first_note | First note entered in studio | — |
@@ -28,5 +29,444 @@
 | sheet_view | Studio sheet viewed | notes, chords, clef |
 | studio_open | Studio opens | — |
 | template_open | Studio opens a template | template, from |
+| ui_cap_reached **NEW** | A visit reached 300 ui_click and feature_use events; nothing more is sent that visit | cap |
+| ui_click **NEW** | A button, tab, menu item or option is clicked in the studio, sheet editor or phone page | control, area, method |
 
-26 distinct names; cap: 30 names. `coffee_click` is retired, replaced by begin_checkout and purchase. Ecommerce sends Checkout Started and Order Completed to Zaraz; purchase also supplies order_id, revenue and total to Zaraz for mapping.
+29 distinct names; cap: 30 names. `coffee_click` is retired, replaced by begin_checkout and purchase. Ecommerce sends Checkout Started and Order Completed to Zaraz; purchase also supplies order_id, revenue and total to Zaraz for mapping.
+
+## Usage events: ui_click and feature_use
+
+These count which controls and features are used, never what was typed or made.
+
+- Every control carries a fixed id in `data-track`: `<area>.<name>`, 2 to 4 parts, lowercase letters, digits and `_`, at most 60 characters. The id names what the control does, not its label, so it stays the same in every language.
+- `area` is the first part of the id: toolbar, track, mixer, clip, instrument, voice, sheet, help, phone, feedback, settings or menu.
+- `method` is how it was used: click, key (keyboard), menu, drag, touch, wheel or midi.
+- One listener on the page sends `ui_click` for a click on any tagged control. Knobs, faders, dials and sliders send one `feature_use` at the end of each turn, never one per step.
+- The same event within 1 second is sent once. A visit sends at most 300 of these events, then one `ui_cap_reached`, then nothing more.
+- Only fixed words are sent. An id is never built from anything a visitor typed or named (song, track, file or preset names, lyrics, feedback), and any value that is not a fixed word is dropped before sending.
+- They go through the same consent check as every other event: nothing is sent unless analytics is allowed.
+- Ids made from a fixed list add the list key: `clip.panel.<tab>`, `track.add.<kind>`, `clip.drum_view.<view>`, `feedback.face_<rating>`, `feedback.topic_<topic>`, `menu.lyric_<action>`, `settings.<setting>`, and `instrument.<parameter>` for every knob (the parameter path, lowercase, with `_` between words).
+- A new control needs an id: `npm test` fails while any button, link, field, menu item or slider in the studio, sheet editor or phone page has none, and the browser test in `e2e/ui-tracking.e2e.ts` checks the same on the running pages.
+
+## Control ids
+
+391 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
+Repeated controls share one id (every track's mute button is `track.mute`).
+
+| control | what it is |
+| --- | --- |
+| `toolbar.automation_write` | Arrangement or transport: automation write |
+| `toolbar.backup` | Toolbar: backup |
+| `toolbar.backup_reminder_close` | Toolbar: backup reminder close |
+| `toolbar.export_midi` | Toolbar: export midi |
+| `toolbar.export_mp3` | Toolbar: export mp3 |
+| `toolbar.export_stems` | Toolbar: export stems |
+| `toolbar.export_wav` | Toolbar: export wav |
+| `toolbar.feedback` | Toolbar: feedback |
+| `toolbar.help` | Toolbar: help |
+| `toolbar.key_root` | Arrangement or transport: key root |
+| `toolbar.loop` | Arrangement or transport: loop |
+| `toolbar.metronome` | Arrangement or transport: metronome |
+| `toolbar.open` | Toolbar: open |
+| `toolbar.play` | Arrangement or transport: play |
+| `toolbar.record` | Arrangement or transport: record |
+| `toolbar.rewind` | Arrangement or transport: rewind |
+| `toolbar.save` | Toolbar: save |
+| `toolbar.scale` | Arrangement or transport: scale |
+| `toolbar.session` | Arrangement or transport: session |
+| `toolbar.settings` | Toolbar: settings |
+| `toolbar.share` | Toolbar: share |
+| `toolbar.share_offer` | Toolbar: share offer |
+| `toolbar.share_offer_close` | Toolbar: share offer close |
+| `toolbar.sheet` | Toolbar: sheet |
+| `toolbar.songs` | Toolbar: songs |
+| `toolbar.tempo` | Arrangement or transport: tempo |
+| `toolbar.time_signature` | Arrangement or transport: time signature |
+| `toolbar.zoom_in` | Arrangement or transport: zoom in |
+| `toolbar.zoom_out` | Arrangement or transport: zoom out |
+| `track.add.audio` | Arrangement or transport: add audio |
+| `track.add.bus` | Arrangement or transport: add bus |
+| `track.add.drums` | Arrangement or transport: add drums |
+| `track.add.pads` | Arrangement or transport: add pads |
+| `track.add.sampler` | Arrangement or transport: add sampler |
+| `track.add.soundfont` | Arrangement or transport: add soundfont |
+| `track.add.synth` | Arrangement or transport: add synth |
+| `track.add.voice` | Arrangement or transport: add voice |
+| `track.arm` | Arrangement or transport: arm |
+| `track.automation` | Arrangement or transport: automation |
+| `track.automation_target` | Arrangement or transport: automation target |
+| `track.delete` | Arrangement or transport: delete |
+| `track.freeze` | Arrangement or transport: freeze |
+| `track.mute` | Arrangement or transport: mute |
+| `track.pan` | Arrangement or transport: pan |
+| `track.pane_resize` | Arrangement or transport: pane resize |
+| `track.solo` | Arrangement or transport: solo |
+| `track.volume` | Arrangement or transport: volume |
+| `mixer.compressor_attack` | Mixer: compressor attack |
+| `mixer.compressor_makeup` | Mixer: compressor makeup |
+| `mixer.compressor_ratio` | Mixer: compressor ratio |
+| `mixer.compressor_release` | Mixer: compressor release |
+| `mixer.compressor_threshold` | Mixer: compressor threshold |
+| `mixer.compressor_toggle` | Mixer: compressor toggle |
+| `mixer.deesser_amount` | Mixer: deesser amount |
+| `mixer.deesser_frequency` | Mixer: deesser frequency |
+| `mixer.deesser_toggle` | Mixer: deesser toggle |
+| `mixer.eq_high` | Mixer: eq high |
+| `mixer.eq_low` | Mixer: eq low |
+| `mixer.eq_mid` | Mixer: eq mid |
+| `mixer.eq_open` | Mixer: eq open |
+| `mixer.gate_floor` | Mixer: gate floor |
+| `mixer.gate_threshold` | Mixer: gate threshold |
+| `mixer.gate_toggle` | Mixer: gate toggle |
+| `mixer.mute` | Mixer: mute |
+| `mixer.output` | Mixer: output |
+| `mixer.pan` | Mixer: pan |
+| `mixer.send_delay` | Mixer: send delay |
+| `mixer.send_reverb` | Mixer: send reverb |
+| `mixer.sidechain_amount` | Mixer: sidechain amount |
+| `mixer.sidechain_source` | Mixer: sidechain source |
+| `mixer.solo` | Mixer: solo |
+| `mixer.track_select` | Mixer: track select |
+| `mixer.volume` | Mixer: volume |
+| `clip.audio_gain` | Audio clip editor: audio gain |
+| `clip.audio_import` | Audio clip editor: audio import |
+| `clip.autotune_amount` | Audio clip editor: autotune amount |
+| `clip.autotune_apply` | Audio clip editor: autotune apply |
+| `clip.autotune_speed` | Audio clip editor: autotune speed |
+| `clip.comp_clear` | Audio clip editor: comp clear |
+| `clip.drum_view.grid` | Clip: drum view grid |
+| `clip.drum_view.roll` | Clip: drum view roll |
+| `clip.fade_in` | Audio clip editor: fade in |
+| `clip.fade_out` | Audio clip editor: fade out |
+| `clip.humanize` | Piano roll: humanize |
+| `clip.normalize` | Audio clip editor: normalize |
+| `clip.note_grid` | Piano roll: note grid |
+| `clip.original_bpm` | Audio clip editor: original bpm |
+| `clip.panel.clip` | Clip: panel clip |
+| `clip.panel.instrument` | Clip: panel instrument |
+| `clip.panel.mixer` | Clip: panel mixer |
+| `clip.quantize` | Piano roll: quantize |
+| `clip.quantize_swing` | Piano roll: quantize swing |
+| `clip.repeat` | Piano roll: repeat |
+| `clip.reverse` | Audio clip editor: reverse |
+| `clip.scene_add` | Session grid: scene add |
+| `clip.scene_launch` | Session grid: scene launch |
+| `clip.sequencer_clear` | sequencer clear (src/ui/sequencer-grid.ts) |
+| `clip.sequencer_play` | sequencer play (src/ui/sequencer-grid.ts) |
+| `clip.sequencer_step` | sequencer step (src/ui/sequencer-grid.ts) |
+| `clip.session_add` | Session grid: session add |
+| `clip.session_clear` | Session grid: session clear |
+| `clip.session_close` | Session grid: session close |
+| `clip.session_edit` | Session grid: session edit |
+| `clip.session_stop_all` | Session grid: session stop all |
+| `clip.session_toggle` | Session grid: session toggle |
+| `clip.slice_to_pads` | Audio clip editor: slice to pads |
+| `clip.stems_extract` | Audio clip editor: stems extract |
+| `clip.step_audition` | Step grid: step audition |
+| `clip.step_bar` | Step grid: step bar |
+| `clip.step_toggle` | Step grid: step toggle |
+| `clip.take_delete` | Audio clip editor: take delete |
+| `clip.take_select` | Audio clip editor: take select |
+| `clip.transpose` | Piano roll: transpose |
+| `clip.warp_mode` | Audio clip editor: warp mode |
+| `instrument.connect_midi` | connect midi (src/ui/record-midi.ts) |
+| `instrument.drum_audition` | Drum editor: drum audition |
+| `instrument.drum_kit` | Drum editor: drum kit |
+| `instrument.drum_level` | Drum editor: drum level |
+| `instrument.drum_parameter` | Drum editor: drum parameter |
+| `instrument.env_amp_a` | Knob: env amp a |
+| `instrument.env_amp_d` | Knob: env amp d |
+| `instrument.env_amp_r` | Knob: env amp r |
+| `instrument.env_amp_s` | Knob: env amp s |
+| `instrument.env_filter_a` | Knob: env filter a |
+| `instrument.env_filter_d` | Knob: env filter d |
+| `instrument.env_filter_r` | Knob: env filter r |
+| `instrument.env_filter_s` | Knob: env filter s |
+| `instrument.eq_band_add` | EQ editor: eq band add |
+| `instrument.eq_band_delete` | EQ editor: eq band delete |
+| `instrument.eq_band_toggle` | EQ editor: eq band toggle |
+| `instrument.eq_band_type` | EQ editor: eq band type |
+| `instrument.eq_band_value` | EQ editor: eq band value |
+| `instrument.eq_close` | EQ editor: eq close |
+| `instrument.filter_cutoff` | Knob: filter cutoff |
+| `instrument.filter_envamount` | Knob: filter envAmount |
+| `instrument.filter_keytrack` | Knob: filter keyTrack |
+| `instrument.filter_resonance` | Knob: filter resonance |
+| `instrument.filter_type.bandpass` | option for filter.type |
+| `instrument.filter_type.highpass` | option for filter.type |
+| `instrument.filter_type.lowpass` | option for filter.type |
+| `instrument.fm_depth` | Knob: fm depth |
+| `instrument.fm_enabled_power` | power for fm.enabled |
+| `instrument.fm_ratio` | Knob: fm ratio |
+| `instrument.fx_bitcrusher_bits` | Knob: fx bitcrusher bits |
+| `instrument.fx_bitcrusher_downsample` | Knob: fx bitcrusher downsample |
+| `instrument.fx_bitcrusher_mix` | Knob: fx bitcrusher mix |
+| `instrument.fx_bitcrusher_on_power` | power for fx.bitcrusher.on |
+| `instrument.fx_chorus_depth` | Knob: fx chorus depth |
+| `instrument.fx_chorus_mix` | Knob: fx chorus mix |
+| `instrument.fx_chorus_on_power` | power for fx.chorus.on |
+| `instrument.fx_chorus_rate` | Knob: fx chorus rate |
+| `instrument.fx_delay_feedback` | Knob: fx delay feedback |
+| `instrument.fx_delay_mix` | Knob: fx delay mix |
+| `instrument.fx_delay_on_power` | power for fx.delay.on |
+| `instrument.fx_delay_time` | Knob: fx delay time |
+| `instrument.fx_distortion_drive` | Knob: fx distortion drive |
+| `instrument.fx_distortion_mix` | Knob: fx distortion mix |
+| `instrument.fx_distortion_on_power` | power for fx.distortion.on |
+| `instrument.fx_distortion_tone` | Knob: fx distortion tone |
+| `instrument.fx_phaser_depth` | Knob: fx phaser depth |
+| `instrument.fx_phaser_mix` | Knob: fx phaser mix |
+| `instrument.fx_phaser_on_power` | power for fx.phaser.on |
+| `instrument.fx_phaser_rate` | Knob: fx phaser rate |
+| `instrument.fx_reverb_decay` | Knob: fx reverb decay |
+| `instrument.fx_reverb_mix` | Knob: fx reverb mix |
+| `instrument.fx_reverb_on_power` | power for fx.reverb.on |
+| `instrument.fx_reverb_size` | Knob: fx reverb size |
+| `instrument.keyboard_toggle` | Instrument: keyboard toggle |
+| `instrument.lfo_0_rate` | Knob: lfo 0 rate |
+| `instrument.lfo_0_targets_amp` | Knob: lfo 0 targets amp |
+| `instrument.lfo_0_targets_filter` | Knob: lfo 0 targets filter |
+| `instrument.lfo_0_targets_pitch` | Knob: lfo 0 targets pitch |
+| `instrument.lfo_0_wave.sawtooth` | option for lfo.0.wave |
+| `instrument.lfo_0_wave.sine` | option for lfo.0.wave |
+| `instrument.lfo_0_wave.square` | option for lfo.0.wave |
+| `instrument.lfo_0_wave.triangle` | option for lfo.0.wave |
+| `instrument.lfo_1_rate` | Knob: lfo 1 rate |
+| `instrument.lfo_1_targets_amp` | Knob: lfo 1 targets amp |
+| `instrument.lfo_1_targets_filter` | Knob: lfo 1 targets filter |
+| `instrument.lfo_1_targets_pitch` | Knob: lfo 1 targets pitch |
+| `instrument.lfo_1_wave.sawtooth` | option for lfo.1.wave |
+| `instrument.lfo_1_wave.sine` | option for lfo.1.wave |
+| `instrument.lfo_1_wave.square` | option for lfo.1.wave |
+| `instrument.lfo_1_wave.triangle` | option for lfo.1.wave |
+| `instrument.master_bpm` | Knob: master bpm |
+| `instrument.master_gain` | Knob: master gain |
+| `instrument.octave_down` | octave down (src/ui/panels.ts) |
+| `instrument.octave_up` | octave up (src/ui/panels.ts) |
+| `instrument.osc_0_enabled_power` | power for osc.0.enabled |
+| `instrument.osc_0_fine` | Knob: osc 0 fine |
+| `instrument.osc_0_level` | Knob: osc 0 level |
+| `instrument.osc_0_octave` | Knob: osc 0 octave |
+| `instrument.osc_0_semi` | Knob: osc 0 semi |
+| `instrument.osc_0_unison_count.1` | option for osc.0.unison.count |
+| `instrument.osc_0_unison_count.3` | option for osc.0.unison.count |
+| `instrument.osc_0_unison_count.5` | option for osc.0.unison.count |
+| `instrument.osc_0_unison_count.7` | option for osc.0.unison.count |
+| `instrument.osc_0_unison_detune` | Knob: osc 0 unison detune |
+| `instrument.osc_0_unison_spread` | Knob: osc 0 unison spread |
+| `instrument.osc_0_wave.noise` | option for osc.0.wave |
+| `instrument.osc_0_wave.saw` | option for osc.0.wave |
+| `instrument.osc_0_wave.sine` | option for osc.0.wave |
+| `instrument.osc_0_wave.square` | option for osc.0.wave |
+| `instrument.osc_0_wave.triangle` | option for osc.0.wave |
+| `instrument.osc_1_enabled_power` | power for osc.1.enabled |
+| `instrument.osc_1_fine` | Knob: osc 1 fine |
+| `instrument.osc_1_level` | Knob: osc 1 level |
+| `instrument.osc_1_octave` | Knob: osc 1 octave |
+| `instrument.osc_1_semi` | Knob: osc 1 semi |
+| `instrument.osc_1_unison_count.1` | option for osc.1.unison.count |
+| `instrument.osc_1_unison_count.3` | option for osc.1.unison.count |
+| `instrument.osc_1_unison_count.5` | option for osc.1.unison.count |
+| `instrument.osc_1_unison_count.7` | option for osc.1.unison.count |
+| `instrument.osc_1_unison_detune` | Knob: osc 1 unison detune |
+| `instrument.osc_1_unison_spread` | Knob: osc 1 unison spread |
+| `instrument.osc_1_wave.noise` | option for osc.1.wave |
+| `instrument.osc_1_wave.saw` | option for osc.1.wave |
+| `instrument.osc_1_wave.sine` | option for osc.1.wave |
+| `instrument.osc_1_wave.square` | option for osc.1.wave |
+| `instrument.osc_1_wave.triangle` | option for osc.1.wave |
+| `instrument.osc_2_enabled_power` | power for osc.2.enabled |
+| `instrument.osc_2_fine` | Knob: osc 2 fine |
+| `instrument.osc_2_level` | Knob: osc 2 level |
+| `instrument.osc_2_octave` | Knob: osc 2 octave |
+| `instrument.osc_2_semi` | Knob: osc 2 semi |
+| `instrument.osc_2_unison_count.1` | option for osc.2.unison.count |
+| `instrument.osc_2_unison_count.3` | option for osc.2.unison.count |
+| `instrument.osc_2_unison_count.5` | option for osc.2.unison.count |
+| `instrument.osc_2_unison_count.7` | option for osc.2.unison.count |
+| `instrument.osc_2_unison_detune` | Knob: osc 2 unison detune |
+| `instrument.osc_2_unison_spread` | Knob: osc 2 unison spread |
+| `instrument.osc_2_wave.noise` | option for osc.2.wave |
+| `instrument.osc_2_wave.saw` | option for osc.2.wave |
+| `instrument.osc_2_wave.sine` | option for osc.2.wave |
+| `instrument.osc_2_wave.square` | option for osc.2.wave |
+| `instrument.osc_2_wave.triangle` | option for osc.2.wave |
+| `instrument.pad_audition` | Pads editor: pad audition |
+| `instrument.pad_clear` | Pads editor: pad clear |
+| `instrument.pad_gain` | Pads editor: pad gain |
+| `instrument.pad_load` | Pads editor: pad load |
+| `instrument.pad_mode` | Pads editor: pad mode |
+| `instrument.pad_tune` | Pads editor: pad tune |
+| `instrument.piano_key` | piano key (src/ui/piano.ts) |
+| `instrument.preset_delete` | preset delete (src/ui/preset-browser.ts) |
+| `instrument.preset_load` | preset load (src/ui/preset-browser.ts) |
+| `instrument.preset_menu` | preset menu (src/ui/preset-browser.ts) |
+| `instrument.preset_navigation` | preset navigation (src/ui/preset-browser.ts) |
+| `instrument.preset_next` | preset next (src/ui/preset-browser.ts) |
+| `instrument.preset_previous` | preset previous (src/ui/preset-browser.ts) |
+| `instrument.record` | record (src/ui/record-midi.ts) |
+| `instrument.sample_attack` | Sampler editor: sample attack |
+| `instrument.sample_audition` | Sampler editor: sample audition |
+| `instrument.sample_gain` | Sampler editor: sample gain |
+| `instrument.sample_load` | Sampler editor: sample load |
+| `instrument.sample_loop` | Sampler editor: sample loop |
+| `instrument.sample_release` | Sampler editor: sample release |
+| `instrument.sample_root` | Sampler editor: sample root |
+| `instrument.save` | save (src/ui/save-share.ts) |
+| `instrument.save_confirm` | save confirm (src/ui/save-share.ts) |
+| `instrument.save_name` | save name (src/ui/save-share.ts) |
+| `instrument.save_share` | save share (src/ui/save-share.ts) |
+| `instrument.share` | share (src/ui/save-share.ts) |
+| `instrument.soundfont_load` | SoundFont editor: soundfont load |
+| `instrument.soundfont_preset` | SoundFont editor: soundfont preset |
+| `instrument.voice_glide` | Knob: voice glide |
+| `instrument.voice_mode.legato` | option for voice.mode |
+| `instrument.voice_mode.mono` | option for voice.mode |
+| `instrument.voice_mode.poly` | option for voice.mode |
+| `voice.body` | Voice editor: body |
+| `voice.credit` | Voice editor: credit |
+| `voice.lyrics` | Voice editor: lyrics |
+| `voice.lyrics_to_notes` | Voice editor: lyrics to notes |
+| `voice.parameter` | Voice editor: parameter |
+| `voice.syllable` | Piano roll: syllable |
+| `voice.video_close` | Voice editor: video close |
+| `voice.video_open` | Voice editor: video open |
+| `sheet.abc_text` | abc text (sheet-music.html) |
+| `sheet.chord_input` | chord input (sheet-music.html) |
+| `sheet.chords_track` | Sheet: chords track |
+| `sheet.close` | Sheet: close |
+| `sheet.download` | Sheet: download |
+| `sheet.edit` | Sheet: edit |
+| `sheet.file_feedback` | file feedback (sheet-music.html) |
+| `sheet.file_lyrics` | file lyrics (sheet-music.html) |
+| `sheet.file_new` | file new (sheet-music.html) |
+| `sheet.file_open` | file open (sheet-music.html) |
+| `sheet.file_play` | file play (sheet-music.html) |
+| `sheet.file_print` | file print (sheet-music.html) |
+| `sheet.file_save` | file save (sheet-music.html) |
+| `sheet.file_studio` | file studio (sheet-music.html) |
+| `sheet.guide` | Sheet: guide |
+| `sheet.import` | Sheet: import |
+| `sheet.length_1` | length 1 (sheet-music.html) |
+| `sheet.length_16` | length 16 (sheet-music.html) |
+| `sheet.length_2` | length 2 (sheet-music.html) |
+| `sheet.length_4` | length 4 (sheet-music.html) |
+| `sheet.length_8` | length 8 (sheet-music.html) |
+| `sheet.lyrics_text` | lyrics text (sheet-music.html) |
+| `sheet.melody_track` | Sheet: melody track |
+| `sheet.nav_community` | nav community (sheet-music.html) |
+| `sheet.nav_cookie_settings` | nav cookie settings (sheet-music.html) |
+| `sheet.nav_feedback` | nav feedback (sheet-music.html) |
+| `sheet.nav_guides` | nav guides (sheet-music.html) |
+| `sheet.nav_help` | nav help (sheet-music.html) |
+| `sheet.nav_home` | nav home (sheet-music.html) |
+| `sheet.nav_privacy` | nav privacy (sheet-music.html) |
+| `sheet.nav_studio` | nav studio (sheet-music.html) |
+| `sheet.nav_yue_guide` | nav yue guide (sheet-music.html) |
+| `sheet.new_bars` | new bars (sheet-music.html) |
+| `sheet.new_bpm` | new bpm (sheet-music.html) |
+| `sheet.new_cancel` | new cancel (sheet-music.html) |
+| `sheet.new_create` | new create (sheet-music.html) |
+| `sheet.new_key` | new key (sheet-music.html) |
+| `sheet.new_meter` | new meter (sheet-music.html) |
+| `sheet.note_bar` | note bar (sheet-music.html) |
+| `sheet.note_chord` | note chord (sheet-music.html) |
+| `sheet.note_delete` | note delete (sheet-music.html) |
+| `sheet.note_dot` | note dot (sheet-music.html) |
+| `sheet.note_flat` | note flat (sheet-music.html) |
+| `sheet.note_insert` | note insert (sheet-music.html) |
+| `sheet.note_next` | note next (sheet-music.html) |
+| `sheet.note_oct_down` | note oct down (sheet-music.html) |
+| `sheet.note_oct_up` | note oct up (sheet-music.html) |
+| `sheet.note_prev` | note prev (sheet-music.html) |
+| `sheet.note_redo` | note redo (sheet-music.html) |
+| `sheet.note_rest` | note rest (sheet-music.html) |
+| `sheet.note_sharp` | note sharp (sheet-music.html) |
+| `sheet.note_step_down` | note step down (sheet-music.html) |
+| `sheet.note_step_up` | note step up (sheet-music.html) |
+| `sheet.note_undo` | note undo (sheet-music.html) |
+| `sheet.play_stop` | Sheet: play stop |
+| `sheet.print` | Sheet: print |
+| `sheet.show_problem` | show problem (src/sheet/main.ts) |
+| `sheet.sing_lyrics` | sing lyrics (sheet-music.html) |
+| `help.close` | Help: close |
+| `help.guide_close` | Help: guide close |
+| `help.guide_open` | Help: guide open |
+| `help.open_guide` | Help: open guide |
+| `phone.demo` | Phone: demo |
+| `phone.navigation` | Phone: navigation |
+| `phone.open_studio` | Phone: open studio |
+| `phone.play_stop` | Phone: play stop |
+| `phone.remix` | Phone: remix |
+| `phone.send_link` | Phone: send link |
+| `phone.share_link` | Phone: share link |
+| `phone.sheet` | Phone: sheet |
+| `feedback.close` | close (src/feedback/form.ts) |
+| `feedback.coffee` | coffee (src/feedback/coffee.ts) |
+| `feedback.email` | email (src/feedback/form.ts) |
+| `feedback.face_bad` | face bad (feedback rating) |
+| `feedback.face_good` | face good (feedback rating) |
+| `feedback.face_ok` | face ok (feedback rating) |
+| `feedback.leave_close` | leave close (src/feedback/prompt.ts) |
+| `feedback.leave_message` | leave message (src/feedback/prompt.ts) |
+| `feedback.leave_send` | leave send (src/feedback/prompt.ts) |
+| `feedback.message` | message (src/feedback/form.ts) |
+| `feedback.send` | send (src/feedback/form.ts) |
+| `feedback.topic_broken` | topic broken (feedback topic) |
+| `feedback.topic_easier` | topic easier (feedback topic) |
+| `feedback.topic_feature` | topic feature (feedback topic) |
+| `feedback.topic_other` | topic other (feedback topic) |
+| `feedback.website` | website (src/feedback/prompt.ts) |
+| `feedback.welcome_close` | welcome close (src/feedback/welcome.ts) |
+| `feedback.welcome_dismiss` | welcome dismiss (src/feedback/welcome.ts) |
+| `feedback.welcome_feedback` | welcome feedback (src/feedback/welcome.ts) |
+| `settings.arrange_snap` | Settings: arrange snap |
+| `settings.autosave` | Settings: autosave |
+| `settings.click_volume` | Settings: click volume |
+| `settings.close` | Settings: close |
+| `settings.cookie_settings` | Settings: cookie settings |
+| `settings.count_in_bars` | Settings: count in bars |
+| `settings.export_rate` | Settings: export rate |
+| `settings.mic_processing` | Settings: mic processing |
+| `settings.midi_input` | Settings: midi input |
+| `settings.mp3_kbps` | Settings: mp3 kbps |
+| `settings.output_volume` | Settings: output volume |
+| `settings.privacy` | Settings: privacy |
+| `menu.confirm_action` | Menu: confirm action |
+| `menu.copy_embed` | Menu: copy embed |
+| `menu.copy_link` | Menu: copy link |
+| `menu.lyric_hold` | Piano roll: lyric hold |
+| `menu.lyric_unhold` | Piano roll: lyric unhold |
+| `menu.replace_action` | Menu: replace action |
+| `menu.share_close` | Menu: share close |
+| `menu.share_embed` | Menu: share embed |
+| `menu.share_link` | Menu: share link |
+| `menu.song_delete` | Menu: song delete |
+| `menu.song_open` | Menu: song open |
+| `menu.song_rename` | Menu: song rename |
+| `menu.song_start` | Menu: song start |
+| `menu.songs_close` | Menu: songs close |
+
+## feature_use
+
+Sent as `feature_use` with `feature`, `action` and `method`, plus `control` and `count` where noted.
+
+| feature | actions | methods | where it fires |
+| --- | --- | --- | --- |
+| `clip` | draw, move, resize, copy, delete | click, key, drag, touch | Arrangement: double-click a lane to draw a clip, drag to move or resize it. Session grid: draw, copy or clear a slot |
+| `dial` | change | drag, touch, key, wheel | Small dials (pan, EQ, sends, settings volumes), once at the end of each turn. `control` = the dial id |
+| `fader` | change | drag, touch, key, wheel | Mixer volume faders, once at the end of each move. `control` = the fader id |
+| `history` | undo, redo | key | Studio undo and redo from the keyboard |
+| `knob` | change | drag, touch, key, wheel | Instrument and effect knobs, once at the end of each turn, never per step. `control` = the knob id |
+| `live_keys` | play | key, midi | Playing the armed instrument from the computer keys or a MIDI keyboard: one event after 20 s without a note, or when the page is closed or hidden. `count` = notes played |
+| `loop` | toggle, set | click, key, drag, touch | Loop button on or off; a loop range dragged on the ruler |
+| `midi` | connect | midi | A MIDI keyboard is available when the studio opens, or is plugged in |
+| `note` | draw, move, resize, velocity, delete | click, drag, touch, key | Piano roll note edits, once at the end of each gesture |
+| `pane` | resize | drag, key | The splitter between the track list and the arrangement |
+| `sample_loop` | toggle | click, key | Sampler editor: the sample loop on or off |
+| `selection` | set, clear | drag, touch, key | Piano roll: a box dragged to select notes; Escape clears it |
+| `shortcut` | play_stop, rewind, undo, redo, copy, paste, duplicate, split, delete, help | key | Studio keyboard shortcuts |
+| `shortcut` | undo, redo, prev, next, step_up, step_down, sharp, flat, oct_up, oct_down, dot, rest, delete, insert, bar, set_length, focus_chord, set_chord | key | Sheet editor keyboard shortcuts |
+| `slider` | change | click, touch, key | Range sliders (singing voice vibrato and breathiness), once per change. `control` = the slider id |
+| `text` | edit | key | A text field was edited. `control` = the field id; the text itself is never sent |
+| `zoom` | in, out | click, key | Arrangement zoom buttons |

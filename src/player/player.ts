@@ -47,7 +47,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
   actions.className = 'player-actions'
   if (device === 'desktop') {
     const remix = document.createElement('button')
-  remix.dataset.track = 'phone.remix'
+    remix.dataset.track = 'phone.remix'
     remix.textContent = 'Remix this'
     remix.className = 'player-remix'
     remix.addEventListener('click', () => {
@@ -57,7 +57,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
       void import('../daw/boot')
     })
     const studio = document.createElement('a')
-  studio.dataset.track = 'phone.open_studio'
+    studio.dataset.track = 'phone.open_studio'
     studio.href = '/studio'
     studio.textContent = 'Open the studio'
     actions.append(remix, studio)
@@ -65,7 +65,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
     actions.textContent = 'Open this link on a computer to remix it.'
   } else {
     const link = document.createElement('a')
-  link.dataset.track = 'phone.open_studio'
+    link.dataset.track = 'phone.open_studio'
     link.href = 'https://freetracks.app/studio' + location.hash
     link.target = '_blank'
     link.rel = 'noopener'
