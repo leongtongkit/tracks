@@ -11,6 +11,10 @@ import { track as analyticsTrack } from '../analytics'
 import { MAX_LYRICS, type VoiceBody } from '../project'
 import { onVoiceChange, sungSyllables, sungIntervals, currentVoiceSnapshot, voiceStatus, liveVoiceSlow } from '../voice/voice-clips'
 
+// The tune chosen for each clip this session. The lyrics bar is rebuilt whenever its clip changes, and the
+// site keeps its tune selected after singing, so a fitted clip still shows the tune, key and tempo box it used.
+const tuneChoices = new Map<string, { tune: string, key: string, tempo: boolean }>()
+
 const BODIES: [VoiceBody, string][] = [
   ['male', 'Male'],
   ['female', 'Female'],
@@ -383,6 +387,14 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     tuneSelect.append(group)
     const chosen = () => tunes.find(t => t.id === tuneSelect.value)!
     const update = () => { if (tuneSelect.value) tempoText.textContent = ` Its tempo (${chosen().bpm} BPM)` }
+    const choiceKey = `${trackId}/${clipId}`
+    const saved = tuneChoices.get(choiceKey)
+    if (saved && tunes.some(t => t.id === saved.tune)) {
+      tuneSelect.value = saved.tune; keySelect.value = saved.key; tempo.checked = saved.tempo
+      showTune()
+    }
+    const remember = (): void => { tuneChoices.set(choiceKey, { tune: tuneSelect.value, key: keySelect.value, tempo: tempo.checked }) }
+    for (const control of [tuneSelect, keySelect, tempo]) control.addEventListener('change', remember)
     tuneSelect.addEventListener('change', update); update(); fit.disabled = false
     fit.addEventListener('click', () => {
       fit.disabled = true

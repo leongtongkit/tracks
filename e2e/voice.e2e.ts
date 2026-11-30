@@ -208,6 +208,9 @@ test('fits a mood and a ready song to the words, with undo and tempo kept', asyn
   const chipTexts = await chips.allTextContents()
   expect(chipTexts.includes('~') || fitted.from!.some((n, i, from) => i > 0 && n === from[i - 1])).toBe(true)
   expect((await voiceTrack(page))!.bpm).toBe(bpm)
+  // as on the site, the tune stays chosen after the fit redraws the clip
+  await expect(tune.locator('option:checked')).toHaveText('Joyful')
+  await expect(fit).toBeVisible()
 
   await page.keyboard.press('ControlOrMeta+z')
   await expect.poll(async () => (await clipState()).starts, { timeout: 60_000 }).toEqual(before.starts)
@@ -224,6 +227,8 @@ test('fits a mood and a ready song to the words, with undo and tempo kept', asyn
   await fit.click()
   await expect.poll(async () => (await voiceTrack(page))?.clips[0].notes, { timeout: 60_000 }).toBe(daisy.notes.length)
   await expect.poll(async () => (await voiceTrack(page))?.bpm, { timeout: 60_000 }).toBe(expectedBpm)
+  await expect(tune.locator('option:checked')).toHaveText('Daisy Bell')
+  await expect(tempo).toBeChecked()
   await expect.poll(async () => lyrics.inputValue(), { timeout: 60_000 }).not.toBe(words)
   expect((await lyrics.inputValue()).trim()).not.toBe('')
 })
