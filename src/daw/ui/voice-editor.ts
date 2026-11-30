@@ -157,7 +157,11 @@ function openPluginDialog(opener: HTMLButtonElement, result: Awaited<ReturnType<
     try { await navigator.clipboard.writeText(result.lyrics); copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy lyrics' }, 2000) }
     catch { lyrics.focus(); lyrics.select() }
   })
-  const settings = document.createElement('pre'); settings.textContent = result.settings
+  const settings = document.createElement('details')
+  const summary = document.createElement('summary')
+  summary.dataset.track = 'voice.plugin_settings'; summary.textContent = 'Plugin settings to sound like Tracks'
+  const settingsText = document.createElement('pre'); settingsText.textContent = result.settings
+  settings.append(summary, settingsText)
   const warnings = document.createElement('p'); warnings.setAttribute('role', 'status'); warnings.textContent = result.warnings.join(' ')
   const download = document.createElement('button')
   download.className = 'fb-btn'; download.dataset.track = 'voice.plugin_download'; download.textContent = 'Download files'
@@ -175,7 +179,10 @@ function openPluginDialog(opener: HTMLButtonElement, result: Awaited<ReturnType<
   const close = document.createElement('button')
   close.className = 'fb-btn fb-close'; close.dataset.track = 'voice.plugin_close'; close.textContent = 'Close'
   close.addEventListener('click', () => dialog.close())
-  dialog.append(title, credit, steps, label, copy, settings, warnings, download, close)
+  const actions = document.createElement('div')
+  actions.className = 'voice-plugin-actions'
+  actions.append(download, close)
+  dialog.append(title, credit, steps, label, copy, settings, warnings, actions)
   let downOutside = false
   dialog.addEventListener('pointerdown', e => { downOutside = e.target === dialog })
   dialog.addEventListener('click', e => { if (e.target === dialog && downOutside) dialog.close() })

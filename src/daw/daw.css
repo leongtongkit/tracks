@@ -2160,3 +2160,10 @@
 .proll-menu button { text-align: left; }
 .voice-plugin-dialog textarea { display: block; width: 100%; min-height: 6em; margin: 8px 0; }
 .voice-plugin-dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.voice-plugin-dialog ol { margin: 10px 0; padding-left: 1.5em; list-style: decimal; }
+.voice-plugin-dialog li { margin: 4px 0; }
+.voice-plugin-dialog label { display: block; margin-top: 10px; }
+.voice-plugin-dialog details { margin: 10px 0; }
+.voice-plugin-dialog summary { cursor: pointer; }
+.voice-plugin-dialog [role=status]:empty { display: none; }
+.voice-plugin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
