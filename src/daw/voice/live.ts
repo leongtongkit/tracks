@@ -5,7 +5,7 @@ import type { VoicePatch } from '../project'
 import { bodyMix } from './plan'
 import { fastEnough, shiftGestures, SyllableCursor } from './live-logic'
 import { liveBenchmark, syllablesForWords } from './renderer'
-import { setLiveVoiceSlow, setVoiceStatus, voiceStatus } from './voice-clips'
+import { setLiveBenchmarkMs, setLiveVoiceSlow, setVoiceStatus, voiceStatus } from './voice-clips'
 
 export class LiveSinging {
   private readonly cursor = new SyllableCursor()
@@ -24,6 +24,7 @@ export class LiveSinging {
       setVoiceStatus(loading)
       try {
         const elapsed = await liveBenchmark()
+        setLiveBenchmarkMs(elapsed)
         if (!fastEnough(elapsed)) { setLiveVoiceSlow(); return null }
         await Promise.all([initChimera(), this.ctx.audioWorklet.addModule(workletUrl)])
         const node = new AudioWorkletNode(this.ctx, 'live-voice', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { module: chimeraModule() } })

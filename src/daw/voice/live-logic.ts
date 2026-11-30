@@ -21,4 +21,4 @@ export function scheduleSyllable(clock: number, gestures: Gesture[], tag: number
   return { gestures: shiftGestures(gestures, clock).map(g => ({ ...g, tag })), release: previousTag }
 }
 
-export const fastEnough = (elapsed: number): boolean => elapsed < 300
+export const fastEnough = (elapsed: number): boolean => elapsed < 500

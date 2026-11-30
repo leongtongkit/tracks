@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { DawApp } from './daw-app'
 import { migrateProject, newTrack } from './project'
 
-vi.mock('./voice/voice-clips', () => ({ syncVoices: vi.fn(), ensureVoices: vi.fn() }))
+vi.mock('./voice/voice-clips', () => ({ syncVoices: vi.fn(), ensureVoices: vi.fn(), liveVoiceInfo: vi.fn() }))
 
 describe('singing voice clips', () => {
   it('adds and selects a two-bar in-key clip as one undo step', () => {

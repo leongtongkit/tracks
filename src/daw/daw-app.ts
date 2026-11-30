@@ -1,3 +1,4 @@
+import { liveVoiceInfo } from './voice/voice-clips'
 // Central DAW state: the project document, the audio graph, the transport,
 // selection/arm state, undo history, and a coarse change bus the UI
 // re-renders from.
@@ -39,6 +40,7 @@ export type DawEvent = 'project' | 'tracks' | 'clips' | 'selection' | 'transport
 const TRACK_PRESETS = ['Fat Saw', 'EP Glow', 'Retro Solo', 'Warm Pad', 'Pop Pluck', 'FM Bell', 'Synth Brass', 'Dub Wob']
 
 export class DawApp {
+  readonly liveVoiceInfo = liveVoiceInfo
   project: Project = defaultProject()
   song: SongEngine | null = null
   readonly transport: Transport
