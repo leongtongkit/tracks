@@ -2,6 +2,7 @@ import type { Syllable } from '../../vendor/chimera/types'
 import { endTrack, pushVarLen, trackChunk } from '../midi'
 import { TempoMap, type Project, type TrackData } from '../project'
 import { words, type SlotSource } from './lyrics'
+import { bodyLabel } from './body'
 import { PHRASE_GAP_SEC, sungLines } from './plan'
 
 export interface PluginNote {
@@ -42,7 +43,7 @@ export function pluginLyrics(track: TrackData, notes: PluginNote[], syllablesOf:
       const start = p ? syllablesOf(prefix.replace(/_/g, '-')).length : 0
       if (src.index === start) {
         let token = pieces[p]
-        if (p === pieces.length - 1) token += text.slice(word.end, ws[src.word + 1]?.start ?? text.length).match(/[,.;:!?]/)?.[0] ?? ''
+        if (p === pieces.length - 1) token += text.slice(word.end, ws[src.word + 1]?.start ?? text.length).match(/[,.;:!?，。！？；：、､｡]/u)?.[0] ?? ''
         tokens.push(token)
       }
       prefix += (p ? '_' : '') + pieces[p]
@@ -97,7 +98,7 @@ export function pluginMidi(project: Project, track: TrackData, notes: PluginNote
 
 export function pluginSettingsText(track: TrackData): string {
   const voice = track.voice!
-  const body = voice.body[0].toUpperCase() + voice.body.slice(1)
+  const body = voice.mix ? `${bodyLabel(voice.mix)} (click the body triangle under the Male / Female / Child buttons, press Home, then the Right arrow ${Math.round(voice.mix.female * 20)} times and the Down arrow ${Math.round(voice.mix.child * 20)} times)` : voice.body[0].toUpperCase() + voice.body.slice(1)
   return `CHIMERA plugin settings for "${track.name}", to sound like Tracks
 
 In the plugin's window:

@@ -2,6 +2,8 @@
 // lyrics box shown above a voice clip's piano roll. The engine itself loads only when a song has
 // a voice track with notes (see voice/voice-clips.ts).
 
+import { bodyLabel, quantise } from '../voice/body'
+import { bodyMix } from '../voice/plan'
 import type { DawApp } from '../daw-app'
 import { downloadBlob } from '../persist'
 import { track as analyticsTrack } from '../analytics'
@@ -70,11 +72,67 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
     b.type = 'button'
     b.className = 'seg-btn'
     b.textContent = label
-    b.setAttribute('aria-pressed', String(voice.body === body))
-    b.classList.toggle('seg-on', voice.body === body)
-    b.addEventListener('click', () => app.setVoice(trackId, { body }))
+    b.setAttribute('aria-pressed', String(!voice.mix && voice.body === body))
+    b.classList.toggle('seg-on', !voice.mix && voice.body === body)
+    b.addEventListener('click', () => app.setVoice(trackId, { body, mix: undefined }))
     bodies.appendChild(b)
   }
+
+  const blend = document.createElement('div')
+  blend.className = 'sampler-row'
+  const pad = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  pad.setAttribute('viewBox', '0 0 220 150')
+  pad.setAttribute('width', '220'); pad.setAttribute('height', '150')
+  pad.setAttribute('role', 'slider'); pad.setAttribute('tabindex', '0')
+  pad.setAttribute('aria-label', 'Body between male, female and child')
+  pad.setAttribute('aria-valuemin', '0'); pad.setAttribute('aria-valuemax', '100')
+  pad.dataset.track = 'voice.blend'
+  pad.style.touchAction = 'none'
+  const shape = document.createElementNS(pad.namespaceURI, 'polygon')
+  shape.setAttribute('points', '20,22 200,22 110,122')
+  shape.setAttribute('fill', 'var(--panel, #222)'); shape.setAttribute('stroke', 'currentColor')
+  const dot = document.createElementNS(pad.namespaceURI, 'circle')
+  dot.setAttribute('r', '5'); dot.setAttribute('fill', 'currentColor')
+  const title = document.createElementNS(pad.namespaceURI, 'title')
+  const label = document.createElement('span')
+  pad.append(shape, dot, title)
+  for (const [x, y, text] of [[20, 15, 'Male'], [200, 15, 'Female'], [110, 145, 'Child']] as const) {
+    const corner = document.createElementNS(pad.namespaceURI, 'text')
+    corner.setAttribute('x', String(x)); corner.setAttribute('y', String(y)); corner.setAttribute('text-anchor', 'middle')
+    corner.setAttribute('fill', 'currentColor'); corner.setAttribute('font-size', '10'); corner.textContent = text; pad.append(corner)
+  }
+  let mix = { ...bodyMix(voice) }
+  const draw = (): void => {
+    const u = 0.5 + (mix.female - 0.5) * (1 - mix.child)
+    dot.setAttribute('cx', String(20 + 180 * u)); dot.setAttribute('cy', String(22 + 100 * mix.child))
+    const text = bodyLabel(mix); title.textContent = label.textContent = text
+    pad.setAttribute('aria-valuetext', text); pad.setAttribute('aria-valuenow', String(Math.round(mix.child * 100)))
+  }
+  const move = (event: PointerEvent): void => {
+    const r = pad.getBoundingClientRect()
+    const u = Math.min(1, Math.max(0, ((event.clientX - r.left) / r.width * 220 - 20) / 180))
+    const v = Math.min(1, Math.max(0, ((event.clientY - r.top) / r.height * 150 - 22) / 100))
+    const child = quantise(v)
+    mix = { child, female: child < 1 ? quantise(0.5 + (u - 0.5) / (1 - Math.min(v, 0.999))) : mix.female }
+    draw()
+  }
+  pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); move(e) })
+  pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId)) move(e) })
+  const finish = (e: PointerEvent): void => { if (pad.hasPointerCapture(e.pointerId)) { pad.releasePointerCapture(e.pointerId); app.setVoice(trackId, { mix }) } }
+  pad.addEventListener('pointerup', finish); pad.addEventListener('pointercancel', finish)
+  pad.addEventListener('keydown', e => {
+    switch (e.key) {
+      case 'Home': mix = { female: 0, child: 0 }; break
+      case 'ArrowLeft': mix.female = quantise(mix.female - 0.05); break
+      case 'ArrowRight': mix.female = quantise(mix.female + 0.05); break
+      case 'ArrowUp': mix.child = quantise(mix.child - 0.05); break
+      case 'ArrowDown': mix.child = quantise(mix.child + 0.05); break
+      default: return
+    }
+    e.preventDefault(); draw(); app.setVoice(trackId, { mix })
+    document.querySelector<SVGElement>('[data-track="voice.blend"]')?.focus()
+  })
+  draw(); blend.append(pad, label)
 
   const controls = document.createElement('div')
   controls.className = 'sampler-row'
@@ -121,7 +179,7 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
       exportButton.textContent = 'For your music app (CHIMERA plugin)'
     }
   })
-  root.append(intro, bodies, controls, exportButton, status, credit)
+  root.append(intro, bodies, blend, controls, exportButton, status, credit)
   return root
 }
 
@@ -276,7 +334,7 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     const panel = bar.parentElement
     app.setClipLyrics(trackId, clipId, words)
     make.disabled = true
-    void import('../voice/renderer').then(r => r.voiceNoteCount(words)).then(count => {
+    void import('../voice/renderer').then(r => r.voiceNoteCount(words, app.track(trackId)?.voice?.lyricRules ?? 1)).then(count => {
       const current = app.clip({ trackId, clipId })
       if (current && current.lyrics === words && count) app.makeVoiceNotes(trackId, clipId, count)
     }).catch(() => {
@@ -316,7 +374,7 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   })
   const guide = document.createElement('p')
   guide.className = 'voice-guide'
-  guide.textContent = 'Click a syllable on a note to change it · hap-py splits a word · _ holds a note longer · of+the shares a note'
+  guide.textContent = 'Click a syllable on a note to change it · hap-py splits a word · _ holds a note longer · of+the shares a note. A lone - or ~ also holds, as in other singing apps.'
   bar.append(label, input, make, watch, hint, guide, sung)
   return bar
 }

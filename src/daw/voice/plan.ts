@@ -55,8 +55,8 @@ export function hold(prev: Syllable): Syllable {
  * Hand out syllables to notes. `clips` are one track's clips in timeline order, each with its
  * note count and the syllables of its own lyrics. Returns the syllable each note sings.
  */
-export function lyricNoteCount(text: string, syllablesOf: (text: string) => Syllable[]): number {
-  const slots = lyricSlots(text, syllablesOf)
+export function lyricNoteCount(text: string, syllablesOf: (text: string) => Syllable[], rules: 1 | 2 = 1): number {
+  const slots = lyricSlots(text, syllablesOf, rules)
   while (slots[0]?.hold) slots.shift()
   return slots.length
 }
@@ -74,7 +74,7 @@ export function assignSyllables(clips: { notes: number; slots: NoteSlot[] }[], l
     while (sung.length < c.notes && queue.length) {
       const next = queue.shift()!
       if (next.slot.hold) {
-        if (previous) sung.push({ syllables: [hold(previous)], from: { clip: next.clip, src: next.slot.src } })
+        if (previous) sung.push({ syllables: [{ ...hold(previous), phraseEnd: !!next.slot.phraseEnd }], from: { clip: next.clip, src: next.slot.src } })
       } else if (next.slot.syllables.length) {
         sung.push({ syllables: next.slot.syllables, from: { clip: next.clip, src: next.slot.src } })
         previous = next.slot.syllables.at(-1)
@@ -112,7 +112,7 @@ export interface VoicePart {
 }
 
 export function bodyMix(voice: VoicePatch): { female: number; child: number } {
-  return { female: voice.body === 'female' ? 1 : 0, child: voice.body === 'child' ? 1 : 0 }
+  return voice.mix ?? { female: voice.body === 'female' ? 1 : 0, child: voice.body === 'child' ? 1 : 0 }
 }
 
 const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12)
@@ -139,7 +139,7 @@ export function sungLines(track: TrackData, map: TempoMap, syllablesOf: (lyrics:
   const clips = [...track.clips].filter(c => !c.audio).sort((a, b) => a.start - b.start)
   const lines = clips.map(c => voiceNotes(c, map))
   const sung = assignSyllables(
-    clips.map((c, i) => ({ notes: lines[i].length, slots: c.lyrics ? lyricSlots(c.lyrics, syllablesOf) : [] })),
+    clips.map((c, i) => ({ notes: lines[i].length, slots: c.lyrics ? lyricSlots(c.lyrics, syllablesOf, track.voice?.lyricRules ?? 1) : [] })),
     la,
   )
   const allSung = sung.flat().flatMap(n => n.syllables)

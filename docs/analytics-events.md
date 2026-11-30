@@ -331,6 +331,7 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `voice.plugin_close` | Voice: CHIMERA plugin close |
 | `voice.plugin_settings` | Voice: CHIMERA plugin settings |
 | `voice.body` | Voice editor: body |
+| `voice.blend` | Voice editor: body blend |
 | `voice.credit` | Voice editor: credit |
 | `voice.lyrics` | Voice editor: lyrics |
 | `voice.lyrics_to_notes` | Voice editor: lyrics to notes |

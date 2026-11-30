@@ -214,7 +214,7 @@ describe('singing voice: saving and sharing', () => {
     const back = migrateProject(JSON.parse(JSON.stringify(song())))
     const t = back.tracks[back.tracks.length - 1]
     expect(t.kind).toBe('voice')
-    expect(t.voice).toEqual({ body: 'child', vibrato: 60, breathiness: 0.4 })
+    expect(t.voice).toEqual({ body: 'child', vibrato: 60, breathiness: 0.4, lyricRules: 2 })
     expect(t.clips.map(c => c.lyrics)).toEqual([LINE, undefined])
     expect(back.tracks[0].voice).toBeUndefined()
   })
@@ -226,7 +226,7 @@ describe('singing voice: saving and sharing', () => {
     t.clips[0].lyrics = 'x'.repeat(2000)
     t.clips[1].lyrics = '   '
     const back = migrateProject(raw).tracks.at(-1)!
-    expect(back.voice).toEqual({ body: 'female', vibrato: 100, breathiness: 0.15 })
+    expect(back.voice).toEqual({ body: 'female', vibrato: 100, breathiness: 0.15, lyricRules: 2 })
     expect(back.clips[0].lyrics).toHaveLength(500)
     expect(back.clips[1].lyrics).toBeUndefined()
   })

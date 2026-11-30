@@ -1,7 +1,7 @@
 import type { Syllable } from '../../vendor/chimera/types'
 
 export type SlotSource = { kind: 'syllable'; word: number; index: number } | { kind: 'mark'; mark: number }
-export interface NoteSlot { syllables: Syllable[]; hold: boolean; src: SlotSource }
+export interface NoteSlot { syllables: Syllable[]; hold: boolean; src: SlotSource; phraseEnd?: true }
 
 // Words retain their original offsets, including explicit syllable separators.
 export function words(text: string): { start: number; end: number; text: string }[] {
@@ -23,9 +23,20 @@ export function lyricTexts(text: string): string[] {
   return [...new Set(words(text).flatMap(w => requests(w.text)))]
 }
 
-export function lyricSlots(text: string, syllablesOf: (text: string) => Syllable[]): NoteSlot[] {
+const punctuation = /[.,;:!?\n，。！？；：、､｡]/u
+export function holdMarkPositions(text: string, rules: 1 | 2 = 1): number[] {
+  return text.split('').reduce<number[]>((out, char, index) => {
+    if (char === '_' || (rules === 2 && (char === '-' || char === '~') && (index === 0 || /\s/u.test(text[index - 1])) && (index + 1 === text.length || /\s/u.test(text[index + 1]) || punctuation.test(text[index + 1])))) out.push(index)
+    return out
+  }, [])
+}
+export function mayDifferUnderRules2(text: string): boolean {
+  return holdMarkPositions(text, 2).some(i => text[i] !== '_') || /_\s*[.,;:!?，。！？；：、､｡]/u.test(text) || /[\n，。！？；：、､｡]/u.test(text)
+}
+
+export function lyricSlots(text: string, syllablesOf: (text: string) => Syllable[], rules: 1 | 2 = 1): NoteSlot[] {
   const ws = words(text)
-  const marks = Array.from(text.matchAll(/_/g), m => m.index)
+  const marks = holdMarkPositions(text, rules)
   const slots: NoteSlot[] = []
   let cursor = 0
   const addMarks = (end: number): void => {
@@ -41,7 +52,7 @@ export function lyricSlots(text: string, syllablesOf: (text: string) => Syllable
     const syllables = original.map((s, i) => joined.length === original.length
       ? { ...s, onset: joined[i].onset, nucleus: joined[i].nucleus, coda: joined[i].coda } : s)
     // Words are read one at a time, so mark the phrase end the engine reads from punctuation in a whole line.
-    if (syllables.length && /[,.;:!?]/.test(text.slice(word.end, ws[wordIndex + 1]?.start ?? text.length))) {
+    if (rules === 1 && syllables.length && /[,.;:!?]/.test(text.slice(word.end, ws[wordIndex + 1]?.start ?? text.length))) {
       syllables[syllables.length - 1] = { ...syllables[syllables.length - 1], phraseEnd: true }
     }
     const internal = marks.filter(pos => pos >= word.start && pos < word.end)
@@ -61,12 +72,27 @@ export function lyricSlots(text: string, syllablesOf: (text: string) => Syllable
     }
   })
   addMarks(text.length + 1)
+  if (rules === 2) {
+    for (let i = 0; i < text.length; i++) {
+      if (!punctuation.test(text[i])) continue
+      let last: NoteSlot | undefined
+      for (const slot of slots) {
+        const pos = slot.src.kind === 'mark' ? marks[slot.src.mark] : ws[slot.src.word].end - 1
+        if (pos < i) last = slot
+      }
+      if (last?.hold) last.phraseEnd = true
+      else if (last?.syllables.length) {
+        const n = last.syllables.length - 1
+        last.syllables[n] = { ...last.syllables[n], phraseEnd: true }
+      }
+    }
+  }
   return slots
 }
 
 // Labels are the syllables of the source word, in the same form shown on notes.
 // `chain` holds the labels of the words joined to this one by "+" when this note is the one they share.
-export function editLyric(text: string, src: SlotSource | null, labels: string[], value: string, gap = 0, emptyClip = false, chain: string[][] = []): string {
+export function editLyric(text: string, src: SlotSource | null, labels: string[], value: string, gap = 0, emptyClip = false, chain: string[][] = [], rules: 1 | 2 = 1): string {
   const replacement = value.trim().replace(/\s+/g, '+')
   if (!src) {
     if (!replacement) return text
@@ -75,7 +101,7 @@ export function editLyric(text: string, src: SlotSource | null, labels: string[]
     return [text.trim(), ...prefix].filter(Boolean).join(' ')
   }
   if (src.kind === 'mark') {
-    const pos = Array.from(text.matchAll(/_/g))[src.mark]?.index
+    const pos = holdMarkPositions(text, rules)[src.mark]
     if (pos === undefined) return text
     const value = replacement === '~' ? '_' : replacement
     const letter = /[\p{L}\p{N}]/u
@@ -103,10 +129,10 @@ export function plusWords(text: string, index: number): { start: number; end: nu
   return out
 }
 
-export function holdLyric(text: string, src: SlotSource | null, labels: string[], gap = 0, emptyClip = false): string {
+export function holdLyric(text: string, src: SlotSource | null, labels: string[], gap = 0, emptyClip = false, rules: 1 | 2 = 1): string {
   if (!src) return editLyric(text, null, [], '_', gap, emptyClip)
   if (src.kind === 'mark') {
-    const pos = Array.from(text.matchAll(/_/g))[src.mark]?.index
+    const pos = holdMarkPositions(text, rules)[src.mark]
     return pos === undefined ? text : text.slice(0, pos) + '_ ' + text.slice(pos)
   }
   const word = words(text)[src.word]

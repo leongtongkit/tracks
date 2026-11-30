@@ -82,9 +82,9 @@ export async function syllablesForWords(text: string): Promise<Syllable[]> {
   return syllableCache.get(clean) ?? []
 }
 
-export async function voiceNoteCount(text: string): Promise<number> {
+export async function voiceNoteCount(text: string, rules: 1 | 2 = 1): Promise<number> {
   await syllables(lyricTexts(text))
-  return lyricNoteCount(text, t => syllableCache.get(t) ?? [])
+  return lyricNoteCount(text, t => syllableCache.get(t) ?? [], rules)
 }
 
 /** the parts of the song the voice needs, copied, so edits during a render don't mix in */

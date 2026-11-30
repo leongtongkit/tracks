@@ -89,3 +89,9 @@ describe('CHIMERA export', () => {
     expect(how.match(/^\d\. /gm)).toHaveLength(3)
   })
 })
+
+it('exports lone holds for the plugin', () => {
+  const { notes, lyrics } = make(voice(clip('Twin-kle star ~ how', 5)))
+  expect(lyrics).toBe('Twin-kle star ~ how')
+  expect(checkPluginLyrics(lyricsToSyllables(lyrics), notes)).toBeNull()
+})

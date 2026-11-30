@@ -2,7 +2,8 @@ import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
 import type { Gesture, Syllable } from '../../vendor/chimera/types'
 import workletUrl from './live-worklet.ts?worker&url'
 import type { VoicePatch } from '../project'
-import { bodyMix } from './plan'
+import { lyricSlots, lyricTexts, mayDifferUnderRules2 } from './lyrics'
+import { assignSyllables, bodyMix, lyricNoteCount } from './plan'
 import { fastEnough, shiftGestures, SyllableCursor } from './live-logic'
 import { liveBenchmark, syllablesForWords } from './renderer'
 import { setLiveBenchmarkMs, setLiveVoiceSlow, setVoiceStatus, voiceStatus } from './voice-clips'
@@ -11,7 +12,7 @@ export class LiveSinging {
   private readonly cursor = new SyllableCursor()
   private ready: Promise<AudioWorkletNode | null> | null = null
   private node: AudioWorkletNode | null = null
-  private readonly words = new Map<string, { text: string; value?: Syllable[]; pending: Promise<Syllable[]> }>()
+  private readonly words = new Map<string, { text: string; rules: 1 | 2; value?: Syllable[]; pending: Promise<Syllable[]> }>()
   private la: Syllable[] | null = null
   private laPending: Promise<Syllable[]> | null = null
   private serial = 0
@@ -37,12 +38,19 @@ export class LiveSinging {
     })()
   }
 
-  refreshWords(key: string, text: string): Promise<Syllable[]> {
+  refreshWords(key: string, text: string, rules: 1 | 2 = 1): Promise<Syllable[]> {
     const current = this.words.get(key)
-    if (current?.text === text) return current.pending
-    const entry: { text: string; value?: Syllable[]; pending: Promise<Syllable[]> } = {
-      text,
-      pending: syllablesForWords(text).then(value => { entry.value = value; return value }).catch(error => {
+    if (current?.text === text && current.rules === rules) return current.pending
+    const entry: { text: string; rules: 1 | 2; value?: Syllable[]; pending: Promise<Syllable[]> } = {
+      text, rules,
+      pending: (rules === 2 && mayDifferUnderRules2(text) ? (async () => {
+        const texts = lyricTexts(text)
+        const results = await Promise.all(texts.map(syllablesForWords))
+        const lookup = new Map(texts.map((t, i) => [t, results[i]]))
+        const slots = lyricSlots(text, t => lookup.get(t) ?? [], rules)
+        const fallback = results.flat()[0]
+        return fallback ? assignSyllables([{ notes: lyricNoteCount(text, t => lookup.get(t) ?? [], rules), slots }], fallback)[0].flatMap(n => n.syllables) : []
+      })() : syllablesForWords(text)).then(value => { entry.value = value; return value }).catch(error => {
         if (this.words.get(key) === entry) this.words.delete(key)
         throw error
       }),
@@ -55,7 +63,7 @@ export class LiveSinging {
     const serial = ++this.serial
     this.activePitch = pitch
     const entry = this.words.get(key)
-    if (this.node && entry?.text === words && entry.value && this.la) {
+    if (this.node && entry?.text === words && entry.rules === (voice.lyricRules ?? 1) && entry.value && this.la) {
       this.postOn(this.node, pitch, key, words, voice, entry.value, this.la)
       return
     }
@@ -63,13 +71,13 @@ export class LiveSinging {
       this.laPending = null
       throw error
     })
-    return Promise.all([this.prepare(), this.refreshWords(key, words), la]).then(([node, syllables, fallback]) => {
+    return Promise.all([this.prepare(), this.refreshWords(key, words, voice.lyricRules ?? 1), la]).then(([node, syllables, fallback]) => {
       if (node && serial === this.serial) this.postOn(node, pitch, key, words, voice, syllables, fallback)
     }).catch(e => { console.error('Live singing could not start', e) })
   }
 
   private postOn(node: AudioWorkletNode, pitch: number, key: string, words: string, voice: VoicePatch, syllables: Syllable[], la: Syllable[]): void {
-    const syl = this.cursor.next(key + '\0' + words, syllables, la[0])
+    const syl = this.cursor.next(key + '\0' + (voice.lyricRules ?? 1) + '\0' + words, syllables, la[0])
     const body = bodyMix(voice)
     const plan = call<{ gestures: Gesture[] }>('planSong', { notes: [{ midi: pitch, beats: 30, syl }], options: { body, bpm: 60, t0: 0, vibrato: voice.vibrato } })
     node.port.postMessage({ type: 'on', pitch, ...body, breathiness: voice.breathiness, gestures: shiftGestures(plan.gestures, 0) })

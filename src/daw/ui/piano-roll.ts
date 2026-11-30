@@ -530,8 +530,8 @@ export class PianoRoll {
     const missing = source ? 0 : gap < 0 ? index : gap
     const empty = !text.trim()
     const next = action === 'hold' || (action === 'set' && (value.trim() === '_' || value.trim() === '~'))
-      ? holdLyric(text, src, labels, missing, empty)
-      : editLyric(text, src, labels, action === 'unhold' ? '' : value, missing, empty, chain)
+      ? holdLyric(text, src, labels, missing, empty, track.voice?.lyricRules ?? 1)
+      : editLyric(text, src, labels, action === 'unhold' ? '' : value, missing, empty, chain, track.voice?.lyricRules ?? 1)
     this.app.setClipLyrics(this.trackId, target.id, next, false)
   }
 

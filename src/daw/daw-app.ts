@@ -1,3 +1,4 @@
+import { normaliseMix } from './voice/body'
 import { liveVoiceInfo } from './voice/voice-clips'
 // Central DAW state: the project document, the audio graph, the transport,
 // selection/arm state, undo history, and a coarse change bus the UI
@@ -94,7 +95,7 @@ export class DawApp {
       syncVoices(this.project)
       const live = this.liveVoice
       if (live) for (const clip of this.track(live.trackId)?.clips ?? []) {
-        void live.instance.refreshWords(clip.id, clip.lyrics ?? '').catch(e => console.error('Could not read live lyrics', e))
+        void live.instance.refreshWords(clip.id, clip.lyrics ?? '', this.track(live.trackId)?.voice?.lyricRules ?? 1).catch(e => console.error('Could not read live lyrics', e))
       }
     }
     for (const ev of events) {
@@ -475,6 +476,8 @@ export class DawApp {
     if (!track?.voice) return
     this.checkpoint(`voice ${id} ${Object.keys(patch).join(',')}`)
     Object.assign(track.voice, patch)
+    if (patch.mix) { delete track.voice.mix; Object.assign(track.voice, normaliseMix(patch.mix)) }
+    if (track.voice.mix === undefined) delete track.voice.mix
     this.emit('tracks')
   }
 

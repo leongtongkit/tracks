@@ -7,6 +7,8 @@
 // Sample BINARY data never lives here — it lives in the runtime SampleStore
 // and is embedded only when exporting a project file.
 
+import { normaliseMix } from './voice/body'
+import { mayDifferUnderRules2 } from './voice/lyrics'
 import { buildPresetPatch, PRESETS } from '../patch/presets'
 import { defaultPatch, migrate, type Patch } from '../patch/schema'
 
@@ -164,6 +166,8 @@ export interface SoundFontPatch {
 export type VoiceBody = 'male' | 'female' | 'child'
 export interface VoicePatch {
   body: VoiceBody
+  mix?: { female: number; child: number }
+  lyricRules?: 1 | 2
   vibrato: number // cents, 0..100
   breathiness: number // 0..1
 }
@@ -171,7 +175,7 @@ export interface VoicePatch {
 export const MAX_LYRICS = 500
 
 export function defaultVoice(): VoicePatch {
-  return { body: 'female', vibrato: 35, breathiness: 0.15 }
+  return { body: 'female', vibrato: 35, breathiness: 0.15, lyricRules: 2 }
 }
 
 export const PAD_COUNT = 16
@@ -426,8 +430,12 @@ const BODIES: VoiceBody[] = ['male', 'female', 'child']
 function migrateVoice(raw: unknown): VoicePatch {
   const v = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
   const d = defaultVoice()
+  const mix = v.mix as Record<string, unknown> | null
+  const validMix = mix && typeof mix.female === 'number' && Number.isFinite(mix.female) && typeof mix.child === 'number' && Number.isFinite(mix.child)
   return {
     body: BODIES.includes(v.body as VoiceBody) ? (v.body as VoiceBody) : d.body,
+    ...(validMix ? normaliseMix({ female: mix.female as number, child: mix.child as number }) : {}),
+    ...(v.lyricRules === 2 ? { lyricRules: 2 as const } : {}),
     vibrato: clamp(v.vibrato, 0, 100, d.vibrato),
     breathiness: clamp(v.breathiness, 0, 1, d.breathiness),
   }
@@ -559,7 +567,13 @@ function migrateTrack(raw: unknown, index: number): TrackData {
     },
     auto: migrateAuto(auto),
     ...(t.nameFromPreset === true ? { nameFromPreset: true } : {}),
-    ...(kind === 'voice' ? { voice: migrateVoice(t.voice) } : {}),
+    ...(kind === 'voice' ? { voice: (() => {
+      const voice = migrateVoice(t.voice)
+      const allClips = [...clips, ...(Array.isArray(t.session) ? t.session : [])]
+      const differs = allClips.some(c => c && typeof c === 'object' && typeof (c as Record<string, unknown>).lyrics === 'string' && mayDifferUnderRules2((c as Record<string, string>).lyrics))
+      voice.lyricRules = voice.lyricRules === 2 || !differs ? 2 : 1
+      return voice
+    })() } : {}),
     clips: clips.slice(0, 256).map(migrateClip).filter((c): c is Clip => c !== null),
     session: (Array.isArray(t.session) ? t.session : []).slice(0, 64).map(s => (s === null ? null : migrateClip(s))),
     ...(() => {

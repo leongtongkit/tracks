@@ -79,3 +79,30 @@ describe('editing lyrics on notes', () => {
     expect(lyricMenuState(true, second)).toEqual({ hold: true, unhold: false })
   })
 })
+
+describe('lyric rules 2', () => {
+  it('holds lone marks and ends phrases on holds', () => {
+    const line = (text: string) => assignSyllables([{ notes: lyricNoteCount(text, read, 2), slots: lyricSlots(text, read, 2) }], syl('la'))[0].map(n => n.syllables[0])
+    for (const text of ['Hap - py', 'Hap ~ py']) expect(line(text).map(s => s.text)).toEqual(['Hap', '~', 'py'])
+    for (const text of ['star ~, how', 'star -, how', 'star _, how']) expect(line(text).map(s => s.phraseEnd)).toEqual([false, true, false])
+    expect(line('star, ~ how').map(s => s.phraseEnd)).toEqual([true, false, false])
+    expect(line('~f g~').map(s => s.text)).toEqual(['f', 'g'])
+    expect(line('~ hap').map(s => s.text)).toEqual(['hap'])
+    expect(line('a、b').map(s => s.phraseEnd)).toEqual([true, false])
+  })
+})
+
+it('edits version 2 hold characters without disturbing surrounding text', () => {
+  const mark = { kind: 'mark' as const, mark: 0 }
+  expect(editLyric('hap ~ py', mark, [], 'hey', 0, false, [], 2)).toBe('hap hey py')
+  expect(holdLyric('hap ~ py', mark, [], 0, false, 2)).toBe('hap _ ~ py')
+  expect(editLyric('hap - py', mark, [], '', 0, false, [], 2)).toBe('hap  py')
+})
+
+it('retains the original interpretation under rules 1', () => {
+  for (const text of ['Hap - py', 'Hap ~ py', 'star ~, how', 'star -, how', 'star _, how', 'star, ~ how', '~f g~', '~ hap', 'a、b']) {
+    expect(lyricSlots(text, read, 1)).toEqual(lyricSlots(text, read))
+    expect(lyricNoteCount(text, read, 1)).toBe(lyricNoteCount(text, read))
+  }
+  expect(sing('star _, how').map(n => n.syllables[0].phraseEnd)).toEqual([true, false, false])
+})
