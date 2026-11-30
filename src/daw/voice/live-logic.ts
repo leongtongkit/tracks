@@ -22,3 +22,6 @@ export function scheduleSyllable(clock: number, gestures: Gesture[], tag: number
 }
 
 export const fastEnough = (elapsed: number): boolean => elapsed < 500
+
+/** Scale the fastest one-third-second render to one second. */
+export const bestLiveBenchmark = (elapsed: readonly number[]): number => Math.min(...elapsed) * 3

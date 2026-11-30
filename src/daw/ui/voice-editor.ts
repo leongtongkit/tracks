@@ -162,7 +162,7 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   live(hint, () => {
     const steps = '1 Type the words · 2 Each note sings one syllable · 3 Press Play · '
     const text = statusText() || hint.dataset.error || steps + (liveVoiceSlow()
-      ? 'Live singing needs a faster computer'
+      ? 'Live singing may crackle on this computer; Make notes from my words always works'
       : 'or arm the track and play your keys to sing live')
     hint.textContent = hint.title = text
   })
