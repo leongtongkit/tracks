@@ -79,7 +79,7 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   }
 
   const blend = document.createElement('div')
-  blend.className = 'sampler-row'
+  blend.className = 'sampler-row voice-blend'
   const pad = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   pad.setAttribute('viewBox', '0 0 220 150')
   pad.setAttribute('width', '220'); pad.setAttribute('height', '150')
@@ -90,9 +90,9 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   pad.style.touchAction = 'none'
   const shape = document.createElementNS(pad.namespaceURI, 'polygon')
   shape.setAttribute('points', '20,22 200,22 110,122')
-  shape.setAttribute('fill', 'var(--panel, #222)'); shape.setAttribute('stroke', 'currentColor')
+  shape.setAttribute('class', 'voice-blend-shape')
   const dot = document.createElementNS(pad.namespaceURI, 'circle')
-  dot.setAttribute('r', '5'); dot.setAttribute('fill', 'currentColor')
+  dot.setAttribute('r', '5'); dot.setAttribute('class', 'voice-blend-dot')
   const title = document.createElementNS(pad.namespaceURI, 'title')
   const label = document.createElement('span')
   pad.append(shape, dot, title)
