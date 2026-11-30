@@ -1,5 +1,10 @@
 import { expect, openSongsPanel, openStudio, test } from './fixtures'
 
+// The returning-visitor welcome card shows 5 s after load and would cover the piano roll in these longer tests.
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => localStorage.setItem('tracks.welcome.v1', '9'))
+})
+
 async function emptyStudio(page: Parameters<typeof openStudio>[0]): Promise<void> {
   await openStudio(page)
   const songs = await openSongsPanel(page)
