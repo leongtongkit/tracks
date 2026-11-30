@@ -1821,7 +1821,44 @@
   box-shadow: 0 8px 24px #0006;
   font-size: 0.75rem;
 }
-.first-visit-tip > button { float: right; }
+.first-visit-tip > button:not(.first-visit-open) { display: none; }
+.first-visit-card > button { float: right; }
+.first-visit-folded > button:not(.first-visit-open) { display: block; }
+.first-visit-tip.first-visit-folded {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  bottom: auto;
+  transform: translateX(-50%);
+  max-width: none;
+  height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--body-grey);
+  border: 0;
+  box-shadow: none;
+  white-space: nowrap;
+}
+.bottom-panel:has(.first-visit-open[aria-expanded="true"]) { overflow: visible; }
+.first-visit-folded .first-visit-card {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 330px;
+  max-width: calc(100vw - 28px);
+  box-sizing: border-box;
+  padding: 12px;
+  white-space: normal;
+  color: var(--ink);
+  background: var(--body-grey);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px #0006;
+}
+.first-visit-folded .first-visit-card[hidden], .first-visit-open[hidden] { display: none; }
 .first-visit-tip ol { padding-left: 20px; line-height: 1.5; }
 .first-visit-tip a { color: inherit; }
 .replace-card .seg-btn { margin-right: 6px; }

@@ -213,7 +213,7 @@ bottom.setInstrumentMount((host, trackId) => {
 })
 
 root.appendChild(daw)
-showFirstVisitTip(firstVisit)
+const foldFirstVisitTip = showFirstVisitTip(firstVisit)
 
 // timers wrapped: the browser's setTimeout throws when called as a method of another object
 const liveKeys = new LiveKeysCounter(() => Date.now(), (fn, ms) => setTimeout(fn, ms), t => clearTimeout(t),
@@ -821,7 +821,10 @@ window.addEventListener('keydown', e => {
 
 function unlock(event: Event): void {
   const button = event.type === 'pointerdown' && (event.target as Element).closest('[data-first-visit-start]')
-  if (!button) document.getElementById('scrim')?.classList.add('hidden')
+  if (!button) {
+    document.getElementById('scrim')?.classList.add('hidden')
+    foldFirstVisitTip()
+  }
   document.removeEventListener('pointerdown', unlock, true)
   document.removeEventListener('keydown', unlock, true)
   app.ensureAudio()
@@ -842,6 +845,7 @@ if (firstVisit) {
   beat.className = 'scrim-start-beat'
   beat.addEventListener('click', () => {
     scrim.classList.add('hidden')
+    foldFirstVisitTip(true)
     const ctx = app.audioCtx()
     const resumed = ctx && ctx.state !== 'running' ? ctx.resume() : Promise.resolve()
     startTemplate('lofi', 'first-visit', ready => {
@@ -853,7 +857,7 @@ if (firstVisit) {
   empty.textContent = 'Start empty'
   empty.dataset.track = 'scrim.start_empty'
   empty.dataset.firstVisitStart = ''
-  empty.addEventListener('click', () => { scrim.classList.add('hidden'); startEmpty() })
+  empty.addEventListener('click', () => { scrim.classList.add('hidden'); foldFirstVisitTip(); startEmpty() })
   actions.append(beat, empty)
   scrim.appendChild(actions)
 }

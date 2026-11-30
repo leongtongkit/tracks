@@ -4,13 +4,29 @@ export function isFirstVisit(state: { tipDismissed: boolean; keptSongs: number; 
     !params.has('template') && params.get('from') !== 'sheet-music' && !state.savedSession
 }
 
-export function showFirstVisitTip(firstVisit = false): void {
+export function tipSteps(readyBeat: boolean): string[] {
+  return readyBeat ? [
+    'Press Space to stop or play.',
+    'Click a clip to see its notes below.',
+    'Click in the piano roll to add notes; double-click a note to remove it. The loop plays your change.',
+    'To build your own: Songs, then New empty song.',
+  ] : [
+    'Click + Drums to add a drum track.',
+    'Double-click an empty spot in its lane to create a clip, then click the clip to edit it.',
+    'Click the Kick and Snare rows in the grid to add notes.',
+    'Press Space to play or stop.',
+  ]
+}
+
+export function showFirstVisitTip(firstVisit = false): (readyBeat?: boolean) => void {
   try {
-    if (localStorage.getItem('tracks.tip.v1')) return
+    if (localStorage.getItem('tracks.tip.v1')) return () => {}
   } catch { /* Storage may be unavailable. */ }
   const tip = document.createElement('aside')
   tip.className = 'first-visit-tip'
   tip.setAttribute('aria-label', 'Start a beat')
+  const card = document.createElement('div')
+  card.className = 'first-visit-card'
   const title = document.createElement('strong')
   title.textContent = 'Start a beat'
   const close = document.createElement('button')
@@ -18,40 +34,72 @@ export function showFirstVisitTip(firstVisit = false): void {
   close.type = 'button'
   close.className = 'seg-btn'
   close.textContent = 'Close'
+  const cardClose = close.cloneNode(true) as HTMLButtonElement
+  const chip = document.createElement('button')
+  chip.dataset.track = 'help.tip_open'
+  chip.type = 'button'
+  chip.className = 'seg-btn first-visit-open'
+  chip.textContent = 'New here? Start a beat'
+  chip.setAttribute('aria-expanded', 'false')
+  chip.hidden = true
+  let folded = false
+  const setOpen = (open: boolean): void => {
+    card.hidden = !open
+    chip.setAttribute('aria-expanded', String(open))
+  }
   const dismiss = (): void => {
     tip.remove()
     document.removeEventListener('keydown', onKey)
+    document.removeEventListener('pointerdown', outside, true)
     try { localStorage.setItem('tracks.tip.v1', 'dismissed') } catch { /* Storage may be unavailable. */ }
   }
-  const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') dismiss() }
+  const onKey = (e: KeyboardEvent): void => {
+    if (e.key !== 'Escape') return
+    if (folded) setOpen(false)
+    else dismiss()
+  }
+  const outside = (e: PointerEvent): void => {
+    if (folded && !tip.contains(e.target as Node)) setOpen(false)
+  }
   close.addEventListener('click', dismiss)
+  cardClose.addEventListener('click', dismiss)
+  chip.addEventListener('click', () => setOpen(card.hidden))
   document.addEventListener('keydown', onKey)
+  document.addEventListener('pointerdown', outside, true)
   if (firstVisit) {
     const fast = document.createElement('p')
     fast.textContent = 'Fastest: press Start with a beat for a song that plays straight away.'
-    tip.appendChild(fast)
+    card.appendChild(fast)
     const clearFast = (): void => { fast.remove() }
     document.addEventListener('pointerdown', clearFast, { once: true, capture: true })
     document.addEventListener('keydown', clearFast, { once: true, capture: true })
   }
   const steps = document.createElement('ol')
-  for (const text of [
-    'Click + Drums to add a drum track.',
-    'Double-click an empty spot in its lane to create a clip, then double-click the clip to edit it.',
-    'Click the Kick and Snare rows in the grid to add notes.',
-    'Press Space to play or stop.',
-  ]) {
-    const item = document.createElement('li')
-    item.textContent = text
-    steps.appendChild(item)
+  const renderSteps = (readyBeat: boolean): void => {
+    steps.replaceChildren(...tipSteps(readyBeat).map(text => {
+      const item = document.createElement('li')
+      item.textContent = text
+      return item
+    }))
   }
+  renderSteps(false)
   const link = document.createElement('a')
   link.dataset.track = 'help.guide_open'
   link.href = '/help/'
   link.target = '_blank'
   link.rel = 'noopener'
   link.textContent = 'Full tutorial'
-  tip.prepend(title, close)
-  tip.append(steps, link)
+  card.prepend(title, cardClose)
+  card.append(steps, link)
+  tip.append(chip, close, card)
   document.body.appendChild(tip)
+  return (readyBeat = false): void => {
+    if (!tip.isConnected || folded) return
+    folded = true
+    renderSteps(readyBeat)
+    setOpen(false)
+    chip.hidden = false
+    tip.classList.add('first-visit-folded')
+    document.querySelector('.bottom-panel')?.appendChild(tip)
+  }
 }

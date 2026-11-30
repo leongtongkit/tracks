@@ -402,6 +402,7 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `help.close` | Help: close |
 | `help.guide_close` | Help: guide close |
 | `help.guide_open` | Help: guide open |
+| `help.tip_open` | Help: open or fold the first-visit tip |
 | `help.open_guide` | Help: open guide |
 | `phone.demo` | Phone: demo |
 | `phone.navigation` | Phone: navigation |
