@@ -100,6 +100,13 @@ body {
   color: #5c5b55;
 }
 
+#scrim .scrim-actions { display: grid; justify-items: center; gap: 0.65rem; }
+#scrim .scrim-actions button { cursor: pointer; padding: 0.55rem 1rem; }
+#scrim .scrim-actions .scrim-start-beat {
+  background: var(--accent); color: var(--desk); border: 0; font-size: 1rem; font-weight: 700;
+  padding: 0.85rem 1.4rem;
+}
+
 #scrim.hidden {
   display: none;
 }

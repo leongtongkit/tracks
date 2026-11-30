@@ -97,7 +97,7 @@ export async function waitForStudio(page: Page): Promise<void> {
   await page.waitForFunction(() => Boolean((window as unknown as { __tracksApp?: unknown }).__tracksApp))
   const scrim = page.locator('#scrim')
   if (await scrim.isVisible()) {
-    await scrim.click()
+    await scrim.click({ position: { x: 5, y: 5 } })
     await expect(scrim).toBeHidden()
   }
 }

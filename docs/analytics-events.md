@@ -28,7 +28,7 @@
 | sheet_to_studio | Sheet sent to studio | notes, chords, sings |
 | sheet_view | Studio sheet viewed | notes, chords, clef |
 | studio_open | Studio opens | — |
-| template_open | Studio opens a template | template, from |
+| template_open | Studio opens a template | template, from (`studio`, `guide`, `first-visit`) |
 | ui_cap_reached **NEW** | A visit reached 300 ui_click and feature_use events; nothing more is sent that visit | cap |
 | ui_click **NEW** | A button, tab, menu item or option is clicked in the studio, sheet editor or phone page | control, area, method |
 
@@ -339,6 +339,8 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `voice.syllable` | Piano roll: syllable |
 | `voice.video_close` | Voice editor: video close |
 | `voice.video_open` | Voice editor: video open |
+| `scrim.start_beat` | Start screen: start with a beat |
+| `scrim.start_empty` | Start screen: start empty |
 | `sheet.abc_text` | abc text (sheet-music.html) |
 | `sheet.chord_input` | chord input (sheet-music.html) |
 | `sheet.chords_track` | Sheet: chords track |

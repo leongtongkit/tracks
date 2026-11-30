@@ -1,4 +1,10 @@
-export function showFirstVisitTip(): void {
+export function isFirstVisit(state: { tipDismissed: boolean; keptSongs: number; pendingSong: boolean; search: string; savedSession: boolean }): boolean {
+  const params = new URLSearchParams(state.search)
+  return !state.tipDismissed && state.keptSongs === 0 && !state.pendingSong &&
+    !params.has('template') && params.get('from') !== 'sheet-music' && !state.savedSession
+}
+
+export function showFirstVisitTip(firstVisit = false): void {
   try {
     if (localStorage.getItem('tracks.tip.v1')) return
   } catch { /* Storage may be unavailable. */ }
@@ -20,6 +26,14 @@ export function showFirstVisitTip(): void {
   const onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') dismiss() }
   close.addEventListener('click', dismiss)
   document.addEventListener('keydown', onKey)
+  if (firstVisit) {
+    const fast = document.createElement('p')
+    fast.textContent = 'Fastest: press Start with a beat for a song that plays straight away.'
+    tip.appendChild(fast)
+    const clearFast = (): void => { fast.remove() }
+    document.addEventListener('pointerdown', clearFast, { once: true, capture: true })
+    document.addEventListener('keydown', clearFast, { once: true, capture: true })
+  }
   const steps = document.createElement('ol')
   for (const text of [
     'Click + Drums to add a drum track.',
@@ -37,6 +51,7 @@ export function showFirstVisitTip(): void {
   link.target = '_blank'
   link.rel = 'noopener'
   link.textContent = 'Full tutorial'
-  tip.append(title, close, steps, link)
+  tip.prepend(title, close)
+  tip.append(steps, link)
   document.body.appendChild(tip)
 }

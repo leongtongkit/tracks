@@ -49,7 +49,7 @@ import { detectPitch } from './dsp/autotune'
 import { ArrangeView } from './ui/arrange'
 import { BottomPanel } from './ui/bottom'
 import { buildHelpOverlay } from './ui/help'
-import { showFirstVisitTip } from './ui/first-visit'
+import { isFirstVisit, showFirstVisitTip } from './ui/first-visit'
 import { confirmReplace } from './ui/replace-confirm'
 import { takeScore } from '../sheet/handoff'
 import { buildSettingsPanel } from './ui/settings-panel'
@@ -66,6 +66,10 @@ void sampleStore.loadAll()
 void soundFontStore.loadAll()
 // boot: last session if it exists, otherwise the demo song
 const savedSession = loadSession()
+let tipDismissed = false
+try { tipDismissed = localStorage.getItem('tracks.tip.v1') !== null } catch { /* Storage may be unavailable. */ }
+const firstVisit = isFirstVisit({ tipDismissed, keptSongs: library.list().length, pendingSong: !!pendingSong,
+  search: location.search, savedSession: savedSession !== null })
 // the demo and the starter songs are not worth listing until they are changed
 library.untouched = [demoSong(), ...TEMPLATE_IDS.map(buildTemplate)]
 // first run with the song list: a song in progress becomes its first entry
@@ -209,7 +213,7 @@ bottom.setInstrumentMount((host, trackId) => {
 })
 
 root.appendChild(daw)
-showFirstVisitTip()
+showFirstVisitTip(firstVisit)
 
 // timers wrapped: the browser's setTimeout throws when called as a method of another object
 const liveKeys = new LiveKeysCounter(() => Date.now(), (fn, ms) => setTimeout(fn, ms), t => clearTimeout(t),
@@ -288,7 +292,7 @@ window.addEventListener('hashchange', () => {
 // ---------- songs: new, templates, my songs ----------
 
 // swap the open song for another; `kept` is its entry in the song list, if any
-function loadSong(project: Project, kept: string | null): void {
+function loadSong(project: Project, kept: string | null): Promise<void> {
   app.transport.stop()
   app.song?.allNotesOff()
   app.history.clear()
@@ -296,8 +300,9 @@ function loadSong(project: Project, kept: string | null): void {
   app.selectedClip = null
   app.armedTrackId = project.tracks[0]?.id ?? null
   library.setCurrent(kept)
-  void app.song?.syncTracks(project)
+  const ready = app.song?.syncTracks(project) ?? Promise.resolve()
   app.emit('tracks', 'clips', 'project', 'selection')
+  return ready
 }
 
 // Never lose work silently: a song with content that is safely in the song list
@@ -332,12 +337,13 @@ function startEmpty(): void {
   })
 }
 
-function startTemplate(id: TemplateId, from: 'studio' | 'guide'): void {
+function startTemplate(id: TemplateId, from: 'studio' | 'guide' | 'first-visit', onReady?: (ready: Promise<void>) => void): void {
   switchSong({
     message: newMessage,
     startLabel: 'Start new',
     go: () => {
-      loadSong(buildTemplate(id), null)
+      const ready = loadSong(buildTemplate(id), null)
+      onReady?.(ready)
       track('new_song', { template: id })
       track('template_open', { template: id, from })
       songsPanel.close()
@@ -813,8 +819,9 @@ window.addEventListener('keydown', e => {
 
 // ---------- unlock ----------
 
-function unlock(): void {
-  document.getElementById('scrim')?.classList.add('hidden')
+function unlock(event: Event): void {
+  const button = event.type === 'pointerdown' && (event.target as Element).closest('[data-first-visit-start]')
+  if (!button) document.getElementById('scrim')?.classList.add('hidden')
   document.removeEventListener('pointerdown', unlock, true)
   document.removeEventListener('keydown', unlock, true)
   app.ensureAudio()
@@ -822,6 +829,34 @@ function unlock(): void {
 }
 document.addEventListener('pointerdown', unlock, true)
 document.addEventListener('keydown', unlock, true)
+
+if (firstVisit) {
+  const scrim = document.getElementById('scrim')!
+  const actions = document.createElement('div')
+  actions.className = 'scrim-actions'
+  const beat = document.createElement('button')
+  beat.type = 'button'
+  beat.textContent = 'Start with a beat'
+  beat.dataset.track = 'scrim.start_beat'
+  beat.dataset.firstVisitStart = ''
+  beat.className = 'scrim-start-beat'
+  beat.addEventListener('click', () => {
+    scrim.classList.add('hidden')
+    const ctx = app.audioCtx()
+    const resumed = ctx && ctx.state !== 'running' ? ctx.resume() : Promise.resolve()
+    startTemplate('lofi', 'first-visit', ready => {
+      void Promise.all([ready, resumed]).then(() => { app.rewind(); app.togglePlay() })
+    })
+  })
+  const empty = document.createElement('button')
+  empty.type = 'button'
+  empty.textContent = 'Start empty'
+  empty.dataset.track = 'scrim.start_empty'
+  empty.dataset.firstVisitStart = ''
+  empty.addEventListener('click', () => { scrim.classList.add('hidden'); startEmpty() })
+  actions.append(beat, empty)
+  scrim.appendChild(actions)
+}
 
 // ---------- verification harness ----------
 

@@ -177,7 +177,7 @@ export function ecommerce(name: string, props: EcommerceProps): void {
   instance()?.ecommerce(name, props)
 }
 
-export const UI_AREAS = ['toolbar', 'track', 'mixer', 'clip', 'instrument', 'voice', 'sheet', 'help', 'phone', 'feedback', 'settings', 'menu'] as const
+export const UI_AREAS = ['toolbar', 'track', 'mixer', 'clip', 'instrument', 'voice', 'sheet', 'help', 'phone', 'feedback', 'settings', 'menu', 'scrim'] as const
 export const UI_METHODS = ['click', 'key', 'menu', 'drag', 'touch', 'wheel', 'midi'] as const
 
 export function isControlId(s: string): boolean {
