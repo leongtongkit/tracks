@@ -16,7 +16,7 @@ export type VoiceResponse =
   | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number }
   | { id: number; ok: false; error: string }
 
-const ENGINE_BUILD = 'chimera-68b4bc7b' // part of every render's key: a new engine renders afresh
+const ENGINE_BUILD = 'chimera-3bcba2f0' // part of every render's key: a new engine renders afresh
 
 let worker: Worker | null = null
 let nextId = 1
