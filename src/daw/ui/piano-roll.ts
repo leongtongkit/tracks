@@ -1,3 +1,6 @@
+import { onVoiceChange, sungSyllables, voiceSources } from '../voice/voice-clips'
+import { editLyric, holdLyric, lyricMenuState, lyricWords, plusWords, type SlotSource } from '../voice/lyrics'
+import { tidySyllableLabels } from '../voice/syllable-labels'
 // Piano roll: click-drag to draw a note, drag to move (pitch + time), right
 // edge to resize, double-click to delete. Snaps to 16ths. A toolbar offers
 // quantize/humanize/transpose, and a velocity lane under the grid lets each
@@ -50,6 +53,8 @@ export class PianoRoll {
   private swing = 0 // 0..1 swing applied on quantize
   private readonly selection = new Set<Note>()
   private readonly noteEls = new Map<Note, HTMLElement>()
+  private clickTimer: ReturnType<typeof setTimeout> | undefined
+  private menu: HTMLElement | null = null
 
   // reposition the selection's elements from note data (group drag)
   private placeAll(): void {
@@ -161,6 +166,34 @@ export class PianoRoll {
     this.notesLayer.style.left = `${KEYS_W}px`
     this.noteEls.clear()
     for (const note of clip.notes) this.notesLayer.appendChild(this.noteEl(note))
+    if (this.app.track(this.trackId)?.kind === 'voice') {
+      const layer = this.notesLayer
+      const update = (): void => {
+        layer.querySelectorAll('.proll-syllable').forEach(el => el.remove())
+        const syllables = sungSyllables(clip.id)
+        if (!syllables) return
+        const notes = [...clip.notes].filter(n => n.start < clip.length - 1e-6).sort((a, b) => a.start - b.start || b.pitch - a.pitch)
+        let previous = -Infinity
+        let index = 0
+        for (const note of notes) {
+          if (note.start - previous < 1e-6) continue
+          previous = note.start
+          const text = syllables[index++]
+          const el = this.noteEls.get(note)
+          if (text && el) {
+            const label = document.createElement('span')
+            label.className = 'proll-syllable'
+            label.textContent = text
+            el.appendChild(label)
+          }
+        }
+      }
+      update()
+      const stop = onVoiceChange(() => {
+        if (!layer.isConnected) stop()
+        else update()
+      })
+    }
     inner.appendChild(this.notesLayer)
 
     this.scroller.appendChild(inner)
@@ -444,6 +477,133 @@ export class PianoRoll {
     })
   }
 
+  private voiceLine(): Note[] {
+    if (!this.clip) return []
+    const notes = [...this.clip.notes].filter(n => n.start < this.clip!.length - 1e-6).sort((a, b) => a.start - b.start || b.pitch - a.pitch)
+    return notes.filter((n, i) => i === 0 || n.start - notes[i - 1].start >= 1e-6)
+  }
+
+  private async changeLyric(index: number, value: string, action: 'set' | 'hold' | 'unhold'): Promise<void> {
+    const clip = this.clip
+    const track = this.app.track(this.trackId)
+    if (!clip || !track) return
+    const sources = voiceSources(clip.id) ?? []
+    const source = sources[index]
+    const target = track.clips.find(c => c.id === (source?.clipId ?? clip.id))
+    if (!target) return
+    const text = target.lyrics ?? ''
+    let labels: string[] = []
+    const chain: string[][] = []
+    if (source?.src.kind === 'syllable') {
+      const word = lyricWords(text)[source.src.word]
+      if (!word) return
+      const { syllablesForWords } = await import('../voice/renderer')
+      const labelsOf = async (w: { start: number; end: number }): Promise<string[]> => {
+        const syllables = await syllablesForWords(text.slice(w.start, w.end).replace(/_/g, '-'))
+        return tidySyllableLabels(syllables.map(s => s.text), syllables.map(s => s.wordEnd))
+      }
+      labels = await labelsOf(word)
+      // a note shared through "+" covers the first syllable of each joined word
+      if (source.src.index === labels.length - 1) {
+        for (const w of plusWords(text, source.src.word)) {
+          const joined = await labelsOf(w)
+          chain.push(joined)
+          if (joined.length !== 1) break
+        }
+      }
+    }
+    if ((target.lyrics ?? '') !== text) return
+    const src: SlotSource | null = source?.src ?? null
+    const gap = source ? 0 : sources.slice(0, index).reverse().findIndex(s => s !== null)
+    const missing = source ? 0 : gap < 0 ? index : gap
+    const empty = !text.trim()
+    const next = action === 'hold' || (action === 'set' && (value.trim() === '_' || value.trim() === '~'))
+      ? holdLyric(text, src, labels, missing, empty)
+      : editLyric(text, src, labels, action === 'unhold' ? '' : value, missing, empty, chain)
+    this.app.setClipLyrics(this.trackId, target.id, next, false)
+  }
+
+  private editLabel(index: number): void {
+    const note = this.voiceLine()[index]
+    const label = note && this.noteEls.get(note)?.querySelector<HTMLElement>('.proll-syllable')
+    if (!label) return
+    const input = document.createElement('input')
+    input.className = 'proll-syllable-input'
+    input.setAttribute('aria-label', 'Note syllable')
+    input.value = label.textContent ?? ''
+    label.replaceChildren(input)
+    input.focus()
+    input.select()
+    let finished = false
+    const finish = (keep: boolean, next?: number): void => {
+      if (finished) return
+      finished = true
+      const changed = keep && input.value !== (sungSyllables(this.clip?.id ?? '')?.[index] ?? '')
+      const value = input.value
+      label.textContent = input.value
+      const done = changed ? this.changeLyric(index, value, 'set') : Promise.resolve()
+      if (next !== undefined) void done.then(() => {
+        const open = (): void => { if (this.el.isConnected) this.editLabel(next) }
+        if (!changed) open()
+        else {
+          const stop = onVoiceChange(() => {
+            if (sungSyllables(this.clip?.id ?? '')) { stop(); open() }
+          })
+          setTimeout(stop, 10000)
+        }
+      })
+    }
+    input.addEventListener('pointerdown', e => e.stopPropagation())
+    input.addEventListener('keydown', e => {
+      e.stopPropagation()
+      if (e.key === 'Enter') { e.preventDefault(); finish(true) }
+      else if (e.key === 'Escape') { e.preventDefault(); finish(false); label.textContent = sungSyllables(this.clip?.id ?? '')?.[index] ?? '' }
+      else if (e.key === 'Tab') { e.preventDefault(); finish(true, index + (e.shiftKey ? -1 : 1)) }
+    })
+    input.addEventListener('blur', () => finish(true))
+  }
+
+  private openMenu(note: Note, x: number, y: number): void {
+    this.menu?.remove()
+    const clip = this.clip
+    const track = this.app.track(this.trackId)
+    if (!clip || !track) return
+    const index = this.voiceLine().indexOf(note)
+    if (index < 0) return
+    const earlier = track.clips.some(c => c.start < clip.start && c.notes.some(n => n.start < c.length - 1e-6))
+    const state = lyricMenuState(index > 0 || earlier, voiceSources(clip.id)?.[index]?.src ?? null)
+    const menu = document.createElement('div')
+    this.menu = menu
+    menu.className = 'proll-menu'
+    menu.setAttribute('role', 'menu')
+    menu.style.left = `${x}px`
+    menu.style.top = `${y}px`
+    const close = (): void => { menu.remove(); if (this.menu === menu) this.menu = null; document.removeEventListener('pointerdown', outside, true) }
+    const outside = (e: Event): void => { if (!menu.contains(e.target as Node)) close() }
+    for (const [text, enabled, action] of [['Hold the syllable before', state.hold, 'hold'], ['Sing the next syllable here', state.unhold, 'unhold']] as const) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'seg-btn'
+      button.setAttribute('role', 'menuitem')
+      button.disabled = !enabled
+      button.textContent = text
+      button.addEventListener('click', () => { close(); void this.changeLyric(index, '', action) })
+      menu.appendChild(button)
+    }
+    menu.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); close(); this.el.focus() }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault()
+        const buttons = [...menu.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
+        if (buttons.length) buttons[(buttons.indexOf(document.activeElement as HTMLButtonElement) + (e.key === 'ArrowDown' ? 1 : buttons.length - 1)) % buttons.length].focus()
+      }
+      e.stopPropagation()
+    })
+    document.body.appendChild(menu)
+    document.addEventListener('pointerdown', outside, true)
+    menu.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
+  }
+
   private noteEl(note: Note): HTMLElement {
     const el = document.createElement('div')
     el.className = 'proll-note'
@@ -463,9 +623,11 @@ export class PianoRoll {
     let mode: 'move' | 'size' | null = null
     let group: Map<Note, { start: number; pitch: number }> | null = null
     let touched = false
+    let downOnLabel = false
     let start = { beat: 0, pitch: 0 }
     let orig = { start: 0, pitch: 0, dur: 0 }
     el.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || (e.target as HTMLElement).classList.contains('proll-syllable-input')) return
       e.preventDefault()
       e.stopPropagation()
       this.el.focus()
@@ -477,6 +639,7 @@ export class PianoRoll {
         return
       }
       mode = e.target === grip ? 'size' : 'move'
+      downOnLabel = (e.target as HTMLElement).classList.contains('proll-syllable')
       touched = false
       start = this.posOf(e)
       orig = { start: note.start, pitch: note.pitch, dur: note.dur }
@@ -523,12 +686,26 @@ export class PianoRoll {
       mode = null
       group = null
       if (pitchChanged && !wasGroup) this.audition(note.pitch)
-      this.app.emit('clips')
-      if (wasGroup) this.render()
+      if (touched) this.app.emit('clips')
+      if (wasGroup && touched) this.render()
     }
     el.addEventListener('pointerup', up)
     el.addEventListener('pointercancel', up)
+    // the note holds the pointer while pressed, so a click on its syllable label arrives here
+    el.addEventListener('click', e => {
+      if (e.detail > 1) clearTimeout(this.clickTimer)
+      if (!downOnLabel || touched || e.detail !== 1 || (e.target as HTMLElement).tagName === 'INPUT') return
+      clearTimeout(this.clickTimer)
+      this.clickTimer = setTimeout(() => this.editLabel(this.voiceLine().indexOf(note)), 300)
+    })
+    el.addEventListener('contextmenu', e => {
+      if (this.app.track(this.trackId)?.kind !== 'voice') return
+      e.preventDefault()
+      e.stopPropagation()
+      this.openMenu(note, e.clientX, e.clientY)
+    })
     el.addEventListener('dblclick', e => {
+      clearTimeout(this.clickTimer)
       e.stopPropagation()
       if (!this.clip) return
       this.app.checkpoint('delete note', false)

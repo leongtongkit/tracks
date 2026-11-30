@@ -4,7 +4,7 @@
 
 import type { DawApp } from '../daw-app'
 import { MAX_LYRICS, type VoiceBody } from '../project'
-import { onVoiceChange, sungSyllables, voiceStatus } from '../voice/voice-clips'
+import { onVoiceChange, sungSyllables, voiceStatus, liveVoiceSlow } from '../voice/voice-clips'
 
 const BODIES: [VoiceBody, string][] = [
   ['male', 'Male'],
@@ -55,7 +55,7 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   const intro = document.createElement('p')
   intro.className = 'sampler-info'
   intro.textContent =
-    'Sings the words you type, one syllable per note. Make a clip, draw a melody, and type its lyrics above the piano roll. Extra notes hold the last vowel; extra words wait for the next clip.'
+    'Sings the words you type, one syllable per note. Select a clip and type its lyrics on the Clip tab, above the piano roll. Extra notes hold the last vowel; extra words wait for the next clip.'
 
   const bodies = document.createElement('div')
   bodies.className = 'sampler-row'
@@ -97,6 +97,50 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   return root
 }
 
+/** Open the how-to only when requested, so its media is not loaded with the studio. */
+function openVoiceVideo(opener: HTMLButtonElement): void {
+  const dialog = document.createElement('dialog')
+  dialog.className = 'fb-dialog voice-video-dialog'
+  dialog.setAttribute('aria-label', 'How to make Tracks sing')
+  const title = document.createElement('h2')
+  title.className = 'fb-title'
+  title.textContent = 'How to make Tracks sing'
+  const video = document.createElement('video')
+  video.controls = true
+  video.playsInline = true
+  video.poster = '/media/singing-howto-poster.jpg'
+  const source = document.createElement('source')
+  source.src = '/media/singing-howto.mp4'
+  source.type = 'video/mp4'
+  const captions = document.createElement('track')
+  captions.kind = 'captions'
+  captions.src = '/media/singing-howto.en.vtt'
+  captions.srclang = 'en'
+  captions.label = 'English'
+  captions.default = true
+  video.append(source, captions)
+  const close = document.createElement('button')
+  close.type = 'button'
+  close.className = 'fb-btn fb-close'
+  close.textContent = 'Close'
+  close.addEventListener('click', () => dialog.close())
+  dialog.append(title, video, close)
+  let downOutside = false
+  dialog.addEventListener('pointerdown', e => (downOutside = e.target === dialog))
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog && downOutside) dialog.close()
+  })
+  dialog.addEventListener('keydown', e => e.stopPropagation())
+  dialog.addEventListener('close', () => {
+    video.pause()
+    dialog.remove()
+    opener.focus()
+  })
+  document.body.appendChild(dialog)
+  dialog.showModal()
+  void video.play().catch(() => {})
+}
+
 /** The lyrics box for a voice clip, and what its notes will sing. */
 export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HTMLElement {
   const bar = document.createElement('div')
@@ -115,15 +159,66 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     if (e.key === 'Enter') input.blur() // commits the words (a change event)
   })
 
+  const label = document.createElement('label')
+  label.textContent = 'Lyrics'
+  label.htmlFor = `lyrics-${clipId}`
+  input.id = label.htmlFor
+  const make = document.createElement('button')
+  make.type = 'button'
+  make.className = 'seg-btn'
+  make.textContent = 'Make notes from my words'
+  const updateButton = (): void => {
+    make.disabled = !input.value.trim()
+    make.title = make.disabled ? 'Type lyrics first' : ''
+  }
+  input.addEventListener('input', updateButton)
+  updateButton()
+  make.addEventListener('pointerdown', e => e.preventDefault())
+  make.addEventListener('click', () => {
+    const words = input.value
+    const panel = bar.parentElement
+    app.setClipLyrics(trackId, clipId, words)
+    make.disabled = true
+    void import('../voice/renderer').then(r => r.voiceNoteCount(words)).then(count => {
+      const current = app.clip({ trackId, clipId })
+      if (current && current.lyrics === words && count) app.makeVoiceNotes(trackId, clipId, count)
+    }).catch(() => {
+      const selected = app.selectedClip
+      const currentHint = panel?.querySelector<HTMLElement>('.voice-hint')
+      if (selected?.trackId === trackId && selected.clipId === clipId && currentHint) {
+        currentHint.dataset.error = 'Could not read the lyrics. Please try again.'
+        currentHint.textContent = currentHint.title = statusText() || currentHint.dataset.error
+      }
+    }).finally(updateButton)
+  })
+
+  const watch = document.createElement('button')
+  watch.type = 'button'
+  watch.className = 'voice-watch'
+  watch.textContent = 'Watch how'
+  watch.addEventListener('click', () => openVoiceVideo(watch))
+
   const sung = document.createElement('p')
   sung.className = 'voice-sung'
   sung.setAttribute('aria-live', 'polite')
   live(sung, () => {
     const syllables = sungSyllables(clipId)
-    const status = statusText()
-    sung.textContent = status || (syllables?.length ? `Sings: ${syllables.join(' ')}` : clip?.notes.length ? '' : 'Draw notes below: each note sings one syllable.')
+    sung.textContent = syllables?.length ? `Sings: ${syllables.join(' ')}` : ''
   })
 
-  bar.append(input, sung)
+  const hint = document.createElement('p')
+  hint.className = 'voice-hint'
+  hint.setAttribute('aria-live', 'polite')
+  live(hint, () => {
+    const steps = '1 Type the words · 2 Each note sings one syllable · 3 Press Play · '
+    const text = statusText() || hint.dataset.error || steps + (liveVoiceSlow()
+      ? 'Live singing may crackle on this computer; Make notes from my words always works'
+      : 'or arm the track and play your keys to sing live')
+    hint.textContent = hint.title = text
+  })
+  const guide = document.createElement('p')
+  guide.className = 'voice-guide'
+  guide.textContent = 'Click a syllable on a note to change it · hap-py splits a word · _ holds a note longer · of+the shares a note'
+  bar.append(label, input, make, watch, hint, guide, sung)
   return bar
 }

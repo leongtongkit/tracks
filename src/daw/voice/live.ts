@@ -1,0 +1,84 @@
+import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
+import type { Gesture, Syllable } from '../../vendor/chimera/types'
+import workletUrl from './live-worklet.ts?worker&url'
+import type { VoicePatch } from '../project'
+import { bodyMix } from './plan'
+import { fastEnough, shiftGestures, SyllableCursor } from './live-logic'
+import { liveBenchmark, syllablesForWords } from './renderer'
+import { setLiveBenchmarkMs, setLiveVoiceSlow, setVoiceStatus, voiceStatus } from './voice-clips'
+
+export class LiveSinging {
+  private readonly cursor = new SyllableCursor()
+  private ready: Promise<AudioWorkletNode | null> | null = null
+  private node: AudioWorkletNode | null = null
+  private readonly words = new Map<string, { text: string; value?: Syllable[]; pending: Promise<Syllable[]> }>()
+  private la: Syllable[] | null = null
+  private laPending: Promise<Syllable[]> | null = null
+  private serial = 0
+  private activePitch: number | null = null
+  constructor(private ctx: AudioContext, private input: AudioNode) {}
+
+  private prepare(): Promise<AudioWorkletNode | null> {
+    return this.ready ??= (async () => {
+      const loading = { state: 'loading' as const, message: 'Loading the singing voice…' }
+      setVoiceStatus(loading)
+      try {
+        const elapsed = await liveBenchmark()
+        setLiveBenchmarkMs(elapsed)
+        if (!fastEnough(elapsed)) setLiveVoiceSlow()
+        await Promise.all([initChimera(), this.ctx.audioWorklet.addModule(workletUrl)])
+        const node = new AudioWorkletNode(this.ctx, 'live-voice', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { module: chimeraModule() } })
+        node.connect(this.input)
+        this.node = node
+        return node
+      } finally {
+        if (voiceStatus() === loading) setVoiceStatus({ state: 'ready', message: '' })
+      }
+    })()
+  }
+
+  refreshWords(key: string, text: string): Promise<Syllable[]> {
+    const current = this.words.get(key)
+    if (current?.text === text) return current.pending
+    const entry: { text: string; value?: Syllable[]; pending: Promise<Syllable[]> } = {
+      text,
+      pending: syllablesForWords(text).then(value => { entry.value = value; return value }).catch(error => {
+        if (this.words.get(key) === entry) this.words.delete(key)
+        throw error
+      }),
+    }
+    this.words.set(key, entry)
+    return entry.pending
+  }
+
+  on(pitch: number, key: string, words: string, voice: VoicePatch): void | Promise<void> {
+    const serial = ++this.serial
+    this.activePitch = pitch
+    const entry = this.words.get(key)
+    if (this.node && entry?.text === words && entry.value && this.la) {
+      this.postOn(this.node, pitch, key, words, voice, entry.value, this.la)
+      return
+    }
+    const la = this.laPending ??= syllablesForWords('la').then(value => { this.la = value; return value }).catch(error => {
+      this.laPending = null
+      throw error
+    })
+    return Promise.all([this.prepare(), this.refreshWords(key, words), la]).then(([node, syllables, fallback]) => {
+      if (node && serial === this.serial) this.postOn(node, pitch, key, words, voice, syllables, fallback)
+    }).catch(e => { console.error('Live singing could not start', e) })
+  }
+
+  private postOn(node: AudioWorkletNode, pitch: number, key: string, words: string, voice: VoicePatch, syllables: Syllable[], la: Syllable[]): void {
+    const syl = this.cursor.next(key + '\0' + words, syllables, la[0])
+    const body = bodyMix(voice)
+    const plan = call<{ gestures: Gesture[] }>('planSong', { notes: [{ midi: pitch, beats: 30, syl }], options: { body, bpm: 60, t0: 0, vibrato: voice.vibrato } })
+    node.port.postMessage({ type: 'on', pitch, ...body, breathiness: voice.breathiness, gestures: shiftGestures(plan.gestures, 0) })
+  }
+  off(pitch: number): void {
+    if (this.activePitch !== pitch) return
+    this.activePitch = null
+    ++this.serial
+    if (this.node) this.node.port.postMessage({ type: 'off' })
+    else void this.ready?.then(node => node?.port.postMessage({ type: 'off' }))
+  }
+}

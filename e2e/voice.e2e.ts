@@ -7,7 +7,6 @@ import { parseWav } from './wav'
 // a song has a voice track.
 
 const LINE = 'Hello there, I am a voice made of air'
-const MELODY = [0, 2, 4, 2, 0, 4, 2, 0] // semitones up from the lowest note (fits a short piano roll)
 const ENGINE = /voice-worker|chimera|cmudict/
 
 interface VoiceTrackState {
@@ -28,24 +27,6 @@ async function voiceTrack(page: Page): Promise<VoiceTrackState | null> {
   })
 }
 
-/** Eight half-beat notes, each drawn by dragging in the piano roll. */
-async function drawMelody(page: Page): Promise<void> {
-  const layer = page.locator('.proll-notes')
-  const scroll = await page.locator('.proll-scroll').boundingBox()
-  const box = await layer.boundingBox()
-  if (!scroll || !box) throw new Error('piano roll not on screen')
-  const y0 = scroll.y + scroll.height - 10
-  for (let i = 0; i < MELODY.length; i++) {
-    const x = box.x + i * 32 + 2 // 64 px a beat
-    const y = y0 - MELODY[i] * 13 // 13 px a semitone
-    await page.mouse.move(x, y)
-    await page.mouse.down()
-    await page.mouse.move(x + 28, y)
-    await page.mouse.up()
-  }
-  await expect(page.locator('.proll-note')).toHaveCount(MELODY.length)
-}
-
 test('a singing voice track sings typed lyrics, plays, exports and shares', async ({ page, context, diag }) => {
   test.setTimeout(150_000)
   const engine: string[] = []
@@ -60,6 +41,7 @@ test('a singing voice track sings typed lyrics, plays, exports and shares', asyn
 
   // the track and its instrument panel
   await page.getByRole('button', { name: '+ Singing voice' }).click()
+  await page.getByRole('button', { name: 'Instrument', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Female', pressed: true })).toBeVisible()
   await page.getByRole('button', { name: 'Male', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Male', pressed: true })).toBeVisible()
@@ -69,13 +51,10 @@ test('a singing voice track sings typed lyrics, plays, exports and shares', asyn
 
   // a clip, eight notes, and the words
   const track = await voiceTrack(page)
-  expect(track?.clips).toEqual([])
-  const lane = await page.locator(`.lane[data-track-id="${track!.id}"]`).boundingBox()
-  if (!lane) throw new Error('voice lane not on screen')
-  await page.mouse.dblclick(lane.x + 60, lane.y + lane.height / 2)
+  expect(track?.clips).toHaveLength(1)
+  await page.getByRole('button', { name: 'Clip', exact: true }).click()
   const lyrics = page.getByRole('textbox', { name: 'Lyrics' })
   await expect(lyrics).toBeVisible()
-  await drawMelody(page)
   await lyrics.fill(LINE)
   await lyrics.press('Enter')
   // ten syllables, eight notes: "of air" wait for a next clip
@@ -87,7 +66,7 @@ test('a singing voice track sings typed lyrics, plays, exports and shares', asyn
 
   // it plays: the studio's output carries the singing
   const startSec = (state!.clips[0].start * 60) / state!.bpm
-  const endSec = startSec + (4 * 60) / state!.bpm // eight half-beat notes
+  const endSec = startSec + (8 * 60) / state!.bpm // eight quarter notes
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   let loudest = 0
   await expect

@@ -1,3 +1,4 @@
+import { liveVoiceInfo } from './voice/voice-clips'
 // Central DAW state: the project document, the audio graph, the transport,
 // selection/arm state, undo history, and a coarse change bus the UI
 // re-renders from.
@@ -30,13 +31,16 @@ import { settings } from './settings'
 import { SongEngine } from './song-engine'
 import { Transport } from './transport'
 import { trackOnce } from './analytics'
-import { syncVoices } from './voice/voice-clips'
+import { ensureVoices, syncVoices } from './voice/voice-clips'
+import { hasVoice } from './voice/plan'
+import { voiceMelody } from './voice/melody'
 
 export type DawEvent = 'project' | 'tracks' | 'clips' | 'selection' | 'transport' | 'mixer' | 'arm'
 
 const TRACK_PRESETS = ['Fat Saw', 'EP Glow', 'Retro Solo', 'Warm Pad', 'Pop Pluck', 'FM Bell', 'Synth Brass', 'Dub Wob']
 
 export class DawApp {
+  readonly liveVoiceInfo = liveVoiceInfo
   project: Project = defaultProject()
   song: SongEngine | null = null
   readonly transport: Transport
@@ -86,7 +90,13 @@ export class DawApp {
 
   emit(...events: DawEvent[]): void {
     // a voice track sings what its notes and lyrics say: keep the singing in step
-    if (events.some(ev => ev === 'project' || ev === 'tracks' || ev === 'clips')) syncVoices(this.project)
+    if (events.some(ev => ev === 'project' || ev === 'tracks' || ev === 'clips')) {
+      syncVoices(this.project)
+      const live = this.liveVoice
+      if (live) for (const clip of this.track(live.trackId)?.clips ?? []) {
+        void live.instance.refreshWords(clip.id, clip.lyrics ?? '').catch(e => console.error('Could not read live lyrics', e))
+      }
+    }
     for (const ev of events) {
       for (const fn of this.listeners.get(ev) ?? []) fn()
     }
@@ -156,8 +166,17 @@ export class DawApp {
 
   // ---------- transport ----------
 
+  private playRequest = 0
+  private playWaiting = false
+
   togglePlay(): void {
     this.ensureAudio()
+    const request = ++this.playRequest
+    if (this.playWaiting) {
+      this.playWaiting = false
+      this.emit('transport')
+      return
+    }
     if (this.transport.playing) {
       if (this.recording) {
         this.recording = false
@@ -165,6 +184,14 @@ export class DawApp {
       }
       this.transport.stop()
       this.song?.allNotesOff()
+    } else if (hasVoice(this.project)) {
+      this.playWaiting = true
+      void ensureVoices(this.project).then(() => {
+        if (request !== this.playRequest) return
+        this.playWaiting = false
+        this.transport.start()
+        this.emit('transport')
+      })
     } else {
       this.transport.start()
     }
@@ -367,10 +394,17 @@ export class DawApp {
       const names: Record<TrackKind, string> = { synth: 'Synth', drums: 'Drums', sampler: 'Sampler', pads: 'Pads', audio: 'Audio', bus: 'Group', soundfont: 'SoundFont', voice: 'Voice' }
       track = newTrack(names[kind], { kind })
     }
+    if (kind === 'voice') {
+      const bar = beatsPerBar(this.project.timeSig)
+      const clip: Clip = { id: newId(), start: Math.max(0, Math.floor(this.transport.positionBeat() / bar) * bar), length: bar * 2, notes: voiceMelody(this.project.key, 8, bar * 2 / 8), lyrics: 'Type your own words here' }
+      track.clips.push(clip)
+      this.selectedClip = { trackId: track.id, clipId: clip.id }
+    }
     this.project.tracks.push(track)
     this.armedTrackId = track.id // a new track is what you want to play next
     void this.song?.syncTracks(this.project)
     this.emit('tracks', 'arm')
+    if (kind === 'voice') this.emit('selection')
     return track
   }
 
@@ -445,13 +479,22 @@ export class DawApp {
   }
 
   // the words a voice clip sings; empty text removes them
-  setClipLyrics(trackId: string, clipId: string, text: string): void {
+  setClipLyrics(trackId: string, clipId: string, text: string, coalesce = true): void {
     const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
     const next = text.slice(0, MAX_LYRICS)
     if (!clip || (clip.lyrics ?? '') === next) return
-    this.checkpoint('lyrics')
+    this.checkpoint('lyrics', coalesce)
     if (next.trim()) clip.lyrics = next
     else delete clip.lyrics
+    this.emit('clips')
+  }
+
+  makeVoiceNotes(trackId: string, clipId: string, count: number): void {
+    const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
+    if (!clip || count < 1) return
+    this.checkpoint('notes from words', false)
+    clip.notes = voiceMelody(this.project.key, count, 1)
+    clip.length = Math.max(clip.length, count)
     this.emit('clips')
   }
 
@@ -486,6 +529,11 @@ export class DawApp {
   }
 
   armTrack(id: string): void {
+    if (id !== this.armedTrackId && this.liveVoicePitch !== null) {
+      this.liveVoice?.instance.off(this.liveVoicePitch)
+      this.liveVoicePitch = null
+      ++this.liveVoiceRequest
+    }
     this.armedTrackId = id
     this.emit('tracks', 'arm')
   }
@@ -639,11 +687,33 @@ export class DawApp {
   }
 
   // live keyboard/MIDI input goes to the armed track
+  private liveVoice: { trackId: string; instance: import('./voice/live').LiveSinging } | null = null
+  private liveVoiceModule: typeof import('./voice/live') | null = null
+  private liveVoiceRequest = 0
+  private liveVoicePitch: number | null = null
   private readonly heldRec = new Map<number, { startBeat: number; vel: number }>()
 
   liveNoteOn(pitch: number, vel = 1): void {
     if (!this.armedTrackId) return
-    this.ensureAudio().noteOn(this.armedTrackId, pitch, vel)
+    const track = this.track(this.armedTrackId)
+    const song = this.ensureAudio()
+    if (track?.kind === 'voice' && track.voice) {
+      const request = ++this.liveVoiceRequest
+      if (this.liveVoicePitch !== null) this.liveVoice?.instance.off(this.liveVoicePitch)
+      this.liveVoicePitch = pitch
+      const clip = (this.selectedClip?.trackId === track.id && track.clips.find(c => c.id === this.selectedClip?.clipId)) || track.clips[0]
+      const input = song.channel(track.id)?.input
+      const ctx = this.ctx
+      if (input && ctx) {
+        const start = ({ LiveSinging }: typeof import('./voice/live')) => {
+          if (request !== this.liveVoiceRequest) return
+          if (this.liveVoice?.trackId !== track.id) this.liveVoice = { trackId: track.id, instance: new LiveSinging(ctx, input) }
+          void this.liveVoice.instance.on(pitch, clip?.id ?? track.id, clip?.lyrics ?? '', track.voice!)
+        }
+        if (this.liveVoiceModule) start(this.liveVoiceModule)
+        else void import('./voice/live').then(module => { this.liveVoiceModule = module; start(module) })
+      }
+    } else song.noteOn(this.armedTrackId, pitch, vel)
     if (this.recording && this.transport.playing) {
       this.heldRec.set(pitch, { startBeat: this.transport.positionBeat(), vel })
     }
@@ -651,7 +721,13 @@ export class DawApp {
 
   liveNoteOff(pitch: number): void {
     if (!this.armedTrackId) return
-    this.song?.noteOff(this.armedTrackId, pitch)
+    if (this.track(this.armedTrackId)?.kind === 'voice') {
+      if (this.liveVoicePitch === pitch) {
+        ++this.liveVoiceRequest
+        this.liveVoicePitch = null
+        this.liveVoice?.instance.off(pitch)
+      }
+    } else this.song?.noteOff(this.armedTrackId, pitch)
     const held = this.heldRec.get(pitch)
     if (held) {
       this.heldRec.delete(pitch)

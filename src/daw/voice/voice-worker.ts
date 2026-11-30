@@ -3,7 +3,7 @@
 
 import wasmUrl from '../../vendor/chimera/chimera.wasm?url'
 import dictionaryUrl from '../../vendor/chimera/cmudict.txt.gz?url'
-import { loadEngine, lyricsToSyllables, renderJob } from './engine'
+import { benchmarkLive, loadEngine, lyricsToSyllables, renderJob } from './engine'
 import type { VoiceRequest, VoiceResponse } from './renderer'
 
 async function dictionary(): Promise<string | null> {
@@ -38,6 +38,8 @@ self.onmessage = (e: MessageEvent<VoiceRequest>) => {
     .then(() => {
       if (req.type === 'syllables') {
         reply({ id: req.id, ok: true, syllables: req.texts.map(lyricsToSyllables) })
+      } else if (req.type === 'benchmark') {
+        reply({ id: req.id, ok: true, elapsed: benchmarkLive() })
       } else {
         const samples = renderJob(req.job)
         reply({ id: req.id, ok: true, samples }, [samples.buffer])
