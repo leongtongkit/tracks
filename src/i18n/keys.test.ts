@@ -82,7 +82,11 @@ describe('every language is complete', () => {
 
 describe('no label reaches the screen untranslated', () => {
   it('every text a person reads goes through t()', () => {
-    const issues = sources.filter(f => UI.test(f)).flatMap(f => scanUntranslated(read(f), f).map(i => `${f}:${i.line}  ${i.text}`))
+    // I18N_ONLY=src/a.ts,src/b.ts narrows the check to some files and prints every line found
+    const only = ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.I18N_ONLY ?? '').split(',').filter(Boolean)
+    const files = sources.filter(f => UI.test(f) && (!only.length || only.includes(f)))
+    const issues = files.flatMap(f => scanUntranslated(read(f), f).map(i => `${f}:${i.line}  ${i.text}`))
+    if (only.length) console.log(issues.join('\n') || 'none')
     expect(issues, `${issues.length} untranslated`).toEqual([])
   })
 })
