@@ -1,12 +1,11 @@
 // Starter songs: each opens ready to play, loops over its notes, and is fully
-// editable. Only built-in synth presets and the drum machine are used, so
-// nothing needs to download.
+// editable. The singing demo loads its voice when opened.
 
 import { defaultProject, newId, newTrack, type Clip, type Note, type Project, type TrackData } from './project'
 
-export type TemplateId = 'lofi' | 'house' | 'hiphop' | 'rock' | 'game'
+export type TemplateId = 'lofi' | 'house' | 'hiphop' | 'rock' | 'game' | 'singing'
 
-export const TEMPLATE_IDS: readonly TemplateId[] = ['lofi', 'house', 'hiphop', 'rock', 'game']
+export const TEMPLATE_IDS: readonly TemplateId[] = ['lofi', 'house', 'hiphop', 'rock', 'game', 'singing']
 
 export const TEMPLATE_LABELS: Record<TemplateId, string> = {
   lofi: 'Lo-fi',
@@ -14,6 +13,7 @@ export const TEMPLATE_LABELS: Record<TemplateId, string> = {
   hiphop: 'Hip-hop',
   rock: 'Rock',
   game: 'Game music',
+  singing: 'Singing demo',
 }
 
 export function isTemplateId(v: unknown): v is TemplateId {
@@ -263,12 +263,22 @@ export function gameSong(): Project {
   ])
 }
 
+export function singingSong(): Project {
+  const voice = newTrack('Voice', { kind: 'voice' })
+  const pitches = [60, 62, 64, 65, 67, 65, 64, 62, 60, 62, 64, 65, 67, 64, 62, 60]
+  voice.clips = [{ id: newId(), start: 0, length: LEN, lyrics: 'We sing a song beneath the sun and let the music carry us home', notes: pitches.map((pitch, i) => note(i * 2, pitch, 2, 0.8)) }]
+  const chords = repeat([note(0, 48, 3, 0.5), note(0, 52, 3, 0.5), note(0, 55, 3, 0.5)], 4, 8)
+  const beat = repeat([note(0, KICK, 0.25, 0.8), note(2, SNARE, 0.25, 0.65)], 4, 8)
+  return build('Singing demo', 100, { root: 0, scale: 'major' }, [voice, synth('Keys', 'EP Glow', chords, 0.65), drums('808', beat, 0.6)])
+}
+
 const BUILDERS: Record<TemplateId, () => Project> = {
   lofi: lofiSong,
   house: houseSong,
   hiphop: hiphopSong,
   rock: rockSong,
   game: gameSong,
+  singing: singingSong,
 }
 
 export function buildTemplate(id: TemplateId): Project {

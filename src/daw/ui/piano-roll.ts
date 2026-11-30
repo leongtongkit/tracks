@@ -1,3 +1,4 @@
+import { onVoiceChange, sungSyllables } from '../voice/voice-clips'
 // Piano roll: click-drag to draw a note, drag to move (pitch + time), right
 // edge to resize, double-click to delete. Snaps to 16ths. A toolbar offers
 // quantize/humanize/transpose, and a velocity lane under the grid lets each
@@ -161,6 +162,34 @@ export class PianoRoll {
     this.notesLayer.style.left = `${KEYS_W}px`
     this.noteEls.clear()
     for (const note of clip.notes) this.notesLayer.appendChild(this.noteEl(note))
+    if (this.app.track(this.trackId)?.kind === 'voice') {
+      const layer = this.notesLayer
+      const update = (): void => {
+        layer.querySelectorAll('.proll-syllable').forEach(el => el.remove())
+        const syllables = sungSyllables(clip.id)
+        if (!syllables) return
+        const notes = [...clip.notes].filter(n => n.start < clip.length - 1e-6).sort((a, b) => a.start - b.start || b.pitch - a.pitch)
+        let previous = -Infinity
+        let index = 0
+        for (const note of notes) {
+          if (note.start - previous < 1e-6) continue
+          previous = note.start
+          const text = syllables[index++]
+          const el = this.noteEls.get(note)
+          if (text && el) {
+            const label = document.createElement('span')
+            label.className = 'proll-syllable'
+            label.textContent = text
+            el.appendChild(label)
+          }
+        }
+      }
+      update()
+      const stop = onVoiceChange(() => {
+        if (!layer.isConnected) stop()
+        else update()
+      })
+    }
     inner.appendChild(this.notesLayer)
 
     this.scroller.appendChild(inner)

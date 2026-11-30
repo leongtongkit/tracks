@@ -19,6 +19,24 @@ const listeners = new Set<() => void>()
 
 let renderer: Promise<typeof import('./renderer')> | null = null
 let timer: ReturnType<typeof setTimeout> | undefined
+let voiceFingerprint = ''
+
+function fingerprint(project: Pick<Project, 'bpm' | 'tempoMap' | 'tracks'>): string {
+  return JSON.stringify([project.bpm, project.tempoMap, project.tracks.filter(t => t.kind === 'voice')])
+}
+
+export function currentVoiceSnapshot(project: Pick<Project, 'bpm' | 'tempoMap' | 'tracks'>): boolean {
+  return fingerprint(project) === voiceFingerprint
+}
+
+function updateFingerprint(project: Project): void {
+  const next = fingerprint(project)
+  if (next !== voiceFingerprint) {
+    voiceFingerprint = next
+    sungByClip.clear()
+    changed()
+  }
+}
 
 /** The audio clips a voice track plays (empty until its singing is rendered). */
 export function voiceClips(trackId: string): Clip[] {
@@ -76,6 +94,7 @@ function prune(project: Project): void {
  */
 export async function ensureVoices(project: Project): Promise<void> {
   clearTimeout(timer)
+  updateFingerprint(project)
   prune(project)
   if (!renderer && !hasVoice(project)) return
   renderer ??= import('./renderer')
@@ -88,6 +107,7 @@ export async function ensureVoices(project: Project): Promise<void> {
 }
 
 export function syncVoices(project: Project, delay = 250): void {
+  updateFingerprint(project)
   clearTimeout(timer)
   if (!renderer && !hasVoice(project)) {
     prune(project)

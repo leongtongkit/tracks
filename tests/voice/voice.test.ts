@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { Syllable } from '../../src/vendor/chimera/types'
+import { DawApp } from '../../src/daw/daw-app'
 import { migrateProject, newTrack, TempoMap, type Clip, type Note, type TrackData } from '../../src/daw/project'
 import { hashToSong, songToHash } from '../../src/daw/share-link'
 import { emptySong } from '../../src/daw/templates'
@@ -26,6 +27,17 @@ beforeAll(async () => {
 })
 
 describe('singing voice: syllables to notes', () => {
+  it('makes a note for each syllable from the singing voice', () => {
+    const app = new DawApp()
+    const track = app.addTrack('voice')
+    const clip = track.clips[0]
+    const syllables = lyricsToSyllables(LINE)
+    app.makeVoiceNotes(track.id, clip.id, syllables.length)
+    expect(clip.notes).toHaveLength(syllables.length)
+    app.undo()
+    expect(app.clip({ trackId: track.id, clipId: clip.id })?.notes).toHaveLength(8)
+  })
+
   it('reads an English line into syllables', () => {
     expect(lyricsToSyllables(LINE).map(s => s.text)).toEqual(['Hel', 'lo', 'there', 'I', 'am', 'a', 'voice', 'made', 'of', 'air'])
     expect(lyricsToSyllables('  ,. ')).toEqual([])

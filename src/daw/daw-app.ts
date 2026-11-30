@@ -30,7 +30,9 @@ import { settings } from './settings'
 import { SongEngine } from './song-engine'
 import { Transport } from './transport'
 import { trackOnce } from './analytics'
-import { syncVoices } from './voice/voice-clips'
+import { ensureVoices, syncVoices } from './voice/voice-clips'
+import { hasVoice } from './voice/plan'
+import { voiceMelody } from './voice/melody'
 
 export type DawEvent = 'project' | 'tracks' | 'clips' | 'selection' | 'transport' | 'mixer' | 'arm'
 
@@ -156,8 +158,11 @@ export class DawApp {
 
   // ---------- transport ----------
 
+  private playRequest = 0
+
   togglePlay(): void {
     this.ensureAudio()
+    const request = ++this.playRequest
     if (this.transport.playing) {
       if (this.recording) {
         this.recording = false
@@ -165,6 +170,12 @@ export class DawApp {
       }
       this.transport.stop()
       this.song?.allNotesOff()
+    } else if (hasVoice(this.project)) {
+      void ensureVoices(this.project).then(() => {
+        if (request !== this.playRequest) return
+        this.transport.start()
+        this.emit('transport')
+      })
     } else {
       this.transport.start()
     }
@@ -367,10 +378,17 @@ export class DawApp {
       const names: Record<TrackKind, string> = { synth: 'Synth', drums: 'Drums', sampler: 'Sampler', pads: 'Pads', audio: 'Audio', bus: 'Group', soundfont: 'SoundFont', voice: 'Voice' }
       track = newTrack(names[kind], { kind })
     }
+    if (kind === 'voice') {
+      const bar = beatsPerBar(this.project.timeSig)
+      const clip: Clip = { id: newId(), start: Math.max(0, Math.floor(this.transport.positionBeat() / bar) * bar), length: bar * 2, notes: voiceMelody(this.project.key, 8, bar * 2 / 8), lyrics: 'Type your own words here' }
+      track.clips.push(clip)
+      this.selectedClip = { trackId: track.id, clipId: clip.id }
+    }
     this.project.tracks.push(track)
     this.armedTrackId = track.id // a new track is what you want to play next
     void this.song?.syncTracks(this.project)
     this.emit('tracks', 'arm')
+    if (kind === 'voice') this.emit('selection')
     return track
   }
 
@@ -452,6 +470,15 @@ export class DawApp {
     this.checkpoint('lyrics')
     if (next.trim()) clip.lyrics = next
     else delete clip.lyrics
+    this.emit('clips')
+  }
+
+  makeVoiceNotes(trackId: string, clipId: string, count: number): void {
+    const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
+    if (!clip || count < 1) return
+    this.checkpoint('notes from words', false)
+    clip.notes = voiceMelody(this.project.key, count, 1)
+    clip.length = Math.max(clip.length, count)
     this.emit('clips')
   }
 

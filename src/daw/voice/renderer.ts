@@ -7,7 +7,7 @@ import type { Syllable } from '../../vendor/chimera/types'
 import { TempoMap, type Clip, type Project } from '../project'
 import { sampleStore } from '../samples'
 import { placedClip, planVoiceTrack, VOICE_RATE, type VoiceJob } from './plan'
-import { playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
+import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
 
 type Ask = { type: 'syllables'; texts: string[] } | { type: 'render'; job: VoiceJob }
 export type VoiceRequest = Ask & { id: number }
@@ -69,6 +69,11 @@ async function syllables(texts: string[]): Promise<void> {
   missing.forEach((t, i) => syllableCache.set(t, res.syllables![i]))
 }
 
+export async function syllablesForWords(text: string): Promise<Syllable[]> {
+  await syllables([text])
+  return syllableCache.get(text) ?? []
+}
+
 /** the parts of the song the voice needs, copied, so edits during a render don't mix in */
 function snapshot(project: Project): Pick<Project, 'bpm' | 'tempoMap' | 'tracks'> {
   return {
@@ -114,6 +119,7 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
     }
     tracks.set(track.id, clips)
   }
+  if (!currentVoiceSnapshot(song)) return
   publishVoices(tracks, sung)
   // let go of renders nothing plays any more
   const playing = playingSamples()
