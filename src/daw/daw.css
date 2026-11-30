@@ -2005,8 +2005,9 @@
 }
 .voice-lyrics {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 4px 10px;
   min-width: 0;
   max-width: 100vw;
   box-sizing: border-box;
@@ -2102,3 +2103,9 @@
   padding: 18px 20px 20px;
 }
 .voice-video-dialog video { display: block; width: 100%; height: auto; margin: 12px 0; }
+
+.voice-guide { flex: 0 0 100%; margin: 0; font-size: 0.75rem; color: var(--ink-soft); }
+.proll-syllable { pointer-events: auto; cursor: text; }
+.proll-syllable-input { box-sizing: border-box; width: 100%; height: 100%; padding: 0; font: inherit; font-size: 10px; }
+.proll-menu { position: fixed; z-index: 1000; display: grid; padding: 4px; background: var(--panel-grey); border: 1px solid var(--edge); box-shadow: 0 3px 12px #0005; }
+.proll-menu button { text-align: left; }

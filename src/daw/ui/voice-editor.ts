@@ -216,6 +216,9 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
       : 'or arm the track and play your keys to sing live')
     hint.textContent = hint.title = text
   })
-  bar.append(label, input, make, watch, hint, sung)
+  const guide = document.createElement('p')
+  guide.className = 'voice-guide'
+  guide.textContent = 'Click a syllable on a note to change it · hap-py splits a word · _ holds a note longer · of+the shares a note'
+  bar.append(label, input, make, watch, hint, guide, sung)
   return bar
 }

@@ -63,3 +63,59 @@ export function lyricSlots(text: string, syllablesOf: (text: string) => Syllable
   addMarks(text.length + 1)
   return slots
 }
+
+// Labels are the syllables of the source word, in the same form shown on notes.
+// `chain` holds the labels of the words joined to this one by "+" when this note is the one they share.
+export function editLyric(text: string, src: SlotSource | null, labels: string[], value: string, gap = 0, emptyClip = false, chain: string[][] = []): string {
+  const replacement = value.trim().replace(/\s+/g, '+')
+  if (!src) {
+    if (!replacement) return text
+    const prefix: string[] = Array.from({ length: gap }, () => emptyClip ? 'la' : '_')
+    if (replacement) prefix.push(replacement === '~' ? '_' : replacement)
+    return [text.trim(), ...prefix].filter(Boolean).join(' ')
+  }
+  if (src.kind === 'mark') {
+    const pos = Array.from(text.matchAll(/_/g))[src.mark]?.index
+    if (pos === undefined) return text
+    const value = replacement === '~' ? '_' : replacement
+    const letter = /[\p{L}\p{N}]/u
+    const before = letter.test(text[pos - 1] ?? ''), after = letter.test(text[pos + 1] ?? '')
+    const middle = !value ? (before && after ? '-' : '') : before && after ? `-${value}-` : `${before ? ' ' : ''}${value}${after ? ' ' : ''}`
+    return text.slice(0, pos) + middle + text.slice(pos + 1)
+  }
+  const ws = words(text)
+  const word = ws[src.word]
+  if (!word || src.index >= labels.length) return text
+  const parts = [...labels]
+  parts[src.index] = replacement === '~' ? '_' : replacement
+  const shared = src.index === labels.length - 1 ? chain.slice(0, ws.length - src.word - 1) : []
+  const end = shared.length ? ws[src.word + shared.length].end : word.end
+  const tail = shared.length ? shared[shared.length - 1].slice(1).join('-') : ''
+  const result = [parts.filter(Boolean).join('-'), tail].filter(Boolean).join('-').replace(/-?_-?/g, ' _ ')
+  return text.slice(0, word.start) + result + text.slice(end)
+}
+
+/** The words joined to word `index` by "+", in order. */
+export function plusWords(text: string, index: number): { start: number; end: number }[] {
+  const ws = words(text)
+  const out: { start: number; end: number }[] = []
+  for (let i = index + 1; i < ws.length && /^\s*\+\s*$/.test(text.slice(ws[i - 1].end, ws[i].start)); i++) out.push({ start: ws[i].start, end: ws[i].end })
+  return out
+}
+
+export function holdLyric(text: string, src: SlotSource | null, labels: string[], gap = 0, emptyClip = false): string {
+  if (!src) return editLyric(text, null, [], '_', gap, emptyClip)
+  if (src.kind === 'mark') {
+    const pos = Array.from(text.matchAll(/_/g))[src.mark]?.index
+    return pos === undefined ? text : text.slice(0, pos) + '_ ' + text.slice(pos)
+  }
+  const word = words(text)[src.word]
+  if (!word || src.index >= labels.length) return text
+  const before = labels.slice(0, src.index).join('-')
+  const after = labels.slice(src.index).join('-')
+  return text.slice(0, word.start) + [before, '_', after].filter(Boolean).join(' ') + text.slice(word.end)
+}
+
+export function lyricMenuState(hasPrevious: boolean, src: SlotSource | null): { hold: boolean; unhold: boolean } {
+  return { hold: hasPrevious, unhold: src?.kind === 'mark' }
+}

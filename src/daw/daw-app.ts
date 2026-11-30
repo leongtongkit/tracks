@@ -479,11 +479,11 @@ export class DawApp {
   }
 
   // the words a voice clip sings; empty text removes them
-  setClipLyrics(trackId: string, clipId: string, text: string): void {
+  setClipLyrics(trackId: string, clipId: string, text: string, coalesce = true): void {
     const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
     const next = text.slice(0, MAX_LYRICS)
     if (!clip || (clip.lyrics ?? '') === next) return
-    this.checkpoint('lyrics')
+    this.checkpoint('lyrics', coalesce)
     if (next.trim()) clip.lyrics = next
     else delete clip.lyrics
     this.emit('clips')

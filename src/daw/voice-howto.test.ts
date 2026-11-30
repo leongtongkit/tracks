@@ -20,6 +20,19 @@ describe('singing voice clips', () => {
     expect(app.track(track.id)).toBeUndefined()
   })
 
+  it('keeps each note lyric change as a separate undo step', () => {
+    const app = new DawApp()
+    const track = app.addTrack('voice')
+    const clip = track.clips[0]
+    app.setClipLyrics(track.id, clip.id, 'Hap _ py birthday', false)
+    app.setClipLyrics(track.id, clip.id, 'Hap _ py birth-dee', false)
+    app.setClipLyrics(track.id, clip.id, 'Hap  py birth-dee', false)
+    app.undo()
+    expect(app.clip({ trackId: track.id, clipId: clip.id })?.lyrics).toBe('Hap _ py birth-dee')
+    app.undo()
+    expect(app.clip({ trackId: track.id, clipId: clip.id })?.lyrics).toBe('Hap _ py birthday')
+  })
+
   it('leaves loaded voice tracks untouched', () => {
     const voice = newTrack('Voice', { kind: 'voice' })
     const project = migrateProject({ v: 2, tracks: [voice] })

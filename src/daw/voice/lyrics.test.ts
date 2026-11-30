@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Syllable } from '../../vendor/chimera/types'
-import { lyricSlots, lyricTexts, lyricWords } from './lyrics'
+import { editLyric, holdLyric, lyricMenuState, lyricSlots, lyricTexts, lyricWords } from './lyrics'
 import { assignSyllables, lyricNoteCount } from './plan'
 
 const syl = (text: string): Syllable => ({ text, onset: [{ ipa: text }], nucleus: { ipa: text }, coda: [], wordEnd: true, phraseEnd: false })
@@ -33,5 +33,49 @@ describe('lyric slots', () => {
     const sung = assignSyllables([{ notes: 1, slots: lyricSlots('Hap _ of+the', read) }, { notes: 2, slots: [] }], syl('la'))
     expect(sung[1].map(n => n.syllables.map(s => s.text))).toEqual([['~'], ['of', 'the']])
     expect(sung[1].map(n => n.from)).toEqual([{ clip: 0, src: { kind: 'mark', mark: 0 } }, { clip: 0, src: { kind: 'syllable', word: 1, index: 0 } }])
+  })
+})
+
+describe('editing lyrics on notes', () => {
+  const second = { kind: 'syllable', word: 0, index: 1 } as const
+  const mark = { kind: 'mark', mark: 0 } as const
+  it('replaces, joins and removes syllables', () => {
+    expect(editLyric('happy day', second, ['hap', 'py'], 'pee')).toBe('hap-pee day')
+    expect(editLyric('happy day', second, ['hap', 'py'], 'of the')).toBe('hap-of+the day')
+    expect(editLyric('happy day', second, ['hap', 'py'], '')).toBe('hap day')
+    expect(editLyric('hi day', { kind: 'syllable', word: 0, index: 0 }, ['hi'], '')).toBe(' day')
+    expect(editLyric('Hap _ py', mark, [], 'hey')).toBe('Hap hey py')
+  })
+  it('inserts and removes holds', () => {
+    expect(holdLyric('happy day', second, ['hap', 'py'])).toBe('hap _ py day')
+    expect(holdLyric('Hap _ py', mark, [])).toBe('Hap _ _ py')
+    expect(editLyric('Hap _ py', mark, [], '')).toBe('Hap  py')
+  })
+  it('fills the gap for untyped notes, including default la', () => {
+    expect(editLyric('hello', null, [], 'there', 2)).toBe('hello _ _ there')
+    expect(editLyric('', null, [], 'there', 2, true)).toBe('la la there')
+    expect(holdLyric('', null, [], 2, true)).toBe('la la _')
+  })
+  it('edits the originating lyrics when a syllable carries into a later clip', () => {
+    const clips = [{ notes: 1, slots: lyricSlots('hap-py', read) }, { notes: 1, slots: [] }]
+    const carried = assignSyllables(clips, syl('la'))[1][0].from!
+    expect(carried.clip).toBe(0)
+    expect(editLyric('hap-py', carried.src, ['hap', 'py'], 'pee')).toBe('hap-pee')
+  })
+  it('rewrites the whole shared note, keeps marks apart from words and ignores an empty untyped note', () => {
+    const first = { kind: 'syllable', word: 0, index: 0 } as const
+    expect(editLyric('of+the moon', first, ['of'], 'in a', 0, false, [['the']])).toBe('in+a moon')
+    expect(editLyric('of+the moon', first, ['of'], '', 0, false, [['the']])).toBe(' moon')
+    expect(editLyric('happy+of+happy', { kind: 'syllable', word: 0, index: 1 }, ['hap', 'py'], 'pee', 0, false, [['of'], ['hap', 'py']])).toBe('hap-pee-py')
+    expect(editLyric('happy+the', first, ['hap', 'py'], 'ho', 0, false, [['the']])).toBe('ho-py+the')
+    expect(editLyric('Hap_ py', mark, [], 'hey')).toBe('Hap hey py')
+    expect(editLyric('hap_py', mark, [], 'hey')).toBe('hap-hey-py')
+    expect(editLyric('hap_py', mark, [], '')).toBe('hap-py')
+    expect(editLyric('hello', null, [], '', 2)).toBe('hello')
+  })
+  it('enables only valid menu actions', () => {
+    expect(lyricMenuState(false, null)).toEqual({ hold: false, unhold: false })
+    expect(lyricMenuState(true, mark)).toEqual({ hold: true, unhold: true })
+    expect(lyricMenuState(true, second)).toEqual({ hold: true, unhold: false })
   })
 })
