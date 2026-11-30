@@ -14,7 +14,10 @@ CREATE TABLE IF NOT EXISTS feedback (
   build TEXT NOT NULL,
   user_agent TEXT NOT NULL,
   screen TEXT NOT NULL,
-  visitor TEXT
+  visitor TEXT,
+  topic TEXT,
+  response TEXT
 );
 CREATE INDEX IF NOT EXISTS feedback_created ON feedback (created_at);
 CREATE INDEX IF NOT EXISTS feedback_visitor ON feedback (visitor, created_at);
+CREATE INDEX IF NOT EXISTS feedback_response ON feedback (response);

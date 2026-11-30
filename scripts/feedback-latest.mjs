@@ -18,7 +18,7 @@ const args = process.argv.slice(2)
 const staging = args.includes('--staging')
 const asJson = args.includes('--json')
 const limit = Math.min(500, Math.max(1, Number(args.find(a => /^\d+$/.test(a)) ?? 20)))
-const sql = `SELECT id, created_at, source, rating, message, email, path, build, user_agent, screen FROM feedback ORDER BY id DESC LIMIT ${limit}`
+const sql = `SELECT id, created_at, source, rating, topic, response, message, email, path, build, user_agent, screen FROM feedback ORDER BY id DESC LIMIT ${limit}`
 const db = staging ? ['tracks-feedback-staging', '--env', 'staging'] : ['tracks-feedback']
 
 const run = spawnSync('npx', ['--yes', 'wrangler@4', 'd1', 'execute', ...db, '--remote', '--json', '--command', sql], {
@@ -35,8 +35,11 @@ if (asJson) {
 } else if (!rows.length) {
   console.log('No feedback yet.')
 } else {
-  for (const r of rows) {
-    console.log(`#${r.id}  ${r.created_at}  ${r.source}  ${r.rating ?? '-'}  ${r.path}  build ${r.build}  ${r.screen}`)
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i]
+    const previous = rows[i + 1]
+    if (r.source === 'leave' && !r.response && r.message && previous?.source === 'leave' && !previous.response && !previous.message && previous.screen === r.screen && previous.rating === r.rating && Date.parse(r.created_at) - Date.parse(previous.created_at) >= 0 && Date.parse(r.created_at) - Date.parse(previous.created_at) <= 180_000) i++
+    console.log(`#${r.id}  ${r.created_at}  ${r.source}  ${r.rating ?? '-'}  ${r.topic ?? '-'}  ${r.path}  build ${r.build}  ${r.screen}`)
     if (r.message) console.log(`  ${r.message.replace(/\n/g, '\n  ')}`)
     if (r.email) console.log(`  reply to: ${r.email}`)
     console.log(`  ${r.user_agent}\n`)

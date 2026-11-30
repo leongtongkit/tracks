@@ -7,7 +7,9 @@ export default defineConfig({
   build: {
     target: 'es2022',
     rollupOptions: {
+      output: { entryFileNames: chunk => chunk.name === 'coffee-site' ? 'assets/coffee-site.js' : 'assets/[name]-[hash].js' },
       input: {
+        'coffee-site': resolve(__dirname, 'src/feedback/coffee-site.ts'),
         main: resolve(__dirname, 'index.html'),
         studio: resolve(__dirname, 'studio.html'),
         embed: resolve(__dirname, 'embed.html'),

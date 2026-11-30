@@ -6,6 +6,21 @@ export const LEAVE_AFTER_MS = 3 * 60_000 // at least 3 minutes on the page
 export const PROMPT_GAP_MS = 90 * 24 * 3600_000 // shown at most once in 90 days
 export const FEEDBACK_KEY = 'tracks.feedback.v1'
 
+export type Topic = 'broken' | 'feature' | 'easier' | 'other'
+export const WELCOME_VERSION = 1
+export const WELCOME_KEY = 'tracks.welcome.v1'
+export const SEEN_KEY = 'tracks.seen.v1'
+export const RETURN_AFTER_MS = 30 * 60_000
+
+export function isReturning({ seenAt, tipSeen, now }: { seenAt: number | null; tipSeen: boolean; now: number }): boolean {
+  return seenAt === null ? tipSeen : Number.isFinite(seenAt) && now - seenAt >= RETURN_AFTER_MS
+}
+
+export interface WelcomeState { where: string; returning: boolean; shownVersion: number; version: number; now: number; memory: FeedbackMemory; leaveShown: boolean }
+export function mayShowWelcome(s: WelcomeState): boolean {
+  return (s.where === 'studio' || s.where === 'sheet') && s.returning && s.shownVersion < s.version && !s.leaveShown && (s.memory.sent === undefined || s.now - s.memory.sent >= 30 * 24 * 3600_000)
+}
+
 export type Rating = 'bad' | 'ok' | 'good'
 export const FACES: readonly [Rating, string, string][] = [
   ['bad', '🙁', 'Bad'],
@@ -58,13 +73,14 @@ export interface LeaveState {
   startedAt: number // when this visit to the page began
   used: boolean // an edit or a play in this visit
   desktop: boolean
+  welcomeShown?: boolean
   memory: FeedbackMemory
 }
 
 /** The prompt shows only to a desktop visitor who has really used the page, once in 90 days, and
  * never to someone who already sent feedback. */
 export function mayPromptOnLeave(s: LeaveState): boolean {
-  if (!s.desktop || !s.used) return false
+  if (s.welcomeShown || !s.desktop || !s.used) return false
   if (s.now - s.startedAt < LEAVE_AFTER_MS) return false
   if (s.memory.sent !== undefined) return false
   if (s.memory.prompted !== undefined && s.now - s.memory.prompted < PROMPT_GAP_MS) return false

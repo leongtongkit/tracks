@@ -3,6 +3,7 @@
 // and keys change the text through yue-abc.ts so the score keeps YuE2's shape;
 // typing re-checks and redraws as you go. Nothing leaves the browser.
 import { track } from '../daw/analytics'
+import { coffeeLink } from '../feedback/coffee'
 import { watchLeave } from '../feedback/leave'
 import type { DrawnSheet } from '../daw/sheet-render'
 import { isPhone } from '../mobile-gate'
@@ -49,6 +50,9 @@ const nameEl = $<HTMLElement>('.se-name')
 const fileInput = $<HTMLInputElement>('.se-files input[type=file]')
 // the "how was it?" card as a desktop visitor leaves, only once they have edited or played
 const leaving = watchLeave('sheet')
+const coffee = coffeeLink('sheet')
+coffee.className = 'se-btn'
+document.querySelector('[data-act=feedback]')!.after(coffee)
 const playBtn = $<HTMLButtonElement>('[data-act=play]')
 const studioBtn = $<HTMLButtonElement>('[data-act=studio]')
 const chordInput = $<HTMLInputElement>('.se-chord input')

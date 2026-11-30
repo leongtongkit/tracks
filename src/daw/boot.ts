@@ -54,6 +54,7 @@ import { confirmReplace } from './ui/replace-confirm'
 import { takeScore } from '../sheet/handoff'
 import { buildSettingsPanel } from './ui/settings-panel'
 import { isSongInProgress, track } from './analytics'
+import { coffeeLink } from '../feedback/coffee'
 import { watchLeave } from '../feedback/leave'
 
 const app = new DawApp()
@@ -635,6 +636,9 @@ feedbackBtn.addEventListener('click', () => {
     .catch(() => toast('Could not open the feedback form. Check your connection and try again.'))
 })
 fileBar.appendChild(feedbackBtn)
+const coffee = coffeeLink('studio')
+coffee.className = 'seg-btn'
+fileBar.appendChild(coffee)
 fileBar.appendChild(fileInput)
 // the "how was it?" card as a desktop visitor leaves, only once they have edited or played
 const leaving = watchLeave('studio')

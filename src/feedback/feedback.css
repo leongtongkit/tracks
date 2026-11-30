@@ -218,3 +218,11 @@
 .fb-x:hover {
   background: rgba(0, 0, 0, 0.06);
 }
+
+.fb-topics { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.fb-topics legend { padding: 0; }
+.fb-topics label { font-size: 0.85rem; }
+.fb-welcome { position: fixed; z-index: 1000; left: 14px; bottom: 14px; width: min(22rem, calc(100vw - 28px)); box-sizing: border-box; padding: 18px; background: #e2e1dc; color: #1d1d1b; border: 1px solid #b5b4ab; border-radius: 6px; box-shadow: 0 8px 30px #0006; font: 15px system-ui, sans-serif; }
+.fb-welcome p { margin: 10px 0; }
+.fb-welcome .fb-title { padding-right: 25px; }
+@media (max-width: 600px) { .fb-welcome { left: 8px; bottom: 8px; width: calc(100vw - 16px); } }
