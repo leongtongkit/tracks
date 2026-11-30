@@ -595,4 +595,6 @@ kbd { font-family: var(--font-mono); font-size: 0.8em; background: var(--well); 
 
 .help-video { margin: 1rem 0; }
 .help-video video { display: block; max-width: 100%; height: auto; border: 1px solid var(--well-edge); border-radius: 3px; }
+.help-video video::cue { background: rgba(22, 22, 22, 0.88); color: #e8e6df; font-family: Satoshi, sans-serif; }
+.help-video video::cue(b) { color: #ff5a1f; }
 .help-video figcaption { margin-top: 0.4rem; color: var(--bone-dim); font-size: 0.85rem; }

@@ -210,7 +210,7 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   hint.className = 'voice-hint'
   hint.setAttribute('aria-live', 'polite')
   live(hint, () => {
-    const steps = '1 Type the words · 2 Each note sings one syllable; type - to stretch one over two notes · 3 Press Play · '
+    const steps = '1 Type the words · 2 Each note sings one syllable · 3 Press Play · '
     const text = statusText() || hint.dataset.error || steps + (liveVoiceSlow()
       ? 'Live singing may crackle on this computer; Make notes from my words always works'
       : 'or arm the track and play your keys to sing live')

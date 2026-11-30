@@ -8,7 +8,7 @@
 import type { Syllable, SungNote } from '../../vendor/chimera/types'
 import { TempoMap, type Clip, type Project, type TrackData, type VoicePatch } from '../project'
 import { tidySyllableLabels } from './syllable-labels'
-import { parseLyrics } from './lyrics'
+import { lyricSlots, type NoteSlot, type SlotSource } from './lyrics'
 
 /** sample rate of the rendered singing */
 export const VOICE_RATE = 44100
@@ -55,39 +55,35 @@ export function hold(prev: Syllable): Syllable {
  * Hand out syllables to notes. `clips` are one track's clips in timeline order, each with its
  * note count and the syllables of its own lyrics. Returns the syllable each note sings.
  */
-export function lyricSyllables(text: string, syllablesOf: (text: string) => Syllable[]): (Syllable | null)[] {
-  const parsed = parseLyrics(text)
-  const syllables = syllablesOf(parsed.text)
-  const positions = parsed.beforeHolds.map(prefix => syllablesOf(prefix).length)
-  const result: (Syllable | null)[] = []
-  for (let i = 0; i <= syllables.length; i++) {
-    for (const position of positions) if (position === i) result.push(null)
-    if (i < syllables.length) result.push(syllables[i])
-  }
-  return result
-}
-
 export function lyricNoteCount(text: string, syllablesOf: (text: string) => Syllable[]): number {
-  const slots = lyricSyllables(text, syllablesOf)
-  while (slots[0] === null) slots.shift()
+  const slots = lyricSlots(text, syllablesOf)
+  while (slots[0]?.hold) slots.shift()
   return slots.length
 }
 
-export function assignSyllables(clips: { notes: number; syllables: (Syllable | null)[] }[], la: Syllable): Syllable[][] {
-  let waiting: (Syllable | null)[] = []
+export interface AssignedNote {
+  syllables: Syllable[]
+  from?: { clip: number; src: SlotSource }
+}
+export function assignSyllables(clips: { notes: number; slots: NoteSlot[] }[], la: Syllable): AssignedNote[][] {
+  let waiting: { slot: NoteSlot; clip: number }[] = []
   let previous: Syllable | undefined
-  return clips.map(c => {
-    const queue = [...waiting, ...c.syllables]
-    const sung: Syllable[] = []
+  return clips.map((c, clip) => {
+    const queue = [...waiting, ...c.slots.map(slot => ({ slot, clip }))]
+    const sung: AssignedNote[] = []
     while (sung.length < c.notes && queue.length) {
       const next = queue.shift()!
-      if (next) { sung.push(next); previous = next }
-      else if (previous) sung.push(hold(previous))
+      if (next.slot.hold) {
+        if (previous) sung.push({ syllables: [hold(previous)], from: { clip: next.clip, src: next.slot.src } })
+      } else if (next.slot.syllables.length) {
+        sung.push({ syllables: next.slot.syllables, from: { clip: next.clip, src: next.slot.src } })
+        previous = next.slot.syllables.at(-1)
+      }
     }
     waiting = queue
-    if (!sung.length) return Array.from({ length: c.notes }, () => la)
-    const last = sung[sung.length - 1]
-    while (sung.length < c.notes) sung.push(hold(last))
+    if (!sung.length) return Array.from({ length: c.notes }, () => ({ syllables: [la] }))
+    const last = sung[sung.length - 1].syllables.at(-1)!
+    while (sung.length < c.notes) sung.push({ syllables: [hold(last)] })
     return sung
   })
 }
@@ -112,6 +108,7 @@ export interface VoicePart {
   startSec: number // where the sample's first frame sits on the song (may be before 0)
   job: VoiceJob
   sung: string[] // what each note sings, for the clip panel
+  sources: ({ clipId: string; src: SlotSource } | null)[]
 }
 
 export function bodyMix(voice: VoicePatch): { female: number; child: number } {
@@ -124,7 +121,7 @@ const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12)
  * Split one clip's line into phrases at rests, with times counted from the sample's start. Inside
  * a phrase each note lasts until the next one starts (a short rest is sung through).
  */
-function phrases(notes: VoiceNote[], syllables: Syllable[]): VoicePhrase[] {
+function phrases(notes: VoiceNote[], syllables: AssignedNote[]): VoicePhrase[] {
   const out: VoicePhrase[] = []
   let cur: VoicePhrase | null = null
   notes.forEach((n, i) => {
@@ -132,7 +129,7 @@ function phrases(notes: VoiceNote[], syllables: Syllable[]): VoicePhrase[] {
     if (!cur) out.push((cur = { t0: LEAD_SEC + n.start, notes: [] }))
     const through = next !== undefined && next.start - n.end < PHRASE_GAP_SEC
     const beats = through ? next.start - n.start : Math.max(n.end - n.start, MIN_NOTE_SEC)
-    cur.notes.push({ midi: n.pitch, beats, syl: syllables[i] })
+    for (const syl of syllables[i].syllables) cur.notes.push({ midi: n.pitch, beats: beats / syllables[i].syllables.length, syl })
     if (!through) cur = null
   })
   return out
@@ -145,17 +142,20 @@ export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (ly
   const clips = [...track.clips].filter(c => !c.audio).sort((a, b) => a.start - b.start)
   const lines = clips.map(c => voiceNotes(c, map))
   const sung = assignSyllables(
-    clips.map((c, i) => ({ notes: lines[i].length, syllables: c.lyrics ? lyricSyllables(c.lyrics, syllablesOf) : [] })),
+    clips.map((c, i) => ({ notes: lines[i].length, slots: c.lyrics ? lyricSlots(c.lyrics, syllablesOf) : [] })),
     la,
   )
-  const allSung = sung.flat()
+  const allSung = sung.flat().flatMap(n => n.syllables)
   const labels = tidySyllableLabels(allSung.map(s => s.text), allSung.map(s => s.wordEnd))
   let labelOffset = 0
   const parts: VoicePart[] = []
   clips.forEach((clip, i) => {
     if (!lines[i].length) return
-    const clipLabels = labels.slice(labelOffset, labelOffset + sung[i].length)
-    labelOffset += sung[i].length
+    const clipLabels = sung[i].map(note => {
+      const label = labels.slice(labelOffset, labelOffset + note.syllables.length).join(' ')
+      labelOffset += note.syllables.length
+      return label
+    })
     parts.push({
       clipId: clip.id,
       startSec: map.secAtBeat(clip.start) - LEAD_SEC,
@@ -167,6 +167,7 @@ export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (ly
         phrases: phrases(lines[i], sung[i]),
       },
       sung: clipLabels,
+      sources: sung[i].map(n => n.from ? { clipId: clips[n.from.clip].id, src: n.from.src } : null),
     })
   })
   return parts

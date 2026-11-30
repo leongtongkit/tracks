@@ -9,7 +9,9 @@ import { migrateProject, newTrack, TempoMap, type Clip, type Note, type TrackDat
 import { hashToSong, songToHash } from '../../src/daw/share-link'
 import { emptySong, singingSong } from '../../src/daw/templates'
 import { loadEngine, lyricsToSyllables, renderJob } from '../../src/daw/voice/engine'
-import { assignSyllables, lyricNoteCount, lyricSyllables, LEAD_SEC, placedClip, planVoiceTrack, voiceNotes, VOICE_RATE } from '../../src/daw/voice/plan'
+import { assignSyllables, lyricNoteCount, LEAD_SEC, placedClip, planVoiceTrack, voiceNotes, VOICE_RATE } from '../../src/daw/voice/plan'
+
+import { lyricSlots } from '../../src/daw/voice/lyrics'
 
 const LINE = 'Hello there, I am a voice made of air'
 const notes = (pitches: number[], len = 1): Note[] => pitches.map((pitch, i) => ({ start: i * len, dur: len, pitch, vel: 0.8 }))
@@ -44,11 +46,41 @@ describe('singing voice: syllables to notes', () => {
   })
 
   it('makes notes for a hold using the real syllables', () => {
-    const text = 'Hap - py birthday'
-    expect(lyricNoteCount(text, lyricsToSyllables)).toBe(lyricsToSyllables('Hap  py birthday').length + 1)
-    const sung = assignSyllables([{ notes: 5, syllables: lyricSyllables(text, lyricsToSyllables) }], la)[0]
-    expect(sung.map(s => s.text)).toEqual(['Hap', '~', 'py', 'birt', 'hday'])
-    expect(sung.filter(s => !s.melisma)).toEqual(lyricsToSyllables('Hap  py birthday'))
+    const text = 'Hap _ py birthday'
+    const count = lyricNoteCount(text, lyricsToSyllables)
+    expect(count).toBe(5)
+    expect(lyricNoteCount('of+the', lyricsToSyllables)).toBe(1)
+    const app = new DawApp()
+    const track = app.addTrack('voice')
+    app.makeVoiceNotes(track.id, track.clips[0].id, count)
+    expect(track.clips[0].notes).toHaveLength(5)
+    const sung = assignSyllables([{ notes: 5, slots: lyricSlots(text, lyricsToSyllables) }], la)[0]
+    expect(sung.map(s => s.syllables[0].text)).toEqual(['Hap', '~', 'py', 'birt', 'hday'])
+    expect(sung.flatMap(s => s.syllables).filter(s => !s.melisma)).toEqual(lyricsToSyllables('Hap  py birthday'))
+  })
+
+  it('keeps joined pronunciation when explicit splits have the same count', () => {
+    const joined = lyricsToSyllables('beautiful')
+    const split = lyricsToSyllables('beau-ti-ful')
+    const slots = lyricSlots('beau-ti-ful', lyricsToSyllables)
+    expect(slots.map(s => s.syllables[0].text)).toEqual(['beau', 'ti', 'ful'])
+    expect(slots.map(s => s.syllables[0].nucleus)).toEqual(joined.map(s => s.nucleus))
+    expect(slots.map(s => s.syllables[0].onset)).toEqual(joined.map(s => s.onset))
+    expect(slots.map(s => s.syllables[0].coda)).toEqual(joined.map(s => s.coda))
+    expect(split[0].nucleus).not.toEqual(joined[0].nucleus)
+  })
+
+  it('sings each word the way the whole line reads, phrase ends included', () => {
+    for (const line of ['Hello there, I am a voice made of air', 'the apple and the tree. A song!', "don't stop: believing?"]) {
+      expect(lyricSlots(line, lyricsToSyllables).flatMap(s => s.syllables)).toEqual(lyricsToSyllables(line))
+    }
+  })
+
+  it('keeps split pronunciation when the syllable count differs', () => {
+    const candidates = ['be-autiful', 'b-eautiful', 'h-ap-py', 'beaut-iful', 'of-the']
+    const word = candidates.find(w => lyricsToSyllables(w).length !== lyricsToSyllables(w.replace(/-/g, '')).length)
+    expect(word).toBeDefined()
+    expect(lyricSlots(word!, lyricsToSyllables).flatMap(s => s.syllables)).toEqual(lyricsToSyllables(word!))
   })
 
   it('reads an English line into syllables', () => {
@@ -59,29 +91,29 @@ describe('singing voice: syllables to notes', () => {
   it('sings one syllable per note; more syllables than notes wait for the next clip', () => {
     const sung = assignSyllables(
       [
-        { notes: 8, syllables: lyricsToSyllables(LINE) },
-        { notes: 4, syllables: [] },
+        { notes: 8, slots: lyricSlots(LINE, lyricsToSyllables) },
+        { notes: 4, slots: [] },
       ],
       la,
     )
-    expect(sung[0].map(s => s.text)).toEqual(['Hel', 'lo', 'there', 'I', 'am', 'a', 'voice', 'made'])
-    expect(sung[1].map(s => s.text)).toEqual(['of', 'air', '~', '~'])
+    expect(sung[0].map(s => s.syllables[0].text)).toEqual(['Hel', 'lo', 'there', 'I', 'am', 'a', 'voice', 'made'])
+    expect(sung[1].map(s => s.syllables[0].text)).toEqual(['of', 'air', '~', '~'])
   })
 
   it('holds the last vowel when a clip has fewer syllables than notes', () => {
-    const [sung] = assignSyllables([{ notes: 5, syllables: lyricsToSyllables('Hi there') }], la)
-    expect(sung.map(s => s.text)).toEqual(['Hi', 'there', '~', '~', '~'])
+    const [sung] = assignSyllables([{ notes: 5, slots: lyricSlots('Hi there', lyricsToSyllables) }], la)
+    expect(sung.map(s => s.syllables[0].text)).toEqual(['Hi', 'there', '~', '~', '~'])
     for (const held of sung.slice(2)) {
-      expect(held.melisma).toBe(true)
-      expect(held.onset).toEqual([])
-      expect(held.nucleus).toEqual(sung[1].nucleus)
+      expect(held.syllables[0].melisma).toBe(true)
+      expect(held.syllables[0].onset).toEqual([])
+      expect(held.syllables[0].nucleus).toEqual(sung[1].syllables[0].nucleus)
     }
   })
 
   it('sings "la" in a clip with no words to sing', () => {
-    const sung = assignSyllables([{ notes: 2, syllables: lyricsToSyllables('one') }, { notes: 3, syllables: [] }], la)
-    expect(sung[0].map(s => s.text)).toEqual(['one', '~'])
-    expect(sung[1].map(s => s.text)).toEqual(['la', 'la', 'la'])
+    const sung = assignSyllables([{ notes: 2, slots: lyricSlots('one', lyricsToSyllables) }, { notes: 3, slots: [] }], la)
+    expect(sung[0].map(s => s.syllables[0].text)).toEqual(['one', '~'])
+    expect(sung[1].map(s => s.syllables[0].text)).toEqual(['la', 'la', 'la'])
   })
 })
 
@@ -128,6 +160,19 @@ describe('singing voice: notes to phrases', () => {
     expect(audio.start).toBeCloseTo(7)
     expect(audio.audio?.offsetSec).toBeCloseTo(0)
     expect(audio.length).toBeCloseTo(10)
+  })
+
+  it('splits shared notes equally and carries source information between clips', () => {
+    const parts = planVoiceTrack(voiceTrack([
+      clip('a', 0, notes([60]), 'Hap _ of+the'),
+      clip('b', 16, notes([62, 64])),
+    ]), map, lyricsToSyllables, la)
+    expect(parts[1].sung).toEqual(['~', 'of the'])
+    expect(parts[1].sources).toEqual([
+      { clipId: 'a', src: { kind: 'mark', mark: 0 } },
+      { clipId: 'a', src: { kind: 'syllable', word: 1, index: 0 } },
+    ])
+    expect(parts[1].job.phrases[0].notes.map(n => [n.midi, n.beats])).toEqual([[62, 0.5], [64, 0.25], [64, 0.25]])
   })
 
   it('cuts the lead-in at the start of the song', () => {

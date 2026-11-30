@@ -1,48 +1,37 @@
 import { describe, expect, it } from 'vitest'
 import type { Syllable } from '../../vendor/chimera/types'
-import { lyricTexts, parseLyrics } from './lyrics'
-import { assignSyllables, hold, lyricNoteCount, lyricSyllables } from './plan'
+import { lyricSlots, lyricTexts, lyricWords } from './lyrics'
+import { assignSyllables, lyricNoteCount } from './plan'
 
 const syl = (text: string): Syllable => ({ text, onset: [{ ipa: text }], nucleus: { ipa: text }, coda: [], wordEnd: true, phraseEnd: false })
-const la = syl('la')
-// A predictable reader keeps all fields of the full line available to compare.
-const read = (text: string): Syllable[] => text.trim().split(/\s+/).filter(Boolean).map(syl)
-const slots = (text: string) => lyricSyllables(text, read)
-const sing = (text: string, notes: number) => assignSyllables([{ notes, syllables: slots(text) }], la)[0]
+const read = (text: string): Syllable[] => {
+  expect(text.trim()).not.toBe('')
+  return text.split('-').filter(Boolean).map(syl)
+}
+const sing = (text: string) => assignSyllables([{ notes: lyricNoteCount(text, read), slots: lyricSlots(text, read) }], syl('la'))[0]
 
-describe('lyrics hold marks', () => {
-  it('removes only standalone marks and records their prefixes', () => {
-    expect(parseLyrics('- Hap - - py well-known hap-py -')).toEqual({
-      text: ' Hap   py well-known hap-py ', beforeHolds: ['', ' Hap ', ' Hap  ', ' Hap   py well-known hap-py '],
-    })
-    expect(lyricTexts('Hap - py')).toEqual(['Hap  py', 'Hap '])
-    expect(lyricTexts('')).toEqual([])
-    expect(lyricTexts('- Hap')).toEqual([' Hap'])
+describe('lyric slots', () => {
+  it('handles standalone, attached and internal holds, and ignores leading marks', () => {
+    for (const text of ['Hap _ py', 'Hap_ py', 'Hap_py']) expect(sing(text).map(n => n.syllables[0].text)).toEqual(['Hap', '~', 'py'])
+    expect(sing('_ Hap__ py').map(n => n.syllables[0].text)).toEqual(['Hap', '~', '~', 'py'])
+    expect(lyricNoteCount('Hap - py', read)).toBe(2)
   })
-  it('places a hold in the middle', () => {
-    expect(sing('Hap - py', 3)).toEqual([syl('Hap'), hold(syl('Hap')), syl('py')])
+  it('shares adjacent words and retains source positions', () => {
+    const slots = lyricSlots('of+the _ moon', read)
+    expect(slots.map(s => s.syllables.map(x => x.text))).toEqual([['of', 'the'], [], ['moon']])
+    expect(slots.map(s => s.src)).toEqual([{ kind: 'syllable', word: 0, index: 0 }, { kind: 'mark', mark: 0 }, { kind: 'syllable', word: 2, index: 0 }])
+    expect(lyricWords('of+the _ moon')).toEqual([{ start: 0, end: 2 }, { start: 3, end: 6 }, { start: 9, end: 13 }])
   })
-  it('places two holds in a row', () => {
-    expect(sing('Hap - - py', 4)).toEqual([syl('Hap'), hold(syl('Hap')), hold(syl('Hap')), syl('py')])
+  it('prefetches every requested text and never reads blanks', () => {
+    const text = '_ hap_py - of+the'
+    const requests: string[] = []
+    lyricSlots(text, t => { requests.push(t); return read(t) })
+    expect(requests.every(t => lyricTexts(text).includes(t))).toBe(true)
+    expect(lyricTexts('  ,. _')).toEqual([])
   })
-  it('places a hold at the end', () => {
-    expect(sing('Hap py -', 3)).toEqual([syl('Hap'), syl('py'), hold(syl('py'))])
-  })
-  it('ignores leading marks', () => {
-    expect(sing('- - Hap', 1)).toEqual([syl('Hap')])
-  })
-  it('leaves hyphenated words untouched', () => {
-    expect(sing('well-known hap-py', 2)).toEqual(read('well-known hap-py'))
-  })
-  it('carries a hold and following syllable into the next clip', () => {
-    expect(assignSyllables([{ notes: 1, syllables: slots('Hap - py') }, { notes: 2, syllables: [] }], la))
-      .toEqual([[syl('Hap')], [hold(syl('Hap')), syl('py')]])
-  })
-  it('preserves all non-hold syllable fields', () => {
-    expect(slots('Hap - py birth - day').filter(Boolean)).toEqual(read('Hap  py birth  day'))
-  })
-  it('counts a note for each hold when making notes', () => {
-    expect(lyricNoteCount('Hap - py', read)).toBe(3)
-    expect(lyricNoteCount('- Hap - py', read)).toBe(3)
+  it('carries a hold and shared note to another clip with their sources', () => {
+    const sung = assignSyllables([{ notes: 1, slots: lyricSlots('Hap _ of+the', read) }, { notes: 2, slots: [] }], syl('la'))
+    expect(sung[1].map(n => n.syllables.map(s => s.text))).toEqual([['~'], ['of', 'the']])
+    expect(sung[1].map(n => n.from)).toEqual([{ clip: 0, src: { kind: 'mark', mark: 0 } }, { clip: 0, src: { kind: 'syllable', word: 1, index: 0 } }])
   })
 })

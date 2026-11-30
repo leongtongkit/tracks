@@ -7,7 +7,7 @@ import type { Syllable } from '../../vendor/chimera/types'
 import { TempoMap, type Clip, type Project } from '../project'
 import { sampleStore } from '../samples'
 import { lyricNoteCount, placedClip, planVoiceTrack, VOICE_RATE, type VoiceJob } from './plan'
-import { lyricTexts, parseLyrics } from './lyrics'
+import { lyricTexts, type SlotSource } from './lyrics'
 import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
 
 type Ask = { type: 'syllables'; texts: string[] } | { type: 'render'; job: VoiceJob } | { type: 'benchmark' }
@@ -69,7 +69,7 @@ function hash(text: string): string {
 }
 
 async function syllables(texts: string[]): Promise<void> {
-  const missing = [...new Set(texts)].filter(t => !syllableCache.has(t))
+  const missing = [...new Set(texts)].filter(t => t.trim() && !syllableCache.has(t))
   if (!missing.length) return
   const res = await ask({ type: 'syllables', texts: missing })
   if (!res.ok || !res.syllables) throw new Error(res.ok ? 'no syllables' : res.error)
@@ -77,7 +77,7 @@ async function syllables(texts: string[]): Promise<void> {
 }
 
 export async function syllablesForWords(text: string): Promise<Syllable[]> {
-  const clean = parseLyrics(text).text
+  const clean = text.replace(/_/g, '').replace(/\+/g, ' ')
   await syllables([clean])
   return syllableCache.get(clean) ?? []
 }
@@ -109,6 +109,7 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
   const errors: string[] = []
   const tracks = new Map<string, Clip[]>()
   const sung = new Map<string, string[]>()
+  const sources = new Map<string, ({ clipId: string; src: SlotSource } | null)[]>()
   for (const { track, parts } of plans) {
     const clips: Clip[] = []
     for (const part of parts) {
@@ -129,11 +130,12 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
       }
       clips.push(placedClip(part, id, buffer.duration, map))
       sung.set(part.clipId, part.sung)
+      sources.set(part.clipId, part.sources)
     }
     tracks.set(track.id, clips)
   }
   if (!currentVoiceSnapshot(song)) return
-  publishVoices(tracks, sung)
+  publishVoices(tracks, sung, sources)
   // let go of renders nothing plays any more
   const playing = playingSamples()
   for (const id of rendered) {

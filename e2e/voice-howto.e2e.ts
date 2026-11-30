@@ -60,7 +60,7 @@ test('a hold mark makes an extra note', async ({ page }) => {
   test.setTimeout(120_000)
   await emptyStudio(page)
   await page.getByRole('button', { name: '+ Singing voice' }).click()
-  await page.getByRole('textbox', { name: 'Lyrics' }).fill('Hap - py birthday')
+  await page.getByRole('textbox', { name: 'Lyrics' }).fill('Hap _ py birthday')
   await page.getByRole('button', { name: 'Make notes from my words' }).click()
   await expect(page.locator('.proll-note')).toHaveCount(5)
   await expect(page.locator('.proll-syllable')).toHaveText(['Hap', '~', 'py', 'birth', 'day'], { timeout: 90_000 })
