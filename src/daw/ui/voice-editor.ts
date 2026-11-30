@@ -97,6 +97,50 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   return root
 }
 
+/** Open the how-to only when requested, so its media is not loaded with the studio. */
+function openVoiceVideo(opener: HTMLButtonElement): void {
+  const dialog = document.createElement('dialog')
+  dialog.className = 'fb-dialog voice-video-dialog'
+  dialog.setAttribute('aria-label', 'How to make Tracks sing')
+  const title = document.createElement('h2')
+  title.className = 'fb-title'
+  title.textContent = 'How to make Tracks sing'
+  const video = document.createElement('video')
+  video.controls = true
+  video.playsInline = true
+  video.poster = '/media/singing-howto-poster.jpg'
+  const source = document.createElement('source')
+  source.src = '/media/singing-howto.mp4'
+  source.type = 'video/mp4'
+  const captions = document.createElement('track')
+  captions.kind = 'captions'
+  captions.src = '/media/singing-howto.en.vtt'
+  captions.srclang = 'en'
+  captions.label = 'English'
+  captions.default = true
+  video.append(source, captions)
+  const close = document.createElement('button')
+  close.type = 'button'
+  close.className = 'fb-btn fb-close'
+  close.textContent = 'Close'
+  close.addEventListener('click', () => dialog.close())
+  dialog.append(title, video, close)
+  let downOutside = false
+  dialog.addEventListener('pointerdown', e => (downOutside = e.target === dialog))
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog && downOutside) dialog.close()
+  })
+  dialog.addEventListener('keydown', e => e.stopPropagation())
+  dialog.addEventListener('close', () => {
+    video.pause()
+    dialog.remove()
+    opener.focus()
+  })
+  document.body.appendChild(dialog)
+  dialog.showModal()
+  void video.play().catch(() => {})
+}
+
 /** The lyrics box for a voice clip, and what its notes will sing. */
 export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HTMLElement {
   const bar = document.createElement('div')
@@ -148,6 +192,12 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     }).finally(updateButton)
   })
 
+  const watch = document.createElement('button')
+  watch.type = 'button'
+  watch.className = 'voice-watch'
+  watch.textContent = 'Watch how'
+  watch.addEventListener('click', () => openVoiceVideo(watch))
+
   const sung = document.createElement('p')
   sung.className = 'voice-sung'
   sung.setAttribute('aria-live', 'polite')
@@ -166,6 +216,6 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
       : 'or arm the track and play your keys to sing live')
     hint.textContent = hint.title = text
   })
-  bar.append(label, input, make, hint, sung)
+  bar.append(label, input, make, watch, hint, sung)
   return bar
 }
