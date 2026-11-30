@@ -34,6 +34,50 @@ async function play(page: Page): Promise<void> {
 
 const remembered = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('tracks.feedback.v1') || '{}'))
 
+test('feedback and coffee sit at the top right', async ({ page }) => {
+  await openStudio(page)
+  await expect(page.locator('.bar-top-right').getByRole('link')).toBeVisible()
+  const layout = await page.evaluate(() => {
+    const bar = document.querySelector('.transport-bar')!
+    const rect = (element: Element) => {
+      const { left, right, top, bottom } = element.getBoundingClientRect()
+      return { left, right, top, bottom }
+    }
+    const controls = [...bar.querySelectorAll('button, a, select, input, output')]
+      .filter(element => {
+        const box = element.getBoundingClientRect()
+        return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== 'hidden'
+      }).map(rect)
+    const rows: number[] = []
+    for (const control of controls) {
+      const center = (control.top + control.bottom) / 2
+      if (!rows.some(row => Math.abs(row - center) <= 6)) rows.push(center)
+    }
+    const overlaps: number[][] = []
+    controls.forEach((a, i) => controls.slice(i + 1).forEach((b, j) => {
+      if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) overlaps.push([i, i + j + 1])
+    }))
+    return {
+      controls, rows, overlaps, width: innerWidth,
+      bar: rect(bar), play: rect(bar.querySelector('.transport-play')!),
+      feedback: rect(bar.querySelector('.bar-top-right button')!),
+      coffee: rect(bar.querySelector('.bar-top-right a')!),
+    }
+  })
+  expect(layout.rows).toHaveLength(2)
+  expect(Math.abs(layout.feedback.top - layout.play.top)).toBeLessThanOrEqual(6)
+  expect(Math.abs(layout.coffee.top - layout.play.top)).toBeLessThanOrEqual(6)
+  expect(layout.bar.right - layout.coffee.right).toBeLessThanOrEqual(20)
+  expect(layout.coffee.left - layout.feedback.right).toBeGreaterThanOrEqual(0)
+  expect(layout.coffee.left - layout.feedback.right).toBeLessThanOrEqual(8)
+  expect(layout.overlaps).toEqual([])
+  for (const control of layout.controls) {
+    expect(control.left).toBeGreaterThanOrEqual(0)
+    expect(control.top).toBeGreaterThanOrEqual(0)
+    expect(control.right).toBeLessThanOrEqual(layout.width)
+  }
+})
+
 test('the studio Feedback button sends a message', async ({ page, diag }, info) => {
   // one real message per run, from one browser size; the other checks what would be sent
   const real = info.project.name === 'chromium-1280'
@@ -292,7 +336,7 @@ test.describe('on a tablet', () => {
 test('welcome card appears for returning visitors and coffee links open Stripe', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('tracks.seen.v1', String(Date.now() - 2 * 24 * 3600_000)))
   await openStudio(page)
-  const coffee = page.getByRole('link', { name: 'Buy the creator a coffee' }).first()
+  const coffee = page.getByRole('link', { name: /^Buy (the creator|me) a coffee$/ }).first()
   await expect(coffee).toHaveAttribute('href', COFFEE_URL)
   await expect(coffee).toHaveAttribute('target', '_blank')
   const card = page.getByRole('region', { name: 'Tracks is now built on your feedback!' })

@@ -374,6 +374,7 @@ arrange.el.querySelector('.brand')?.after(songLabel)
 
 // file actions live on the transport bar's right side
 const fileBar = document.querySelector('.bar-space')!
+const topRight = document.querySelector('.bar-top-right')!
 const wavBtn = document.createElement('button')
 wavBtn.type = 'button'
 wavBtn.className = 'seg-btn'
@@ -635,10 +636,18 @@ feedbackBtn.addEventListener('click', () => {
     .then(({ openFeedbackDialog }) => openFeedbackDialog('studio', feedbackBtn))
     .catch(() => toast('Could not open the feedback form. Check your connection and try again.'))
 })
-fileBar.appendChild(feedbackBtn)
+topRight.appendChild(feedbackBtn)
 const coffee = coffeeLink('studio')
 coffee.className = 'seg-btn'
-fileBar.appendChild(coffee)
+coffee.title = 'Buy the creator a coffee'
+const coffeeLong = document.createElement('span')
+coffeeLong.className = 'coffee-long'
+coffeeLong.textContent = 'Buy the creator a coffee'
+const coffeeShort = document.createElement('span')
+coffeeShort.className = 'coffee-short'
+coffeeShort.textContent = 'Buy me a coffee'
+coffee.replaceChildren(coffeeLong, coffeeShort)
+topRight.appendChild(coffee)
 fileBar.appendChild(fileInput)
 // the "how was it?" card as a desktop visitor leaves, only once they have edited or played
 const leaving = watchLeave('studio')
