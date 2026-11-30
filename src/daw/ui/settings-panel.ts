@@ -187,11 +187,14 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   lightToggle.addEventListener('change', () => {
     setLightMode(lightToggle.checked ? 'on' : 'off')
   })
-  lightLabel.append(lightToggle, ' Light mode (smoother playback on slower computers)')
+  lightLabel.title = 'Smoother playback on slower computers'
+  const lightTag = document.createElement('span')
+  lightTag.textContent = 'Light mode'
+  lightLabel.append(lightToggle, lightTag)
   display.appendChild(lightLabel)
   const lightHint = document.createElement('p')
   lightHint.className = 'audio-hint'
-  lightHint.textContent = 'Draws meters and animations less often. Turns itself on if playback stutters.'
+  lightHint.textContent = 'Light mode makes playback smoother on slower computers: it draws meters and animations less often. It turns itself on if playback stutters.'
   card.appendChild(lightHint)
   onLightChange(() => { lightToggle.checked = isLight() })
 
