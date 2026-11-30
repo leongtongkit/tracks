@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 // Vertical channel fader: drag the handle (or click anywhere on the track),
 // double-click resets. The most-touched mixer control gets a real physical
 // affordance instead of a drag-strip chip.
@@ -15,7 +16,7 @@ export interface FaderOpts {
 export function fader(opts: FaderOpts): HTMLElement {
   const el = document.createElement('div')
   el.className = 'fader'
-  el.title = 'Volume: drag, double-click to reset'
+  el.title = t('Volume: drag, double-click to reset')
   const rail = document.createElement('div')
   rail.className = 'fader-rail'
   if (opts.track) { rail.dataset.track = opts.track; rail.dataset.trackDrag = 'fader' }

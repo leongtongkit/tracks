@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 import { frameDue } from '../light-mode'
 // Parametric EQ editor: a frequency-response curve over a live spectrum, with
 // draggable band handles (x = frequency, y = gain), wheel-to-Q, and a per-band
@@ -23,11 +24,11 @@ const yToDb = (y: number): number => Math.max(-DBMAX, Math.min(DBMAX, ((H / 2 - 
 
 const TYPES: EqBandType[] = ['lowshelf', 'peaking', 'highshelf', 'lowpass', 'highpass']
 const TYPE_LABEL: Record<EqBandType, string> = {
-  lowshelf: 'Low shelf',
-  peaking: 'Bell',
-  highshelf: 'High shelf',
-  lowpass: 'Low pass',
-  highpass: 'High pass',
+  lowshelf: t('Low shelf'),
+  peaking: t('Bell'),
+  highshelf: t('High shelf'),
+  lowpass: t('Low pass'),
+  highpass: t('High pass'),
 }
 
 export function buildEqEditor(app: DawApp): { open(trackId: string): void } {
@@ -38,7 +39,7 @@ export function buildEqEditor(app: DawApp): { open(trackId: string): void } {
   card.addEventListener('click', e => e.stopPropagation())
 
   const title = document.createElement('h2')
-  title.textContent = 'Equalizer'
+  title.textContent = t('Equalizer')
   card.appendChild(title)
 
   const canvas = document.createElement('canvas')
@@ -53,14 +54,14 @@ export function buildEqEditor(app: DawApp): { open(trackId: string): void } {
 
   const hint = document.createElement('p')
   hint.className = 'audio-hint'
-  hint.textContent = 'Drag a dot to move a band (left↔right = frequency, up↓ = gain). Scroll over a dot for Q. Click empty space to add a band.'
+  hint.textContent = t('Drag a dot to move a band (left↔right = frequency, up↓ = gain). Scroll over a dot for Q. Click empty space to add a band.')
   card.appendChild(hint)
 
   const close = document.createElement('button')
   close.dataset.track = 'instrument.eq_close'
   close.type = 'button'
   close.className = 'help-close'
-  close.textContent = 'Done'
+  close.textContent = t('Done')
   close.addEventListener('click', () => hide())
   card.appendChild(close)
 
@@ -119,8 +120,8 @@ export function buildEqEditor(app: DawApp): { open(trackId: string): void } {
       onBtn.dataset.track = 'instrument.eq_band_toggle'
       onBtn.type = 'button'
       onBtn.className = 'seg-btn' + (b.on ? ' seg-on' : '')
-      onBtn.textContent = b.on ? 'On' : 'Off'
-      onBtn.title = 'Enable/bypass this band'
+      onBtn.textContent = b.on ? t('On') : t('Off')
+      onBtn.title = t('Enable/bypass this band')
       onBtn.addEventListener('click', () => patchBand(i, { on: !b.on }))
       row.appendChild(onBtn)
 
@@ -129,7 +130,7 @@ export function buildEqEditor(app: DawApp): { open(trackId: string): void } {
       del.type = 'button'
       del.className = 'seg-btn eq-del'
       del.textContent = '×'
-      del.title = 'Remove this band'
+      del.title = t('Remove this band')
       del.disabled = bs.length <= 1
       del.addEventListener('click', () => {
         commit(bands().filter((_, j) => j !== i))
@@ -144,7 +145,7 @@ export function buildEqEditor(app: DawApp): { open(trackId: string): void } {
     add.dataset.track = 'instrument.eq_band_add'
     add.type = 'button'
     add.className = 'seg-btn eq-add'
-    add.textContent = '+ band'
+    add.textContent = t('+ band')
     add.disabled = bs.length >= MAX_EQ_BANDS
     add.addEventListener('click', () => {
       commit([...bands(), { type: 'peaking', freq: 1000, gain: 0, q: 1, on: true }])
@@ -306,7 +307,7 @@ export function buildEqEditor(app: DawApp): { open(trackId: string): void } {
 
   function show(id: string): void {
     trackId = id
-    title.textContent = `Equalizer — ${app.project.tracks.find(t => t.id === id)?.name ?? ''}`
+    title.textContent = t('Equalizer — {name}', { name: app.project.tracks.find(t => t.id === id)?.name ?? '' })
     overlay.classList.remove('hidden')
     renderList()
     cancelAnimationFrame(raf)

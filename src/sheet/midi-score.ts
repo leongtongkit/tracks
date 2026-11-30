@@ -5,6 +5,7 @@
 // sixteenth-note grid, one note at a time per part (the top one where they overlap).
 // Tempo, time signature and key come from the file.
 
+import { t } from '../i18n/i18n'
 import { writeYueAbc, type GridNote } from '../daw/abc'
 import { importMidi } from '../daw/midi'
 import { projectEndBeat, type Project, type TrackData as Track } from '../daw/project'
@@ -26,12 +27,12 @@ export function midiToScore(bytes: Uint8Array): MidiScore | { error: string } {
     project = importMidi(bytes)
   } catch (e) {
     const why = e instanceof Error ? e.message : ''
-    if (why.startsWith('no notes')) return { error: 'That MIDI file has no notes in it.' }
-    if (why.startsWith('SMPTE')) return { error: "That MIDI file counts time in video frames instead of beats, so it can't become sheet music." }
-    return { error: "That file isn't a MIDI file Tracks can read." }
+    if (why.startsWith('no notes')) return { error: t('That MIDI file has no notes in it.') }
+    if (why.startsWith('SMPTE')) return { error: t("That MIDI file counts time in video frames instead of beats, so it can't become sheet music.") }
+    return { error: t("That file isn't a MIDI file Tracks can read.") }
   }
   const melodic = project.tracks.filter(t => t.kind !== 'drums')
-  if (!melodic.length) return { error: 'That MIDI file only has drums. Sheet music needs a melody, so there is nothing to show.' }
+  if (!melodic.length) return { error: t('That MIDI file only has drums. Sheet music needs a melody, so there is nothing to show.') }
 
   let vocal = melodic.find(t => /vocal/i.test(t.name))
   let ins = melodic.find(t => t !== vocal && /\bins/i.test(t.name))
@@ -70,18 +71,18 @@ export function midiToScore(bytes: Uint8Array): MidiScore | { error: string } {
   try {
     text = writeYueAbc({ timeSig: project.timeSig, bpm: project.bpm, key: project.key, grid: GRID, vocal: vocalNotes, ins: insNotes, chords: [] })
   } catch {
-    return { error: `YuE2 can't use that MIDI file's time signature (${project.timeSig.num}/${project.timeSig.den}).` }
+    return { error: t("YuE2 can't use that MIDI file's time signature ({num}/{den}).", { num: project.timeSig.num, den: project.timeSig.den }) }
   }
 
   const quote = (t: Track): string => `“${t.name}”`
   const messages = [
-    vocal ? `Vocal part from ${quote(vocal)}.` : 'The Vocal part is empty: the file has no part for it.',
-    ins ? `Ins part from ${quote(ins)}.` : 'The Ins part is empty.',
+    vocal ? t('Vocal part from {name}.', { name: quote(vocal) }) : t('The Vocal part is empty: the file has no part for it.'),
+    ins ? t('Ins part from {name}.', { name: quote(ins) }) : t('The Ins part is empty.'),
   ]
   const left = project.tracks.filter(t => t !== vocal && t !== ins)
-  if (left.length) messages.push(`Left out: ${left.map(quote).join(', ')}.`)
-  if (moved) messages.push('Some notes were moved to the nearest sixteenth note.')
-  if (overlapped) messages.push('Where notes overlapped, the top note was kept.')
-  if (project.key.scale === 'chromatic') messages.push('The file has no key, so the score is in C major.')
+  if (left.length) messages.push(t('Left out: {names}.', { names: left.map(quote).join(', ') }))
+  if (moved) messages.push(t('Some notes were moved to the nearest sixteenth note.'))
+  if (overlapped) messages.push(t('Where notes overlapped, the top note was kept.'))
+  if (project.key.scale === 'chromatic') messages.push(t('The file has no key, so the score is in C major.'))
   return { text, from: { Vocal: vocal?.name ?? null, Ins: ins?.name ?? null }, messages }
 }

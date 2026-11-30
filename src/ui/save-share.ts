@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n'
 import { patchToHash } from '../patch/serialize'
 import { saveUserPatch } from '../patch/storage'
 import type { Store } from '../state/store'
@@ -9,8 +10,8 @@ export function buildSaveShare(store: Store, browser: PresetBrowser): HTMLElemen
   const wrap = document.createElement('div')
   wrap.className = 'save-share'
 
-  const saveBtn = button('Save', 'Save current sound to this browser')
-  const shareBtn = button('Share', 'Copy a link that opens this exact sound')
+  const saveBtn = button(t('Save'), t('Save current sound to this browser'))
+  const shareBtn = button(t('Share'), t('Copy a link that opens this exact sound'))
   saveBtn.dataset.track = 'instrument.save'
   shareBtn.dataset.track = 'instrument.share'
 
@@ -20,9 +21,9 @@ export function buildSaveShare(store: Store, browser: PresetBrowser): HTMLElemen
   input.dataset.track = 'instrument.save_name'
   input.type = 'text'
   input.maxLength = 24
-  input.placeholder = 'Name your sound'
+  input.placeholder = t('Name your sound')
   input.className = 'save-input'
-  const confirm = button('OK', 'Confirm save')
+  const confirm = button(t('OK'), t('Confirm save'))
   confirm.dataset.track = 'instrument.save_confirm'
   confirm.type = 'submit'
   form.appendChild(input)
@@ -49,7 +50,7 @@ export function buildSaveShare(store: Store, browser: PresetBrowser): HTMLElemen
     store.set('name', name)
     store.set('category', 'user')
     form.classList.add('hidden')
-    toast(`Saved "${name}"`)
+    toast(t('Saved "{name}"', { name }))
   })
 
   shareBtn.addEventListener('click', () => {
@@ -59,9 +60,9 @@ export function buildSaveShare(store: Store, browser: PresetBrowser): HTMLElemen
       history.replaceState(null, '', hash)
       try {
         await navigator.clipboard.writeText(url)
-        toast('Link copied. Anyone who opens it hears this exact sound.')
+        toast(t('Link copied. Anyone who opens it hears this exact sound.'))
       } catch {
-        toast('Link is in the address bar. Copy it to share.')
+        toast(t('Link is in the address bar. Copy it to share.'))
       }
     })()
   })

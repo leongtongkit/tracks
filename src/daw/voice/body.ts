@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 import type { VoiceBody } from '../project'
 
 export interface BodyMix { female: number; child: number }
@@ -15,9 +16,9 @@ export function presetOf(mix: BodyMix): VoiceBody | undefined {
 }
 export function bodyLabel(mix: BodyMix): string {
   const preset = presetOf(mix)
-  if (preset) return { male: 'Adult male', female: 'Adult female', child: 'Child' }[preset]
+  if (preset) return { male: t('Adult male'), female: t('Adult female'), child: t('Child') }[preset]
   const w = weights(mix)
-  return (['male', 'female', 'child'] as VoiceBody[]).filter(b => w[b] >= 0.005).map(b => `${b[0].toUpperCase()}${b.slice(1)} ${Math.round(w[b] * 100)}`).join(' · ') + ' %'
+  return (['male', 'female', 'child'] as VoiceBody[]).filter(b => w[b] >= 0.005).map(b => t('{body} {value}', { body: { male: t('Male'), female: t('Female'), child: t('Child') }[b], value: Math.round(w[b] * 100) })).join(' · ') + ' %'
 }
 export function normaliseMix(mix: BodyMix): { body: VoiceBody; mix?: BodyMix } {
   const value = { female: quantise(mix.female), child: quantise(mix.child) }

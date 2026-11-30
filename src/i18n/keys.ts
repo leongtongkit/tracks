@@ -96,14 +96,19 @@ export function scanUntranslated(source: string, fileName = 'file.ts'): Issue[] 
 /** Keys and English text in static markup: `data-i18n` elements and the attributes named in `data-i18n-attr`. */
 export function scanHtmlKeys(html: string): string[] {
   const keys: string[] = []
+  // the browser decodes character references before translateDom() reads the text, so the keys are decoded too
+  const decode = (s: string): string => s
+    .replace(/&#(\d+);/g, (_, n: string) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n: string) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&(quot|apos|lt|gt|nbsp|amp);/g, (_, n: string) => ({ quot: '"', apos: "'", lt: '<', gt: '>', nbsp: '\u00a0', amp: '&' } as Record<string, string>)[n])
   for (const m of html.matchAll(/<(\w+)\b([^>]*)>([^<]*)/g)) {
     const attrs = m[2]
     const own = /\bdata-i18n(?:="([^"]*)")?(?=[\s>/]|$)/.exec(attrs)
-    if (own) { const k = (own[1] || m[3]).trim().replace(/\s+/g, ' '); if (k) keys.push(k) }
+    if (own) { const k = decode(own[1] || m[3]).trim().replace(/\s+/g, ' '); if (k) keys.push(k) }
     const list = /\bdata-i18n-attr="([^"]*)"/.exec(attrs)
     if (list) for (const name of list[1].split(/\s+/).filter(Boolean)) {
       const v = new RegExp(`\\s${name}="([^"]*)"`).exec(attrs)
-      if (v?.[1]) keys.push(v[1])
+      if (v?.[1]) keys.push(decode(v[1]))
     }
   }
   return keys

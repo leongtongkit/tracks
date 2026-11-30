@@ -1,5 +1,39 @@
+import { t } from '../i18n/i18n'
 import { denormalize, normalize, type ContinuousParam } from '../params/registry'
 import type { Store } from '../state/store'
+
+const paramLabels: Record<string, string> = {
+  'Rate': t('Rate'),
+  'To Pitch': t('To Pitch'),
+  'To Filter': t('To Filter'),
+  'To Amp': t('To Amp'),
+  'Octave': t('Octave'),
+  'Semi': t('Semi'),
+  'Fine': t('Fine'),
+  'Detune': t('Detune'),
+  'Spread': t('Spread'),
+  'Cutoff': t('Cutoff'),
+  'Resonance': t('Resonance'),
+  'Env Amt': t('Env Amt'),
+  'Key Track': t('Key Track'),
+  'Attack': t('Attack'),
+  'Decay': t('Decay'),
+  'Sustain': t('Sustain'),
+  'Release': t('Release'),
+  'Glide': t('Glide'),
+  'Volume': t('Volume'),
+  'FM Ratio': t('FM Ratio'),
+  'FM Depth': t('FM Depth'),
+  'Drive': t('Drive'),
+  'Tone': t('Tone'),
+  'Mix': t('Mix'),
+  'Bits': t('Bits'),
+  'Crush': t('Crush'),
+  'Depth': t('Depth'),
+  'Time': t('Time'),
+  'Feedback': t('Feedback'),
+  'Size': t('Size'),
+}
 
 export type KnobSize = 'sm' | 'md' | 'lg'
 export type KnobAccent = 'coral' | 'teal' | 'amber' | 'ink'
@@ -48,7 +82,8 @@ export class Knob {
     dial.dataset.trackDrag = 'knob'
     dial.tabIndex = 0
     dial.setAttribute('role', 'slider')
-    dial.setAttribute('aria-label', opts.label ?? param.label)
+    const paramLabel = /^Osc [123] Level$/.test(param.label) ? t('Osc {n} Level', { n: param.label[4] }) : paramLabels[param.label] ?? param.label
+    dial.setAttribute('aria-label', opts.label ?? paramLabel)
     dial.setAttribute('aria-valuemin', String(param.min))
     dial.setAttribute('aria-valuemax', String(param.max))
 
@@ -65,7 +100,7 @@ export class Knob {
 
     const label = document.createElement('span')
     label.className = 'knob-label'
-    label.textContent = opts.label ?? param.label
+    label.textContent = opts.label ?? paramLabel
 
     this.readout = document.createElement('output')
     this.readout.className = 'knob-readout'

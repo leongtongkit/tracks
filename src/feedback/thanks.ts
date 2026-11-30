@@ -1,5 +1,8 @@
+import { translateDom } from '../i18n/i18n'
 import { ecommerce } from '../daw/analytics'
 import { COFFEE_ITEM } from './coffee'
+
+if (typeof document !== 'undefined') translateDom()
 
 const KEY = 'tracks.coffee.v1'
 export interface CoffeeOrder { id: string; quantity: number; value: number; currency: 'USD' }

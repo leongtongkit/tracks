@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 import { featureUse } from '../analytics'
 // Session view: a scenes × tracks grid of clip slots. Launch a slot to loop it
 // on its track (overriding the arrangement, quantised to the next bar); launch a
@@ -16,27 +17,27 @@ export function buildSessionGrid(app: DawApp): { toggle(): void } {
   const head = document.createElement('div')
   head.className = 'session-head'
   const title = document.createElement('h2')
-  title.textContent = 'Session'
+  title.textContent = t('Session')
   head.appendChild(title)
   const stopAll = document.createElement('button')
   stopAll.dataset.track = 'clip.session_stop_all'
   stopAll.type = 'button'
   stopAll.className = 'seg-btn'
-  stopAll.textContent = 'Stop all'
+  stopAll.textContent = t('Stop all')
   stopAll.addEventListener('click', () => app.stopAllSession())
   head.appendChild(stopAll)
   const addScene = document.createElement('button')
   addScene.dataset.track = 'clip.scene_add'
   addScene.type = 'button'
   addScene.className = 'seg-btn'
-  addScene.textContent = '+ Scene'
+  addScene.textContent = t('+ Scene')
   addScene.addEventListener('click', () => app.addScene())
   head.appendChild(addScene)
   const close = document.createElement('button')
   close.dataset.track = 'clip.session_close'
   close.type = 'button'
   close.className = 'help-close'
-  close.textContent = 'Done'
+  close.textContent = t('Done')
   close.addEventListener('click', () => hide())
   head.appendChild(close)
   card.appendChild(head)
@@ -47,7 +48,7 @@ export function buildSessionGrid(app: DawApp): { toggle(): void } {
 
   const hint = document.createElement('p')
   hint.className = 'audio-hint'
-  hint.textContent = 'Click a clip to launch it (loops from the next bar); click again to stop. ▶ on a scene row launches every clip in it. Fill an empty slot with the clip selected in the arrangement, or a blank 4-beat clip.'
+  hint.textContent = t('Click a clip to launch it (loops from the next bar); click again to stop. ▶ on a scene row launches every clip in it. Fill an empty slot with the clip selected in the arrangement, or a blank 4-beat clip.')
   card.appendChild(hint)
 
   overlay.appendChild(card)
@@ -58,7 +59,7 @@ export function buildSessionGrid(app: DawApp): { toggle(): void } {
 
   const sceneCount = (): number => {
     let n = Math.max(4, app.project.scenes.length)
-    for (const t of app.project.tracks) n = Math.max(n, t.session.length)
+    for (const track of app.project.tracks) n = Math.max(n, track.session.length)
     return n
   }
 
@@ -68,7 +69,7 @@ export function buildSessionGrid(app: DawApp): { toggle(): void } {
     grid.style.gridTemplateColumns = `120px repeat(${tracks.length}, minmax(110px, 1fr))`
 
     // header row: empty corner + track names
-    grid.appendChild(cell('session-corner', 'Scenes'))
+    grid.appendChild(cell('session-corner', t('Scenes')))
     for (const t of tracks) grid.appendChild(cell('session-track-head', t.name))
 
     const scenes = sceneCount()
@@ -81,38 +82,38 @@ export function buildSessionGrid(app: DawApp): { toggle(): void } {
       launch.type = 'button'
       launch.className = 'session-scene-launch'
       launch.textContent = '▶'
-      launch.title = 'Launch every clip in this scene'
+      launch.title = t('Launch every clip in this scene')
       launch.addEventListener('click', () => app.launchScene(s))
       const name = document.createElement('span')
-      name.textContent = app.project.scenes[s]?.name ?? `Scene ${s + 1}`
+      name.textContent = app.project.scenes[s]?.name ?? t('Scene {n}', { n: s + 1 })
       sceneCell.appendChild(launch)
       sceneCell.appendChild(name)
       grid.appendChild(sceneCell)
 
       // a slot per track
-      for (const t of tracks) {
-        const clip = t.session[s] ?? null
+      for (const track of tracks) {
+        const clip = track.session[s] ?? null
         const slot = document.createElement('div')
         slot.className = 'session-slot' + (clip ? ' session-filled' : ' session-empty')
-        const playing = app.isSlotPlaying(t.id, s)
+        const playing = app.isSlotPlaying(track.id, s)
         if (playing) slot.classList.add('session-playing')
         if (clip) {
           const play = document.createElement('button')
           play.dataset.track = 'clip.session_toggle'
           play.type = 'button'
           play.className = 'session-clip'
-          play.textContent = playing ? '■ playing' : `▶ ${clip.notes.length ? `${clip.notes.length} notes` : clip.audio ? 'audio' : 'clip'}`
-          play.title = playing ? 'Stop' : 'Launch this clip'
-          play.addEventListener('click', () => (playing ? app.stopSlot(t.id) : app.launchSlot(t.id, s)))
+          play.textContent = playing ? t('■ playing') : `▶ ${clip.notes.length ? t('{n} notes', { n: clip.notes.length }) : clip.audio ? t('audio') : t('clip')}`
+          play.title = playing ? t('Stop') : t('Launch this clip')
+          play.addEventListener('click', () => (playing ? app.stopSlot(track.id) : app.launchSlot(track.id, s)))
           slot.appendChild(play)
           const edit = document.createElement('button')
           edit.dataset.track = 'clip.session_edit'
           edit.type = 'button'
           edit.className = 'session-edit'
           edit.textContent = '✎'
-          edit.title = 'Edit this clip in the piano roll'
+          edit.title = t('Edit this clip in the piano roll')
           edit.addEventListener('click', () => {
-            app.editSessionSlot(t.id, s)
+            app.editSessionSlot(track.id, s)
             hide() // reveal the editor underneath
           })
           slot.appendChild(edit)
@@ -121,8 +122,8 @@ export function buildSessionGrid(app: DawApp): { toggle(): void } {
           clr.type = 'button'
           clr.className = 'session-clear'
           clr.textContent = '×'
-          clr.title = 'Clear this slot'
-          clr.addEventListener('click', e => { app.clearSlot(t.id, s); featureUse('clip', 'delete', e.detail === 0 ? 'key' : 'click') })
+          clr.title = t('Clear this slot')
+          clr.addEventListener('click', e => { app.clearSlot(track.id, s); featureUse('clip', 'delete', e.detail === 0 ? 'key' : 'click') })
           slot.appendChild(clr)
         } else {
           const add = document.createElement('button')
@@ -130,10 +131,10 @@ export function buildSessionGrid(app: DawApp): { toggle(): void } {
           add.type = 'button'
           add.className = 'session-add'
           add.textContent = '+'
-          add.title = 'Fill from the selected arrangement clip (or a blank clip)'
+          add.title = t('Fill from the selected arrangement clip (or a blank clip)')
           add.addEventListener('click', e => {
-            const selected = app.selectedClip && app.selectedClip.trackId === t.id && app.clip(app.selectedClip)
-            app.captureToSlot(t.id, s)
+            const selected = app.selectedClip && app.selectedClip.trackId === track.id && app.clip(app.selectedClip)
+            app.captureToSlot(track.id, s)
             featureUse('clip', selected ? 'copy' : 'draw', e.detail === 0 ? 'key' : 'click')
           })
           slot.appendChild(add)

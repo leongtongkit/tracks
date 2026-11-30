@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 // SoundFont editor: load a .sf2 file and pick one of its presets. The parsed
 // font lands in the runtime SoundFontStore (raw bytes persisted to IndexedDB);
 // the project only references it by id. .sf2 binaries stay local to this
@@ -26,8 +27,8 @@ export function buildSoundFontEditor(app: DawApp, trackId: string): HTMLElement 
   load.dataset.track = 'instrument.soundfont_load'
   load.type = 'button'
   load.className = 'seg-btn'
-  load.textContent = 'Load .sf2'
-  load.title = 'Load a SoundFont (.sf2) — multisampled instruments (pianos, strings, drums…)'
+  load.textContent = t('Load .sf2')
+  load.title = t('Load a SoundFont (.sf2) — multisampled instruments (pianos, strings, drums…)')
   // track: none (file picker is opened by the load button)
   const file = document.createElement('input')
   file.type = 'file'
@@ -39,14 +40,14 @@ export function buildSoundFontEditor(app: DawApp, trackId: string): HTMLElement 
   const presetSel = document.createElement('select')
   presetSel.dataset.track = 'instrument.soundfont_preset'
   presetSel.className = 'seg-select'
-  presetSel.title = 'Choose which instrument (preset) of this SoundFont to play'
+  presetSel.title = t('Choose which instrument (preset) of this SoundFont to play')
   presetSel.addEventListener('change', () => app.setSoundFont(trackId, { presetIndex: Number(presetSel.value) }))
   row.appendChild(presetSel)
   row.appendChild(file)
 
   const hint = document.createElement('p')
   hint.className = 'audio-hint'
-  hint.textContent = 'SoundFonts stay on this device (stored in your browser, never uploaded). General-MIDI .sf2 banks work great.'
+  hint.textContent = t('SoundFonts stay on this device (stored in your browser, never uploaded). General-MIDI .sf2 banks work great.')
   root.appendChild(hint)
 
   const renderPresets = (): void => {
@@ -69,27 +70,27 @@ export function buildSoundFontEditor(app: DawApp, trackId: string): HTMLElement 
   const renderInfo = (): void => {
     if (sf.id && soundFontStore.has(sf.id)) {
       const font = soundFontStore.get(sf.id)
-      info.textContent = `${sf.name} — ${font?.presets.length ?? 0} presets, ${font?.samples.length ?? 0} samples`
+      info.textContent = t('{name} — {presets} presets, {samples} samples', { name: sf.name, presets: font?.presets.length ?? 0, samples: font?.samples.length ?? 0 })
     } else if (sf.id) {
-      info.textContent = `${sf.name || 'SoundFont'} — not loaded on this device. Re-load the .sf2 to play it.`
+      info.textContent = t('{name} — not loaded on this device. Re-load the .sf2 to play it.', { name: sf.name || 'SoundFont' })
     } else {
-      info.textContent = 'No SoundFont loaded. Load a .sf2 bank and play its instruments across the keyboard.'
+      info.textContent = t('No SoundFont loaded. Load a .sf2 bank and play its instruments across the keyboard.')
     }
   }
 
   file.addEventListener('change', async () => {
     const f = file.files?.[0]
     if (!f) return
-    info.textContent = `Loading ${f.name}…`
+    info.textContent = t('Loading {name}…', { name: f.name })
     try {
       const bytes = await f.arrayBuffer()
       const id = newId()
       const font = soundFontStore.put(id, f.name, bytes)
       app.setSoundFont(trackId, { id, name: f.name, presetIndex: 0 })
-      info.textContent = `${f.name} — ${font.presets.length} presets, ${font.samples.length} samples`
+      info.textContent = t('{name} — {presets} presets, {samples} samples', { name: f.name, presets: font.presets.length, samples: font.samples.length })
       renderPresets()
     } catch (e) {
-      info.textContent = `Could not read ${f.name} as a SoundFont (${e instanceof Error ? e.message : 'parse error'}).`
+      info.textContent = t('Could not read {name} as a SoundFont ({error}).', { name: f.name, error: e instanceof Error ? e.message : t('parse error') })
     }
     file.value = ''
   })

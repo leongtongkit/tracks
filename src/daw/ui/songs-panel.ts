@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 // Songs panel: rename the song, start a new one (empty or from a starter), and
 // open or delete the songs kept in this browser. Same card style as the help
 // and settings panels; Esc, Close and a click outside all close it.
@@ -40,18 +41,18 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
   const card = document.createElement('div')
   card.className = 'help-card songs-card'
   card.setAttribute('role', 'dialog')
-  card.setAttribute('aria-label', 'Songs')
+  card.setAttribute('aria-label', t('Songs'))
   card.addEventListener('click', e => e.stopPropagation())
 
   const close = document.createElement('button')
   close.dataset.track = 'menu.songs_close'
   close.type = 'button'
   close.className = 'seg-btn help-close help-close-top'
-  close.textContent = 'Close'
+  close.textContent = t('Close')
   card.appendChild(close)
 
   const title = document.createElement('h2')
-  title.textContent = 'Songs'
+  title.textContent = t('Songs')
   card.appendChild(title)
 
   const heading = (text: string): HTMLElement => {
@@ -62,13 +63,13 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
     return h
   }
 
-  heading('Song name')
+  heading(t('Song name'))
   const nameInput = document.createElement('input')
   nameInput.dataset.track = 'menu.song_rename'
   nameInput.type = 'text'
   nameInput.className = 'songs-name'
   nameInput.maxLength = 60
-  nameInput.setAttribute('aria-label', 'Song name')
+  nameInput.setAttribute('aria-label', t('Song name'))
   nameInput.addEventListener('input', () => {
     app.checkpoint('rename song')
     app.project.name = nameInput.value.slice(0, 60)
@@ -84,7 +85,7 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
   })
   card.appendChild(nameInput)
 
-  heading('Start a new song')
+  heading(t('Start a new song'))
   const starters = document.createElement('div')
   starters.className = 'songs-starters'
   const starter = (label: string, run: () => void): void => {
@@ -96,11 +97,11 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
     b.addEventListener('click', run)
     starters.appendChild(b)
   }
-  starter('New empty song', () => deps.startEmpty())
+  starter(t('New empty song'), () => deps.startEmpty())
   for (const id of TEMPLATE_IDS) starter(TEMPLATE_LABELS[id], () => deps.startTemplate(id))
   card.appendChild(starters)
 
-  heading('My songs in this browser')
+  heading(t('My songs in this browser'))
   const list = document.createElement('ul')
   list.className = 'songs-list'
   card.appendChild(list)
@@ -112,7 +113,7 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
     if (!songs.length) {
       const empty = document.createElement('li')
       empty.className = 'songs-empty'
-      empty.textContent = 'No songs kept here yet. Songs you work on are kept here while autosave is on.'
+      empty.textContent = t('No songs kept here yet. Songs you work on are kept here while autosave is on.')
       list.appendChild(empty)
       return
     }
@@ -126,7 +127,7 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
       info.className = 'songs-info'
       const name = document.createElement('span')
       name.className = 'songs-title'
-      name.textContent = shown + (isOpen ? ' (open now)' : '')
+      name.textContent = isOpen ? t('{name} (open now)', { name: shown }) : shown
       const when = document.createElement('span')
       when.className = 'songs-when'
       when.textContent = new Date(s.updatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
@@ -135,15 +136,15 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
       open.dataset.track = 'menu.song_open'
       open.type = 'button'
       open.className = 'seg-btn'
-      open.textContent = 'Open'
+      open.textContent = t('Open')
       open.addEventListener('click', () => deps.openSong(s.id))
       const del = document.createElement('button')
       del.dataset.track = 'menu.song_delete'
       del.type = 'button'
       del.className = 'seg-btn'
-      del.textContent = 'Delete'
+      del.textContent = t('Delete')
       del.addEventListener('click', () => {
-        confirmStart(`Delete “${shown}” from this browser? This cannot be undone.`, 'Delete', () => {
+        confirmStart(t('Delete “{name}” from this browser? This cannot be undone.', { name: shown }), t('Delete'), () => {
           library.remove(s.id)
           render()
         })

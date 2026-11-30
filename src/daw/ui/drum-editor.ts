@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 // Drum machine editor: kit picker, master level, and a pad grid — tap a pad
 // to hear it and select it; the selected drum's level/tune/decay dials sit
 // below the grid. Edits write straight into the project's DrumPatch; the
@@ -24,7 +25,7 @@ export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
     b.type = 'button'
     b.className = 'seg-btn'
     b.textContent = kit
-    b.title = kit === '808' ? 'Deep, boomy kit' : 'Punchy, bright kit'
+    b.title = kit === '808' ? t('Deep, boomy kit') : t('Punchy, bright kit')
     b.classList.toggle('seg-on', drums.kit === kit)
     b.addEventListener('click', () => {
       app.checkpoint(`drum kit ${trackId}`)
@@ -36,7 +37,7 @@ export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
   top.appendChild(
     miniDial({
       track: 'instrument.drum_level',
-      label: 'Level',
+      label: t('Level'),
       get: () => drums.level,
       set: v => {
         app.checkpoint(`drum level ${trackId}`)
@@ -50,7 +51,7 @@ export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
   )
   const hint = document.createElement('span')
   hint.className = 'audio-hint'
-  hint.textContent = 'Tap a pad to hear it. Drums live on the labeled piano-roll rows, so draw beats in a clip.'
+  hint.textContent = t('Tap a pad to hear it. Drums live on the labeled piano-roll rows, so draw beats in a clip.')
   top.appendChild(hint)
   root.appendChild(top)
 
@@ -68,9 +69,9 @@ export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
     tag.textContent = label
     params.appendChild(tag)
     const defs = [
-      { key: 'level' as const, label: 'Level', min: 0, max: 1.5, reset: 1, fmt: (v: number) => String(Math.round(v * 100)) },
-      { key: 'tune' as const, label: 'Tune', min: -12, max: 12, reset: 0, fmt: (v: number) => (v > 0 ? `+${v.toFixed(0)}` : v.toFixed(0)) },
-      { key: 'decay' as const, label: 'Decay', min: 0.2, max: 3, reset: 1, fmt: (v: number) => v.toFixed(2) },
+      { key: 'level' as const, label: t('Level'), min: 0, max: 1.5, reset: 1, fmt: (v: number) => String(Math.round(v * 100)) },
+      { key: 'tune' as const, label: t('Tune'), min: -12, max: 12, reset: 0, fmt: (v: number) => (v > 0 ? `+${v.toFixed(0)}` : v.toFixed(0)) },
+      { key: 'decay' as const, label: t('Decay'), min: 0.2, max: 3, reset: 1, fmt: (v: number) => v.toFixed(2) },
     ]
     for (const p of defs) {
       params.appendChild(
@@ -105,7 +106,7 @@ export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
     key.className = 'pad-key'
     key.textContent = DRUM_KEY_LABEL[i] ?? ''
     cell.appendChild(key)
-    cell.title = `Tap or press "${DRUM_KEY_LABEL[i] ?? ''}" to play; select to edit`
+    cell.title = t('Tap or press "{key}" to play; select to edit', { key: DRUM_KEY_LABEL[i] ?? '' })
     cell.addEventListener('pointerdown', () => {
       selected = i
       renderParams()

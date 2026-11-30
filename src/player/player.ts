@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n'
 import { hashToSong } from '../daw/share-link'
 import { renderProject } from '../daw/render'
 import { track } from '../daw/analytics'
@@ -17,7 +18,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
   const song = await hashToSong(location.hash)
   if (!song) {
     window.__tracksPlayer.state = 'error'
-    card.innerHTML = '<p>This link doesn\'t contain a song we can open.</p><a data-track="phone.open_studio" href="/studio">Open the studio</a>'
+    card.innerHTML = `<p>${t("This link doesn't contain a song we can open.")}</p><a data-track="phone.open_studio" href="/studio">${t('Open the studio')}</a>`
     return
   }
   track('shared_open', { device })
@@ -26,17 +27,17 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
   const title = document.createElement('h1')
   title.textContent = song.name
   const subtitle = document.createElement('p')
-  subtitle.textContent = 'Shared from Tracks'
+  subtitle.textContent = t('Shared from Tracks')
   label.append(title, subtitle)
   const button = document.createElement('button')
   button.dataset.track = 'phone.play_stop'
   button.type = 'button'
-  button.textContent = 'Getting the song ready…'
+  button.textContent = t('Getting the song ready…')
   button.disabled = true
   const progress = document.createElement('progress')
   progress.max = 1
   progress.value = 0
-  progress.setAttribute('aria-label', 'Song progress')
+  progress.setAttribute('aria-label', t('Song progress'))
   const time = document.createElement('span')
   time.textContent = '0:00'
   const controls = document.createElement('div')
@@ -48,7 +49,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
   if (device === 'desktop') {
     const remix = document.createElement('button')
     remix.dataset.track = 'phone.remix'
-    remix.textContent = 'Remix this'
+    remix.textContent = t('Remix this')
     remix.className = 'player-remix'
     remix.addEventListener('click', () => {
       stopPlayback()
@@ -59,17 +60,17 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
     const studio = document.createElement('a')
     studio.dataset.track = 'phone.open_studio'
     studio.href = '/studio'
-    studio.textContent = 'Open the studio'
+    studio.textContent = t('Open the studio')
     actions.append(remix, studio)
   } else if (device === 'phone') {
-    actions.textContent = 'Open this link on a computer to remix it.'
+    actions.textContent = t('Open this link on a computer to remix it.')
   } else {
     const link = document.createElement('a')
     link.dataset.track = 'phone.open_studio'
     link.href = 'https://freetracks.app/studio' + location.hash
     link.target = '_blank'
     link.rel = 'noopener'
-    link.textContent = 'Make your own on Tracks'
+    link.textContent = t('Make your own on Tracks')
     actions.append(link)
   }
   card.append(label, controls, actions)
@@ -81,7 +82,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
       for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]))
     }
     window.__tracksPlayer = { state: 'ready', peak, durationSec: buffer.duration }
-    button.textContent = 'Play'
+    button.textContent = t('Play')
     button.disabled = false
     let context: AudioContext | null = null
     let source: AudioBufferSourceNode | null = null
@@ -92,7 +93,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
       cancelAnimationFrame(animation)
       progress.value = 0
       time.textContent = '0:00'
-      button.textContent = 'Play'
+      button.textContent = t('Play')
       window.__tracksPlayer.state = 'ready'
     }
     stopPlayback = () => { if (source) { source.onended = null; source.stop(); reset() } }
@@ -113,13 +114,13 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
       source.onended = reset
       start = context.currentTime
       source.start()
-      button.textContent = 'Stop'
+      button.textContent = t('Stop')
       window.__tracksPlayer.state = 'playing'
       if (device === 'embed') track('embed_play')
       tick()
     })
   } catch {
     window.__tracksPlayer.state = 'error'
-    button.textContent = 'Could not prepare this song.'
+    button.textContent = t('Could not prepare this song.')
   }
 }

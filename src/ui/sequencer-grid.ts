@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n'
 import { Sequencer, STEP_COUNT } from '../sequencer/sequencer'
 import { CONTINUOUS } from '../params/registry'
 import type { Store } from '../state/store'
@@ -21,10 +22,10 @@ export function buildSequencer(store: Store, seq: Sequencer): HTMLElement {
   playBtn.dataset.track = 'clip.sequencer_play'
   playBtn.type = 'button'
   playBtn.className = 'seg-btn seq-play'
-  playBtn.textContent = 'Play'
+  playBtn.textContent = t('Play')
   playBtn.addEventListener('click', () => {
     const playing = seq.toggle()
-    playBtn.textContent = playing ? 'Stop' : 'Play'
+    playBtn.textContent = playing ? t('Stop') : t('Play')
     playBtn.classList.toggle('seg-on', playing)
     if (!playing) clearPlayhead()
   })
@@ -32,7 +33,7 @@ export function buildSequencer(store: Store, seq: Sequencer): HTMLElement {
   clearBtn.dataset.track = 'clip.sequencer_clear'
   clearBtn.type = 'button'
   clearBtn.className = 'seg-btn'
-  clearBtn.textContent = 'Clear'
+  clearBtn.textContent = t('Clear')
   clearBtn.addEventListener('click', () => {
     seq.clear()
     cells.forEach((cell, i) => render(cell, i))
@@ -62,7 +63,7 @@ export function buildSequencer(store: Store, seq: Sequencer): HTMLElement {
     cell.className = 'seq-cell'
     if (i % 4 === 0) cell.classList.add('seq-beat')
     cell.innerHTML = `<span class="seq-note"></span>`
-    cell.setAttribute('aria-label', `Step ${i + 1}`)
+    cell.setAttribute('aria-label', t('Step {n}', { n: i + 1 }))
 
     let startY = 0
     let startSemi = 0

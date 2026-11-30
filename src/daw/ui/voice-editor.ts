@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 // Singing voice: the track's voice (male, female, child), its vibrato and breathiness, and the
 // lyrics box shown above a voice clip's piano roll. The engine itself loads only when a song has
 // a voice track with notes (see voice/voice-clips.ts).
@@ -16,9 +17,9 @@ import { onVoiceChange, sungSyllables, sungIntervals, currentVoiceSnapshot, voic
 const tuneChoices = new Map<string, { tune: string, key: string, tempo: boolean }>()
 
 const BODIES: [VoiceBody, string][] = [
-  ['male', 'Male'],
-  ['female', 'Female'],
-  ['child', 'Child'],
+  ['male', t('Male')],
+  ['female', t('Female')],
+  ['child', t('Child')],
 ]
 
 /** Keep `el` up to date with the singing while it is on the page. */
@@ -65,12 +66,12 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   const intro = document.createElement('p')
   intro.className = 'sampler-info'
   intro.textContent =
-    'Sings the words you type, one syllable per note. Select a clip and type its lyrics on the Clip tab, above the piano roll. Extra notes hold the last vowel; extra words wait for the next clip.'
+    t('Sings the words you type, one syllable per note. Select a clip and type its lyrics on the Clip tab, above the piano roll. Extra notes hold the last vowel; extra words wait for the next clip.')
 
   const bodies = document.createElement('div')
   bodies.className = 'sampler-row'
   bodies.setAttribute('role', 'group')
-  bodies.setAttribute('aria-label', 'Voice')
+  bodies.setAttribute('aria-label', t('Voice'))
   for (const [body, label] of BODIES) {
     const b = document.createElement('button')
     b.dataset.track = 'voice.body'
@@ -89,7 +90,7 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   pad.setAttribute('viewBox', '0 0 220 150')
   pad.setAttribute('width', '220'); pad.setAttribute('height', '150')
   pad.setAttribute('role', 'slider'); pad.setAttribute('tabindex', '0')
-  pad.setAttribute('aria-label', 'Body between male, female and child')
+  pad.setAttribute('aria-label', t('Body between male, female and child'))
   pad.setAttribute('aria-valuemin', '0'); pad.setAttribute('aria-valuemax', '100')
   pad.dataset.track = 'voice.blend'
   pad.style.touchAction = 'none'
@@ -101,7 +102,7 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   const title = document.createElementNS(pad.namespaceURI, 'title')
   const label = document.createElement('span')
   pad.append(shape, dot, title)
-  for (const [x, y, text] of [[20, 15, 'Male'], [200, 15, 'Female'], [110, 145, 'Child']] as const) {
+  for (const [x, y, text] of [[20, 15, t('Male')], [200, 15, t('Female')], [110, 145, t('Child')]] as const) {
     const corner = document.createElementNS(pad.namespaceURI, 'text')
     corner.setAttribute('x', String(x)); corner.setAttribute('y', String(y)); corner.setAttribute('text-anchor', 'middle')
     corner.setAttribute('fill', 'currentColor'); corner.setAttribute('font-size', '10'); corner.textContent = text; pad.append(corner)
@@ -142,11 +143,11 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   const controls = document.createElement('div')
   controls.className = 'sampler-row'
   controls.append(
-    slider('Vibrato', voice.vibrato, 100, v => `${v} cents`, v => app.setVoice(trackId, { vibrato: v })),
-    slider('Breathiness', Math.round(voice.breathiness * 100), 100, v => `${v}%`, v => app.setVoice(trackId, { breathiness: v / 100 })),
-    slider('Vibrato rate', voice.vibratoRate ?? 6, 7.5, v => `${v.toFixed(1)} Hz`, v => app.setVoice(trackId, { vibratoRate: v }), 'voice.vibrato_rate', 3.5, 0.1),
-    slider('Ring', Math.round((voice.epilarynx ?? 0) * 100), 100, v => `${v}%`, v => app.setVoice(trackId, { epilarynx: v / 100 }), 'voice.ring'),
-    slider('Bright', Math.round((voice.brightness ?? 0.25) * 100), 100, v => `${v}%`, v => app.setVoice(trackId, { brightness: v / 100 }), 'voice.bright'),
+    slider(t('Vibrato'), voice.vibrato, 100, v => t('{v} cents', { v }), v => app.setVoice(trackId, { vibrato: v })),
+    slider(t('Breathiness'), Math.round(voice.breathiness * 100), 100, v => `${v}%`, v => app.setVoice(trackId, { breathiness: v / 100 })),
+    slider(t('Vibrato rate'), voice.vibratoRate ?? 6, 7.5, v => `${v.toFixed(1)} Hz`, v => app.setVoice(trackId, { vibratoRate: v }), 'voice.vibrato_rate', 3.5, 0.1),
+    slider(t('Ring'), Math.round((voice.epilarynx ?? 0) * 100), 100, v => `${v}%`, v => app.setVoice(trackId, { epilarynx: v / 100 }), 'voice.ring'),
+    slider(t('Bright'), Math.round((voice.brightness ?? 0.25) * 100), 100, v => `${v}%`, v => app.setVoice(trackId, { brightness: v / 100 }), 'voice.bright'),
   )
 
   const status = document.createElement('p')
@@ -162,29 +163,30 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   link.target = '_blank'
   link.rel = 'noopener'
   link.textContent = 'CHIMERA'
-  credit.append('Voice engine: ', link, ' by Jameson Hodge (MIT licence).')
+  const [before, after] = t('Voice engine: {link} by Jameson Hodge (MIT licence).', { link: '\u0000' }).split('\u0000')
+  credit.append(before, link, after)
 
   const exportButton = document.createElement('button')
   exportButton.className = 'seg-btn'
   exportButton.dataset.track = 'voice.plugin_export'
-  exportButton.textContent = 'For your music app (CHIMERA plugin)'
-  exportButton.title = 'Sing this part in your music app with the free CHIMERA plugin'
+  exportButton.textContent = t('For your music app (CHIMERA plugin)')
+  exportButton.title = t('Sing this part in your music app with the free CHIMERA plugin')
   exportButton.addEventListener('click', async () => {
     if (!app.track(trackId)?.clips.some(c => !c.audio && c.notes.length)) {
-      status.textContent = 'Add notes to this track first.'
+      status.textContent = t('Add notes to this track first.')
       return
     }
     exportButton.disabled = true
-    exportButton.textContent = 'Preparing…'
+    exportButton.textContent = t('Preparing…')
     try {
       const { pluginExportFor } = await import('../voice/renderer')
       const result = await pluginExportFor(app.project, trackId)
       openPluginDialog(exportButton, result)
     } catch {
-      status.textContent = 'Could not prepare the files. Please try again.'
+      status.textContent = t('Could not prepare the files. Please try again.')
     } finally {
       exportButton.disabled = false
-      exportButton.textContent = 'For your music app (CHIMERA plugin)'
+      exportButton.textContent = t('For your music app (CHIMERA plugin)')
     }
   })
   root.append(intro, bodies, blend, controls, exportButton, status, credit)
@@ -194,43 +196,43 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
 function openPluginDialog(opener: HTMLButtonElement, result: Awaited<ReturnType<typeof import('../voice/renderer').pluginExportFor>>): void {
   const dialog = document.createElement('dialog')
   dialog.className = 'fb-dialog voice-video-dialog voice-plugin-dialog'
-  dialog.setAttribute('aria-label', 'Sing this part in your music app')
+  dialog.setAttribute('aria-label', t('Sing this part in your music app'))
   const title = document.createElement('h2')
   title.className = 'fb-title'
-  title.textContent = 'Sing this part in your music app'
+  title.textContent = t('Sing this part in your music app')
   const credit = document.createElement('p')
-  credit.textContent = 'Tracks works with the free CHIMERA plugin. CHIMERA is made by Jameson Hodge, not by Tracks.'
+  credit.textContent = t('Tracks works with the free CHIMERA plugin. CHIMERA is made by Jameson Hodge, not by Tracks.')
   const steps = document.createElement('ol')
   const first = document.createElement('li')
   const link = document.createElement('a')
   link.href = 'https://chimera.audio/plugin/'
-  link.target = '_blank'; link.rel = 'noopener'; link.dataset.track = 'voice.plugin_link'; link.textContent = 'Get the free CHIMERA plugin'
+  link.target = '_blank'; link.rel = 'noopener'; link.dataset.track = 'voice.plugin_link'; link.textContent = t('Get the free CHIMERA plugin')
   first.append(link)
   const second = document.createElement('li')
-  second.textContent = `Add CHIMERA to a MIDI (instrument) track, set its Mode to Sing, and drop ${result.base}.mid at the start of the song.`
+  second.textContent = t('Add CHIMERA to a MIDI (instrument) track, set its Mode to Sing, and drop {base}.mid at the start of the song.', { base: result.base })
   const third = document.createElement('li')
-  third.textContent = 'Open CHIMERA’s window and paste the lyrics into its lyrics box. Press play.'
+  third.textContent = t('Open CHIMERA’s window and paste the lyrics into its lyrics box. Press play.')
   steps.append(first, second, third)
   const label = document.createElement('label')
-  label.textContent = 'Lyrics for the plugin'
+  label.textContent = t('Lyrics for the plugin')
   const lyrics = document.createElement('textarea')
   lyrics.dataset.track = 'voice.plugin_lyrics'
-  lyrics.readOnly = true; lyrics.value = result.lyrics; lyrics.setAttribute('aria-label', 'Lyrics for the plugin')
+  lyrics.readOnly = true; lyrics.value = result.lyrics; lyrics.setAttribute('aria-label', t('Lyrics for the plugin'))
   label.append(lyrics)
   const copy = document.createElement('button')
-  copy.className = 'fb-btn'; copy.dataset.track = 'voice.plugin_copy'; copy.textContent = 'Copy lyrics'
+  copy.className = 'fb-btn'; copy.dataset.track = 'voice.plugin_copy'; copy.textContent = t('Copy lyrics')
   copy.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(result.lyrics); copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy lyrics' }, 2000) }
+    try { await navigator.clipboard.writeText(result.lyrics); copy.textContent = t('Copied'); setTimeout(() => { copy.textContent = t('Copy lyrics') }, 2000) }
     catch { lyrics.focus(); lyrics.select() }
   })
   const settings = document.createElement('details')
   const summary = document.createElement('summary')
-  summary.dataset.track = 'voice.plugin_settings'; summary.textContent = 'Plugin settings to sound like Tracks'
+  summary.dataset.track = 'voice.plugin_settings'; summary.textContent = t('Plugin settings to sound like Tracks')
   const settingsText = document.createElement('pre'); settingsText.textContent = result.settings
   settings.append(summary, settingsText)
   const warnings = document.createElement('p'); warnings.setAttribute('role', 'status'); warnings.textContent = result.warnings.join(' ')
   const download = document.createElement('button')
-  download.className = 'fb-btn'; download.dataset.track = 'voice.plugin_download'; download.textContent = 'Download files'
+  download.className = 'fb-btn'; download.dataset.track = 'voice.plugin_download'; download.textContent = t('Download files')
   download.addEventListener('click', async () => {
     const files: [Blob, string][] = [
       [new Blob([result.midi.buffer as ArrayBuffer], { type: 'audio/midi' }), `${result.base}.mid`],
@@ -243,7 +245,7 @@ function openPluginDialog(opener: HTMLButtonElement, result: Awaited<ReturnType<
     analyticsTrack('export_audio', { format: 'chimera' })
   })
   const close = document.createElement('button')
-  close.className = 'fb-btn fb-close'; close.dataset.track = 'voice.plugin_close'; close.textContent = 'Close'
+  close.className = 'fb-btn fb-close'; close.dataset.track = 'voice.plugin_close'; close.textContent = t('Close')
   close.addEventListener('click', () => dialog.close())
   const actions = document.createElement('div')
   actions.className = 'voice-plugin-actions'
@@ -261,10 +263,10 @@ function openPluginDialog(opener: HTMLButtonElement, result: Awaited<ReturnType<
 function openVoiceVideo(opener: HTMLButtonElement): void {
   const dialog = document.createElement('dialog')
   dialog.className = 'fb-dialog voice-video-dialog'
-  dialog.setAttribute('aria-label', 'How to make Tracks sing')
+  dialog.setAttribute('aria-label', t('How to make Tracks sing'))
   const title = document.createElement('h2')
   title.className = 'fb-title'
-  title.textContent = 'How to make Tracks sing'
+  title.textContent = t('How to make Tracks sing')
   const video = document.createElement('video')
   video.controls = true
   video.playsInline = true
@@ -276,14 +278,14 @@ function openVoiceVideo(opener: HTMLButtonElement): void {
   captions.kind = 'captions'
   captions.src = '/media/singing-howto.en.vtt'
   captions.srclang = 'en'
-  captions.label = 'English'
+  captions.label = t('English')
   captions.default = true
   video.append(source, captions)
   const close = document.createElement('button')
   close.dataset.track = 'voice.video_close'
   close.type = 'button'
   close.className = 'fb-btn fb-close'
-  close.textContent = 'Close'
+  close.textContent = t('Close')
   close.addEventListener('click', () => dialog.close())
   dialog.append(title, video, close)
   let downOutside = false
@@ -313,8 +315,8 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   input.type = 'text'
   input.maxLength = MAX_LYRICS
   input.value = clip?.lyrics ?? ''
-  input.placeholder = 'Type the words this clip sings, e.g. Hello there, I am a voice'
-  input.setAttribute('aria-label', 'Lyrics')
+  input.placeholder = t('Type the words this clip sings, e.g. Hello there, I am a voice')
+  input.setAttribute('aria-label', t('Lyrics'))
   input.spellcheck = true
   input.addEventListener('change', () => app.setClipLyrics(trackId, clipId, input.value))
   input.addEventListener('keydown', e => {
@@ -322,17 +324,17 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   })
 
   const label = document.createElement('label')
-  label.textContent = 'Lyrics'
+  label.textContent = t('Lyrics')
   label.htmlFor = `lyrics-${clipId}`
   input.id = label.htmlFor
   const make = document.createElement('button')
   make.dataset.track = 'voice.lyrics_to_notes'
   make.type = 'button'
   make.className = 'seg-btn'
-  make.textContent = 'Make notes from my words'
+  make.textContent = t('Make notes from my words')
   const updateButton = (): void => {
     make.disabled = !input.value.trim()
-    make.title = make.disabled ? 'Type lyrics first' : ''
+    make.title = make.disabled ? t('Type lyrics first') : ''
   }
   input.addEventListener('input', updateButton)
   updateButton()
@@ -349,25 +351,25 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
       const selected = app.selectedClip
       const currentHint = panel?.querySelector<HTMLElement>('.voice-hint')
       if (selected?.trackId === trackId && selected.clipId === clipId && currentHint) {
-        currentHint.dataset.error = 'Could not read the lyrics. Please try again.'
+        currentHint.dataset.error = t('Could not read the lyrics. Please try again.')
         currentHint.textContent = currentHint.title = statusText() || currentHint.dataset.error
       }
     }).finally(updateButton)
   })
 
   const tuneLabel = document.createElement('label')
-  tuneLabel.textContent = 'Tune '
+  tuneLabel.textContent = t('Tune ')
   const tuneSelect = document.createElement('select')
   tuneSelect.dataset.track = 'voice.tune'
-  tuneSelect.setAttribute('aria-label', 'Tune')
+  tuneSelect.setAttribute('aria-label', t('Tune'))
   // Plain is today's one note per syllable, made by the button beside it
-  const plain = document.createElement('option'); plain.value = ''; plain.textContent = 'Plain'
+  const plain = document.createElement('option'); plain.value = ''; plain.textContent = t('Plain')
   tuneSelect.append(plain)
   const keyLabel = document.createElement('label')
-  keyLabel.textContent = 'Key '
+  keyLabel.textContent = t('Key ')
   const keySelect = document.createElement('select')
   keySelect.dataset.track = 'voice.tune_key'
-  keySelect.setAttribute('aria-label', 'Key')
+  keySelect.setAttribute('aria-label', t('Key'))
   for (let i = -12; i <= 12; i++) { const option = document.createElement('option'); option.value = String(i); option.textContent = String(i); option.selected = i === 0; keySelect.append(option) }
   keyLabel.append(keySelect)
   const tempoLabel = document.createElement('label')
@@ -377,16 +379,16 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   const tempoText = document.createTextNode('')
   tempoLabel.append(tempo, tempoText)
   const fit = document.createElement('button')
-  fit.type = 'button'; fit.className = 'seg-btn'; fit.dataset.track = 'voice.tune_fit'; fit.textContent = 'Fit the tune to my words'; fit.disabled = true
+  fit.type = 'button'; fit.className = 'seg-btn'; fit.dataset.track = 'voice.tune_fit'; fit.textContent = t('Fit the tune to my words'); fit.disabled = true
   tuneLabel.append(tuneSelect)
   fit.addEventListener('pointerdown', e => e.preventDefault())
   void Promise.all([import('../voice/renderer'), import('../voice/tunes')]).then(async ([renderer, module]) => {
     const tunes = module.tunes(await renderer.voiceCatalog())
-    const group = document.createElement('optgroup'); group.label = 'Ready songs'
+    const group = document.createElement('optgroup'); group.label = t('Ready songs')
     tunes.forEach(t => { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; (t.lyrics ? group : tuneSelect).append(o) })
     tuneSelect.append(group)
     const chosen = () => tunes.find(t => t.id === tuneSelect.value)!
-    const update = () => { if (tuneSelect.value) tempoText.textContent = ` Its tempo (${chosen().bpm} BPM)` }
+    const update = () => { if (tuneSelect.value) tempoText.textContent = t(' Its tempo ({bpm} BPM)', { bpm: chosen().bpm }) }
     const choiceKey = `${trackId}/${clipId}`
     const saved = tuneChoices.get(choiceKey)
     if (saved && tunes.some(t => t.id === saved.tune)) {
@@ -407,15 +409,15 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
         const slots = await renderer.readLyricSlots(words, voice.lyricRules ?? 1)
         const result = fitClip(t, words, slots, voice, Number(keySelect.value))
         app.applyVoiceFit(trackId, clipId, words, result, tempo.checked ? t.bpm : undefined)
-      })().catch(() => { hint.textContent = 'Could not fit the tune. Please try again.' }).finally(() => { fit.disabled = false })
+      })().catch(() => { hint.textContent = t('Could not fit the tune. Please try again.') }).finally(() => { fit.disabled = false })
     })
-  }).catch(() => { fit.title = 'Could not load tunes' })
+  }).catch(() => { fit.title = t('Could not load tunes') })
 
   const watch = document.createElement('button')
   watch.dataset.track = 'voice.video_open'
   watch.type = 'button'
   watch.className = 'voice-watch'
-  watch.textContent = 'Watch how'
+  watch.textContent = t('Watch how')
   watch.addEventListener('click', () => openVoiceVideo(watch))
 
   const sung = document.createElement('p')
@@ -423,7 +425,7 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   // as on the site: back to the first syllable, for the song and for the next live key
   const fromStart = document.createElement('button')
   fromStart.type = 'button'; fromStart.className = 'seg-btn voice-from-start'; fromStart.dataset.track = 'voice.from_start'
-  fromStart.textContent = 'From the start'; fromStart.hidden = true
+  fromStart.textContent = t('From the start'); fromStart.hidden = true
   fromStart.addEventListener('click', () => {
     const current = app.clip({ trackId, clipId })
     if (!current) return
@@ -459,11 +461,11 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     const syllables = sungSyllables(clipId) ?? []
     const intervals = sungIntervals(clipId) ?? []
     sung.replaceChildren()
-    if (syllables.length) sung.append('Sings: ')
+    if (syllables.length) sung.append(t('Sings: '))
     syllables.forEach((text, i) => {
       const button = document.createElement('button')
       button.type = 'button'; button.dataset.track = 'voice.syllable_chip'; button.textContent = text
-      button.setAttribute('aria-label', `Sing from syllable ${i + 1}: ${text}`)
+      button.setAttribute('aria-label', t('Sing from syllable {number}: {text}', { number: i + 1, text }))
       button.addEventListener('click', () => {
         const current = app.clip({ trackId, clipId })
         if (!current || !intervals[i]) return
@@ -483,15 +485,14 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   hint.className = 'voice-hint'
   hint.setAttribute('aria-live', 'polite')
   live(hint, () => {
-    const steps = '1 Type the words · 2 Each note sings one syllable · 3 Press Play · '
-    const text = statusText() || hint.dataset.error || steps + (liveVoiceSlow()
-      ? 'Live singing may crackle on this computer; Make notes from my words always works'
-      : 'or arm the track and play your keys to sing live')
+    const text = statusText() || hint.dataset.error || (liveVoiceSlow()
+      ? t('1 Type the words · 2 Each note sings one syllable · 3 Press Play · Live singing may crackle on this computer; Make notes from my words always works')
+      : t('1 Type the words · 2 Each note sings one syllable · 3 Press Play · or arm the track and play your keys to sing live'))
     hint.textContent = hint.title = text
   })
   const guide = document.createElement('p')
   guide.className = 'voice-guide'
-  guide.textContent = 'Click a syllable on a note to change it · hap-py splits a word · _ holds a note longer · of+the shares a note. A lone - or ~ also holds, as in other singing apps.'
+  guide.textContent = t('Click a syllable on a note to change it · hap-py splits a word · _ holds a note longer · of+the shares a note. A lone - or ~ also holds, as in other singing apps.')
   // The tune sits beside the button on the words row: Plain keeps "Make notes from my words"; a mood
   // or a ready song swaps in "Fit the tune to my words" with its key and tempo.
   const showTune = (): void => {

@@ -7,6 +7,8 @@
 // a rest, a chord symbol, a bar...) so that every bar stays the way YuE2
 // needs it, and leaves everything it did not touch exactly as it was.
 
+import { t } from '../i18n/i18n'
+
 export const VOICES = ['Vocal', 'Ins'] as const
 export type VoiceName = (typeof VOICES)[number]
 /** Note lengths YuE2 reads, in L: units. Other lengths are tied notes. */
@@ -104,7 +106,6 @@ function beats(ticks: number): string {
   if (frac && !f) return String(Math.round(q * 1000) / 1000)
   return (whole || !f ? String(whole) : '') + f
 }
-const plural = (ticks: number): string => `${beats(ticks)} ${ticks === 256 ? 'beat' : 'beats'}`
 
 function splitLines(text: string): Line[] {
   const lines: Line[] = []
@@ -129,25 +130,25 @@ export function check(text: string): Score {
     if (l) problem(message, l.start, l.start + l.text.length); else problem(message, text.length, text.length)
   }
   if (lines.length < 12) {
-    problem('A YuE2 score needs its 8 header lines (X:, T:, M:, L:, Q:, the two V: lines and K:), then at least one Vocal line and one Ins line.', 0, text.length)
+    problem(t('A YuE2 score needs its 8 header lines (X:, T:, M:, L:, Q:, the two V: lines and K:), then at least one Vocal line and one Ins line.'), 0, text.length)
     return s
   }
   // the header, line by line, as YuE2 writes it
-  if (lines[0].text !== 'X:1' || lines[1].text !== 'T:') onLine(lines[0].text !== 'X:1' ? 0 : 1, 'The score must start with the lines X:1 and T: (YuE2 leaves the title empty).')
+  if (lines[0].text !== 'X:1' || lines[1].text !== 'T:') onLine(lines[0].text !== 'X:1' ? 0 : 1, t('The score must start with the lines X:1 and T: (YuE2 leaves the title empty).'))
   let fatal = false
   const meter = lines[2].text.startsWith('M:') ? meterOf(lines[2].text.slice(2)) : null
-  if (!lines[2].text.startsWith('M:')) { onLine(2, 'Line 3 must be the time signature, like M:4/4.'); fatal = true }
-  else if (!meter) { onLine(2, `YuE2 can't read the time signature “${lines[2].text}”. Write it as a fraction, like M:4/4 or M:6/8.`); fatal = true }
-  else if (!pow2(meter[1])) { onLine(2, 'The bottom number of the time signature must be 1, 2, 4, 8, 16 or another power of two.'); fatal = true }
+  if (!lines[2].text.startsWith('M:')) { onLine(2, t('Line 3 must be the time signature, like M:4/4.')); fatal = true }
+  else if (!meter) { onLine(2, t("YuE2 can't read the time signature “{signature}”. Write it as a fraction, like M:4/4 or M:6/8.", { signature: lines[2].text })); fatal = true }
+  else if (!pow2(meter[1])) { onLine(2, t('The bottom number of the time signature must be 1, 2, 4, 8, 16 or another power of two.')); fatal = true }
   const unitMatch = /^L:1\/([1-9][0-9]*)$/.exec(lines[3].text)
-  if (!unitMatch) { onLine(3, 'Line 4 must be the note length, like L:1/16.'); fatal = true }
-  else if (!pow2(Number(unitMatch[1]))) { onLine(3, 'The note length must be 1/16, 1/32 or another power of two.'); fatal = true }
+  if (!unitMatch) { onLine(3, t('Line 4 must be the note length, like L:1/16.')); fatal = true }
+  else if (!pow2(Number(unitMatch[1]))) { onLine(3, t('The note length must be 1/16, 1/32 or another power of two.')); fatal = true }
   const tempo = /^Q:1\/4=([1-9][0-9]*)$/.exec(lines[4].text)
-  if (!tempo) onLine(4, 'Line 5 must be the tempo in beats per minute, like Q:1/4=88.')
-  if (lines[5].text !== VOICE_LINES[0] || lines[6].text !== VOICE_LINES[1]) onLine(lines[5].text !== VOICE_LINES[0] ? 5 : 6, `Lines 6 and 7 must be YuE2's two voice lines, exactly: ${VOICE_LINES[0]} and ${VOICE_LINES[1]}`)
+  if (!tempo) onLine(4, t('Line 5 must be the tempo in beats per minute, like Q:1/4=88.'))
+  if (lines[5].text !== VOICE_LINES[0] || lines[6].text !== VOICE_LINES[1]) onLine(lines[5].text !== VOICE_LINES[0] ? 5 : 6, t("Lines 6 and 7 must be YuE2's two voice lines, exactly: {vocalLine} and {insLine}", { vocalLine: VOICE_LINES[0], insLine: VOICE_LINES[1] }))
   const key = lines[7].text.slice(2)
-  if (!lines[7].text.startsWith('K:')) { onLine(7, 'Line 8 must be the key, like K:C or K:Am.'); fatal = true }
-  else if (!KEYS.has(key)) { onLine(7, `YuE2 doesn't know the key “${key}”. Use a major key like C, G or Bb, or a minor key like Am or F#m.`); fatal = true }
+  if (!lines[7].text.startsWith('K:')) { onLine(7, t('Line 8 must be the key, like K:C or K:Am.')); fatal = true }
+  else if (!KEYS.has(key)) { onLine(7, t("YuE2 doesn't know the key “{key}”. Use a major key like C, G or Bb, or a minor key like Am or F#m.", { key })); fatal = true }
   if (fatal) return s
   s.meter = meter!
   s.unit = Number(unitMatch![1])
@@ -164,7 +165,7 @@ export function check(text: string): Score {
   let group = 0
   while (cursor < lines.length) {
     while (cursor < lines.length && lines[cursor].text.startsWith('% ')) cursor++
-    if (cursor === lines.length) { onLine(cursor - 1, `The comment on line ${cursor} has no music after it.`); break }
+    if (cursor === lines.length) { onLine(cursor - 1, t('The comment on line {cursor} has no music after it.', { cursor })); break }
     group++
     const counts: number[] = []
     let firstBar = 0
@@ -172,9 +173,9 @@ export function check(text: string): Score {
       const voice = voices[name]
       const here = lines[cursor]?.text
       if (here !== `V: ${name}`) {
-        onLine(cursor, here === undefined ? `The score ends where the ${name} part's V: ${name} line should be.`
-          : here === '' ? `Line ${cursor + 1} is empty. YuE2 doesn't allow empty lines in a score.`
-          : `Line ${cursor + 1} should be “V: ${name}”. Each section is a V: Vocal line and its music, then a V: Ins line and its music.`)
+        onLine(cursor, here === undefined ? t("The score ends where the {name} part's V: {name} line should be.", { name })
+          : here === '' ? t("Line {line} is empty. YuE2 doesn't allow empty lines in a score.", { line: cursor + 1 })
+          : t('Line {line} should be “V: {name}”. Each section is a V: Vocal line and its music, then a V: Ins line and its music.', { line: cursor + 1, name }))
         stopped = true
         break
       }
@@ -182,21 +183,21 @@ export function check(text: string): Score {
       const fields = new Set<string>()
       while (cursor < lines.length && /^[MK]:/.test(lines[cursor].text)) {
         const field = lines[cursor].text[0], value = lines[cursor].text.slice(2)
-        if (fields.has(field)) onLine(cursor, `Line ${cursor + 1} repeats the ${field}: change for the ${name} part.`)
+        if (fields.has(field)) onLine(cursor, t('Line {line} repeats the {field}: change for the {name} part.', { line: cursor + 1, field, name }))
         fields.add(field)
         if (field === 'M') {
           const m = meterOf(value)
-          if (!m || !pow2(m[1])) onLine(cursor, `YuE2 can't read the time signature “${lines[cursor].text}”. Write it as a fraction, like M:3/4.`)
+          if (!m || !pow2(m[1])) onLine(cursor, t("YuE2 can't read the time signature “{signature}”. Write it as a fraction, like M:3/4.", { signature: lines[cursor].text }))
           else voice.meter = m
-        } else if (!KEYS.has(value)) onLine(cursor, `YuE2 doesn't know the key “${value}”. Use a major key like C, G or Bb, or a minor key like Am or F#m.`)
+        } else if (!KEYS.has(value)) onLine(cursor, t("YuE2 doesn't know the key “{value}”. Use a major key like C, G or Bb, or a minor key like Am or F#m.", { value }))
         else { voice.key = value; voice.keys.push(`${voice.time}:${value}`) }
         cursor++
       }
-      if (cursor >= lines.length) { onLine(cursor - 1, `The ${name} part's music line is missing at the end of the score.`); stopped = true; break }
+      if (cursor >= lines.length) { onLine(cursor - 1, t("The {name} part's music line is missing at the end of the score.", { name })); stopped = true; break }
       const lineIndex = cursor
       const line = lines[cursor]
       cursor++
-      if (!line.text.endsWith('|')) { onLine(lineIndex, `Line ${lineIndex + 1} (${name}) must end with a barline |.`); counts.push(-1); skipGrid = true; continue }
+      if (!line.text.endsWith('|')) { onLine(lineIndex, t('Line {line} ({name}) must end with a barline |.', { line: lineIndex + 1, name })); counts.push(-1); skipGrid = true; continue }
       const music: MusicLine = { line: lineIndex, voice: name, group: group - 1, segs: [] }
       const pieces: { body: string; start: number; z: boolean; seg: number }[] = []
       let pos = line.start
@@ -212,8 +213,8 @@ export function check(text: string): Score {
         if (z) for (let k = 0; k < Number(z[1] ?? 1); k++) pieces.push({ body: 'Z', start, z: true, seg: music.segs.length - 1 })
         else pieces.push({ body, start, z: false, seg: music.segs.length - 1 })
       }
-      if (empty) { onLine(lineIndex, `Line ${lineIndex + 1} (${name}) has an empty bar or a double barline. YuE2 uses single | barlines only.`); counts.push(-1); skipGrid = true; continue }
-      if (pieces.length < 1 || pieces.length > 4) onLine(lineIndex, `Line ${lineIndex + 1} (${name}) has ${pieces.length} bars. YuE2 puts 1 to 4 bars on a line.`)
+      if (empty) { onLine(lineIndex, t('Line {line} ({name}) has an empty bar or a double barline. YuE2 uses single | barlines only.', { line: lineIndex + 1, name })); counts.push(-1); skipGrid = true; continue }
+      if (pieces.length < 1 || pieces.length > 4) onLine(lineIndex, t('Line {line} ({name}) has {count} bars. YuE2 puts 1 to 4 bars on a line.', { line: lineIndex + 1, name, count: pieces.length }))
       if (name === 'Vocal') firstBar = s.bars.Vocal.length
       counts.push(pieces.length)
       s.music.push(music)
@@ -232,24 +233,24 @@ export function check(text: string): Score {
       const short: VoiceName = counts[0] < counts[1] ? 'Vocal' : 'Ins'
       const from = firstBar + Math.min(...counts) + 1, to = firstBar + Math.max(...counts)
       const where = s.music[s.music.length - (short === 'Vocal' ? 2 : 1)].line
-      onLine(where, `The ${short} part is missing ${from === to ? `bar ${from}` : `bars ${from} to ${to}`}: the Vocal and Ins lines of a section need the same number of bars.`)
+      onLine(where, from === to ? t('The {short} part is missing bar {from}: the Vocal and Ins lines of a section need the same number of bars.', { short, from }) : t('The {short} part is missing bars {from} to {to}: the Vocal and Ins lines of a section need the same number of bars.', { short, from, to }))
     }
   }
   if (!stopped) {
     for (const name of VOICES) {
       const v = voices[name]
-      if (v.pending && v.lastNote) problem(`The last note of the ${name} part is tied to nothing. Remove the - after it.`, v.lastNote.start, v.lastNote.end)
+      if (v.pending && v.lastNote) problem(t('The last note of the {name} part is tied to nothing. Remove the - after it.', { name }), v.lastNote.start, v.lastNote.end)
     }
     const insChord = s.bars.Ins.flatMap(b => b.toks).find(t => t.kind === 'chord')
-    if (insChord) problem('Chord symbols belong in the Vocal part, not Ins.', insChord.start, insChord.end)
+    if (insChord) problem(t('Chord symbols belong in the Vocal part, not Ins.'), insChord.start, insChord.end)
     if (!skipGrid) {
       const a = voices.Vocal.grid, b = voices.Ins.grid
       const at = a.findIndex((g, i) => g !== b[i])
       if (at >= 0 || a.length !== b.length) {
         const bar = s.bars.Vocal[at >= 0 ? at : Math.min(a.length, b.length) - 1]
-        problem('The Vocal and Ins parts change time signature in different places. Put the same M: change in both.', bar?.start ?? 0, bar?.end ?? 0)
+        problem(t('The Vocal and Ins parts change time signature in different places. Put the same M: change in both.'), bar?.start ?? 0, bar?.end ?? 0)
       }
-      if (voices.Vocal.keys.join() !== voices.Ins.keys.join()) problem('The Vocal and Ins parts change key in different places. Put the same K: change in both.', lines[7].start, lines[7].start + lines[7].text.length)
+      if (voices.Vocal.keys.join() !== voices.Ins.keys.join()) problem(t('The Vocal and Ins parts change key in different places. Put the same K: change in both.'), lines[7].start, lines[7].start + lines[7].text.length)
     }
   }
   return s
@@ -261,13 +262,13 @@ function parseBar(s: Score, voice: VoiceState, name: VoiceName, body: string, ba
   const length = (n * WHOLE) / d
   const bar: Bar = { voice: name, index: bars.length, group: 0, line: 0, seg: 0, start: base, end: base + body.length, z: body === 'Z', meter: voice.meter, ticks: length, time: voice.time, key: voice.key, toks: [] }
   bars.push(bar)
-  const where = `Bar ${bar.index + 1} of the ${name} part`
+  const barNumber = bar.index + 1
   const meterText = `${n}/${d}`
   let offset = 0
   let failed = false
   let local: Record<string, number> = {}
   if (bar.z) {
-    if (voice.pending) { problem(`${where} is a whole-bar rest, but the note before it is tied into it. Remove that tie.`, base, base + 1); failed = true }
+    if (voice.pending) { problem(t('Bar {barNumber} of the {name} part is a whole-bar rest, but the note before it is tied into it. Remove that tie.', { barNumber, name }), base, base + 1); failed = true }
     offset = length
   } else {
     let c = 0
@@ -275,41 +276,41 @@ function parseBar(s: Score, voice: VoiceState, name: VoiceName, body: string, ba
       if (/\s/.test(body[c])) { c++; continue }
       TOKEN.lastIndex = c
       const m = TOKEN.exec(body)
-      if (!m) { problem(`${where} has something YuE2 can't read: “${body.slice(c, c + 12)}”.`, base + c, base + Math.min(body.length, c + 12)); failed = true; break }
+      if (!m) { problem(t("Bar {barNumber} of the {name} part has something YuE2 can't read: “{token}”.", { barNumber, name, token: body.slice(c, c + 12) }), base + c, base + Math.min(body.length, c + 12)); failed = true; break }
       const start = base + c, end = base + TOKEN.lastIndex
       c = TOKEN.lastIndex
       if (offset >= length) {
-        if (m[1] !== undefined || m[2] !== undefined) problem(`${where} has ${m[1] !== undefined ? 'a chord symbol' : 'a key change'} after its last note. Move “${m[0]}” in front of a note.`, start, end)
-        else problem(`${where} is longer than ${meterText} (it adds up to ${plural(offset + barTotal(body.slice(start - base), perUnit))}; the bar holds ${beats(length)}).`, bar.start, bar.end)
+        if (m[1] !== undefined || m[2] !== undefined) problem(m[1] !== undefined ? t('Bar {barNumber} of the {name} part has a chord symbol after its last note. Move “{token}” in front of a note.', { barNumber, name, token: m[0] }) : t('Bar {barNumber} of the {name} part has a key change after its last note. Move “{token}” in front of a note.', { barNumber, name, token: m[0] }), start, end)
+        else problem((offset + barTotal(body.slice(start - base), perUnit)) === 256 ? t('Bar {barNumber} of the {name} part is longer than {meterText} (it adds up to {count} beat; the bar holds {capacity}).', { barNumber, name, meterText, count: beats(offset + barTotal(body.slice(start - base), perUnit)), capacity: beats(length) }) : t('Bar {barNumber} of the {name} part is longer than {meterText} (it adds up to {count} beats; the bar holds {capacity}).', { barNumber, name, meterText, count: beats(offset + barTotal(body.slice(start - base), perUnit)), capacity: beats(length) }), bar.start, bar.end)
         failed = true
         break
       }
       const [whole, chord, key, acc, note, octave, digits, tie] = m
       if (chord !== undefined) {
-        if (!CHORD.test(chord)) problem(`YuE2 doesn't know the chord “${chord}” (${where.toLowerCase()}). It knows chords like C, Cm, C7, Cmaj7, Cm7, Cdim, Caug, Csus4, C6 and C/E.`, start, end)
+        if (!CHORD.test(chord)) problem(t("YuE2 doesn't know the chord “{chord}” (bar {barNumber} of the {name} part). It knows chords like C, Cm, C7, Cmaj7, Cm7, Cdim, Caug, Csus4, C6 and C/E.", { chord, barNumber, name: name.toLowerCase() }), start, end)
         else if (name === 'Vocal') s.chords.push({ time: voice.time + offset, symbol: chord })
         bar.toks.push({ kind: 'chord', start, end, text: whole, onset: offset, value: chord })
         continue
       }
       if (key !== undefined) {
-        if (!KEYS.has(key)) problem(`YuE2 doesn't know the key “${key}” (${where.toLowerCase()}). Use a major key like C, G or Bb, or a minor key like Am or F#m.`, start, end)
+        if (!KEYS.has(key)) problem(t("YuE2 doesn't know the key “{key}” (bar {barNumber} of the {name} part). Use a major key like C, G or Bb, or a minor key like Am or F#m.", { key, barNumber, name: name.toLowerCase() }), start, end)
         else { voice.key = key; voice.keys.push(`${voice.time + offset}:${key}`); local = {} }
         bar.toks.push({ kind: 'key', start, end, text: whole, onset: offset, value: key })
         continue
       }
       const units = digits ? parseInt(digits, 10) : 1
-      if (!ALLOWED.has(units)) { problem(`${where} has a note YuE2 can't use: “${whole}” is ${units} units long. YuE2 takes lengths 1, 2, 3, 4, 6, 8, 12, 16, 24, 32 and 48; tie notes together for other lengths (like C4-C).`, start, end); failed = true; break }
+      if (!ALLOWED.has(units)) { problem(t("Bar {barNumber} of the {name} part has a note YuE2 can't use: “{whole}” is {units} units long. YuE2 takes lengths 1, 2, 3, 4, 6, 8, 12, 16, 24, 32 and 48; tie notes together for other lengths (like C4-C).", { barNumber, name, whole, units }), start, end); failed = true; break }
       const dur = units * perUnit
       if (offset + dur > length) {
         const total = offset + barTotal(body.slice(start - base), perUnit)
-        problem(`${where} is longer than ${meterText} (it adds up to ${plural(total)}; the bar holds ${beats(length)}).`, bar.start, bar.end)
+        problem((total) === 256 ? t('Bar {barNumber} of the {name} part is longer than {meterText} (it adds up to {count} beat; the bar holds {capacity}).', { barNumber, name, meterText, count: beats(total), capacity: beats(length) }) : t('Bar {barNumber} of the {name} part is longer than {meterText} (it adds up to {count} beats; the bar holds {capacity}).', { barNumber, name, meterText, count: beats(total), capacity: beats(length) }), bar.start, bar.end)
         failed = true
         break
       }
-      if (octave.includes(',') && octave.includes("'")) { problem(`“${whole}” in ${where.toLowerCase()} mixes , and ' octave marks.`, start, end); failed = true; break }
+      if (octave.includes(',') && octave.includes("'")) { problem(t("“{whole}” in bar {barNumber} of the {name} part mixes , and ' octave marks.", { whole, barNumber, name: name.toLowerCase() }), start, end); failed = true; break }
       if (note === 'z') {
-        if (acc || octave || tie) { problem(`A rest can't have a sharp, flat, octave mark or tie: “${whole}” in ${where.toLowerCase()}.`, start, end); failed = true; break }
-        if (voice.pending) { problem(`In ${where.toLowerCase()}, a note is tied into a rest. Remove the - after the note before it.`, start, end); failed = true; break }
+        if (acc || octave || tie) { problem(t("A rest can't have a sharp, flat, octave mark or tie: “{whole}” in bar {barNumber} of the {name} part.", { whole, barNumber, name: name.toLowerCase() }), start, end); failed = true; break }
+        if (voice.pending) { problem(t('In bar {barNumber} of the {name} part, a note is tied into a rest. Remove the - after the note before it.', { barNumber, name: name.toLowerCase() }), start, end); failed = true; break }
         bar.toks.push({ kind: 'rest', start, end, text: whole, onset: offset, units })
       } else {
         const letter = note.toUpperCase()
@@ -320,12 +321,12 @@ function parseBar(s: Score, voice: VoiceState, name: VoiceName, body: string, ba
         const tok: Tok = { kind: 'note', start, end, text: whole, onset: offset, units, acc: acc || undefined, letter, written, pitch, tie: !!tie }
         if (voice.pending) {
           if (!acc && written === voice.pending.written) pitch = voice.pending.pitch
-          if (pitch !== voice.pending.pitch) { problem(`In ${where.toLowerCase()}, a tie joins two different notes. A tie (-) only joins two notes of the same pitch.`, start, end); failed = true; break }
+          if (pitch !== voice.pending.pitch) { problem(t('In bar {barNumber} of the {name} part, a tie joins two different notes. A tie (-) only joins two notes of the same pitch.', { barNumber, name: name.toLowerCase() }), start, end); failed = true; break }
           tok.pitch = pitch
           const notes = s.notes[name]
           notes[notes.length - 1].dur += dur
         } else {
-          if (pitch < 0 || pitch > 127) { problem(`“${whole}” in ${where.toLowerCase()} is too ${pitch < 0 ? 'low' : 'high'} to play.`, start, end); failed = true; break }
+          if (pitch < 0 || pitch > 127) { problem(pitch < 0 ? t('“{whole}” in bar {barNumber} of the {name} part is too low to play.', { whole, barNumber, name: name.toLowerCase() }) : t('“{whole}” in bar {barNumber} of the {name} part is too high to play.', { whole, barNumber, name: name.toLowerCase() }), start, end); failed = true; break }
           s.notes[name].push({ onset: voice.time + offset, pitch, dur })
         }
         voice.pending = tie ? { pitch, written } : null
@@ -334,7 +335,7 @@ function parseBar(s: Score, voice: VoiceState, name: VoiceName, body: string, ba
       }
       offset += dur
     }
-    if (!failed && offset !== length) problem(`${where} is shorter than ${meterText} (it adds up to ${plural(offset)}; the bar needs ${beats(length)}).`, bar.start, bar.end)
+    if (!failed && offset !== length) problem((offset) === 256 ? t('Bar {barNumber} of the {name} part is shorter than {meterText} (it adds up to {count} beat; the bar needs {capacity}).', { barNumber, name, meterText, count: beats(offset), capacity: beats(length) }) : t('Bar {barNumber} of the {name} part is shorter than {meterText} (it adds up to {count} beats; the bar needs {capacity}).', { barNumber, name, meterText, count: beats(offset), capacity: beats(length) }), bar.start, bar.end)
   }
   if (failed) voice.pending = null
   voice.grid.push(`${voice.time}:${length}:${n}/${d}`)
@@ -432,9 +433,9 @@ function noteText(letter: string, written: number, acc: string | undefined, unit
 /** Make one change to a valid score. The result is valid too, or the change is refused with a reason. */
 export function edit(text: string, at: number, op: Op): EditResult {
   const score = check(text)
-  if (score.problems.length) return { error: 'The note buttons work once the score has no problems. Fix the ones listed, or undo.' }
+  if (score.problems.length) return { error: t('The note buttons work once the score has no problems. Fix the ones listed, or undo.') }
   const target = locate(score, at)
-  if (!target && op.kind !== 'bar') return { error: 'Pick a note first: click one in the score.' }
+  if (!target && op.kind !== 'bar') return { error: t('Pick a note first: click one in the score.') }
   const perUnit = WHOLE / score.unit
   const model: Record<VoiceName, BarModel[]> = { Vocal: [], Ins: [] }
   for (const voice of VOICES) {
@@ -461,7 +462,7 @@ export function edit(text: string, at: number, op: Op): EditResult {
   }
   const out = serialize(score, model, insertAfter)
   const after = check(out)
-  if (after.problems.length) return { error: 'That change would break the score, so it was not made.' }
+  if (after.problems.length) return { error: t('That change would break the score, so it was not made.') }
   const bar = after.bars[select.voice][select.bar]
   if (!bar) return { text: out, start: 0, end: 0 }
   if (bar.z) return { text: out, start: bar.start, end: bar.end }
@@ -477,10 +478,10 @@ function apply(model: Record<VoiceName, BarModel[]>, target: Target, op: Exclude
   const bm = bars[target.bar]
   // a whole-bar rest becomes rests that can be edited
   if (!bm.items && op.kind !== 'delete') {
-    if (!Number.isInteger(bm.units)) return `This bar can't hold notes at L:1/${score.unit}.`
+    if (!Number.isInteger(bm.units)) return t("This bar can't hold notes at L:1/{unit}.", { unit: score.unit })
     bm.items = fill(bm.units).map(restItem)
   }
-  if (!bm.items) return 'That bar is already a rest.'
+  if (!bm.items) return t('That bar is already a rest.')
   const index = Math.max(0, target.item)
   const items = bm.items
   const item = items[index]
@@ -506,7 +507,7 @@ function apply(model: Record<VoiceName, BarModel[]>, target: Target, op: Exclude
     Object.assign(item, { rest: false, tie: false, orig: undefined }, spelled)
   }
   const repitch = (members: Item[], pitch: number, spelled: { letter: string; written: number }): string | null => {
-    if (pitch < 0 || pitch > 127 || pitch - spelled.written < -2 || pitch - spelled.written > 2) return 'That note is already as far as it goes.'
+    if (pitch < 0 || pitch > 127 || pitch - spelled.written < -2 || pitch - spelled.written > 2) return t('That note is already as far as it goes.')
     for (const m of members) Object.assign(m, { pitch }, spelled)
     return null
   }
@@ -529,10 +530,10 @@ function apply(model: Record<VoiceName, BarModel[]>, target: Target, op: Exclude
     case 'length': case 'dot': {
       const old = item.units
       const units = op.kind === 'length' ? op.units : isDotted(old) ? (old * 2) / 3 : (old * 3) / 2
-      if (!ALLOWED.has(units)) return op.kind === 'dot' ? 'That length has no dotted version YuE2 can read.' : `YuE2 can't use that length at L:1/${score.unit}.`
-      if (units === old) return 'It is already that length.'
+      if (!ALLOWED.has(units)) return op.kind === 'dot' ? t('That length has no dotted version YuE2 can read.') : t("YuE2 can't use that length at L:1/{unit}.", { unit: score.unit })
+      if (units === old) return t('It is already that length.')
       if (units > old) {
-        if (here.onset + units > bm.units) return "There isn't room for that length in this bar. Shorten a later note or rest first."
+        if (here.onset + units > bm.units) return t("There isn't room for that length in this bar. Shorten a later note or rest first.")
         let need = units - old
         while (need > 0) {
           const next = items[index + 1]
@@ -553,7 +554,7 @@ function apply(model: Record<VoiceName, BarModel[]>, target: Target, op: Exclude
       return here
     }
     case 'insert': {
-      if (item.units < 2) return 'This note is too short to split. Make it longer first.'
+      if (item.units < 2) return t('This note is too short to split. Make it longer first.')
       const first = item.units % 2 === 0 ? item.units / 2 : item.units - 1
       const second: Item = { ...item, units: item.units - first, orig: undefined }
       Object.assign(item, { units: first, tie: false })
@@ -561,9 +562,9 @@ function apply(model: Record<VoiceName, BarModel[]>, target: Target, op: Exclude
       return { ...here, onset: here.onset + first }
     }
     case 'chord': {
-      if (target.voice !== 'Vocal') return 'Chord symbols go in the Vocal part. Pick a Vocal note.'
+      if (target.voice !== 'Vocal') return t('Chord symbols go in the Vocal part. Pick a Vocal note.')
       const symbol = op.symbol.trim()
-      if (symbol && !CHORD.test(symbol)) return `YuE2 doesn't know the chord “${symbol}”. It knows chords like C, Cm, C7, Cmaj7, Cm7, Cdim, Caug, Csus4, C6 and C/E.`
+      if (symbol && !CHORD.test(symbol)) return t("YuE2 doesn't know the chord “{symbol}”. It knows chords like C, Cm, C7, Cmaj7, Cm7, Cdim, Caug, Csus4, C6 and C/E.", { symbol })
       const existing = bm.marks.findIndex(m => m.chord !== undefined && m.onset === here.onset)
       if (existing >= 0) {
         if (symbol) bm.marks[existing] = { onset: here.onset, chord: symbol }
@@ -571,7 +572,7 @@ function apply(model: Record<VoiceName, BarModel[]>, target: Target, op: Exclude
       } else if (symbol) {
         const pos = bm.marks.findIndex(m => m.onset >= here.onset)
         bm.marks.splice(pos < 0 ? bm.marks.length : pos, 0, { onset: here.onset, chord: symbol })
-      } else return 'There is no chord symbol on that note.'
+      } else return t('There is no chord symbol on that note.')
       return here
     }
   }

@@ -9,7 +9,7 @@ export { LANG_KEY, LANG_NAMES, LANGS, pickLang, type Lang } from './langs'
 
 function detect(): Lang {
   // pages that stay in English (the synth, the embed player) say so on their <html data-lang="en">
-  const fixed = typeof document === 'undefined' ? undefined : document.documentElement.dataset.lang
+  const fixed = typeof document === 'undefined' ? undefined : document.documentElement?.dataset?.lang
   if (fixed && (LANGS as readonly string[]).includes(fixed)) return fixed as Lang
   let stored: string | null = null
   try { stored = localStorage.getItem(LANG_KEY) } catch { /* storage blocked */ }
@@ -31,7 +31,7 @@ let words: Words = {}
 if (lang !== 'en') {
   try { words = (await LOADERS[lang]()).default } catch (e) { console.error('Translations could not load', e) }
 }
-if (typeof document !== 'undefined') document.documentElement.lang = lang
+if (typeof document !== 'undefined' && document.documentElement) document.documentElement.lang = lang
 
 /** `en` in the given words, falling back to English, with `{name}` placeholders filled from `vars`. */
 export function translate(dict: Words, en: string, vars?: Record<string, string | number>): string {

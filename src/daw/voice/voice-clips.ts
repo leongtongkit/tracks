@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 // Singing voice tracks play as audio. Each voice clip's singing is rendered off the main thread
 // into a sample, and the transport, the bounce and the share player play that sample like an
 // audio clip. This is the small, always-loaded part: it holds what was rendered and loads the
@@ -125,7 +126,7 @@ export async function ensureVoices(project: Project): Promise<void> {
     await (await renderer).renderVoices(project)
   } catch (e) {
     renderer = null // a failed download is tried again next time
-    setVoiceStatus({ state: 'error', message: `The singing voice could not load (${e instanceof Error ? e.message : String(e)}).` })
+    setVoiceStatus({ state: 'error', message: t('The singing voice could not load ({error}).', { error: e instanceof Error ? e.message : String(e) }) })
   }
 }
 

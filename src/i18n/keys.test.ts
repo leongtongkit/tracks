@@ -12,7 +12,7 @@ const PAGES = ['studio.html', 'sheet-music.html', 'feedback.html', 'thanks.html'
 /** Source that runs in a worker or worklet, or only reads source, never shows text. */
 const NOT_UI = /(\.test\.ts|worker\.ts|worklet\.ts|track-coverage\.ts|i18n\/keys\.ts)$/
 /** Where people read the app's words. */
-const UI = /^src\/(daw|sheet|feedback|ui|i18n)\/|^src\/mobile-gate\.ts$/
+const UI = /^src\/(daw|sheet|feedback|ui|i18n|player)\/|^src\/mobile-gate\.ts$/
 
 const sources = (readdirSync('src', { recursive: true }) as string[])
   .map(f => 'src/' + f.replace(/\\/g, '/'))
@@ -52,6 +52,8 @@ describe('the key reader', () => {
   it('reads marked markup and its attributes', () => {
     const html = '<p data-i18n>Free music\n   studio</p><b data-i18n="Key here">x</b><input placeholder="Search songs" data-i18n-attr="placeholder"><p>Not marked</p>'
     expect(scanHtmlKeys(html)).toEqual(['Free music studio', 'Key here', 'Search songs'])
+    // character references are decoded, as the browser does before translateDom() reads them
+    expect(scanHtmlKeys('<textarea placeholder="[Verse]&#10;Rock &amp; roll" data-i18n-attr="placeholder"></textarea><p data-i18n>Tom&apos;s song</p>')).toEqual(['[Verse]\nRock & roll', "Tom's song"])
   })
   it('knows words from ids and kept labels', () => {
     expect(isWords('Add track')).toBe(true)

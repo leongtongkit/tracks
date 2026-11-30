@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
 import type { Gesture, Syllable } from '../../vendor/chimera/types'
 import workletUrl from './live-worklet.ts?worker&url'
@@ -24,7 +25,7 @@ export class LiveSinging {
 
   private prepare(): Promise<AudioWorkletNode | null> {
     return this.ready ??= (async () => {
-      const loading = { state: 'loading' as const, message: 'Loading the singing voice…' }
+      const loading = { state: 'loading' as const, message: t('Loading the singing voice…') }
       setVoiceStatus(loading)
       try {
         const elapsed = await liveBenchmark()

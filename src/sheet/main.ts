@@ -1,3 +1,4 @@
+import { t, translateDom } from '../i18n/i18n'
 // The sheet music editor (/sheet-music): a YuE2 score as sheet music and as
 // ABC text side by side. Clicking a note picks it in both; the note buttons
 // and keys change the text through yue-abc.ts so the score keeps YuE2's shape;
@@ -12,6 +13,13 @@ import { fromFile, isMidi, toFile } from './file'
 import { sendScore, takeScore } from './handoff'
 import { check, edit, locate, newScore, noteName, unitsOf, type Op, type Score, type Target, type VoiceName } from './yue-abc'
 
+translateDom()
+const intro = document.querySelector<HTMLElement>('.se-intro p')!
+intro.innerHTML = t("Edit a score in the ABC format {yue} reads and writes. The sheet music and the text stay in step: click a note to pick it, change it with the buttons or the keyboard, or type in the text. A MIDI file opens too: its Vocal and Ins parts become the score's two parts. Everything stays in your browser.", { yue: intro.querySelector('a')!.outerHTML })
+const lyricsHelp = document.querySelectorAll<HTMLElement>('.se-lyrics p')[1]
+lyricsHelp.innerHTML = t("Tick {sing}, next to Play, to hear the Vocal part sing them, one syllable per note (the tags aren't sung). Send to studio then brings the Vocal part in as a Singing voice track with these lyrics.", { sing: `<strong>${t('Sing lyrics')}</strong>` })
+const keyHelp = document.querySelectorAll<HTMLElement>('.se-help p')[1]
+keyHelp.innerHTML = t("The buttons change the text so that every bar stays the right length and the score stays in YuE2's format. Open a score with Open .abc / .mid, or drop an .abc or MIDI file on the page. MIDI notes snap to the nearest sixteenth note, and where notes overlap the top one is kept. The {guide} shows how to use the score you save.", { guide: keyHelp.querySelector('a')!.outerHTML })
 installUiTracking()
 
 const STORE = 'tracks.sheet.v1'
@@ -32,9 +40,21 @@ Z4|
 `
 const MAJOR_ORDER = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#', 'F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Cb']
 const MINOR_ORDER = ['Am', 'Em', 'Bm', 'F#m', 'C#m', 'G#m', 'D#m', 'A#m', 'Dm', 'Gm', 'Cm', 'Fm', 'Bbm', 'Ebm', 'Abm']
-const LENGTH_NAMES: Record<number, string> = {
-  32: 'thirty-second', 48: 'dotted thirty-second', 64: 'sixteenth', 96: 'dotted sixteenth', 128: 'eighth', 192: 'dotted eighth',
-  256: 'quarter', 384: 'dotted quarter', 512: 'half', 768: 'dotted half', 1024: 'whole', 1536: 'dotted whole', 2048: 'double whole', 3072: 'dotted double whole',
+const LENGTH_NAMES: Record<number, [string, string]> = {
+  32: [t('thirty-second note'), t('thirty-second rest')],
+  48: [t('dotted thirty-second note'), t('dotted thirty-second rest')],
+  64: [t('sixteenth note'), t('sixteenth rest')],
+  96: [t('dotted sixteenth note'), t('dotted sixteenth rest')],
+  128: [t('eighth note'), t('eighth rest')],
+  192: [t('dotted eighth note'), t('dotted eighth rest')],
+  256: [t('quarter note'), t('quarter rest')],
+  384: [t('dotted quarter note'), t('dotted quarter rest')],
+  512: [t('half note'), t('half rest')],
+  768: [t('dotted half note'), t('dotted half rest')],
+  1024: [t('whole note'), t('whole rest')],
+  1536: [t('dotted whole note'), t('dotted whole rest')],
+  2048: [t('double whole note'), t('double whole rest')],
+  3072: [t('dotted double whole note'), t('dotted double whole rest')],
 }
 
 declare global {
@@ -53,7 +73,7 @@ const nameEl = $<HTMLElement>('.se-name')
 const fileInput = $<HTMLInputElement>('.se-files input[type=file]')
 // the "how was it?" card as a desktop visitor leaves, only once they have edited or played
 const leaving = watchLeave('sheet')
-const coffee = coffeeLink('sheet')
+const coffee = coffeeLink('sheet', t('Buy the creator a coffee'))
 coffee.className = 'se-btn'
 document.querySelector('[data-act=feedback]')!.after(coffee)
 const playBtn = $<HTMLButtonElement>('[data-act=play]')
@@ -118,7 +138,7 @@ async function draw(): Promise<void> {
     if (sel) { drawn.select(sel.start, sel.end); revealInSheet() }
     window.__tracksSheet!.renders++
   } catch {
-    paper.innerHTML = '<p class="se-view-empty">Nothing to draw yet. Fix the text, or start a new score.</p>'
+    paper.innerHTML = `<p class="se-view-empty">${t('Nothing to draw yet. Fix the text, or start a new score.')}</p>`
   }
 }
 
@@ -163,8 +183,15 @@ function showCheck(): void {
   const notes = score.notes.Vocal.length + score.notes.Ins.length
   verdict.className = 'se-verdict ' + (n ? 'se-warn' : 'se-ok')
   verdict.textContent = n
-    ? `${n === 1 ? '1 problem' : `${n} problems`}. YuE2 won't take this score until ${n === 1 ? "it's" : "they're"} fixed. You can still save it.`
-    : `YuE2 can read this score: ${bars} ${bars === 1 ? 'bar' : 'bars'}, ${notes} ${notes === 1 ? 'note' : 'notes'}, ${score.chords.length} chord ${score.chords.length === 1 ? 'symbol' : 'symbols'}.`
+    ? n === 1 ? t("1 problem. YuE2 won't take this score until it's fixed. You can still save it.") : t("{n} problems. YuE2 won't take this score until they're fixed. You can still save it.", { n })
+    : bars === 1 && notes === 1 && score.chords.length === 1 ? t('YuE2 can read this score: {bars} bar, {notes} note, {chords} chord symbol.', { bars, notes, chords: score.chords.length }) :
+      bars === 1 && notes === 1 && score.chords.length !== 1 ? t('YuE2 can read this score: {bars} bar, {notes} note, {chords} chord symbols.', { bars, notes, chords: score.chords.length }) :
+      bars === 1 && notes !== 1 && score.chords.length === 1 ? t('YuE2 can read this score: {bars} bar, {notes} notes, {chords} chord symbol.', { bars, notes, chords: score.chords.length }) :
+      bars === 1 && notes !== 1 && score.chords.length !== 1 ? t('YuE2 can read this score: {bars} bar, {notes} notes, {chords} chord symbols.', { bars, notes, chords: score.chords.length }) :
+      bars !== 1 && notes === 1 && score.chords.length === 1 ? t('YuE2 can read this score: {bars} bars, {notes} note, {chords} chord symbol.', { bars, notes, chords: score.chords.length }) :
+      bars !== 1 && notes === 1 && score.chords.length !== 1 ? t('YuE2 can read this score: {bars} bars, {notes} note, {chords} chord symbols.', { bars, notes, chords: score.chords.length }) :
+      bars !== 1 && notes !== 1 && score.chords.length === 1 ? t('YuE2 can read this score: {bars} bars, {notes} notes, {chords} chord symbol.', { bars, notes, chords: score.chords.length })
+      : t('YuE2 can read this score: {bars} bars, {notes} notes, {chords} chord symbols.', { bars, notes, chords: score.chords.length })
   problemList.textContent = ''
   for (const p of score.problems.slice(0, 50)) {
     const li = document.createElement('li')
@@ -176,13 +203,13 @@ function showCheck(): void {
     li.append(b)
     problemList.append(li)
   }
-  const key = score.key.endsWith('m') ? `${score.key.slice(0, -1)} minor` : `${score.key} major`
+  const key = score.key.endsWith('m') ? t('{key} minor', { key: score.key.slice(0, -1) }) : t('{key} major', { key: score.key })
   nameEl.textContent = score.bpm ? `${name} · ${key} · ${score.meter[0]}/${score.meter[1]} · ${score.bpm} BPM` : name
 }
 
 function lengthName(ticks: number, rest: boolean): string {
   const base = LENGTH_NAMES[ticks]
-  return base ? `${base} ${rest ? 'rest' : 'note'}` : `${rest ? 'rest' : 'note'} of ${ticks / 256} beats`
+  return base ? base[rest ? 1 : 0] : rest ? t('rest of {beats} beats', { beats: ticks / 256 }) : t('note of {beats} beats', { beats: ticks / 256 })
 }
 
 function target(): Target | null {
@@ -190,17 +217,17 @@ function target(): Target | null {
 }
 
 function showPicked(): void {
-  const t = target()
+  const targetNote = target()
   picked.classList.remove('se-refused')
-  if (!t) { picked.textContent = 'Click a note in the sheet music to pick it.'; chordInput.value = ''; return }
-  const bar = score.bars[t.voice][t.bar]
-  const where = `${t.voice} part · bar ${t.bar + 1}`
-  if (!t.tok) { picked.textContent = `${where} · rest for the whole bar`; chordInput.value = ''; return }
-  const tok = t.tok
+  if (!targetNote) { picked.textContent = t('Click a note in the sheet music to pick it.'); chordInput.value = ''; return }
+  const bar = score.bars[targetNote.voice][targetNote.bar]
+  const where = t('{voice} part · bar {bar}', { voice: targetNote.voice, bar: targetNote.bar + 1 })
+  if (!targetNote.tok) { picked.textContent = t('{where} · rest for the whole bar', { where }); chordInput.value = ''; return }
+  const tok = targetNote.tok
   const ticks = (tok.units! * 1024) / score.unit
   const chord = bar.toks.find(k => k.kind === 'chord' && k.onset === tok.onset)?.value ?? ''
   chordInput.value = chord
-  picked.textContent = [where, tok.kind === 'note' ? noteName(tok) : null, lengthName(ticks, tok.kind === 'rest'), tok.tie ? 'tied to the next note' : null, chord ? `chord ${chord}` : null].filter(Boolean).join(' · ')
+  picked.textContent = [where, tok.kind === 'note' ? noteName(tok) : null, lengthName(ticks, tok.kind === 'rest'), tok.tie ? t('tied to the next note') : null, chord ? t('chord {chord}', { chord }) : null].filter(Boolean).join(' · ')
 }
 
 function say(message: string): void {
@@ -270,7 +297,7 @@ function neighbour(dir: 1 | -1): void {
 
 function run(op: Op): void {
   if (score.text !== text) refresh()
-  if (!sel && op.kind !== 'bar') { say('Pick a note first: click one in the sheet music.'); return }
+  if (!sel && op.kind !== 'bar') { say(t('Pick a note first: click one in the sheet music.')); return }
   const result = edit(text, sel ? sel.start : text.length, op)
   if ('error' in result) { say(result.error); return }
   commit(result.text, { start: result.start, end: result.end }, 'edit')
@@ -278,7 +305,7 @@ function run(op: Op): void {
 
 function length(noteValue: number): void {
   const units = unitsOf(score, noteValue)
-  if (!units) { say(`This score counts in 1/${score.unit} notes (its L: line), so it can't write that length.`); return }
+  if (!units) { say(t("This score counts in 1/{unit} notes (its L: line), so it can't write that length.", { unit: score.unit })); return }
   run({ kind: 'length', units })
 }
 
@@ -421,36 +448,43 @@ async function open(file: File): Promise<void> {
   try {
     opened = fromFile(bytes)
   } catch {
-    say(`${file.name} isn't a text file, so it can't be a score.`)
+    say(t("{name} isn't a text file, so it can't be a score.", { name: file.name }))
     return
   }
   const had = text
   name = /\.abc$/i.test(file.name) ? file.name : `${file.name}.abc`
   commit(opened, null, 'load')
   const n = score.problems.length
-  tell(`Opened ${file.name}${n ? `: it has ${n === 1 ? '1 problem' : `${n} problems`} for YuE2, listed under Score check` : ''}.${had ? ' Undo brings back the score you had.' : ''}`)
+  tell(n ? n === 1
+    ? had ? t('Opened {name}: it has 1 problem for YuE2, listed under Score check. Undo brings back the score you had.', { name: file.name }) : t('Opened {name}: it has 1 problem for YuE2, listed under Score check.', { name: file.name })
+    : had ? t('Opened {name}: it has {n} problems for YuE2, listed under Score check. Undo brings back the score you had.', { name: file.name, n }) : t('Opened {name}: it has {n} problems for YuE2, listed under Score check.', { name: file.name, n })
+    : had ? t('Opened {name}. Undo brings back the score you had.', { name: file.name }) : t('Opened {name}.', { name: file.name }))
 }
 
 // a MIDI file, such as the one a YuE2 song page gives out, becomes a YuE2 score
 async function openMidi(file: File, bytes: Uint8Array): Promise<void> {
   const { midiToScore } = await import('./midi-score')
   const r = midiToScore(bytes)
-  if ('error' in r) { say(`${file.name}: ${r.error}`); return }
+  if ('error' in r) { say(t('{name}: {error}', { name: file.name, error: r.error })); return }
   const had = text
   name = `${file.name.replace(/\.midi?$/i, '') || 'score'}.abc`
   commit(r.text, null, 'load')
   const n = score.problems.length
-  tell(`Opened ${file.name} as sheet music. ${r.messages.join(' ')}${n ? ` It has ${n === 1 ? '1 problem' : `${n} problems`} for YuE2, listed under Score check.` : ''}${had ? ' Undo brings back the score you had.' : ''}`)
+  const vars = { name: file.name, messages: r.messages.join(' '), n }
+  tell(n ? n === 1
+    ? had ? t('Opened {name} as sheet music. {messages} It has 1 problem for YuE2, listed under Score check. Undo brings back the score you had.', vars) : t('Opened {name} as sheet music. {messages} It has 1 problem for YuE2, listed under Score check.', vars)
+    : had ? t('Opened {name} as sheet music. {messages} It has {n} problems for YuE2, listed under Score check. Undo brings back the score you had.', vars) : t('Opened {name} as sheet music. {messages} It has {n} problems for YuE2, listed under Score check.', vars)
+    : had ? t('Opened {name} as sheet music. {messages} Undo brings back the score you had.', vars) : t('Opened {name} as sheet music. {messages}', vars))
 }
 
 const act: Record<string, () => void> = {
   new: () => {
     const keys = newDialog.querySelector<HTMLSelectElement>('select[name=key]')!
     if (!keys.options.length) {
-      for (const [label, list] of [['Major', MAJOR_ORDER], ['Minor', MINOR_ORDER]] as const) {
+      for (const [label, list] of [[t('Major'), MAJOR_ORDER], [t('Minor'), MINOR_ORDER]] as const) {
         const group = document.createElement('optgroup')
         group.label = label
-        for (const k of list) group.append(new Option(k.endsWith('m') ? `${k.slice(0, -1)} minor` : `${k} major`, k))
+        for (const k of list) group.append(new Option(k.endsWith('m') ? t('{key} minor', { key: k.slice(0, -1) }) : t('{key} major', { key: k }), k))
         keys.append(group)
       }
     }
@@ -461,25 +495,25 @@ const act: Record<string, () => void> = {
   save: () => {
     download(toFile(text) as BlobPart, name, 'text/vnd.abc')
     const n = score.text === text ? score.problems.length : check(text).problems.length
-    if (n) say(`Saved ${name}, with ${n === 1 ? '1 problem' : `${n} problems`} left: YuE2 won't take it until ${n === 1 ? "it's" : "they're"} fixed.`)
-    else tell(`Saved ${name}.`)
+    if (n) say(n === 1 ? t("Saved {name}, with 1 problem left: YuE2 won't take it until it's fixed.", { name }) : t("Saved {name}, with {n} problems left: YuE2 won't take it until they're fixed.", { name, n }))
+    else tell(t('Saved {name}.', { name }))
     track('sheet_save', { problems: n, bars: score.bars.Vocal.length })
   },
   print: () => window.print(),
   play: () => { void play() },
   studio: () => {
-    if (!sendScore('studio', { text, name, ...(singBox.checked ? { lyrics: lyrics.value } : {}) })) { say("This browser wouldn't hand the score over. Save it, then open it in the studio."); return }
+    if (!sendScore('studio', { text, name, ...(singBox.checked ? { lyrics: lyrics.value } : {}) })) { say(t("This browser wouldn't hand the score over. Save it, then open it in the studio.")); return }
     location.assign('/studio?from=sheet-music')
   },
   lyrics: () => {
     download(lyrics.value, `${base()}-lyrics.txt`, 'text/plain')
-    tell(`Saved ${base()}-lyrics.txt.`)
+    tell(t('Saved {name}.', { name: `${base()}-lyrics.txt` }))
   },
   feedback: () => {
     const opener = $<HTMLButtonElement>('[data-act=feedback]')
     void import('../feedback/form')
       .then(({ openFeedbackDialog }) => openFeedbackDialog('sheet', opener))
-      .catch(() => say('Could not open the feedback form. Check your connection and try again.'))
+      .catch(() => say(t('Could not open the feedback form. Check your connection and try again.')))
   },
 }
 $('.se-files').addEventListener('click', e => {
@@ -497,7 +531,7 @@ newDialog.addEventListener('close', () => {
   const bars = Math.min(64, Math.max(1, Math.round(Number(data.get('bars')) || 8)))
   name = 'score.abc'
   commit(newScore({ bpm, meter: [n, d], key: String(data.get('key')), bars }), null, 'load')
-  tell('New score. Undo brings back the score you had.')
+  tell(t('New score. Undo brings back the score you had.'))
 })
 const main = $<HTMLElement>('main.se')
 window.addEventListener('dragover', e => { if ([...(e.dataTransfer?.items ?? [])].some(i => i.kind === 'file')) { e.preventDefault(); main.classList.add('se-drop-hint') } })
@@ -541,7 +575,7 @@ function stopPlaying(): void {
   preparing++
   if (source) { source.onended = null; try { source.stop() } catch { /* already stopped */ } }
   source = null
-  playBtn.textContent = 'Play'
+  playBtn.textContent = t('Play')
   playBtn.setAttribute('aria-pressed', 'false')
   playBtn.disabled = false
   window.__tracksSheet!.state = 'stopped'
@@ -559,7 +593,7 @@ async function play(): Promise<void> {
   try {
     if (!prepared || prepared.key !== key) {
       playBtn.disabled = true
-      playBtn.textContent = 'Preparing…'
+      playBtn.textContent = t('Preparing…')
       const [{ parseAbc, abcToProject }, { renderProject }, singing] = await Promise.all([
         import('../daw/abc'),
         import('../daw/render'),
@@ -568,7 +602,7 @@ async function play(): Promise<void> {
       const parsed = parseAbc(wanted)
       if (parsed.error) throw new Error(parsed.error)
       let project = abcToProject(parsed, name)
-      if (!project.tracks.some(t => t.clips.some(c => c.notes.length))) throw new Error('There are no notes to play yet.')
+      if (!project.tracks.some(t => t.clips.some(c => c.notes.length))) throw new Error(t('There are no notes to play yet.'))
       if (singing && words !== null) project = singing.withSinging(project, words)
       const voice = singing ? await import('../daw/voice/voice-clips') : null
       const unwatch = voice?.onVoiceChange(() => {
@@ -585,9 +619,9 @@ async function play(): Promise<void> {
       const sung = voice ? project.tracks.filter(t => t.kind === 'voice').flatMap(t => t.clips.flatMap(c => voice.sungSyllables(c.id) ?? [])) : []
       if (voice && mine === preparing) {
         const s = voice.voiceStatus()
-        if (s.state === 'error') say(`${s.message} The score plays without singing.`)
-        else if (sung.length) tell(`Singing ${sung.length} notes of the Vocal part.`)
-        else say('There is no Vocal part to sing.')
+        if (s.state === 'error') say(t('{message} The score plays without singing.', { message: s.message }))
+        else if (sung.length) tell(t('Singing {n} notes of the Vocal part.', { n: sung.length }))
+        else say(t('There is no Vocal part to sing.'))
         // for tests and checks: what each note sings, when the Vocal notes sound (seconds), and how
         // loud the singing alone is every half second
         const only = { ...project, tracks: project.tracks.filter(t => t.kind === 'voice') }
@@ -606,13 +640,13 @@ async function play(): Promise<void> {
     startedAt = context.currentTime
     source.start()
     playBtn.disabled = false
-    playBtn.textContent = 'Stop'
+    playBtn.textContent = t('Stop')
     playBtn.setAttribute('aria-pressed', 'true')
     window.__tracksSheet!.state = 'playing'
   } catch (err) {
     if (mine !== preparing) return
     stopPlaying()
-    say(err instanceof Error && err.message ? err.message : "Couldn't play this score.")
+    say(err instanceof Error && err.message ? err.message : t("Couldn't play this score."))
   }
 }
 
@@ -638,7 +672,7 @@ function start(): void {
     const had = saved !== null
     name = incoming.name
     commit(incoming.text, null, 'load')
-    tell(`Opened ${incoming.name.replace(/\.abc$/i, '')} from the studio.${had ? ' Undo brings back the score you had here.' : ''}`)
+    tell(had ? t('Opened {name} from the studio. Undo brings back the score you had here.', { name: incoming.name.replace(/\.abc$/i, '') }) : t('Opened {name} from the studio.', { name: incoming.name.replace(/\.abc$/i, '') }))
   } else refresh()
   if (isPhone()) { studioBtn.hidden = true; $<HTMLElement>('.se-phone-note').hidden = false }
   track('sheet_open', { from })

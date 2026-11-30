@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 import { frameDue } from '../light-mode'
 // Drum step grid: one row per drum sound, 16 sixteenth-note steps per bar.
 // Click a step to switch a hit on or off; click a row name to hear that drum.
@@ -54,12 +55,12 @@ export class StepGrid {
     bar.className = 'sgrid-bar'
     const hint = document.createElement('span')
     hint.className = 'sgrid-hint'
-    hint.textContent = 'Click a square to add or remove a hit. Click a name to hear it.'
+    hint.textContent = t('Click a square to add or remove a hit. Click a name to hear it.')
     bar.appendChild(hint)
     if (pages > 1) {
       const label = document.createElement('span')
       label.className = 'sgrid-bar-label'
-      label.textContent = 'Bar'
+      label.textContent = t('Bar')
       bar.appendChild(label)
       for (let p = 0; p < pages; p++) {
         const b = document.createElement('button')
@@ -67,8 +68,8 @@ export class StepGrid {
         b.type = 'button'
         b.className = 'seg-btn'
         b.textContent = String(p + 1)
-        b.title = `Show bar ${p + 1} of this clip`
-        b.setAttribute('aria-label', `Show bar ${p + 1}`)
+        b.title = t('Show bar {bar} of this clip', { bar: p + 1 })
+        b.setAttribute('aria-label', t('Show bar {bar}', { bar: p + 1 }))
         b.classList.toggle('seg-on', p === this.page)
         b.addEventListener('click', () => {
           this.page = p
@@ -89,7 +90,7 @@ export class StepGrid {
       name.type = 'button'
       name.className = 'sgrid-name'
       name.textContent = label
-      name.title = `Click to hear ${label}`
+      name.title = t('Click to hear {label}', { label })
       name.addEventListener('click', () => this.audition(pitch))
       grid.appendChild(name)
       const rowCells: HTMLButtonElement[] = []
@@ -107,7 +108,7 @@ export class StepGrid {
         } else {
           cell.addEventListener('click', () => this.toggle(r, s))
         }
-        cell.setAttribute('aria-label', `${label}, bar ${this.page + 1}, step ${s + 1}`)
+        cell.setAttribute('aria-label', t('{label}, bar {bar}, step {step}', { label, bar: this.page + 1, step: s + 1 }))
         grid.appendChild(cell)
         rowCells.push(cell)
       }

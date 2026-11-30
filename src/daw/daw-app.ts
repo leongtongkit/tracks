@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n'
 import { normaliseVoiceControls } from './project'
 import { normaliseMix } from './voice/body'
 import { liveVoiceInfo, voiceSources } from './voice/voice-clips'
@@ -265,7 +266,7 @@ export class DawApp {
 
   addMarker(beat: number, name: string): void {
     this.checkpoint('add marker')
-    this.project.markers.push({ beat: Math.max(0, beat), name: name.slice(0, 40) || 'Mark' })
+    this.project.markers.push({ beat: Math.max(0, beat), name: name.slice(0, 40) || t('Mark') })
     this.project.markers.sort((a, b) => a.beat - b.beat)
     this.emit('project')
   }
@@ -293,7 +294,7 @@ export class DawApp {
 
   addScene(): void {
     this.checkpoint('add scene')
-    this.project.scenes.push({ name: `Scene ${this.project.scenes.length + 1}` })
+    this.project.scenes.push({ name: t('Scene {n}', { n: this.project.scenes.length + 1 }) })
     this.emit('tracks')
   }
 
@@ -309,7 +310,7 @@ export class DawApp {
     this.checkpoint('capture session clip')
     while (track.session.length <= sceneIndex) track.session.push(null)
     track.session[sceneIndex] = clip
-    if (sceneIndex >= this.project.scenes.length) this.project.scenes.push({ name: `Scene ${sceneIndex + 1}` })
+    if (sceneIndex >= this.project.scenes.length) this.project.scenes.push({ name: t('Scene {n}', { n: sceneIndex + 1 }) })
     this.emit('tracks')
   }
 
@@ -325,7 +326,7 @@ export class DawApp {
       clip = { id: newId(), start: 0, length: 4, notes: [] }
       while (track.session.length <= sceneIndex) track.session.push(null)
       track.session[sceneIndex] = clip
-      if (sceneIndex >= this.project.scenes.length) this.project.scenes.push({ name: `Scene ${sceneIndex + 1}` })
+      if (sceneIndex >= this.project.scenes.length) this.project.scenes.push({ name: t('Scene {n}', { n: sceneIndex + 1 }) })
     }
     this.selectClip(trackId, clip.id)
   }
@@ -405,12 +406,12 @@ export class DawApp {
       track = newTrack(preset, { preset })
       track.nameFromPreset = true
     } else {
-      const names: Record<TrackKind, string> = { synth: 'Synth', drums: 'Drums', sampler: 'Sampler', pads: 'Pads', audio: 'Audio', bus: 'Group', soundfont: 'SoundFont', voice: 'Voice' }
+      const names: Record<TrackKind, string> = { synth: t('Synth'), drums: t('Drums'), sampler: t('Sampler'), pads: t('Pads'), audio: t('Audio'), bus: t('Group'), soundfont: t('SoundFont'), voice: t('Voice') }
       track = newTrack(names[kind], { kind })
     }
     if (kind === 'voice') {
       const bar = beatsPerBar(this.project.timeSig)
-      const clip: Clip = { id: newId(), start: Math.max(0, Math.floor(this.transport.positionBeat() / bar) * bar), length: bar * 2, notes: voiceMelody(this.project.key, 8, bar * 2 / 8), lyrics: 'Type your own words here' }
+      const clip: Clip = { id: newId(), start: Math.max(0, Math.floor(this.transport.positionBeat() / bar) * bar), length: bar * 2, notes: voiceMelody(this.project.key, 8, bar * 2 / 8), lyrics: t('Type your own words here') }
       track.clips.push(clip)
       this.selectedClip = { trackId: track.id, clipId: clip.id }
     }
@@ -450,7 +451,7 @@ export class DawApp {
       const solo: Project = { ...this.project, tracks: [clone], loop: { on: false, start: 0, end: endBeat } }
       const buf = await renderProject(solo, 44100, { neutralMaster: true })
       const sid = newId()
-      const name = `${track.name} (frozen)`
+      const name = t('{name} (frozen)', { name: track.name })
       sampleStore.put(sid, name, buf)
       this.project.samples[sid] = { name, duration: buf.duration }
       this.checkpoint('freeze track')
@@ -913,7 +914,7 @@ export class DawApp {
       await this.mic.start(ctx, settings.micProcessing)
       this.micStartBeat = this.transport.positionBeat()
     } catch {
-      this.micError = 'Microphone unavailable or denied.'
+      this.micError = t('Microphone unavailable or denied.')
       this.mic = null
       this.emit('transport')
     }
@@ -929,8 +930,8 @@ export class DawApp {
     this.checkpoint('record audio')
     const n = Object.keys(this.project.samples).length + 1
     const id = newId()
-    sampleStore.put(id, `Recording ${n}`, buffer)
-    this.project.samples[id] = { name: `Recording ${n}`, duration: buffer.duration }
+    sampleStore.put(id, t('Recording {n}', { n }), buffer)
+    this.project.samples[id] = { name: t('Recording {n}', { n }), duration: buffer.duration }
     const spb = 60 / this.project.bpm
     const start = Math.max(0, this.micStartBeat)
     const region = { sampleId: id, offsetSec: 0, gain: 1, warp: 'off' as const, origBpm: this.project.bpm, fadeIn: 0, fadeOut: 0 }

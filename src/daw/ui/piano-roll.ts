@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 import { onVoiceChange, sungSyllables, voiceSources } from '../voice/voice-clips'
 import { editLyric, holdLyric, lyricMenuState, lyricWords, plusWords, type SlotSource } from '../voice/lyrics'
 import { tidySyllableLabels } from '../voice/syllable-labels'
@@ -239,7 +240,7 @@ export class PianoRoll {
 
     const label = document.createElement('span')
     label.className = 'proll-bar-label'
-    label.textContent = 'Grid'
+    label.textContent = t('Grid')
     const grid = document.createElement('select')
     grid.dataset.track = 'clip.note_grid'
     grid.className = 'seg-select'
@@ -257,8 +258,8 @@ export class PianoRoll {
     const swing = document.createElement('select')
     swing.dataset.track = 'clip.quantize_swing'
     swing.className = 'seg-select'
-    swing.title = 'Swing: delay off-beats toward a triplet groove when you quantize'
-    for (const [text, val] of [['Straight', '0'], ['Swing 25%', '0.25'], ['Swing 50%', '0.5'], ['Swing 75%', '0.75']] as const) {
+    swing.title = t('Swing: delay off-beats toward a triplet groove when you quantize')
+    for (const [text, val] of [[t('Straight'), '0'], [t('Swing 25%'), '0.25'], [t('Swing 50%'), '0.5'], [t('Swing 75%'), '0.75']] as const) {
       const o = document.createElement('option')
       o.value = val
       o.textContent = text
@@ -272,17 +273,17 @@ export class PianoRoll {
     bar.appendChild(label)
     bar.appendChild(grid)
     bar.appendChild(swing)
-    bar.appendChild(mk('clip.quantize', 'Quantize', 'Snap every note start to the grid (with the chosen swing)', () => {
+    bar.appendChild(mk('clip.quantize', t('Quantize'), t('Snap every note start to the grid (with the chosen swing)'), () => {
       if (this.clip) this.app.quantizeClip(this.trackId, this.clip.id, this.gridBeats, this.swing)
     }))
-    bar.appendChild(mk('clip.humanize', 'Humanize', 'Add subtle timing and velocity variation', () => {
+    bar.appendChild(mk('clip.humanize', t('Humanize'), t('Add subtle timing and velocity variation'), () => {
       if (this.clip) this.app.humanizeClip(this.trackId, this.clip.id)
     }))
-    bar.appendChild(mk('clip.repeat', 'Repeat x2', 'Double the clip and tile its notes into the new half', () => {
+    bar.appendChild(mk('clip.repeat', t('Repeat x2'), t('Double the clip and tile its notes into the new half'), () => {
       if (this.clip) this.app.repeatClip(this.trackId, this.clip.id)
     }))
     for (const [text, semi] of [['-12', -12], ['-1', -1], ['+1', 1], ['+12', 12]] as const) {
-      bar.appendChild(mk('clip.transpose', text, `Transpose ${semi > 0 ? 'up' : 'down'} ${Math.abs(semi)} semitone${Math.abs(semi) > 1 ? 's' : ''} (selection if any, else all)`, () => {
+      bar.appendChild(mk('clip.transpose', text, semi > 0 ? (semi > 1 ? t('Transpose up {n} semitones (selection if any, else all)', { n: Math.abs(semi) }) : t('Transpose up {n} semitone (selection if any, else all)', { n: Math.abs(semi) })) : (semi < -1 ? t('Transpose down {n} semitones (selection if any, else all)', { n: Math.abs(semi) }) : t('Transpose down {n} semitone (selection if any, else all)', { n: Math.abs(semi) })), () => {
         if (!this.clip) return
         if (this.selection.size > 0) {
           this.app.checkpoint('transpose selection')
@@ -297,8 +298,8 @@ export class PianoRoll {
     const hint = document.createElement('span')
     hint.className = 'proll-bar-hint'
     hint.textContent = this.selection.size > 0
-      ? `${this.selection.size} of ${this.clip?.notes.length ?? 0} notes selected — shift-drag to select, Delete removes`
-      : `${this.clip?.notes.length ?? 0} notes — shift-drag selects`
+      ? t('{selected} of {total} notes selected — shift-drag to select, Delete removes', { selected: this.selection.size, total: this.clip?.notes.length ?? 0 })
+      : t('{count} notes — shift-drag selects', { count: this.clip?.notes.length ?? 0 })
     bar.appendChild(hint)
     return bar
   }
@@ -310,7 +311,7 @@ export class PianoRoll {
     lane.className = 'proll-vel'
     const tag = document.createElement('span')
     tag.className = 'proll-vel-tag'
-    tag.textContent = 'VEL'
+    tag.textContent = t('VEL')
     lane.appendChild(tag)
 
     this.velViewport = document.createElement('div')
@@ -542,7 +543,7 @@ export class PianoRoll {
     const input = document.createElement('input')
     input.dataset.track = 'voice.syllable'
     input.className = 'proll-syllable-input'
-    input.setAttribute('aria-label', 'Note syllable')
+    input.setAttribute('aria-label', t('Note syllable'))
     input.value = label.textContent ?? ''
     label.replaceChildren(input)
     input.focus()
@@ -593,7 +594,7 @@ export class PianoRoll {
     menu.style.top = `${y}px`
     const close = (): void => { menu.remove(); if (this.menu === menu) this.menu = null; document.removeEventListener('pointerdown', outside, true) }
     const outside = (e: Event): void => { if (!menu.contains(e.target as Node)) close() }
-    for (const [text, enabled, action] of [['Hold the syllable before', state.hold, 'hold'], ['Sing the next syllable here', state.unhold, 'unhold']] as const) {
+    for (const [text, enabled, action] of [[t('Hold the syllable before'), state.hold, 'hold'], [t('Sing the next syllable here'), state.unhold, 'unhold']] as const) {
       const button = document.createElement('button')
       button.dataset.track = 'menu.lyric_' + action
       button.type = 'button'

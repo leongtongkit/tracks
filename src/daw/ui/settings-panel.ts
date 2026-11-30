@@ -1,3 +1,4 @@
+import { t, LANGS, LANG_NAMES, lang, setLang, type Lang } from '../../i18n/i18n'
 // Settings panel: every app-level preference in one place. All of it lives in
 // this browser's localStorage — Tracks is a local tool, nothing is uploaded.
 
@@ -15,25 +16,25 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   card.addEventListener('click', e => e.stopPropagation())
 
   const title = document.createElement('h2')
-  title.textContent = 'Settings'
+  title.textContent = t('Settings')
   card.appendChild(title)
 
   const privacy = document.createElement('p')
   privacy.className = 'audio-hint'
   privacy.textContent =
-    'Tracks is a local tool: projects, recordings, and these settings stay in this browser. Nothing is uploaded anywhere. '
+    t('Tracks is a local tool: projects, recordings, and these settings stay in this browser. Nothing is uploaded anywhere. ')
   // the Cookie settings link is picked up by consent.js's [data-cookie-settings] handler
   const privacyLink = document.createElement('a')
   privacyLink.dataset.track = 'settings.privacy'
   privacyLink.href = '/privacy'
   privacyLink.target = '_blank'
   privacyLink.rel = 'noopener'
-  privacyLink.textContent = 'Privacy'
+  privacyLink.textContent = t('Privacy')
   const cookieLink = document.createElement('a')
   cookieLink.dataset.track = 'settings.cookie_settings'
   cookieLink.href = '/privacy#cookie-settings'
   cookieLink.dataset.cookieSettings = ''
-  cookieLink.textContent = 'Cookie\u00a0settings'
+  cookieLink.textContent = t('Cookie\u00a0settings')
   privacy.append(privacyLink, ' · ', cookieLink)
   card.appendChild(privacy)
 
@@ -86,10 +87,10 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   }
 
   // ---------- sound ----------
-  const sound = section('Sound')
+  const sound = section(t('Sound'))
   sound.appendChild(
     miniDial({
-      label: 'Output',
+      label: t('Output'),
       track: 'settings.output_volume',
       get: () => settings.outputVolume,
       set: v => {
@@ -104,7 +105,7 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   )
   sound.appendChild(
     miniDial({
-      label: 'Click',
+      label: t('Click'),
       track: 'settings.click_volume',
       get: () => settings.clickVolume,
       set: v => {
@@ -119,23 +120,23 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   )
 
   // ---------- recording ----------
-  const rec = section('Recording')
-  select(rec, 'Count-in', 'Clicks before recording starts', 'countInBars', [
-    [0, 'Off'],
-    [1, '1 bar'],
-    [2, '2 bars'],
+  const rec = section(t('Recording'))
+  select(rec, t('Count-in'), t('Clicks before recording starts'), 'countInBars', [
+    [0, t('Off')],
+    [1, t('1 bar')],
+    [2, t('2 bars')],
   ])
-  select(rec, 'Mic', 'Raw keeps the signal untouched (music); Voice enables echo/noise cleanup', 'micProcessing', [
-    [false, 'Raw (music)'],
-    [true, 'Voice cleanup'],
+  select(rec, t('Mic'), t('Raw keeps the signal untouched (music); Voice enables echo/noise cleanup'), 'micProcessing', [
+    [false, t('Raw (music)')],
+    [true, t('Voice cleanup')],
   ])
 
   // MIDI device picker — populated live from the connected hardware
   const midiWrap = document.createElement('span')
   midiWrap.className = 'mini-dial'
-  midiWrap.title = 'Hardware MIDI keyboard that plays/records into the armed track'
+  midiWrap.title = t('Hardware MIDI keyboard that plays/records into the armed track')
   const midiLabel = document.createElement('span')
-  midiLabel.textContent = 'MIDI in'
+  midiLabel.textContent = t('MIDI in')
   const midiSel = document.createElement('select')
   midiSel.dataset.track = 'settings.midi_input'
   midiSel.className = 'seg-select'
@@ -144,7 +145,7 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
     midiSel.innerHTML = ''
     const all = document.createElement('option')
     all.value = ''
-    all.textContent = devices.length ? 'All devices' : 'None connected'
+    all.textContent = devices.length ? t('All devices') : t('None connected')
     midiSel.appendChild(all)
     for (const name of devices) {
       const o = document.createElement('option')
@@ -164,20 +165,37 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   rec.appendChild(midiWrap)
 
   // ---------- editing ----------
-  const edit = section('Editing')
-  select(edit, 'Clip snap', 'Grid for dragging/resizing clips and the loop ruler', 'arrangeSnap', [
+  const edit = section(t('Editing'))
+  select(edit, t('Clip snap'), t('Grid for dragging/resizing clips and the loop ruler'), 'arrangeSnap', [
     [0.25, '1/16'],
     [0.5, '1/8'],
-    [1, '1/4 (beat)'],
-    [2, '1/2 bar'],
-    [4, '1 bar'],
+    [1, t('1/4 (beat)')],
+    [2, t('1/2 bar')],
+    [4, t('1 bar')],
   ])
-  select(edit, 'Autosave', 'Keep your session in this browser between visits', 'autosave', [
-    [true, 'On'],
-    [false, 'Off'],
+  select(edit, t('Autosave'), t('Keep your session in this browser between visits'), 'autosave', [
+    [true, t('On')],
+    [false, t('Off')],
   ])
 
-  const display = section('Display')
+  const display = section(t('Display'))
+  const languageLabel = document.createElement('label')
+  languageLabel.className = 'mini-dial'
+  const languageTag = document.createElement('span')
+  languageTag.textContent = t('Language')
+  const languageSelect = document.createElement('select')
+  languageSelect.className = 'seg-select'
+  languageSelect.dataset.track = 'settings.language'
+  for (const value of LANGS) {
+    const option = document.createElement('option')
+    option.value = value
+    option.textContent = LANG_NAMES[value]
+    option.selected = value === lang
+    languageSelect.appendChild(option)
+  }
+  languageSelect.addEventListener('change', () => setLang(languageSelect.value as Lang))
+  languageLabel.append(languageSelect, languageTag)
+  display.appendChild(languageLabel)
   const lightLabel = document.createElement('label')
   lightLabel.className = 'mini-dial'
   const lightToggle = document.createElement('input')
@@ -187,25 +205,25 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   lightToggle.addEventListener('change', () => {
     setLightMode(lightToggle.checked ? 'on' : 'off')
   })
-  lightLabel.title = 'Smoother playback on slower computers'
+  lightLabel.title = t('Smoother playback on slower computers')
   const lightTag = document.createElement('span')
-  lightTag.textContent = 'Light mode'
+  lightTag.textContent = t('Light mode')
   lightLabel.append(lightToggle, lightTag)
   display.appendChild(lightLabel)
   const lightHint = document.createElement('p')
   lightHint.className = 'audio-hint'
-  lightHint.textContent = 'Light mode makes playback smoother on slower computers: it draws meters and animations less often. It turns itself on if playback stutters.'
+  lightHint.textContent = t('Light mode makes playback smoother on slower computers: it draws meters and animations less often. It turns itself on if playback stutters.')
   card.appendChild(lightHint)
   onLightChange(() => { lightToggle.checked = isLight() })
 
   // ---------- export ----------
-  const exp = section('Export')
-  select(exp, 'MP3', 'MP3 bitrate', 'mp3Kbps', [
+  const exp = section(t('Export'))
+  select(exp, 'MP3', t('MP3 bitrate'), 'mp3Kbps', [
     [128, '128 kbps'],
     [192, '192 kbps'],
     [320, '320 kbps'],
   ])
-  select(exp, 'Rate', 'WAV/MP3/stem sample rate', 'exportRate', [
+  select(exp, t('Rate'), t('WAV/MP3/stem sample rate'), 'exportRate', [
     [44100, '44.1 kHz'],
     [48000, '48 kHz'],
   ])
@@ -214,7 +232,7 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   close.dataset.track = 'settings.close'
   close.type = 'button'
   close.className = 'seg-btn settings-close'
-  close.textContent = 'Done'
+  close.textContent = t('Done')
   close.addEventListener('click', () => overlay.classList.add('hidden'))
   card.appendChild(close)
 

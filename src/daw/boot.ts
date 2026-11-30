@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n'
 import { shareableSong, songToHash } from './share-link'
 import { pendingSong } from '../player/pending'
 import { toast } from '../ui/toast'
@@ -118,7 +119,7 @@ const trackFxRack = (trackId: string): HTMLElement | null => {
     rack.className = 'track-fx'
     const tag = document.createElement('span')
     tag.className = 'mix-tag'
-    tag.textContent = 'Insert FX'
+    tag.textContent = t('Insert FX')
     rack.appendChild(tag)
     rack.appendChild(fxRack(store))
     fxCache.set(trackId, rack)
@@ -137,15 +138,15 @@ const pianoHead = document.createElement('div')
 pianoHead.className = 'piano-head'
 const pianoLabel = document.createElement('span')
 pianoLabel.className = 'piano-label'
-pianoLabel.textContent = 'Keyboard — your computer keys play these notes'
+pianoLabel.textContent = t('Keyboard — your computer keys play these notes')
 const pianoToggle = document.createElement('button')
 pianoToggle.dataset.track = 'instrument.keyboard_toggle'
 pianoToggle.type = 'button'
 pianoToggle.className = 'seg-btn piano-toggle'
 const syncPiano = (): void => {
   const open = settings.showKeyboard
-  pianoToggle.textContent = open ? 'Hide keyboard' : 'Show keyboard'
-  pianoToggle.title = open ? 'Hide the on-screen keyboard (your computer keys still play)' : 'Show an on-screen keyboard you can click'
+  pianoToggle.textContent = open ? t('Hide keyboard') : t('Show keyboard')
+  pianoToggle.title = open ? t('Hide the on-screen keyboard (your computer keys still play)') : t('Show an on-screen keyboard you can click')
   pianoToggle.setAttribute('aria-expanded', String(open))
   playPiano.el.style.display = open ? '' : 'none'
   pianoSlot.classList.toggle('instrument-piano-closed', !open)
@@ -169,7 +170,7 @@ bottom.setInstrumentMount((host, trackId) => {
   if (track.kind === 'bus') {
     const note = document.createElement('p')
     note.className = 'bottom-hint'
-    note.textContent = 'Group bus — route other tracks into it (their mixer “Out” menu). Shape the whole group with this strip’s EQ, dynamics, and insert FX, then ride one fader.'
+    note.textContent = t('Group bus — route other tracks into it (their mixer “Out” menu). Shape the whole group with this strip’s EQ, dynamics, and insert FX, then ride one fader.')
     host.appendChild(note)
     const rack = trackFxRack(trackId)
     if (rack) host.appendChild(rack)
@@ -336,13 +337,13 @@ function switchSong(opts: { message: (name: string) => string; startLabel: strin
   else confirmReplace(saveProject, opts.go)
 }
 
-const newMessage = (name: string): string => `Start a new song? \u201c${name}\u201d stays in My songs in this browser.`
-const openMessage = (name: string): string => `Open this song? \u201c${name}\u201d stays in My songs in this browser.`
+const newMessage = (name: string): string => t('Start a new song? “{name}” stays in My songs in this browser.', { name })
+const openMessage = (name: string): string => t('Open this song? “{name}” stays in My songs in this browser.', { name })
 
 function startEmpty(): void {
   switchSong({
     message: newMessage,
-    startLabel: 'Start new',
+    startLabel: t('Start new'),
     go: () => {
       loadSong(emptySong(), null)
       track('new_song', { template: 'empty' })
@@ -354,7 +355,7 @@ function startEmpty(): void {
 function startTemplate(id: TemplateId, from: 'studio' | 'guide' | 'first-visit', onReady?: (ready: Promise<void>) => void): void {
   switchSong({
     message: newMessage,
-    startLabel: 'Start new',
+    startLabel: t('Start new'),
     go: () => {
       const ready = loadSong(buildTemplate(id), null)
       onReady?.(ready)
@@ -372,7 +373,7 @@ function openKeptSong(id: string): void {
   }
   switchSong({
     message: openMessage,
-    startLabel: 'Open song',
+    startLabel: t('Open song'),
     go: () => {
       const project = library.open(id)
       if (!project) return
@@ -395,7 +396,7 @@ const songLabel = document.createElement('button')
 songLabel.dataset.track = 'toolbar.songs'
 songLabel.type = 'button'
 songLabel.className = 'song-name'
-songLabel.title = 'Rename, start, or open a song'
+songLabel.title = t('Rename, start, or open a song')
 songLabel.addEventListener('click', () => songsPanel.toggle())
 const showSongName = (): void => {
   songLabel.textContent = songTitle(app.project.name)
@@ -411,7 +412,7 @@ const offer = document.createElement('div')
 offer.className = 'export-share-offer'
 offer.setAttribute('role', 'status')
 offer.hidden = true
-offer.innerHTML = '<span>Exported. Share a link to this song?</span> <button data-track="toolbar.share_offer" type="button">Share a link</button> <button data-track="toolbar.share_offer_close" type="button" aria-label="Close share offer">×</button>'
+offer.innerHTML = `<span>${t('Exported. Share a link to this song?')}</span> <button data-track="toolbar.share_offer" type="button">${t('Share a link')}</button> <button data-track="toolbar.share_offer_close" type="button" aria-label="${t('Close share offer')}">×</button>`
 let offerTimer: ReturnType<typeof setTimeout>
 const hideOffer = (): void => { offer.hidden = true; clearTimeout(offerTimer) }
 const showOffer = (): void => {
@@ -426,12 +427,12 @@ const wavBtn = document.createElement('button')
 wavBtn.dataset.track = 'toolbar.export_wav'
 wavBtn.type = 'button'
 wavBtn.className = 'seg-btn'
-wavBtn.textContent = 'Export WAV'
-wavBtn.title = 'Render the whole song to a WAV file'
+wavBtn.textContent = t('Export WAV')
+wavBtn.title = t('Render the whole song to a WAV file')
 wavBtn.addEventListener('click', () => {
   void (async () => {
     wavBtn.disabled = true
-    wavBtn.textContent = 'Rendering...'
+    wavBtn.textContent = t('Rendering...')
     try {
       app.song?.collectPatches(app.project)
       const blob = await renderProjectToWav(app.project, settings.exportRate)
@@ -440,7 +441,7 @@ wavBtn.addEventListener('click', () => {
       showOffer()
     } finally {
       wavBtn.disabled = false
-      wavBtn.textContent = 'Export WAV'
+      wavBtn.textContent = t('Export WAV')
     }
   })()
 })
@@ -449,15 +450,15 @@ mp3Btn.dataset.track = 'toolbar.export_mp3'
 mp3Btn.type = 'button'
 mp3Btn.className = 'seg-btn'
 mp3Btn.textContent = 'MP3'
-mp3Btn.title = 'Render the song to a small MP3 (bitrate in Settings)'
+mp3Btn.title = t('Render the song to a small MP3 (bitrate in Settings)')
 mp3Btn.addEventListener('click', () => {
   void (async () => {
     mp3Btn.disabled = true
-    mp3Btn.textContent = 'Rendering...'
+    mp3Btn.textContent = t('Rendering...')
     try {
       app.song?.collectPatches(app.project)
       const buf = await renderProject(app.project, settings.exportRate)
-      mp3Btn.textContent = 'Encoding...'
+      mp3Btn.textContent = t('Encoding...')
       await new Promise(r => setTimeout(r, 30)) // let the label paint
       const blob = encodeMp3(buf, settings.mp3Kbps)
       downloadBlob(blob, `${fileBase(app.project.name)}.mp3`)
@@ -474,7 +475,7 @@ midiBtn.dataset.track = 'toolbar.export_midi'
 midiBtn.type = 'button'
 midiBtn.className = 'seg-btn'
 midiBtn.textContent = 'MIDI'
-midiBtn.title = 'Export all note tracks as a standard MIDI file'
+midiBtn.title = t('Export all note tracks as a standard MIDI file')
 midiBtn.addEventListener('click', () => {
   const bytes = exportMidi(app.project)
   downloadBlob(new Blob([bytes.buffer as ArrayBuffer], { type: 'audio/midi' }), `${fileBase(app.project.name)}.mid`)
@@ -485,8 +486,8 @@ const stemsBtn = document.createElement('button')
 stemsBtn.dataset.track = 'toolbar.export_stems'
 stemsBtn.type = 'button'
 stemsBtn.className = 'seg-btn'
-stemsBtn.textContent = 'Stems'
-stemsBtn.title = 'Render each track to its own WAV file'
+stemsBtn.textContent = t('Stems')
+stemsBtn.title = t('Render each track to its own WAV file')
 stemsBtn.addEventListener('click', () => {
   void (async () => {
     stemsBtn.disabled = true
@@ -495,7 +496,7 @@ stemsBtn.addEventListener('click', () => {
       const base = fileBase(app.project.name)
       const tracks = app.project.tracks.filter(t => t.clips.length > 0)
       for (let i = 0; i < tracks.length; i++) {
-        stemsBtn.textContent = `Stem ${i + 1}/${tracks.length}`
+        stemsBtn.textContent = t('Stem {current}/{total}', { current: i + 1, total: tracks.length })
         const solo = structuredClone(app.project)
         for (const t of solo.tracks) {
           t.mixer.mute = t.id !== tracks[i].id
@@ -508,7 +509,7 @@ stemsBtn.addEventListener('click', () => {
       if (tracks.length) { track('export_audio', { format: 'stems' }); showOffer() }
     } finally {
       stemsBtn.disabled = false
-      stemsBtn.textContent = 'Stems'
+      stemsBtn.textContent = t('Stems')
     }
   })()
 })
@@ -516,8 +517,8 @@ const saveBtn = document.createElement('button')
 saveBtn.dataset.track = 'toolbar.save'
 saveBtn.type = 'button'
 saveBtn.className = 'seg-btn'
-saveBtn.textContent = 'Save'
-saveBtn.title = 'Download the project as a file'
+saveBtn.textContent = t('Save')
+saveBtn.title = t('Download the project as a file')
 const saveProject = (): void => {
   downloadProjectJson(app)
   track('project_save')
@@ -526,7 +527,7 @@ const saveProject = (): void => {
 const nudgeLine = document.createElement('div')
 nudgeLine.className = 'backup-nudge'
 nudgeLine.hidden = true
-nudgeLine.innerHTML = 'Keep a copy: <button data-track="toolbar.backup" type="button">download a backup.</button> <button data-track="toolbar.backup_reminder_close" type="button" aria-label="Close backup reminder">×</button>'
+nudgeLine.innerHTML = t('Keep a copy: {backup} {close}', { backup: `<button data-track="toolbar.backup" type="button">${t('download a backup.')}</button>`, close: `<button data-track="toolbar.backup_reminder_close" type="button" aria-label="${t('Close backup reminder')}">×</button>` })
 arrange.el.prepend(nudgeLine)
 const nudge = new BackupNudge(localStorage, Date.now(), document.visibilityState === 'visible', () => {
   nudgeLine.hidden = false
@@ -556,7 +557,7 @@ const shareBtn = document.createElement('button')
 shareBtn.dataset.track = 'toolbar.share'
 shareBtn.type = 'button'
 shareBtn.className = 'seg-btn'
-shareBtn.textContent = 'Share'
+shareBtn.textContent = t('Share')
 const openShare = (from: 'button' | 'export'): void => {
   hideOffer()
   void (async () => {
@@ -564,17 +565,17 @@ const openShare = (from: 'button' | 'export'): void => {
     const { song, leftOut } = shareableSong(app.project)
     const hash = await songToHash(song)
     const link = `${location.origin}/studio${hash}`
-    const safeName = song.name.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-    const embed = `<iframe src="${location.origin}/embed${hash}" title="${safeName} on Tracks" width="100%" height="140" style="border:0;border-radius:8px" loading="lazy" allow="autoplay"></iframe>`
-    try { await navigator.clipboard.writeText(link); toast('Link copied. Anyone with it can listen and make their own copy.') } catch { toast('Copy the link below to share it.') }
+    const safeTitle = t('{name} on Tracks', { name: song.name }).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    const embed = `<iframe src="${location.origin}/embed${hash}" title="${safeTitle}" width="100%" height="140" style="border:0;border-radius:8px" loading="lazy" allow="autoplay"></iframe>`
+    try { await navigator.clipboard.writeText(link); toast(t('Link copied. Anyone with it can listen and make their own copy.')) } catch { toast(t('Copy the link below to share it.')) }
     const overlay = document.createElement('div')
     overlay.className = 'help-overlay'
     const card = document.createElement('div')
     card.className = 'help-card replace-card share-card'
     card.setAttribute('role', 'dialog')
-    card.setAttribute('aria-label', 'Share song')
+    card.setAttribute('aria-label', t('Share song'))
     const heading = document.createElement('h2')
-    heading.textContent = 'Share song'
+    heading.textContent = t('Share song')
     card.appendChild(heading)
     const makeEmbedField = (): HTMLTextAreaElement => {
       const field = document.createElement('textarea')
@@ -597,21 +598,21 @@ const openShare = (from: 'button' | 'export'): void => {
       const copy = document.createElement('button')
       copy.dataset.track = multiline ? 'menu.copy_embed' : 'menu.copy_link'
       copy.className = 'seg-btn'
-      copy.textContent = multiline ? 'Copy embed code' : 'Copy link'
-      copy.addEventListener('click', () => { void navigator.clipboard.writeText(value).then(() => toast('Copied.')).catch(() => { field.focus(); field.select() }) })
+      copy.textContent = multiline ? t('Copy embed code') : t('Copy link')
+      copy.addEventListener('click', () => { void navigator.clipboard.writeText(value).then(() => toast(t('Copied.'))).catch(() => { field.focus(); field.select() }) })
       card.append(wrapper, copy)
     }
-    addField('Link', link, false)
-    addField('Embed code', embed, true)
+    addField(t('Link'), link, false)
+    addField(t('Embed code'), embed, true)
     if (leftOut.length) {
       const note = document.createElement('p')
-      note.textContent = `Not included: ${leftOut.join(', ')}. They use your own recordings or samples, which can't travel in a link.`
+      note.textContent = t("Not included: {tracks}. They use your own recordings or samples, which can't travel in a link.", { tracks: leftOut.join(', ') })
       card.appendChild(note)
     }
     const close = document.createElement('button')
     close.dataset.track = 'menu.share_close'
     close.className = 'seg-btn'
-    close.textContent = 'Close'
+    close.textContent = t('Close')
     close.addEventListener('click', () => overlay.remove())
     card.appendChild(close)
     overlay.appendChild(card)
@@ -624,8 +625,8 @@ const openBtn = document.createElement('button')
 openBtn.dataset.track = 'toolbar.open'
 openBtn.type = 'button'
 openBtn.className = 'seg-btn'
-openBtn.textContent = 'Open'
-openBtn.title = 'Open a saved project (.tracks.json) or a MIDI file (.mid)'
+openBtn.textContent = t('Open')
+openBtn.title = t('Open a saved project (.tracks.json) or a MIDI file (.mid)')
 // track: none (file picker opened by the Open button)
 const fileInput = document.createElement('input')
 fileInput.type = 'file'
@@ -649,7 +650,7 @@ fileInput.addEventListener('change', () => {
       if (hasContent) confirmReplace(saveProject, replace)
       else replace()
     })
-    .catch(() => alert('That file is not a Tracks project or readable MIDI file.'))
+    .catch(() => alert(t('That file is not a Tracks project or readable MIDI file.')))
   fileInput.value = ''
 })
 openBtn.addEventListener('click', () => fileInput.click())
@@ -669,23 +670,23 @@ async function importSheet(file: File, from: 'file' | 'sheet-music' = 'file', ly
     const replace = (): void => {
       loadSong(project, null)
       sheetClose?.()
-      toast(`Opened ${project.name}: ${notes} notes, ${parsed.chords.length} chords.${sings ? ' The Vocal part sings your lyrics.' : parsed.lyrics ? " Lyrics weren't imported." : ''}${parsed.skipped.length ? ` Skipped: ${parsed.skipped.join(', ')}.` : ''}`)
+      toast(t('Opened {name}: {notes} notes, {chords} chords.', { name: project.name, notes, chords: parsed.chords.length }) + (sings ? t(' The Vocal part sings your lyrics.') : parsed.lyrics ? t(" Lyrics weren't imported.") : '') + (parsed.skipped.length ? t(' Skipped: {skipped}.', { skipped: parsed.skipped.join(', ') }) : ''))
       if (from === 'file') track('abc_import', { notes, chords: parsed.chords.length, skipped: parsed.skipped.length, lyrics: parsed.lyrics ? 1 : 0 })
     }
     if (from === 'sheet-music') {
       track('sheet_to_studio', { notes, chords: parsed.chords.length, sings: sings ? 1 : 0 })
-      switchSong({ message: openMessage, startLabel: 'Open score', go: replace })
+      switchSong({ message: openMessage, startLabel: t('Open score'), go: replace })
       return
     }
     const occupied = app.project.tracks.length > 0 || app.project.scenes.length > 0 || app.project.markers.length > 0 || Object.keys(app.project.samples).length > 0
     if (occupied) confirmReplace(saveProject, replace); else replace()
-  } catch { if (sheetStatus) sheetStatus.textContent = 'Could not open that file.'; else toast('Could not open that file.') }
+  } catch { if (sheetStatus) sheetStatus.textContent = t('Could not open that file.'); else toast(t('Could not open that file.')) }
 }
 const sheetBtn = document.createElement('button')
 sheetBtn.dataset.track = 'toolbar.sheet'
 sheetBtn.className = 'seg-btn'
-sheetBtn.textContent = 'Sheet music'
-sheetBtn.title = 'See a track as sheet music, print it, or import and export ABC (for example for YuE2)'
+sheetBtn.textContent = t('Sheet music')
+sheetBtn.title = t('See a track as sheet music, print it, or import and export ABC (for example for YuE2)')
 sheetBtn.addEventListener('click', () => {
   if (sheetClose || sheetBtn.disabled) return
   sheetBtn.disabled = true
@@ -694,7 +695,7 @@ sheetBtn.addEventListener('click', () => {
       const dialog = openSheetDialog({ app, importSheet: f => { void importSheet(f) }, onClose: () => { sheetClose = null; sheetStatus = null } })
       sheetClose = dialog.close; sheetStatus = dialog.status
     })
-    .catch(() => toast('Could not open sheet music. Check your connection and try again.'))
+    .catch(() => toast(t('Could not open sheet music. Check your connection and try again.')))
     .finally(() => { sheetBtn.disabled = false })
 })
 window.addEventListener('dragover', e => { if (!e.defaultPrevented && [...(e.dataTransfer?.items ?? [])].some(item => item.kind === 'file')) e.preventDefault() })
@@ -704,15 +705,15 @@ helpBtn.dataset.track = 'toolbar.help'
 helpBtn.type = 'button'
 helpBtn.className = 'seg-btn'
 helpBtn.textContent = '?'
-helpBtn.title = 'Keyboard shortcuts'
+helpBtn.title = t('Keyboard shortcuts')
 helpBtn.addEventListener('click', () => help.toggle())
 fileBar.appendChild(helpBtn)
 const settingsBtn = document.createElement('button')
 settingsBtn.dataset.track = 'toolbar.settings'
 settingsBtn.type = 'button'
 settingsBtn.className = 'seg-btn'
-settingsBtn.textContent = 'Settings'
-settingsBtn.title = 'App settings (sound, recording, editing, export)'
+settingsBtn.textContent = t('Settings')
+settingsBtn.title = t('App settings (sound, recording, editing, export)')
 settingsBtn.addEventListener('click', () => settingsPanel.toggle())
 fileBar.appendChild(settingsBtn)
 fileBar.appendChild(wavBtn)
@@ -723,8 +724,8 @@ const songsBtn = document.createElement('button')
 songsBtn.dataset.track = 'toolbar.songs'
 songsBtn.type = 'button'
 songsBtn.className = 'seg-btn'
-songsBtn.textContent = 'Songs'
-songsBtn.title = 'Rename this song, start a new one, or open one kept in this browser'
+songsBtn.textContent = t('Songs')
+songsBtn.title = t('Rename this song, start a new one, or open one kept in this browser')
 songsBtn.addEventListener('click', () => songsPanel.toggle())
 fileBar.appendChild(songsBtn)
 fileBar.appendChild(saveBtn)
@@ -736,23 +737,23 @@ const feedbackBtn = document.createElement('button')
 feedbackBtn.dataset.track = 'toolbar.feedback'
 feedbackBtn.type = 'button'
 feedbackBtn.className = 'seg-btn'
-feedbackBtn.textContent = 'Feedback'
-feedbackBtn.title = "Tell us what works, what doesn't, or what you'd like next"
+feedbackBtn.textContent = t('Feedback')
+feedbackBtn.title = t("Tell us what works, what doesn't, or what you'd like next")
 feedbackBtn.addEventListener('click', () => {
   void import('../feedback/form')
     .then(({ openFeedbackDialog }) => openFeedbackDialog('studio', feedbackBtn))
-    .catch(() => toast('Could not open the feedback form. Check your connection and try again.'))
+    .catch(() => toast(t('Could not open the feedback form. Check your connection and try again.')))
 })
 topRight.appendChild(feedbackBtn)
-const coffee = coffeeLink('studio')
+const coffee = coffeeLink('studio', t('Buy the creator a coffee'))
 coffee.className = 'seg-btn'
-coffee.title = 'Buy the creator a coffee'
+coffee.title = t('Buy the creator a coffee')
 const coffeeLong = document.createElement('span')
 coffeeLong.className = 'coffee-long'
-coffeeLong.textContent = 'Buy the creator a coffee'
+coffeeLong.textContent = t('Buy the creator a coffee')
 const coffeeShort = document.createElement('span')
 coffeeShort.className = 'coffee-short'
-coffeeShort.textContent = 'Buy me a coffee'
+coffeeShort.textContent = t('Buy me a coffee')
 coffee.replaceChildren(coffeeLong, coffeeShort)
 topRight.appendChild(coffee)
 fileBar.appendChild(fileInput)
@@ -766,17 +767,17 @@ for (const ev of ['tracks', 'clips', 'mixer', 'transport'] as const) {
 const backupNotice = document.createElement('div')
 backupNotice.className = 'backup-notice'
 const noticeText = document.createElement('span')
-noticeText.textContent = 'Saved in this browser. '
+noticeText.textContent = t('Saved in this browser. ')
 const backup = document.createElement('button')
 backup.dataset.track = 'toolbar.backup'
 backup.type = 'button'
-backup.textContent = 'Download a backup.'
+backup.textContent = t('Download a backup.')
 backup.addEventListener('click', saveProject)
 backupNotice.append(noticeText, backup)
 function showStorageFull(full: boolean): void {
   backupNotice.classList.toggle('backup-warn', full)
-  noticeText.textContent = full ? 'Browser storage is full. ' : 'Saved in this browser. '
-  backup.textContent = full ? 'Download a backup with Save.' : 'Download a backup.'
+  noticeText.textContent = full ? t('Browser storage is full. ') : t('Saved in this browser. ')
+  backup.textContent = full ? t('Download a backup with Save.') : t('Download a backup.')
 }
 bottom.el.appendChild(backupNotice) // sits in the empty right end of the tab row
 
@@ -853,7 +854,7 @@ if (firstVisit) {
   actions.className = 'scrim-actions'
   const beat = document.createElement('button')
   beat.type = 'button'
-  beat.textContent = 'Start with a beat'
+  beat.textContent = t('Start with a beat')
   beat.dataset.track = 'scrim.start_beat'
   beat.dataset.firstVisitStart = ''
   beat.className = 'scrim-start-beat'
@@ -868,7 +869,7 @@ if (firstVisit) {
   })
   const empty = document.createElement('button')
   empty.type = 'button'
-  empty.textContent = 'Start empty'
+  empty.textContent = t('Start empty')
   empty.dataset.track = 'scrim.start_empty'
   empty.dataset.firstVisitStart = ''
   empty.addEventListener('click', () => { scrim.classList.add('hidden'); foldFirstVisitTip(); startEmpty() })
@@ -1424,7 +1425,7 @@ if (pendingSong) {
   const shared = pendingSong
   switchSong({
     message: openMessage,
-    startLabel: 'Start remix',
+    startLabel: t('Start remix'),
     go: () => {
       loadSong(shared, null)
       const status = library.createCopy(shared)

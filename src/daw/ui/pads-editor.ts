@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 // Sampled pads editor: a 4x4 MPC-style grid. Tap a pad to hear it, drop an
 // audio file on a pad (or use Load) to fill it, and tweak the selected pad's
 // gain/tune/mode below.
@@ -18,7 +19,7 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
   const hint = document.createElement('p')
   hint.className = 'audio-hint'
   hint.textContent =
-    'Tap a pad to play it. Drop an audio file on any pad (or select one and Load). Pads sit on the piano roll rows P1–P16, so you can sequence them in clips.'
+    t('Tap a pad to play it. Drop an audio file on any pad (or select one and Load). Pads sit on the piano roll rows P1–P16, so you can sequence them in clips.')
 
   const grid = document.createElement('div')
   grid.className = 'pads-grid'
@@ -41,7 +42,7 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
         renderParams()
         audition(selected)
       })
-      .catch(() => alert('Could not decode that audio file.'))
+      .catch(() => alert(t('Could not decode that audio file.')))
     file.value = ''
   })
 
@@ -65,14 +66,14 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
       num.textContent = `P${i + 1}`
       const name = document.createElement('span')
       name.className = 'pad-name'
-      name.textContent = pad.sampleId ? (sampleStore.name(pad.sampleId) ?? 'sample') : 'drop audio'
+      name.textContent = pad.sampleId ? (sampleStore.name(pad.sampleId) ?? t('sample')) : t('drop audio')
       const key = document.createElement('span')
       key.className = 'pad-key'
       key.textContent = PAD_KEY_LABEL[i] ?? ''
       cell.appendChild(num)
       cell.appendChild(name)
       cell.appendChild(key)
-      cell.title = pad.sampleId ? 'Tap to play — drop audio to replace' : 'Drop an audio file here, or click then Load'
+      cell.title = pad.sampleId ? t('Tap to play — drop audio to replace') : t('Drop an audio file here, or click then Load')
       cell.addEventListener('pointerdown', () => {
         selected = i
         renderParams()
@@ -98,7 +99,7 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
             renderParams()
             audition(i)
           })
-          .catch(() => alert('Could not decode that audio file.'))
+          .catch(() => alert(t('Could not decode that audio file.')))
       })
       grid.appendChild(cell)
     }
@@ -109,22 +110,22 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
     params.innerHTML = ''
     const tag = document.createElement('span')
     tag.className = 'mix-tag pads-param-tag'
-    tag.textContent = `Pad ${selected + 1}`
+    tag.textContent = t('Pad {number}', { number: selected + 1 })
     params.appendChild(tag)
 
     const load = document.createElement('button')
     load.dataset.track = 'instrument.pad_load'
     load.type = 'button'
     load.className = 'seg-btn'
-    load.textContent = pad.sampleId ? 'Replace' : 'Load'
-    load.title = 'Load an audio file onto this pad'
+    load.textContent = pad.sampleId ? t('Replace') : t('Load')
+    load.title = t('Load an audio file onto this pad')
     load.addEventListener('click', () => file.click())
     params.appendChild(load)
 
     params.appendChild(
       miniDial({
       track: 'instrument.pad_gain',
-        label: 'Gain',
+        label: t('Gain'),
         get: () => pad.gain,
         set: v => {
           app.checkpoint(`pad gain ${trackId}`)
@@ -139,7 +140,7 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
     params.appendChild(
       miniDial({
       track: 'instrument.pad_tune',
-        label: 'Tune',
+        label: t('Tune'),
         get: () => pad.tune,
         set: v => {
           app.checkpoint(`pad tune ${trackId}`)
@@ -156,13 +157,13 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
     mode.dataset.track = 'instrument.pad_mode'
     mode.type = 'button'
     mode.className = 'seg-btn'
-    mode.textContent = pad.oneshot ? 'One-shot' : 'Gate'
-    mode.title = 'One-shot plays the whole sample; Gate stops when you release'
+    mode.textContent = pad.oneshot ? t('One-shot') : t('Gate')
+    mode.title = t('One-shot plays the whole sample; Gate stops when you release')
     mode.classList.toggle('seg-on', !pad.oneshot)
     mode.addEventListener('click', () => {
       app.checkpoint(`pad mode ${trackId}`)
       pad.oneshot = !pad.oneshot
-      mode.textContent = pad.oneshot ? 'One-shot' : 'Gate'
+      mode.textContent = pad.oneshot ? t('One-shot') : t('Gate')
       mode.classList.toggle('seg-on', !pad.oneshot)
     })
     params.appendChild(mode)
@@ -172,8 +173,8 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
       clear.dataset.track = 'instrument.pad_clear'
       clear.type = 'button'
       clear.className = 'seg-btn'
-      clear.textContent = 'Clear'
-      clear.title = 'Empty this pad'
+      clear.textContent = t('Clear')
+      clear.title = t('Empty this pad')
       clear.addEventListener('click', () => {
         app.checkpoint(`pad clear ${trackId}`)
         pad.sampleId = null
