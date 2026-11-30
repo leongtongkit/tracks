@@ -1,4 +1,5 @@
 import { handleFeedback } from './feedback-api.js'
+import { handleCoffeeOrder, handleCoffeeWebhook } from './coffee-api.js'
 
 // Only the small player (/embed) may be framed by other sites; every other
 // page may be framed only by freetracks.app itself.
@@ -24,6 +25,8 @@ export default {
       return Response.redirect(url.toString(), 301)
     }
     if (url.pathname === '/api/feedback') return handleFeedback(request, env)
+    if (url.pathname === '/api/coffee/webhook') return handleCoffeeWebhook(request, env)
+    if (url.pathname === '/api/coffee/order') return handleCoffeeOrder(request, env)
     const response = await env.ASSETS.fetch(request)
     const headers = new Headers(response.headers)
     for (const [name, value] of Object.entries(pageHeaders(url.pathname, headers.get('content-type')))) headers.set(name, value)

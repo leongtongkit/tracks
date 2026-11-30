@@ -136,3 +136,45 @@ describe('isSongInProgress', () => {
     expect(isSongInProgress(saved, demoSong())).toBe(true)
   })
 })
+
+describe('ecommerce analytics', () => {
+  test('shares consent and ordering with track, waiting for the consent API', () => {
+    let choice: (allowed: boolean) => void = () => {}
+    let ready: () => void = () => {}
+    let apiReady = false
+    const calls: unknown[] = []
+    const timers: (() => void)[] = []
+    const a = new Analytics({
+      storage: { getItem: () => null },
+      zaraz: () => ({ track: (name, props) => calls.push(['track', name, props]), ecommerce: (name, props) => calls.push(['ecommerce', name, props]), consent: { APIReady: apiReady } }),
+      onConsent: cb => { choice = cb }, onZarazReady: cb => { ready = cb }, later: cb => { timers.push(cb) },
+    })
+    a.track('before')
+    a.ecommerce('Checkout Started', { value: 5, products: [{ product_id: 'coffee' }] })
+    a.track('after')
+    expect(calls).toEqual([])
+    choice(true)
+    timers.shift()?.()
+    expect(calls).toEqual([])
+    apiReady = true
+    ready()
+    while (timers.length) timers.shift()?.()
+    expect(calls).toEqual([['track', 'before', undefined], ['ecommerce', 'Checkout Started', { value: 5, products: [{ product_id: 'coffee' }] }], ['track', 'after', undefined]])
+  })
+  test('drops ecommerce on decline', () => {
+    const h = harness(null)
+    h.loadZaraz()
+    h.a.ecommerce('Checkout Started', { value: 5 })
+    h.choose(false)
+    h.runTimers()
+    h.a.ecommerce('Order Completed', { value: 5 })
+    expect(h.sent).toEqual([])
+  })
+  test('falls back to flattened GA4 events', () => {
+    const h = harness(true)
+    h.loadZaraz()
+    h.a.ecommerce('Checkout Started', { value: 5, currency: 'USD', where: 'studio', products: [{ product_id: 'coffee' }] })
+    h.a.ecommerce('Order Completed', { order_id: 'cs_test_abc', revenue: 10, value: 10, currency: 'USD', products: [] })
+    expect(h.sent).toEqual([['begin_checkout', { value: 5, currency: 'USD' }], ['purchase', { transaction_id: 'cs_test_abc', value: 10, currency: 'USD' }]])
+  })
+})

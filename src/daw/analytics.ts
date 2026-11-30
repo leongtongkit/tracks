@@ -12,10 +12,12 @@ const RETRY_MS = 500
 const MAX_RETRIES = 120 // give Zaraz up to a minute to load
 
 export type Props = Record<string, string | number>
+export type EcommerceProps = Record<string, string | number | Props[]>
 export type Consent = boolean | null // null = not chosen yet
 
 interface ZarazLike {
   track(name: string, props?: Props): unknown
+  ecommerce?(name: string, props: EcommerceProps): unknown
   consent?: { APIReady?: boolean }
 }
 
@@ -37,7 +39,7 @@ export function readConsent(storage: Pick<Storage, 'getItem'>): Consent {
 }
 
 export class Analytics {
-  private queue: [string, Props | undefined][] = []
+  private queue: ({ kind: 'track'; name: string; props?: Props } | { kind: 'ecommerce'; name: string; props: EcommerceProps })[] = []
   private consent: Consent
   private retries = 0
   private retrying = false
@@ -55,7 +57,13 @@ export class Analytics {
 
   track(name: string, props?: Props): void {
     if (this.consent === false) return
-    if (this.queue.length < MAX_QUEUE) this.queue.push([name, props])
+    if (this.queue.length < MAX_QUEUE) this.queue.push({ kind: 'track', name, props })
+    this.flush()
+  }
+
+  ecommerce(name: string, props: EcommerceProps): void {
+    if (this.consent === false) return
+    if (this.queue.length < MAX_QUEUE) this.queue.push({ kind: 'ecommerce', name, props })
     this.flush()
   }
 
@@ -84,9 +92,18 @@ export class Analytics {
     }
     const pending = this.queue
     this.queue = []
-    for (const [name, props] of pending) {
+    for (const event of pending) {
       try {
-        z.track(name, props)
+        if (event.kind === 'track') z.track(event.name, event.props)
+        else if (typeof z.ecommerce === 'function') z.ecommerce(event.name, event.props)
+        else {
+          const { order_id, value, currency } = event.props
+          const props: Props = {}
+          if (typeof order_id === 'string' || typeof order_id === 'number') props.transaction_id = order_id
+          if (typeof value === 'string' || typeof value === 'number') props.value = value
+          if (typeof currency === 'string' || typeof currency === 'number') props.currency = currency
+          z.track(event.name === 'Checkout Started' ? 'begin_checkout' : event.name === 'Order Completed' ? 'purchase' : event.name, props)
+        }
       } catch {
         // analytics must never break the studio
       }
@@ -149,4 +166,8 @@ export function track(name: string, props?: Props): void {
 
 export function trackOnce(name: string, props?: Props): void {
   instance()?.once(name, props)
+}
+
+export function ecommerce(name: string, props: EcommerceProps): void {
+  instance()?.ecommerce(name, props)
 }

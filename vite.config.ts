@@ -17,6 +17,7 @@ export default defineConfig({
         styletile: resolve(__dirname, 'styletile.html'),
         sheet: resolve(__dirname, 'sheet-music.html'),
         feedback: resolve(__dirname, 'feedback.html'),
+        thanks: resolve(__dirname, 'thanks.html'),
       },
     },
   },
