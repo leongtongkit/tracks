@@ -113,9 +113,33 @@
 
 .arrange-body {
   display: grid;
-  grid-template-columns: 216px 1fr;
+  grid-template-columns: var(--channels-w, 216px) minmax(0, 1fr);
   min-height: 0;
+  position: relative;
 }
+
+.channels-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--channels-w, 216px) - 7px);
+  width: 7px;
+  z-index: 4;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.channels-resize::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+.channels-resize:hover::after,
+.channels-resize:focus-visible::after,
+.channels-resize.dragging::after { background: var(--accent); }
 
 .track-headers {
   background: var(--body-grey);
@@ -161,6 +185,7 @@
 
 .track-name {
   flex: 1;
+  min-width: 0;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -187,7 +212,7 @@
 .track-head-controls {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .track-head-controls .seg-btn {
@@ -197,9 +222,14 @@
 
 .add-track-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
   gap: 4px;
   margin: 10px 8px;
+}
+
+@media (min-width: 1001px) {
+  .track-head-controls:has(> select) { flex-wrap: wrap; }
+  .track-head-controls > select { order: 1; flex-basis: 100%; min-width: 0; }
 }
 
 .add-track-row .seg-btn {
@@ -1184,6 +1214,7 @@
 /* ---------- small screens (tablet / phone) ---------- */
 
 @media (max-width: 1000px) {
+  .channels-resize { display: none; }
   .arrange-body {
     grid-template-columns: 168px 1fr;
   }

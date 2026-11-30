@@ -9,6 +9,7 @@ import { sampleStore } from '../samples'
 import { settings } from '../settings'
 import { miniDial } from './mini-dial'
 import { previewRects } from '../clip-preview'
+import { CHANNELS_DEFAULT, CHANNELS_MIN, CHANNELS_STORAGE_KEY, channelsMax, clampChannelsWidth, restoreChannelsWidth } from './channels-width'
 
 const ROW_H = 56
 const AUTO_H = 44
@@ -258,7 +259,84 @@ export class ArrangeView {
 
     body.appendChild(this.headers)
     body.appendChild(this.scroller)
+    this.bindChannelsResize(body)
     return body
+  }
+
+  private bindChannelsResize(body: HTMLElement): void {
+    const handle = document.createElement('div')
+    handle.className = 'channels-resize'
+    handle.tabIndex = 0
+    handle.setAttribute('role', 'separator')
+    handle.setAttribute('aria-orientation', 'vertical')
+    handle.setAttribute('aria-label', 'Resize channels')
+    body.appendChild(handle)
+
+    let saved: string | null = null
+    try { saved = localStorage.getItem(CHANNELS_STORAGE_KEY) } catch { /* storage unavailable */ }
+    let preferred = restoreChannelsWidth(saved, Number.POSITIVE_INFINITY)
+    let width = CHANNELS_DEFAULT
+    const render = (): void => {
+      width = clampChannelsWidth(preferred, window.innerWidth)
+      this.el.style.setProperty('--channels-w', `${width}px`)
+      handle.setAttribute('aria-valuemin', String(CHANNELS_MIN))
+      handle.setAttribute('aria-valuemax', String(channelsMax(window.innerWidth)))
+      handle.setAttribute('aria-valuenow', String(width))
+    }
+    const save = (): void => {
+      try { localStorage.setItem(CHANNELS_STORAGE_KEY, String(preferred)) } catch { /* storage unavailable */ }
+    }
+    const setWidth = (next: number): void => {
+      preferred = clampChannelsWidth(next, window.innerWidth)
+      render()
+      save()
+    }
+    render()
+    window.addEventListener('resize', render)
+
+    let drag: { id: number; x: number; width: number } | null = null
+    let pending: number | null = null
+    let frame = 0
+    const flush = (): void => {
+      frame = 0
+      if (pending !== null) { setWidth(pending); pending = null }
+    }
+    handle.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return
+      e.preventDefault()
+      drag = { id: e.pointerId, x: e.clientX, width }
+      handle.setPointerCapture(e.pointerId)
+      handle.classList.add('dragging')
+    })
+    handle.addEventListener('pointermove', e => {
+      if (!drag || drag.id !== e.pointerId) return
+      pending = drag.width + e.clientX - drag.x
+      if (!frame) frame = requestAnimationFrame(flush)
+    })
+    const end = (e: PointerEvent): void => {
+      if (!drag || drag.id !== e.pointerId) return
+      if (frame) cancelAnimationFrame(frame)
+      flush()
+      drag = null
+      handle.classList.remove('dragging')
+    }
+    handle.addEventListener('pointerup', end)
+    handle.addEventListener('pointercancel', end)
+    handle.addEventListener('lostpointercapture', end)
+    handle.addEventListener('dblclick', () => setWidth(CHANNELS_DEFAULT))
+    handle.addEventListener('keydown', e => {
+      let next: number
+      switch (e.key) {
+        case 'ArrowLeft': next = width - 16; break
+        case 'ArrowRight': next = width + 16; break
+        case 'Home': next = CHANNELS_MIN; break
+        case 'End': next = channelsMax(window.innerWidth); break
+        default: return
+      }
+      e.preventDefault()
+      e.stopPropagation()
+      setWidth(next)
+    })
   }
 
   private scheduleScrollLayout(): void {
