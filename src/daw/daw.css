@@ -2052,3 +2052,7 @@
 .voice-status:empty {
   display: none;
 }
+
+.voice-steps { flex-basis: 100%; margin: 0; font-size: 0.75rem; color: var(--ink-soft); }
+.lane-voice-hint { position: absolute; left: 10px; top: 10px; color: var(--ink-soft); font-size: 0.75rem; pointer-events: none; }
+.proll-syllable { display: block; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; pointer-events: none; }

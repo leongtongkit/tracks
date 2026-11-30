@@ -7,12 +7,12 @@ import type { Syllable } from '../../vendor/chimera/types'
 import { TempoMap, type Clip, type Project } from '../project'
 import { sampleStore } from '../samples'
 import { placedClip, planVoiceTrack, VOICE_RATE, type VoiceJob } from './plan'
-import { playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
+import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
 
-type Ask = { type: 'syllables'; texts: string[] } | { type: 'render'; job: VoiceJob }
+type Ask = { type: 'syllables'; texts: string[] } | { type: 'render'; job: VoiceJob } | { type: 'benchmark' }
 export type VoiceRequest = Ask & { id: number }
 export type VoiceResponse =
-  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer> }
+  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number }
   | { id: number; ok: false; error: string }
 
 const ENGINE_BUILD = 'chimera-68b4bc7b' // part of every render's key: a new engine renders afresh
@@ -44,6 +44,12 @@ function ask(req: Ask): Promise<VoiceResponse> {
   })
 }
 
+export async function liveBenchmark(): Promise<number> {
+  const res = await ask({ type: 'benchmark' })
+  if (!res.ok || res.elapsed === undefined) throw new Error('Voice benchmark failed')
+  return res.elapsed
+}
+
 const syllableCache = new Map<string, Syllable[]>()
 const rendered = new Set<string>() // sample ids this module put in the store
 
@@ -67,6 +73,11 @@ async function syllables(texts: string[]): Promise<void> {
   const res = await ask({ type: 'syllables', texts: missing })
   if (!res.ok || !res.syllables) throw new Error(res.ok ? 'no syllables' : res.error)
   missing.forEach((t, i) => syllableCache.set(t, res.syllables![i]))
+}
+
+export async function syllablesForWords(text: string): Promise<Syllable[]> {
+  await syllables([text])
+  return syllableCache.get(text) ?? []
 }
 
 /** the parts of the song the voice needs, copied, so edits during a render don't mix in */
@@ -114,6 +125,7 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
     }
     tracks.set(track.id, clips)
   }
+  if (!currentVoiceSnapshot(song)) return
   publishVoices(tracks, sung)
   // let go of renders nothing plays any more
   const playing = playingSamples()

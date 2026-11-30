@@ -13,7 +13,7 @@ describe('starter songs', () => {
       const withNotes = p.tracks.filter(t => t.clips.some(c => c.notes.length > 0))
       expect(withNotes.length).toBeGreaterThanOrEqual(3)
       expect(p.tracks.some(t => t.kind === 'drums')).toBe(true)
-      expect(p.tracks.every(t => t.kind === 'synth' || t.kind === 'drums')).toBe(true)
+      expect(p.tracks.every(t => t.kind === 'synth' || t.kind === 'drums' || (id === 'singing' && t.kind === 'voice'))).toBe(true)
       expect(p.bpm).toBeGreaterThanOrEqual(75)
       expect(p.bpm).toBeLessThanOrEqual(145)
       expect(p.key.scale).not.toBe('chromatic')
@@ -53,6 +53,15 @@ describe('starter songs', () => {
     expect(kit('lofi')).toBe('808')
     const house = buildTemplate('house').tracks.find(t => t.kind === 'drums')!.clips[0].notes
     expect(house.filter(n => n.pitch === 36)).toHaveLength(32) // four on the floor, 8 bars
+  })
+
+  it('includes a singing demo with words and accompaniment', () => {
+    const p = buildTemplate('singing')
+    const voice = p.tracks.find(t => t.kind === 'voice')
+    expect(voice?.clips[0].lyrics).toBeTruthy()
+    expect(voice?.clips[0].notes.length).toBeGreaterThan(0)
+    expect(p.tracks.some(t => t.kind === 'drums')).toBe(true)
+    expect(p.tracks.some(t => t.kind === 'synth')).toBe(true)
   })
 
   it('returns a fresh project each time', () => {

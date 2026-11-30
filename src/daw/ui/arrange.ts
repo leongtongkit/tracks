@@ -383,7 +383,10 @@ export class ArrangeView {
       ['+ Group', 'bus', 'Add a group bus — route other tracks into it for shared EQ/comp/FX and one fader'],
     ] as const) {
       const b = btn(label, title)
-      b.addEventListener('click', () => this.app.addTrack(kind))
+      b.addEventListener('click', () => {
+        this.app.addTrack(kind)
+        if (kind === 'voice') document.querySelector<HTMLInputElement>('.voice-lyrics input')?.focus()
+      })
       add.appendChild(b)
     }
     this.headers.appendChild(add)
@@ -589,6 +592,12 @@ export class ArrangeView {
         const beat = Math.floor((e.clientX - rect.left) / this.ppb / SNAP()) * SNAP()
         if (track.kind !== 'audio' && track.kind !== 'bus') this.app.addClip(track.id, beat)
       })
+      if (track.kind === 'voice' && !track.clips.length) {
+        const hint = document.createElement('span')
+        hint.className = 'lane-voice-hint'
+        hint.textContent = 'Double-click to add a clip'
+        lane.appendChild(hint)
+      }
       if (track.kind === 'audio' || track.kind === 'sampler' || track.kind === 'pads') {
         lane.addEventListener('dragover', e => {
           e.preventDefault()

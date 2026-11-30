@@ -66,7 +66,7 @@ export class BottomPanel {
 
     app.on('selection', () => {
       // picking a clip is an editing intent: show it
-      if (app.selectedClip && this.tab === 'instrument') this.tab = 'clip'
+      if (app.selectedClip && (this.tab === 'instrument' || app.track(app.selectedClip.trackId)?.kind === 'voice')) this.tab = 'clip'
       this.render()
     })
     app.on('clips', () => {

@@ -4,7 +4,7 @@
 
 import type { DawApp } from '../daw-app'
 import { MAX_LYRICS, type VoiceBody } from '../project'
-import { onVoiceChange, sungSyllables, voiceStatus } from '../voice/voice-clips'
+import { onVoiceChange, sungSyllables, voiceStatus, liveVoiceSlow } from '../voice/voice-clips'
 
 const BODIES: [VoiceBody, string][] = [
   ['male', 'Male'],
@@ -55,7 +55,7 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   const intro = document.createElement('p')
   intro.className = 'sampler-info'
   intro.textContent =
-    'Sings the words you type, one syllable per note. Make a clip, draw a melody, and type its lyrics above the piano roll. Extra notes hold the last vowel; extra words wait for the next clip.'
+    'Sings the words you type, one syllable per note. Select a clip and type its lyrics on the Clip tab, above the piano roll. Extra notes hold the last vowel; extra words wait for the next clip.'
 
   const bodies = document.createElement('div')
   bodies.className = 'sampler-row'
@@ -115,6 +115,34 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     if (e.key === 'Enter') input.blur() // commits the words (a change event)
   })
 
+  const label = document.createElement('label')
+  label.textContent = 'Lyrics'
+  label.htmlFor = `lyrics-${clipId}`
+  input.id = label.htmlFor
+  const steps = document.createElement('p')
+  steps.className = 'voice-steps'
+  steps.textContent = '1 Type the words · 2 Each note sings one syllable · 3 Press Play'
+  const make = document.createElement('button')
+  make.type = 'button'
+  make.className = 'seg-btn'
+  make.textContent = 'Make notes from my words'
+  const updateButton = (): void => {
+    make.disabled = !input.value.trim()
+    make.title = make.disabled ? 'Type lyrics first' : ''
+  }
+  input.addEventListener('input', updateButton)
+  updateButton()
+  make.addEventListener('pointerdown', e => e.preventDefault())
+  make.addEventListener('click', () => {
+    const words = input.value
+    app.setClipLyrics(trackId, clipId, words)
+    make.disabled = true
+    void import('../voice/renderer').then(r => r.syllablesForWords(words)).then(syllables => {
+      const current = app.clip({ trackId, clipId })
+      if (current && current.lyrics === words && syllables.length) app.makeVoiceNotes(trackId, clipId, syllables.length)
+    }).catch(() => { sung.textContent = 'Could not read the lyrics. Please try again.' }).finally(updateButton)
+  })
+
   const sung = document.createElement('p')
   sung.className = 'voice-sung'
   sung.setAttribute('aria-live', 'polite')
@@ -124,6 +152,13 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     sung.textContent = status || (syllables?.length ? `Sings: ${syllables.join(' ')}` : clip?.notes.length ? '' : 'Draw notes below: each note sings one syllable.')
   })
 
-  bar.append(input, sung)
+  const tip = document.createElement('p')
+  tip.className = 'voice-steps'
+  tip.textContent = 'Tip: arm this track and play your keyboard to sing the words live.'
+  const slow = document.createElement('p')
+  slow.className = 'voice-steps'
+  slow.setAttribute('aria-live', 'polite')
+  live(slow, () => { slow.textContent = liveVoiceSlow() ? 'Live singing needs a faster computer. Draw notes or use Make notes from my words.' : '' })
+  bar.append(label, input, make, steps, tip, slow, sung)
   return bar
 }
