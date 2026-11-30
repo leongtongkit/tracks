@@ -7,6 +7,7 @@
 
 import type { Syllable, SungNote } from '../../vendor/chimera/types'
 import { TempoMap, type Clip, type Project, type TrackData, type VoicePatch } from '../project'
+import { tidySyllableLabels } from './syllable-labels'
 
 /** sample rate of the rendered singing */
 export const VOICE_RATE = 44100
@@ -122,9 +123,14 @@ export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (ly
     clips.map((c, i) => ({ notes: lines[i].length, syllables: c.lyrics ? syllablesOf(c.lyrics) : [] })),
     la,
   )
+  const allSung = sung.flat()
+  const labels = tidySyllableLabels(allSung.map(s => s.text), allSung.map(s => s.wordEnd))
+  let labelOffset = 0
   const parts: VoicePart[] = []
   clips.forEach((clip, i) => {
     if (!lines[i].length) return
+    const clipLabels = labels.slice(labelOffset, labelOffset + sung[i].length)
+    labelOffset += sung[i].length
     parts.push({
       clipId: clip.id,
       startSec: map.secAtBeat(clip.start) - LEAD_SEC,
@@ -135,7 +141,7 @@ export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (ly
         firstHz: hz(lines[i][0].pitch),
         phrases: phrases(lines[i], sung[i]),
       },
-      sung: sung[i].map(s => s.text),
+      sung: clipLabels,
     })
   })
   return parts

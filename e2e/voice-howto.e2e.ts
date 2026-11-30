@@ -53,6 +53,7 @@ test('words make one note per syllable', async ({ page }) => {
   await page.getByRole('button', { name: 'Make notes from my words' }).click()
   await expect(page.locator('.voice-sung')).toHaveText('Sings: Hel lo there', { timeout: 90_000 })
   await expect(page.locator('.proll-note')).toHaveCount(3)
+  await expect(page.locator('.proll-syllable')).toHaveText(['Hel', 'lo', 'there'])
 })
 
 test('armed voice sings a computer key through the master', async ({ page }) => {

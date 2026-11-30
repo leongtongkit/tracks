@@ -119,9 +119,6 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   label.textContent = 'Lyrics'
   label.htmlFor = `lyrics-${clipId}`
   input.id = label.htmlFor
-  const steps = document.createElement('p')
-  steps.className = 'voice-steps'
-  steps.textContent = '1 Type the words · 2 Each note sings one syllable · 3 Press Play'
   const make = document.createElement('button')
   make.type = 'button'
   make.className = 'seg-btn'
@@ -135,12 +132,20 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   make.addEventListener('pointerdown', e => e.preventDefault())
   make.addEventListener('click', () => {
     const words = input.value
+    const panel = bar.parentElement
     app.setClipLyrics(trackId, clipId, words)
     make.disabled = true
     void import('../voice/renderer').then(r => r.syllablesForWords(words)).then(syllables => {
       const current = app.clip({ trackId, clipId })
       if (current && current.lyrics === words && syllables.length) app.makeVoiceNotes(trackId, clipId, syllables.length)
-    }).catch(() => { sung.textContent = 'Could not read the lyrics. Please try again.' }).finally(updateButton)
+    }).catch(() => {
+      const selected = app.selectedClip
+      const currentHint = panel?.querySelector<HTMLElement>('.voice-hint')
+      if (selected?.trackId === trackId && selected.clipId === clipId && currentHint) {
+        currentHint.dataset.error = 'Could not read the lyrics. Please try again.'
+        currentHint.textContent = currentHint.title = statusText() || currentHint.dataset.error
+      }
+    }).finally(updateButton)
   })
 
   const sung = document.createElement('p')
@@ -148,17 +153,19 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   sung.setAttribute('aria-live', 'polite')
   live(sung, () => {
     const syllables = sungSyllables(clipId)
-    const status = statusText()
-    sung.textContent = status || (syllables?.length ? `Sings: ${syllables.join(' ')}` : clip?.notes.length ? '' : 'Draw notes below: each note sings one syllable.')
+    sung.textContent = syllables?.length ? `Sings: ${syllables.join(' ')}` : ''
   })
 
-  const tip = document.createElement('p')
-  tip.className = 'voice-steps'
-  tip.textContent = 'Tip: arm this track and play your keyboard to sing the words live.'
-  const slow = document.createElement('p')
-  slow.className = 'voice-steps'
-  slow.setAttribute('aria-live', 'polite')
-  live(slow, () => { slow.textContent = liveVoiceSlow() ? 'Live singing needs a faster computer. Draw notes or use Make notes from my words.' : '' })
-  bar.append(label, input, make, steps, tip, slow, sung)
+  const hint = document.createElement('p')
+  hint.className = 'voice-hint'
+  hint.setAttribute('aria-live', 'polite')
+  live(hint, () => {
+    const steps = '1 Type the words · 2 Each note sings one syllable · 3 Press Play · '
+    const text = statusText() || hint.dataset.error || steps + (liveVoiceSlow()
+      ? 'Live singing needs a faster computer'
+      : 'or arm the track and play your keys to sing live')
+    hint.textContent = hint.title = text
+  })
+  bar.append(label, input, make, hint, sung)
   return bar
 }
