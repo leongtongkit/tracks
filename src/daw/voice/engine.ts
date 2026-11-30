@@ -90,3 +90,24 @@ export function renderJob(job: VoiceJob): Float32Array<ArrayBuffer> {
   }
   return out
 }
+
+/** Measure exactly one second of sounding audio on this worker. */
+export function benchmarkLive(): number {
+  const syl = lyricsToSyllables('la')[0]
+  const plan = call<{ gestures: Gesture[] }>('planSong', { notes: [{ midi: 60, beats: 1, syl }], options: { body: { female: 0, child: 0 }, bpm: 60, t0: 0.2, vibrato: 0 } })
+  voice ??= new WebAssembly.Instance(chimeraModule(), {}).exports as unknown as VoiceExports
+  const v = voice, h = v.engine_new(VOICE_RATE)
+  try {
+    v.engine_set_body(h, 0, 0)
+    const values = new Float64Array(v.memory.buffer, v.engine_values(h), 32).fill(NaN)
+    values[0] = 261.63; values[2] = 9; values[3] = 0.15; values[4] = 0.55; values[10] = 1
+    v.engine_set_source(h)
+    for (let i = 0; i < plan.gestures.length; i += MAX_RECORDS) {
+      const n = writeGestures(v.memory.buffer, v.engine_records(h), plan.gestures.slice(i, i + MAX_RECORDS), MAX_RECORDS)
+      v.engine_schedule(h, n, 0, 0)
+    }
+    const start = performance.now()
+    for (let pos = 0; pos < VOICE_RATE; pos += 128) v.engine_render(h, Math.min(128, VOICE_RATE - pos))
+    return performance.now() - start
+  } finally { v.engine_free(h) }
+}

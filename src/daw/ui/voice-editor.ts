@@ -4,7 +4,7 @@
 
 import type { DawApp } from '../daw-app'
 import { MAX_LYRICS, type VoiceBody } from '../project'
-import { onVoiceChange, sungSyllables, voiceStatus } from '../voice/voice-clips'
+import { onVoiceChange, sungSyllables, voiceStatus, liveVoiceSlow } from '../voice/voice-clips'
 
 const BODIES: [VoiceBody, string][] = [
   ['male', 'Male'],
@@ -152,6 +152,13 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     sung.textContent = status || (syllables?.length ? `Sings: ${syllables.join(' ')}` : clip?.notes.length ? '' : 'Draw notes below: each note sings one syllable.')
   })
 
-  bar.append(label, input, make, steps, sung)
+  const tip = document.createElement('p')
+  tip.className = 'voice-steps'
+  tip.textContent = 'Tip: arm this track and play your keyboard to sing the words live.'
+  const slow = document.createElement('p')
+  slow.className = 'voice-steps'
+  slow.setAttribute('aria-live', 'polite')
+  live(slow, () => { slow.textContent = liveVoiceSlow() ? 'Live singing needs a faster computer. Draw notes or use Make notes from my words.' : '' })
+  bar.append(label, input, make, steps, tip, slow, sung)
   return bar
 }

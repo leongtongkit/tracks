@@ -266,7 +266,7 @@ export function gameSong(): Project {
 export function singingSong(): Project {
   const voice = newTrack('Voice', { kind: 'voice' })
   const pitches = [60, 62, 64, 65, 67, 65, 64, 62, 60, 62, 64, 65, 67, 64, 62, 60]
-  voice.clips = [{ id: newId(), start: 0, length: LEN, lyrics: 'We sing a song beneath the sun and let the music carry us home', notes: pitches.map((pitch, i) => note(i * 2, pitch, 2, 0.8)) }]
+  voice.clips = [{ id: newId(), start: 0, length: LEN, lyrics: 'We sing beneath the summer sun and let the music take us home', notes: pitches.map((pitch, i) => note(i * 2, pitch, 2, 0.8)) }]
   const chords = repeat([note(0, 48, 3, 0.5), note(0, 52, 3, 0.5), note(0, 55, 3, 0.5)], 4, 8)
   const beat = repeat([note(0, KICK, 0.25, 0.8), note(2, SNARE, 0.25, 0.65)], 4, 8)
   return build('Singing demo', 100, { root: 0, scale: 'major' }, [voice, synth('Keys', 'EP Glow', chords, 0.65), drums('808', beat, 0.6)])

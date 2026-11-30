@@ -43,3 +43,47 @@ describe('singing voice clips', () => {
   })
 
 })
+
+describe('voice transport and recording', () => {
+  it('cancels a pending voice render when Play is pressed again', async () => {
+    const { ensureVoices } = await import('./voice/voice-clips')
+    let resolve!: () => void
+    vi.mocked(ensureVoices).mockReturnValueOnce(new Promise<void>(r => { resolve = r }))
+    const app = new DawApp()
+    app.addTrack('voice')
+    vi.spyOn(app, 'ensureAudio').mockReturnValue({} as never)
+    const start = vi.spyOn(app.transport, 'start').mockImplementation(() => {})
+    app.togglePlay()
+    app.togglePlay()
+    resolve()
+    await Promise.resolve()
+    expect(start).not.toHaveBeenCalled()
+  })
+
+  it('ends the previous voice when another key is pressed, and ignores its later release', () => {
+    const app = new DawApp()
+    const track = app.addTrack('voice')
+    const off = vi.fn()
+    ;(app as any).liveVoice = { trackId: track.id, instance: { off } }
+    vi.spyOn(app, 'ensureAudio').mockReturnValue({ channel: () => undefined } as never)
+    app.liveNoteOn(60)
+    app.liveNoteOn(62)
+    app.liveNoteOff(60)
+    expect(off.mock.calls).toEqual([[60]])
+    app.liveNoteOff(62)
+    expect(off.mock.calls).toEqual([[60], [62]])
+  })
+
+  it('records played notes on an armed voice track', () => {
+    const app = new DawApp()
+    const track = app.addTrack('voice')
+    track.clips = []
+    vi.spyOn(app, 'ensureAudio').mockReturnValue({ channel: () => undefined } as never)
+    vi.spyOn(app.transport, 'positionBeat').mockReturnValueOnce(1).mockReturnValueOnce(2)
+    Object.defineProperty(app.transport, 'playing', { value: true, configurable: true })
+    app.recording = true
+    app.liveNoteOn(60, 0.7)
+    app.liveNoteOff(60)
+    expect(track.clips[0].notes).toEqual([{ start: 1, dur: 1, pitch: 60, vel: 0.7 }])
+  })
+})

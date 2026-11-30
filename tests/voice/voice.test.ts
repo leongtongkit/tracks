@@ -7,7 +7,7 @@ import type { Syllable } from '../../src/vendor/chimera/types'
 import { DawApp } from '../../src/daw/daw-app'
 import { migrateProject, newTrack, TempoMap, type Clip, type Note, type TrackData } from '../../src/daw/project'
 import { hashToSong, songToHash } from '../../src/daw/share-link'
-import { emptySong } from '../../src/daw/templates'
+import { emptySong, singingSong } from '../../src/daw/templates'
 import { loadEngine, lyricsToSyllables, renderJob } from '../../src/daw/voice/engine'
 import { assignSyllables, LEAD_SEC, placedClip, planVoiceTrack, voiceNotes, VOICE_RATE } from '../../src/daw/voice/plan'
 
@@ -27,6 +27,11 @@ beforeAll(async () => {
 })
 
 describe('singing voice: syllables to notes', () => {
+  it('gives every note in the singing demo a syllable', () => {
+    const clip = singingSong().tracks.find(t => t.kind === 'voice')!.clips[0]
+    expect(lyricsToSyllables(clip.lyrics!).length).toBe(clip.notes.length)
+  })
+
   it('makes a note for each syllable from the singing voice', () => {
     const app = new DawApp()
     const track = app.addTrack('voice')

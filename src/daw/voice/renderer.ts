@@ -9,10 +9,10 @@ import { sampleStore } from '../samples'
 import { placedClip, planVoiceTrack, VOICE_RATE, type VoiceJob } from './plan'
 import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
 
-type Ask = { type: 'syllables'; texts: string[] } | { type: 'render'; job: VoiceJob }
+type Ask = { type: 'syllables'; texts: string[] } | { type: 'render'; job: VoiceJob } | { type: 'benchmark' }
 export type VoiceRequest = Ask & { id: number }
 export type VoiceResponse =
-  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer> }
+  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number }
   | { id: number; ok: false; error: string }
 
 const ENGINE_BUILD = 'chimera-68b4bc7b' // part of every render's key: a new engine renders afresh
@@ -42,6 +42,12 @@ function ask(req: Ask): Promise<VoiceResponse> {
     pending.set(id, { resolve, reject })
     worker!.postMessage({ ...req, id })
   })
+}
+
+export async function liveBenchmark(): Promise<number> {
+  const res = await ask({ type: 'benchmark' })
+  if (!res.ok || res.elapsed === undefined) throw new Error('Voice benchmark failed')
+  return res.elapsed
 }
 
 const syllableCache = new Map<string, Syllable[]>()

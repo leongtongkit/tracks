@@ -88,7 +88,13 @@ export class DawApp {
 
   emit(...events: DawEvent[]): void {
     // a voice track sings what its notes and lyrics say: keep the singing in step
-    if (events.some(ev => ev === 'project' || ev === 'tracks' || ev === 'clips')) syncVoices(this.project)
+    if (events.some(ev => ev === 'project' || ev === 'tracks' || ev === 'clips')) {
+      syncVoices(this.project)
+      const live = this.liveVoice
+      if (live) for (const clip of this.track(live.trackId)?.clips ?? []) {
+        void live.instance.refreshWords(clip.id, clip.lyrics ?? '').catch(e => console.error('Could not read live lyrics', e))
+      }
+    }
     for (const ev of events) {
       for (const fn of this.listeners.get(ev) ?? []) fn()
     }
@@ -159,10 +165,16 @@ export class DawApp {
   // ---------- transport ----------
 
   private playRequest = 0
+  private playWaiting = false
 
   togglePlay(): void {
     this.ensureAudio()
     const request = ++this.playRequest
+    if (this.playWaiting) {
+      this.playWaiting = false
+      this.emit('transport')
+      return
+    }
     if (this.transport.playing) {
       if (this.recording) {
         this.recording = false
@@ -171,8 +183,10 @@ export class DawApp {
       this.transport.stop()
       this.song?.allNotesOff()
     } else if (hasVoice(this.project)) {
+      this.playWaiting = true
       void ensureVoices(this.project).then(() => {
         if (request !== this.playRequest) return
+        this.playWaiting = false
         this.transport.start()
         this.emit('transport')
       })
@@ -513,6 +527,11 @@ export class DawApp {
   }
 
   armTrack(id: string): void {
+    if (id !== this.armedTrackId && this.liveVoicePitch !== null) {
+      this.liveVoice?.instance.off(this.liveVoicePitch)
+      this.liveVoicePitch = null
+      ++this.liveVoiceRequest
+    }
     this.armedTrackId = id
     this.emit('tracks', 'arm')
   }
@@ -666,11 +685,33 @@ export class DawApp {
   }
 
   // live keyboard/MIDI input goes to the armed track
+  private liveVoice: { trackId: string; instance: import('./voice/live').LiveSinging } | null = null
+  private liveVoiceModule: typeof import('./voice/live') | null = null
+  private liveVoiceRequest = 0
+  private liveVoicePitch: number | null = null
   private readonly heldRec = new Map<number, { startBeat: number; vel: number }>()
 
   liveNoteOn(pitch: number, vel = 1): void {
     if (!this.armedTrackId) return
-    this.ensureAudio().noteOn(this.armedTrackId, pitch, vel)
+    const track = this.track(this.armedTrackId)
+    const song = this.ensureAudio()
+    if (track?.kind === 'voice' && track.voice) {
+      const request = ++this.liveVoiceRequest
+      if (this.liveVoicePitch !== null) this.liveVoice?.instance.off(this.liveVoicePitch)
+      this.liveVoicePitch = pitch
+      const clip = (this.selectedClip?.trackId === track.id && track.clips.find(c => c.id === this.selectedClip?.clipId)) || track.clips[0]
+      const input = song.channel(track.id)?.input
+      const ctx = this.ctx
+      if (input && ctx) {
+        const start = ({ LiveSinging }: typeof import('./voice/live')) => {
+          if (request !== this.liveVoiceRequest) return
+          if (this.liveVoice?.trackId !== track.id) this.liveVoice = { trackId: track.id, instance: new LiveSinging(ctx, input) }
+          void this.liveVoice.instance.on(pitch, clip?.id ?? track.id, clip?.lyrics ?? '', track.voice!)
+        }
+        if (this.liveVoiceModule) start(this.liveVoiceModule)
+        else void import('./voice/live').then(module => { this.liveVoiceModule = module; start(module) })
+      }
+    } else song.noteOn(this.armedTrackId, pitch, vel)
     if (this.recording && this.transport.playing) {
       this.heldRec.set(pitch, { startBeat: this.transport.positionBeat(), vel })
     }
@@ -678,7 +719,13 @@ export class DawApp {
 
   liveNoteOff(pitch: number): void {
     if (!this.armedTrackId) return
-    this.song?.noteOff(this.armedTrackId, pitch)
+    if (this.track(this.armedTrackId)?.kind === 'voice') {
+      if (this.liveVoicePitch === pitch) {
+        ++this.liveVoiceRequest
+        this.liveVoicePitch = null
+        this.liveVoice?.instance.off(pitch)
+      }
+    } else this.song?.noteOff(this.armedTrackId, pitch)
     const held = this.heldRec.get(pitch)
     if (held) {
       this.heldRec.delete(pitch)
