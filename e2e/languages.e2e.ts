@@ -28,6 +28,10 @@ const clipped = (page: Page): Promise<string[]> => page.evaluate(() => {
     const scrolls = (x: HTMLElement | null): boolean => { for (; x; x = x.parentElement) { const o = getComputedStyle(x).overflowX; if ((o === 'auto' || o === 'scroll') && x.scrollWidth > x.clientWidth) return true } return false }
     if (r.right > innerWidth + 1 && !scrolls(el.parentElement)) out.push(`${el.tagName.toLowerCase()} "${name(el)}" past the right edge`)
   }
+  // rows whose contents spill past their own width: the lanes or the next panel are drawn over the spill
+  for (const el of document.querySelectorAll<HTMLElement>('.track-headers, .track-head, .track-head-top, .track-head-controls, .transport-bar, .bottom-tabs, .fx-mod-head, .knob-row')) {
+    if (el.getBoundingClientRect().width && el.scrollWidth > el.clientWidth + 1) out.push(`${el.className.split(' ')[0]} spills ${el.scrollWidth}>${el.clientWidth}`)
+  }
   return out
 })
 
@@ -65,13 +69,18 @@ for (const { lang, locale } of LANGS) {
 
     test(`the sheet music editor and feedback form open in ${lang}`, async ({ page }) => {
       const w = words(lang)
+      await page.setViewportSize({ width: 1024, height: 768 })
       await page.goto(`${TRACKS_URL}/sheet-music`)
       await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe(lang)
       await expect(page.getByRole('button', { name: w['Play'], exact: true }).first()).toBeVisible()
+      expect(await clipped(page), 'sheet music').toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       await page.goto(`${TRACKS_URL}/feedback`)
       await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe(lang)
       await expect(page.getByRole('heading', { name: w['Send feedback'] }).first()).toBeVisible()
       await expect(page.getByRole('button', { name: w['Send'], exact: true }).first()).toBeVisible()
+      expect(await clipped(page), 'feedback').toEqual([])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     })
   })
 

@@ -10,6 +10,7 @@ Register: **du**; freundlich und direkt, wie in modernen deutschen Musik-Apps. E
 | mixer | Mischpult | |
 | mute | Stumm | Kurze Beschriftung |
 | solo | Solo | |
+| vol (short label) | Vol | Spurkopf und Kanalzug: kurz wie in DAWs, „Lautstärke“ passt dort nicht |
 | arm | Aufnahme aktivieren | Spur für Aufnahme vorbereiten |
 | record | aufnehmen | |
 | loop | Loop | |

@@ -4,6 +4,7 @@ Registre : vous ; ton amical et neutre, comme dans les versions françaises de G
 
 | Anglais | Français | Choix |
 | --- | --- | --- |
+| saw / sqr / sin / tri / nse (waveform buttons) | scie / carré / sinus / tri / bruit | Boutons courts, comme les abréviations anglaises. |
 | track | piste | |
 | clip | clip | Terme courant dans les stations audio. |
 | arrange | arranger | |
