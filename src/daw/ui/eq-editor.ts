@@ -1,3 +1,4 @@
+import { frameDue } from '../light-mode'
 // Parametric EQ editor: a frequency-response curve over a live spectrum, with
 // draggable band handles (x = frequency, y = gain), wheel-to-Q, and a per-band
 // control row beneath. Up to MAX_EQ_BANDS bands. All edits go through
@@ -211,7 +212,14 @@ export function buildEqEditor(app: DawApp): { open(trackId: string): void } {
     { passive: false },
   )
 
+  let lastDraw = -Infinity
   function draw(): void {
+    const now = performance.now()
+    if (!frameDue(now, lastDraw, 100)) {
+      raf = requestAnimationFrame(draw)
+      return
+    }
+    lastDraw = now
     const g = canvas.getContext('2d')
     if (!g) return
     g.clearRect(0, 0, W, H)

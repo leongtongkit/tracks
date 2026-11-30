@@ -4,6 +4,7 @@
 import type { DawApp } from '../daw-app'
 import { midiInputs, setMidiInput } from '../midi-control'
 import { saveSettings, settings, type AppSettings } from '../settings'
+import { isLight, onLightChange, setLightMode } from '../light-mode'
 import { miniDial } from './mini-dial'
 
 export function buildSettingsPanel(app: DawApp): { toggle(): void } {
@@ -176,6 +177,24 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
     [false, 'Off'],
   ])
 
+  const display = section('Display')
+  const lightLabel = document.createElement('label')
+  lightLabel.className = 'mini-dial'
+  const lightToggle = document.createElement('input')
+  lightToggle.type = 'checkbox'
+  lightToggle.dataset.track = 'settings.light_mode'
+  lightToggle.checked = isLight()
+  lightToggle.addEventListener('change', () => {
+    setLightMode(lightToggle.checked ? 'on' : 'off')
+  })
+  lightLabel.append(lightToggle, ' Light mode (smoother playback on slower computers)')
+  display.appendChild(lightLabel)
+  const lightHint = document.createElement('p')
+  lightHint.className = 'audio-hint'
+  lightHint.textContent = 'Draws meters and animations less often. Turns itself on if playback stutters.'
+  card.appendChild(lightHint)
+  onLightChange(() => { lightToggle.checked = isLight() })
+
   // ---------- export ----------
   const exp = section('Export')
   select(exp, 'MP3', 'MP3 bitrate', 'mp3Kbps', [
@@ -202,6 +221,7 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   return {
     toggle: () => {
       const opening = overlay.classList.contains('hidden')
+      if (opening) lightToggle.checked = isLight()
       if (opening) refreshMidi() // pick up devices connected since last open
       overlay.classList.toggle('hidden')
     },

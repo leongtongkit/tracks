@@ -33,6 +33,8 @@ import { settings } from './settings'
 import { SongEngine } from './song-engine'
 import { Transport } from './transport'
 import { trackOnce } from './analytics'
+import { PerfMonitor } from './perf-monitor'
+import { isLight } from './light-mode'
 import { ensureVoices, syncVoices } from './voice/voice-clips'
 import { fitMatches, hasVoice } from './voice/plan'
 import { voiceMelody } from './voice/melody'
@@ -42,6 +44,7 @@ export type DawEvent = 'project' | 'tracks' | 'clips' | 'selection' | 'transport
 const TRACK_PRESETS = ['Fat Saw', 'EP Glow', 'Retro Solo', 'Warm Pad', 'Pop Pluck', 'FM Bell', 'Synth Brass', 'Dub Wob']
 
 export class DawApp {
+  readonly perf = new PerfMonitor()
   readonly liveVoiceInfo = liveVoiceInfo
   project: Project = defaultProject()
   song: SongEngine | null = null
@@ -75,6 +78,9 @@ export class DawApp {
         sessionSlice: (from, to, beatToTime) => this.bookSessionSlice(from, to, beatToTime),
       },
     })
+    this.on('transport', () => this.transport.playing ? this.perf.start() : this.perf.stop())
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => this.perf.visibilityChanged())
+    if (typeof window !== 'undefined') window.addEventListener('pagehide', () => this.perf.report())
     this.history = new History(this)
     this.armedTrackId = this.project.tracks[0]?.id ?? null
   }
@@ -126,7 +132,8 @@ export class DawApp {
 
   ensureAudio(): SongEngine {
     if (!this.song) {
-      this.ctx = new AudioContext({ latencyHint: 'interactive' })
+      this.ctx = new AudioContext({ latencyHint: isLight() && !this.recording ? 'balanced' : 'interactive' })
+      this.perf.setAudioContext(this.ctx)
       this.song = new SongEngine(this.ctx)
       void this.song.syncTracks(this.project)
       this.clickGain = this.ctx.createGain()

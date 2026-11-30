@@ -1,3 +1,4 @@
+import { frameDue } from '../light-mode'
 // Drum step grid: one row per drum sound, 16 sixteenth-note steps per bar.
 // Click a step to switch a hit on or off; click a row name to hear that drum.
 // Edits go straight into the clip's notes, so the piano roll shows the same beat.
@@ -160,12 +161,19 @@ export class StepGrid {
   private startPlayhead(): void {
     if (this.running) return
     this.running = true
+    let lastDraw = -Infinity
     const tick = (): void => {
       if (!this.el.isConnected) {
         this.running = false
         this.setLit(null)
         return
       }
+      const now = performance.now()
+      if (!frameDue(now, lastDraw, 66)) {
+        requestAnimationFrame(tick)
+        return
+      }
+      lastDraw = now
       const clip = this.clip
       let pos: { page: number; step: number } | null = null
       if (clip && this.app.transport.playing) {

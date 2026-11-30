@@ -1,3 +1,4 @@
+import { frameDue } from '../light-mode'
 // Mixer view: one channel strip per track — clickable name (arms the track),
 // a real vertical fader beside its meter, pan, mute/solo, then EQ /
 // compressor / send groups — plus a master strip. Meters animate only while
@@ -312,7 +313,14 @@ export class MixerView {
 
   private startMeters(): void {
     cancelAnimationFrame(this.raf)
+    let lastDraw = -Infinity
     const step = (): void => {
+      const now = performance.now()
+      if (!frameDue(now, lastDraw, 100)) {
+        this.raf = requestAnimationFrame(step)
+        return
+      }
+      lastDraw = now
       if (this.lufsEl) {
         const l = this.app.song?.masterLufs()
         this.lufsEl.textContent = l == null || l <= -70 ? '−∞' : l.toFixed(1)

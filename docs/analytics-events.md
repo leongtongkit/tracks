@@ -14,6 +14,7 @@
 | first_note | First note entered in studio | — |
 | leave_prompt_shown | Leaving card shown | where |
 | new_song | Studio creates a song | template |
+| perf_report | Studio playback after 20 seconds, when the page is hidden or after 5 minutes | dropouts, slow_frames, device_class, play_s |
 | phone_next_step | Studio phone page action | choice |
 | project_open | Studio opens a file | file |
 | project_save | Studio saves a project | — |
@@ -32,7 +33,7 @@
 | ui_cap_reached **NEW** | A visit reached 300 ui_click and feature_use events; nothing more is sent that visit | cap |
 | ui_click **NEW** | A button, tab, menu item or option is clicked in the studio, sheet editor or phone page | control, area, method |
 
-29 distinct names; cap: 30 names. `coffee_click` is retired, replaced by begin_checkout and purchase. Ecommerce sends Checkout Started and Order Completed to Zaraz; purchase also supplies order_id, revenue and total to Zaraz for mapping.
+30 distinct names; cap: 30 names. `coffee_click` is retired, replaced by begin_checkout and purchase. Ecommerce sends Checkout Started and Order Completed to Zaraz; purchase also supplies order_id, revenue and total to Zaraz for mapping.
 
 ## Usage events: ui_click and feature_use
 

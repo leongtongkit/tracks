@@ -41,6 +41,7 @@ import { buildPadsEditor } from './ui/pads-editor'
 import { buildSamplerEditor } from './ui/sampler-editor'
 import { buildSoundFontEditor } from './ui/soundfont-editor'
 import { buildVoiceEditor } from './ui/voice-editor'
+import { consider, isLight, onLightChange } from './light-mode'
 import { syncVoices } from './voice/voice-clips'
 import { soundFontStore } from './soundfont-store'
 import { renderProjectToWav } from './render'
@@ -294,6 +295,7 @@ window.addEventListener('hashchange', () => {
 // swap the open song for another; `kept` is its entry in the song list, if any
 function loadSong(project: Project, kept: string | null): Promise<void> {
   app.transport.stop()
+  app.emit('transport')
   app.song?.allNotesOff()
   app.history.clear()
   app.project = project
@@ -878,6 +880,7 @@ declare global {
     __tracksSwipeCompTest: () => Promise<unknown>
     __tracksAudioTest: () => Promise<unknown>
     __tracksAutoTest: () => Promise<unknown>
+    __tracksPerf: DawApp['perf']
     __tracksApp: DawApp
   }
 }
@@ -1359,6 +1362,12 @@ window.__tracksKitTest = async () => {
 }
 
 window.__tracksApp = app
+window.__tracksPerf = app.perf
+// Light mode switches itself on when playing stutters (see light-mode.ts); the page carries the state for styling and tests.
+app.perf.onChange = consider
+const markLight = (): void => { document.documentElement.dataset.light = isLight() ? 'on' : 'off' }
+onLightChange(markLight)
+markLight()
 window.__tracksRenderTest = async () => {
   const p = defaultProject()
   p.tracks[0].clips = [{

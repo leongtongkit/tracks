@@ -1,3 +1,4 @@
+import { frameDue } from '../light-mode'
 import { featureUse } from '../analytics'
 // Arrangement view: transport bar, track headers with mixer, beat-ruler with
 // loop region, the clip grid with drag/move/resize, and the playhead.
@@ -998,12 +999,17 @@ export class ArrangeView {
   // ---------- playhead ----------
 
   private tickPlayhead(): void {
+    let lastDraw = -Infinity
     const step = (): void => {
       const beat = this.app.transport.positionBeat()
-      this.playhead.style.transform = `translateX(${beat * this.ppb}px)`
-      const bar = Math.floor(beat / 4) + 1
-      const sub = Math.floor(beat % 4) + 1
-      this.positionChip.textContent = `${bar}.${sub}`
+      const now = performance.now()
+      if (frameDue(now, lastDraw, 66)) {
+        lastDraw = now
+        this.playhead.style.transform = `translateX(${beat * this.ppb}px)`
+        const bar = Math.floor(beat / 4) + 1
+        const sub = Math.floor(beat % 4) + 1
+        this.positionChip.textContent = `${bar}.${sub}`
+      }
       if (this.app.transport.playing) {
         const x = beat * this.ppb
         const view = this.scroller
