@@ -1998,14 +1998,25 @@
 
 .bottom-body-voice {
   grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
 .voice-lyrics {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100vw;
+  box-sizing: border-box;
   padding: 6px 10px;
   border-bottom: 1px solid var(--edge);
+}
+.voice-lyrics label {
+  flex: none;
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }
 .voice-lyrics input {
   flex: 1 1 260px;
@@ -2014,11 +2025,27 @@
   font-size: 0.8rem;
   padding: 5px 8px;
 }
-.voice-sung {
+.voice-lyrics button { flex: none; }
+.voice-hint {
+  flex: 0 1 auto;
+  min-width: 0;
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.75rem;
   color: var(--ink-soft);
+}
+.voice-sung {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 .voice-slider {
   display: flex;
@@ -2053,6 +2080,5 @@
   display: none;
 }
 
-.voice-steps { flex-basis: 100%; margin: 0; font-size: 0.75rem; color: var(--ink-soft); }
 .lane-voice-hint { position: absolute; left: 10px; top: 10px; color: var(--ink-soft); font-size: 0.75rem; pointer-events: none; }
 .proll-syllable { display: block; overflow: hidden; white-space: nowrap; font-size: 10px; line-height: 12px; pointer-events: none; }
