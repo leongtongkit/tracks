@@ -228,8 +228,10 @@ test('fits a mood and a ready song to the words, with undo and tempo kept', asyn
   expect((await lyrics.inputValue()).trim()).not.toBe('')
 })
 
-test('syllable chips follow playback and seek while stopped or playing', async ({ page }) => {
+test('syllable chips follow playback and seek while stopped or playing', async ({ page, context }) => {
   test.setTimeout(90_000)
+  // the returning-visitor welcome card sits over the bottom left, where the chips are
+  await context.addInitScript(() => localStorage.setItem('tracks.welcome.v1', '9'))
   await openStudio(page)
   const songs = await openSongsPanel(page)
   await songs.getByRole('button', { name: 'New empty song', exact: true }).click()
@@ -245,9 +247,21 @@ test('syllable chips follow playback and seek while stopped or playing', async (
     const clip = app.project.tracks.find((t: any) => t.kind === 'voice').clips[0]
     return { playing: app.transport.playing, beat: app.transport.positionBeat(), start: clip.start, notes: clip.notes.map((n: any) => n.start) }
   })
+  // each note lasts a fraction of a second, so the page records every chip that lights, in order
+  await page.evaluate(() => {
+    const w = window as unknown as { litChips: number[] }
+    w.litChips = []
+    const tick = (): void => {
+      const i = [...document.querySelectorAll('.voice-sung button')].findIndex(b => b.classList.contains('now'))
+      if (i >= 0 && w.litChips.at(-1) !== i) w.litChips.push(i)
+      requestAnimationFrame(tick)
+    }
+    tick()
+  })
   await page.getByRole('button', { name: 'Play', exact: true }).click()
-  await expect(chips.nth(0)).toHaveClass(/now/, { timeout: 10000 })
-  await expect(chips.nth(1)).toHaveClass(/now/, { timeout: 10000 })
+  const lit = () => page.evaluate(() => (window as unknown as { litChips: number[] }).litChips)
+  await expect.poll(async () => (await lit()).length, { timeout: 20_000 }).toBeGreaterThanOrEqual(3)
+  expect((await lit()).slice(0, 3)).toEqual([0, 1, 2])
   await page.getByRole('button', { name: 'Stop', exact: true }).click()
   await chips.nth(2).click()
   await expect.poll(async () => (await state()).playing).toBe(true)

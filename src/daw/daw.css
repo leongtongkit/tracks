@@ -2089,9 +2089,9 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .voice-lyrics {
-  /* row 1: label, words, Make notes, Watch how, hint (shrinks first); row 2: the guide line */
+  /* row 1: label, words, tune and Make notes, Watch how, hint (shrinks first); then the guide line and the sung syllables */
   display: grid;
-  grid-template-columns: auto minmax(260px, 1fr) auto auto minmax(0, max-content);
+  grid-template-columns: auto minmax(260px, 2fr) auto auto minmax(0, 1fr);
   align-items: center;
   gap: 4px 10px;
   min-width: 0;
@@ -2137,7 +2137,15 @@
   gap: 4px;
 }
 .voice-sung { font-size: 12px; }
-.voice-sung button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--edge); border-radius: 4px; padding: 3px 6px; }
+.voice-tune { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; white-space: nowrap; }
+.voice-sing-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.voice-tune [hidden] { display: none; }
+.voice-tune label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.voice-tune select { font: inherit; font-size: 0.75rem; letter-spacing: 0; text-transform: none; padding: 1px 2px; }
+.voice-lyrics .voice-tempo { gap: 4px; font-size: 0.75rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.voice-sing-row .voice-sung { flex: 0 1 auto; }
+.voice-sing-row .voice-from-start { padding-top: 1px; padding-bottom: 1px; }
+.voice-sung button { font: inherit; line-height: 16px; color: var(--ink); background: transparent; border: 1px solid var(--edge); border-radius: 4px; padding: 0 5px; }
 .voice-sung button.now { background: var(--accent); color: var(--ink); }
 .voice-sung button.sung { opacity: 0.6; }
 .voice-sung button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

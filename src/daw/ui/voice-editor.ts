@@ -356,6 +356,9 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   const tuneSelect = document.createElement('select')
   tuneSelect.dataset.track = 'voice.tune'
   tuneSelect.setAttribute('aria-label', 'Tune')
+  // Plain is today's one note per syllable, made by the button beside it
+  const plain = document.createElement('option'); plain.value = ''; plain.textContent = 'Plain'
+  tuneSelect.append(plain)
   const keyLabel = document.createElement('label')
   keyLabel.textContent = 'Key '
   const keySelect = document.createElement('select')
@@ -364,6 +367,7 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   for (let i = -12; i <= 12; i++) { const option = document.createElement('option'); option.value = String(i); option.textContent = String(i); option.selected = i === 0; keySelect.append(option) }
   keyLabel.append(keySelect)
   const tempoLabel = document.createElement('label')
+  tempoLabel.className = 'voice-tempo'
   const tempo = document.createElement('input')
   tempo.type = 'checkbox'; tempo.dataset.track = 'voice.tune_tempo'
   const tempoText = document.createTextNode('')
@@ -378,7 +382,7 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     tunes.forEach(t => { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; (t.lyrics ? group : tuneSelect).append(o) })
     tuneSelect.append(group)
     const chosen = () => tunes.find(t => t.id === tuneSelect.value)!
-    const update = () => { tempoText.textContent = `Also set the song tempo to the tune's (${chosen().bpm} BPM)` }
+    const update = () => { if (tuneSelect.value) tempoText.textContent = ` Its tempo (${chosen().bpm} BPM)` }
     tuneSelect.addEventListener('change', update); update(); fit.disabled = false
     fit.addEventListener('click', () => {
       fit.disabled = true
@@ -476,6 +480,21 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   const guide = document.createElement('p')
   guide.className = 'voice-guide'
   guide.textContent = 'Click a syllable on a note to change it · hap-py splits a word · _ holds a note longer · of+the shares a note. A lone - or ~ also holds, as in other singing apps.'
-  bar.append(label, input, make, tuneLabel, keyLabel, fit, tempoLabel, watch, hint, guide, sung, fromStart)
+  // The tune sits beside the button on the words row: Plain keeps "Make notes from my words"; a mood
+  // or a ready song swaps in "Fit the tune to my words" with its key and tempo.
+  const showTune = (): void => {
+    const fitting = tuneSelect.value !== ''
+    make.hidden = fitting
+    fit.hidden = keyLabel.hidden = tempoLabel.hidden = !fitting
+  }
+  tuneSelect.addEventListener('change', showTune)
+  showTune()
+  const tools = document.createElement('div')
+  tools.className = 'voice-tune'
+  tools.append(tuneLabel, make, keyLabel, fit, tempoLabel)
+  const singRow = document.createElement('div')
+  singRow.className = 'voice-sing-row'
+  singRow.append(sung, fromStart)
+  bar.append(label, input, tools, watch, hint, guide, singRow)
   return bar
 }
