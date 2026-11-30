@@ -6,7 +6,7 @@ declare const sampleRate: number
 declare class AudioWorkletProcessor { readonly port: MessagePort; constructor(options?: unknown) }
 declare function registerProcessor(name: string, processor: typeof AudioWorkletProcessor): void
 type Fn = (...args: number[]) => number
-interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_records: Fn; engine_schedule: Fn; engine_render: Fn; engine_clock: Fn }
+interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_set_artic: Fn; engine_records: Fn; engine_schedule: Fn; engine_render: Fn; engine_clock: Fn }
 interface Voice { h: number; gain: number; remaining: number; releasing: boolean; fade: number }
 class LiveVoice extends AudioWorkletProcessor {
   private e: Exports
@@ -21,7 +21,7 @@ class LiveVoice extends AudioWorkletProcessor {
         if (this.voice) { this.voice.releasing = true; this.voice.fade = 0.08 }
         return
       }
-      const { gestures, female, child, breathiness, pitch } = e.data as { gestures: Gesture[]; female: number; child: number; breathiness: number; pitch: number }
+      const { gestures, female, child, breathiness, pitch, vibratoRate, epilarynx, brightness } = e.data as { gestures: Gesture[]; female: number; child: number; breathiness: number; pitch: number; vibratoRate?: number; epilarynx?: number; brightness?: number }
       if (this.voice) {
         this.voice.releasing = true
         this.voice.fade = 0.005
@@ -32,7 +32,10 @@ class LiveVoice extends AudioWorkletProcessor {
       this.e.engine_set_body(h, female, child)
       const values = new Float64Array(this.e.memory.buffer, this.e.engine_values(h), 32).fill(NaN)
       values[0] = 440 * 2 ** ((pitch - 69) / 12); values[2] = 9; values[3] = breathiness; values[4] = 0.55; values[10] = 1
+      if (vibratoRate !== undefined && vibratoRate !== 6) values[8] = vibratoRate
+      if (brightness !== undefined && brightness !== 0.25) values[11] = brightness
       this.e.engine_set_source(h)
+      if (epilarynx !== undefined && epilarynx !== 0) { values.fill(NaN); values[13] = epilarynx; this.e.engine_set_artic(h, 2) }
       const now = this.e.engine_clock(h)
       const next = scheduleSyllable(now, gestures, ++this.tag, null)
       for (let i = 0; i < next.gestures.length; i += 4000) {

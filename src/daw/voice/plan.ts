@@ -6,7 +6,7 @@
 // nothing to sing sings "la".
 
 import type { Syllable, SungNote } from '../../vendor/chimera/types'
-import { TempoMap, type Clip, type Project, type TrackData, type VoicePatch } from '../project'
+import { normaliseVoiceControls, TempoMap, type Clip, type Project, type TrackData, type VoicePatch } from '../project'
 import { tidySyllableLabels } from './syllable-labels'
 import { lyricSlots, type NoteSlot, type SlotSource } from './lyrics'
 
@@ -99,6 +99,9 @@ export interface VoiceJob {
   child: number
   vibrato: number // cents
   breathiness: number // 0..1
+  vibratoRate?: number
+  epilarynx?: number
+  brightness?: number
   firstHz: number
   phrases: VoicePhrase[]
 }
@@ -108,6 +111,7 @@ export interface VoicePart {
   startSec: number // where the sample's first frame sits on the song (may be before 0)
   job: VoiceJob
   sung: string[] // what each note sings, for the clip panel
+  intervals: { start: number; end: number }[]
   sources: ({ clipId: string; src: SlotSource } | null)[]
 }
 
@@ -170,8 +174,10 @@ export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (ly
         breathiness: voice.breathiness,
         firstHz: hz(lines[i][0].pitch),
         phrases: phrases(lines[i], sung[i]),
+        ...normaliseVoiceControls(voice),
       },
       sung: clipLabels,
+      intervals: lines[i].map(n => ({ start: map.beatAtSec(map.secAtBeat(clip.start) + n.start) - clip.start, end: map.beatAtSec(map.secAtBeat(clip.start) + n.end) - clip.start })),
       sources: sung[i].map(n => n.from ? { clipId: clips[n.from.clip].id, src: n.from.src } : null),
     })
   })

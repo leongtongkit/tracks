@@ -109,6 +109,7 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
   const errors: string[] = []
   const tracks = new Map<string, Clip[]>()
   const sung = new Map<string, string[]>()
+  const intervals = new Map<string, import('./chips').SungInterval[]>()
   const sources = new Map<string, ({ clipId: string; src: SlotSource } | null)[]>()
   for (const { track, parts } of plans) {
     const clips: Clip[] = []
@@ -130,12 +131,13 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
       }
       clips.push(placedClip(part, id, buffer.duration, map))
       sung.set(part.clipId, part.sung)
+      intervals.set(part.clipId, part.intervals)
       sources.set(part.clipId, part.sources)
     }
     tracks.set(track.id, clips)
   }
   if (!currentVoiceSnapshot(song)) return
-  publishVoices(tracks, sung, sources)
+  publishVoices(tracks, sung, sources, intervals)
   // let go of renders nothing plays any more
   const playing = playingSamples()
   for (const id of rendered) {
@@ -147,7 +149,7 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
   setVoiceStatus(errors.length ? { state: 'error', message: `Some notes could not be sung (${errors[0]}).` } : { state: 'ready', message: '' })
 }
 
-function sampleIdOf(job: VoiceJob): string {
+export function sampleIdOf(job: VoiceJob): string {
   return `voice-${hash(ENGINE_BUILD + JSON.stringify(job))}`
 }
 

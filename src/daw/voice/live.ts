@@ -80,7 +80,7 @@ export class LiveSinging {
     const syl = this.cursor.next(key + '\0' + (voice.lyricRules ?? 1) + '\0' + words, syllables, la[0])
     const body = bodyMix(voice)
     const plan = call<{ gestures: Gesture[] }>('planSong', { notes: [{ midi: pitch, beats: 30, syl }], options: { body, bpm: 60, t0: 0, vibrato: voice.vibrato } })
-    node.port.postMessage({ type: 'on', pitch, ...body, breathiness: voice.breathiness, gestures: shiftGestures(plan.gestures, 0) })
+    node.port.postMessage({ type: 'on', pitch, ...body, breathiness: voice.breathiness, vibratoRate: voice.vibratoRate, epilarynx: voice.epilarynx, brightness: voice.brightness, gestures: shiftGestures(plan.gestures, 0) })
   }
   off(pitch: number): void {
     if (this.activePitch !== pitch) return

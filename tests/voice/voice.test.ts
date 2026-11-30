@@ -238,3 +238,49 @@ describe('singing voice: saving and sharing', () => {
     expect(back!.tracks.at(-1)!.clips[0].lyrics).toBe(LINE)
   })
 })
+
+describe('voice control render compatibility', () => {
+  it('keeps defaults bit-identical and measures changed controls', async () => {
+    const { sampleIdOf } = await import('../../src/daw/voice/renderer')
+    const p = singingSong()
+    const track = p.tracks.find(t => t.kind === 'voice')!
+    const make = (t: TrackData) => planVoiceTrack(t, new TempoMap(p.bpm, p.tempoMap), lyricsToSyllables, la)[0].job
+    const job = make(track)
+    const baseline = renderJob(job)
+    const bytes = (a: Float32Array) => Buffer.from(a.buffer, a.byteOffset, a.byteLength)
+    for (const defaults of [{ vibratoRate: 6 }, { epilarynx: 0 }, { brightness: 0.25 }, { vibratoRate: 6, epilarynx: 0, brightness: 0.25 }]) {
+      const explicit = renderJob({ ...job, ...defaults })
+      expect(bytes(explicit).equals(bytes(baseline))).toBe(true)
+      const t = structuredClone(track); Object.assign(t.voice!, defaults)
+      expect(JSON.stringify(make(t))).toBe(JSON.stringify(job))
+      expect(sampleIdOf(make(t))).toBe(sampleIdOf(job))
+    }
+    const migrated = migrateProject(JSON.parse(JSON.stringify(p)))
+    const oldJob = make(migrated.tracks.find(t => t.kind === 'voice')!)
+    expect(bytes(renderJob(oldJob)).equals(bytes(baseline))).toBe(true)
+    expect(JSON.stringify(oldJob)).toBe(JSON.stringify(job))
+    for (const defaults of [{ vibratoRate: 6 }, { epilarynx: 0 }, { brightness: 0.25 }, { vibratoRate: 6, epilarynx: 0, brightness: 0.25 }]) {
+      const oldTrack = structuredClone(migrated.tracks.find(t => t.kind === 'voice')!)
+      Object.assign(oldTrack.voice!, defaults)
+      const defaultJob = make(oldTrack)
+      expect(JSON.stringify(defaultJob)).toBe(JSON.stringify(oldJob))
+      expect(sampleIdOf(defaultJob)).toBe(sampleIdOf(oldJob))
+      expect(bytes(renderJob(defaultJob)).equals(bytes(baseline))).toBe(true)
+    }
+    for (const change of [{ vibratoRate: 4 }, { epilarynx: 0.7 }, { brightness: 0.8 }]) {
+      const t = structuredClone(track); Object.assign(t.voice!, change)
+      const altered = make(t); const samples = renderJob(altered)
+      const changed = samples.reduce((n, value, i) => n + Number(value !== baseline[i]), 0)
+      console.log('voice control measurement', JSON.stringify(change), 'samples', samples.length, 'different', changed)
+      expect(changed).toBeGreaterThan(0)
+      expect(sampleIdOf(altered)).not.toBe(sampleIdOf(job))
+    }
+    const noVibrato = { ...job, vibrato: 0 }
+    const plain = renderJob(noVibrato); const rate = renderJob({ ...noVibrato, vibratoRate: 4 })
+    const different = rate.reduce((n, value, i) => n + Number(value !== plain[i]), 0)
+    let maxDifference = 0
+    rate.forEach((v, i) => { maxDifference = Math.max(maxDifference, Math.abs(v - plain[i])) })
+    console.log('zero vibrato rate measurement', 'samples', plain.length, 'different', different, 'max difference', maxDifference)
+    expect(bytes(rate).equals(bytes(plain))).toBe(true)
+  }, 120000)
+})

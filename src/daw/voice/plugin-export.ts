@@ -108,15 +108,15 @@ In the plugin's window:
 
 Plugin parameters (your music app lists them under the plugin):
   Vibrato: ${voice.vibrato} ct
-  Vibrato Rate: 6.0 Hz
+  Vibrato Rate: ${(voice.vibratoRate ?? 6).toFixed(1)} Hz
   Breath: 9.0 cmH2O
   Pressed: 55 %
-  Bright: 25 %
+  Bright: ${Math.round((voice.brightness ?? 0.25) * 100)} %
   Breathy: ${Math.round(voice.breathiness * 100)} %
   Rough: 10 %
   Fry: 0 %
   Glide: 60 ms
-  Ring: 0 %
+  Ring: ${Math.round((voice.epilarynx ?? 0) * 100)} %
   Gain: 0.0 dB
   Restart Lyrics On Play: On
 

@@ -1,3 +1,4 @@
+import { normaliseVoiceControls } from './project'
 import { normaliseMix } from './voice/body'
 import { liveVoiceInfo } from './voice/voice-clips'
 // Central DAW state: the project document, the audio graph, the transport,
@@ -88,6 +89,8 @@ export class DawApp {
     }
     set.add(fn)
   }
+
+  off(event: DawEvent, fn: () => void): void { this.listeners.get(event)?.delete(fn) }
 
   emit(...events: DawEvent[]): void {
     // a voice track sings what its notes and lyrics say: keep the singing in step
@@ -478,6 +481,9 @@ export class DawApp {
     Object.assign(track.voice, patch)
     if (patch.mix) { delete track.voice.mix; Object.assign(track.voice, normaliseMix(patch.mix)) }
     if (track.voice.mix === undefined) delete track.voice.mix
+    const controls = normaliseVoiceControls(track.voice)
+    delete track.voice.vibratoRate; delete track.voice.epilarynx; delete track.voice.brightness
+    Object.assign(track.voice, controls)
     this.emit('tracks')
   }
 

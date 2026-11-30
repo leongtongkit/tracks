@@ -170,6 +170,9 @@ export interface VoicePatch {
   lyricRules?: 1 | 2
   vibrato: number // cents, 0..100
   breathiness: number // 0..1
+  vibratoRate?: number
+  epilarynx?: number
+  brightness?: number
 }
 
 export const MAX_LYRICS = 500
@@ -427,6 +430,18 @@ const clamp = (v: unknown, min: number, max: number, fallback: number): number =
 const KINDS: TrackKind[] = ['synth', 'drums', 'sampler', 'pads', 'audio', 'bus', 'soundfont', 'voice']
 const BODIES: VoiceBody[] = ['male', 'female', 'child']
 
+export function normaliseVoiceControls(raw: Partial<Record<'vibratoRate' | 'epilarynx' | 'brightness', unknown>>): Pick<VoicePatch, 'vibratoRate' | 'epilarynx' | 'brightness'> {
+  const result: Pick<VoicePatch, 'vibratoRate' | 'epilarynx' | 'brightness'> = {}
+  for (const [key, min, max, fallback] of [['vibratoRate', 3.5, 7.5, 6], ['epilarynx', 0, 1, 0], ['brightness', 0, 1, 0.25]] as const) {
+    const value = raw[key]
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      const bounded = Math.min(max, Math.max(min, value))
+      if (bounded !== fallback) result[key] = bounded
+    }
+  }
+  return result
+}
+
 function migrateVoice(raw: unknown): VoicePatch {
   const v = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
   const d = defaultVoice()
@@ -438,6 +453,7 @@ function migrateVoice(raw: unknown): VoicePatch {
     ...(v.lyricRules === 2 ? { lyricRules: 2 as const } : {}),
     vibrato: clamp(v.vibrato, 0, 100, d.vibrato),
     breathiness: clamp(v.breathiness, 0, 1, d.breathiness),
+    ...normaliseVoiceControls(v),
   }
 }
 const SCALES: ScaleName[] = ['chromatic', 'major', 'minor']

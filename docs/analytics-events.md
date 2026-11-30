@@ -336,6 +336,10 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `voice.lyrics` | Voice editor: lyrics |
 | `voice.lyrics_to_notes` | Voice editor: lyrics to notes |
 | `voice.parameter` | Voice editor: parameter |
+| `voice.vibrato_rate` | Voice editor: vibrato rate |
+| `voice.ring` | Voice editor: ring |
+| `voice.bright` | Voice editor: brightness |
+| `voice.syllable_chip` | Voice editor: seek to syllable |
 | `voice.syllable` | Piano roll: syllable |
 | `voice.video_close` | Voice editor: video close |
 | `voice.video_open` | Voice editor: video open |

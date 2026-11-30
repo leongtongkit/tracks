@@ -2127,16 +2127,19 @@
   color: var(--ink-soft);
 }
 .voice-sung {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
 }
+.voice-sung button { color: var(--ink); background: transparent; border: 1px solid var(--edge); border-radius: 4px; padding: 3px 6px; }
+.voice-sung button.now { background: var(--accent); color: var(--ink); }
+.voice-sung button.sung { opacity: 0.6; }
+.voice-sung button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .voice-slider {
   display: flex;
   align-items: center;

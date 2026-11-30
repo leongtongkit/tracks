@@ -45,7 +45,7 @@ test('a singing voice track sings typed lyrics, plays, exports and shares', asyn
   await expect(page.getByRole('button', { name: 'Female', pressed: true })).toBeVisible()
   await page.getByRole('button', { name: 'Male', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Male', pressed: true })).toBeVisible()
-  await expect(page.getByRole('slider', { name: 'Vibrato' })).toHaveValue('35')
+  await expect(page.getByRole('slider', { name: 'Vibrato', exact: true })).toHaveValue('35')
   await expect(page.getByRole('slider', { name: 'Breathiness' })).toHaveValue('15')
   await expect(page.locator('.voice-credit')).toHaveText('Voice engine: CHIMERA by Jameson Hodge (MIT licence).')
 
@@ -162,4 +162,37 @@ test('a lone hyphen holds a syllable on a new voice track', async ({ page }) => 
   await page.getByRole('button', { name: 'Make notes from my words' }).click()
   await expect.poll(async () => (await voiceTrack(page))?.clips[0].notes, { timeout: 60_000 }).toBe(3)
   await expect(page.locator('.voice-sung')).toHaveText('Sings: Hap ~ py', { timeout: 60_000 })
+})
+
+test('syllable chips follow playback and seek while stopped or playing', async ({ page }) => {
+  test.setTimeout(90_000)
+  await openStudio(page)
+  const songs = await openSongsPanel(page)
+  await songs.getByRole('button', { name: 'New empty song', exact: true }).click()
+  await page.getByRole('button', { name: '+ Singing voice' }).click()
+  await page.getByRole('button', { name: 'Clip', exact: true }).click()
+  const lyrics = page.getByRole('textbox', { name: 'Lyrics' })
+  await lyrics.fill('Hello there I am a voice')
+  await lyrics.press('Enter')
+  const chips = page.locator('.voice-sung button')
+  await expect(chips).toHaveCount(8, { timeout: 60_000 })
+  const state = () => page.evaluate(() => {
+    const app = (window as any).__tracksApp
+    const clip = app.project.tracks.find((t: any) => t.kind === 'voice').clips[0]
+    return { playing: app.transport.playing, beat: app.transport.positionBeat(), start: clip.start, notes: clip.notes.map((n: any) => n.start) }
+  })
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await expect(chips.nth(0)).toHaveClass(/now/, { timeout: 10000 })
+  await expect(chips.nth(1)).toHaveClass(/now/, { timeout: 10000 })
+  await page.getByRole('button', { name: 'Stop', exact: true }).click()
+  await chips.nth(2).click()
+  await expect.poll(async () => (await state()).playing).toBe(true)
+  let s = await state()
+  expect(s.beat).toBeGreaterThanOrEqual(s.start + s.notes[2] - 0.15)
+  expect(s.beat).toBeLessThan(s.start + s.notes[2] + 0.8)
+  await chips.nth(0).click()
+  s = await state()
+  expect(s.playing).toBe(true)
+  expect(s.beat).toBeGreaterThanOrEqual(s.start + s.notes[0] - 0.15)
+  expect(s.beat).toBeLessThan(s.start + s.notes[0] + 0.8)
 })

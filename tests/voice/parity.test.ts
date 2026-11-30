@@ -39,3 +39,23 @@ describe('voice compatibility', () => {
     expect(pluginSettingsText(p.tracks[0])).toContain('Right arrow 7 times and the Down arrow 2 times')
   })
 })
+
+describe('song voice control normalization', () => {
+  it('omits defaults and invalid values, and preserves bounded changes through migration', async () => {
+    const { normaliseVoiceControls } = await import('../../src/daw/project')
+    expect(normaliseVoiceControls({ vibratoRate: 6, epilarynx: 0, brightness: 0.25 })).toEqual({})
+    expect(normaliseVoiceControls({ vibratoRate: NaN, epilarynx: -1, brightness: 2 })).toEqual({ brightness: 1 })
+    const p = migrateProject(saved('la', { vibratoRate: 7, epilarynx: 0.4, brightness: 0.6 }))
+    expect(p.tracks[0].voice).toMatchObject({ vibratoRate: 7, epilarynx: 0.4, brightness: 0.6 })
+    expect(migrateProject(saved('la', { vibratoRate: 6, epilarynx: 0, brightness: 0.25 })).tracks[0].voice).not.toHaveProperty('vibratoRate')
+    const defaults = migrateProject(saved('la', { vibratoRate: 6, epilarynx: 0, brightness: 0.25 })).tracks[0]
+    expect(defaults.voice).not.toHaveProperty('epilarynx')
+    expect(defaults.voice).not.toHaveProperty('brightness')
+    expect(pluginSettingsText(defaults)).toContain('Vibrato Rate: 6.0 Hz')
+    expect(pluginSettingsText(defaults)).toContain('Ring: 0 %')
+    expect(pluginSettingsText(defaults)).toContain('Bright: 25 %')
+    expect(pluginSettingsText(p.tracks[0])).toContain('Vibrato Rate: 7.0 Hz')
+    expect(pluginSettingsText(p.tracks[0])).toContain('Ring: 40 %')
+    expect(pluginSettingsText(p.tracks[0])).toContain('Bright: 60 %')
+  })
+})

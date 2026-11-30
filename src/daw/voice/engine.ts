@@ -21,6 +21,7 @@ interface VoiceExports {
   engine_set_body: Fn
   engine_values: Fn
   engine_set_source: Fn
+  engine_set_artic: Fn
   engine_records: Fn
   engine_schedule: Fn
   engine_render: Fn
@@ -67,7 +68,13 @@ export function renderJob(job: VoiceJob): Float32Array<ArrayBuffer> {
     values[3] = job.breathiness
     values[4] = 0.55
     values[10] = 1
+    if (job.vibratoRate !== undefined && job.vibratoRate !== 6) values[8] = job.vibratoRate
+    if (job.brightness !== undefined && job.brightness !== 0.25) values[11] = job.brightness
     v.engine_set_source(h)
+    if (job.epilarynx !== undefined && job.epilarynx !== 0) {
+      values.fill(NaN); values[13] = job.epilarynx
+      v.engine_set_artic(h, 2)
+    }
     let pos = 0
     let next = 0
     while (pos < total) {

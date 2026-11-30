@@ -4,11 +4,12 @@
 
 import { bodyLabel, quantise } from '../voice/body'
 import { bodyMix } from '../voice/plan'
+import { sungNoteAt } from '../voice/chips'
 import type { DawApp } from '../daw-app'
 import { downloadBlob } from '../persist'
 import { track as analyticsTrack } from '../analytics'
 import { MAX_LYRICS, type VoiceBody } from '../project'
-import { onVoiceChange, sungSyllables, voiceStatus, liveVoiceSlow } from '../voice/voice-clips'
+import { onVoiceChange, sungSyllables, sungIntervals, currentVoiceSnapshot, voiceStatus, liveVoiceSlow } from '../voice/voice-clips'
 
 const BODIES: [VoiceBody, string][] = [
   ['male', 'Male'],
@@ -30,17 +31,17 @@ function statusText(): string {
   return s.state === 'ready' || s.state === 'idle' ? '' : s.message
 }
 
-function slider(label: string, value: number, max: number, fmt: (v: number) => string, commit: (v: number) => void): HTMLElement {
+function slider(label: string, value: number, max: number, fmt: (v: number) => string, commit: (v: number) => void, track = 'voice.parameter', min = 0, step = 1): HTMLElement {
   const row = document.createElement('label')
   row.className = 'voice-slider'
   const name = document.createElement('span')
   name.textContent = label
   const input = document.createElement('input')
-  input.dataset.track = 'voice.parameter'
+  input.dataset.track = track
   input.type = 'range'
-  input.min = '0'
+  input.min = String(min)
   input.max = String(max)
-  input.step = '1'
+  input.step = String(step)
   input.value = String(value)
   input.setAttribute('aria-label', label)
   const out = document.createElement('output')
@@ -139,6 +140,9 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   controls.append(
     slider('Vibrato', voice.vibrato, 100, v => `${v} cents`, v => app.setVoice(trackId, { vibrato: v })),
     slider('Breathiness', Math.round(voice.breathiness * 100), 100, v => `${v}%`, v => app.setVoice(trackId, { breathiness: v / 100 })),
+    slider('Vibrato rate', voice.vibratoRate ?? 6, 7.5, v => `${v.toFixed(1)} Hz`, v => app.setVoice(trackId, { vibratoRate: v }), 'voice.vibrato_rate', 3.5, 0.1),
+    slider('Ring', Math.round((voice.epilarynx ?? 0) * 100), 100, v => `${v}%`, v => app.setVoice(trackId, { epilarynx: v / 100 }), 'voice.ring'),
+    slider('Bright', Math.round((voice.brightness ?? 0.25) * 100), 100, v => `${v}%`, v => app.setVoice(trackId, { brightness: v / 100 }), 'voice.bright'),
   )
 
   const status = document.createElement('p')
@@ -356,11 +360,50 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
 
   const sung = document.createElement('p')
   sung.className = 'voice-sung'
-  sung.setAttribute('aria-live', 'polite')
+  let frame = 0
+  const draw = (): void => {
+    frame = 0
+    if (!sung.isConnected) return
+    const intervals = sungIntervals(clipId) ?? []
+    const selected = app.selectedClip
+    const currentClip = app.clip({ trackId, clipId })
+    const active = app.transport.playing && currentClip && selected?.trackId === trackId && selected.clipId === clipId && currentVoiceSnapshot(app.project)
+      ? sungNoteAt(intervals, app.transport.positionBeat() - currentClip.start) : -1
+    sung.querySelectorAll<HTMLButtonElement>('button').forEach((button, i) => {
+      button.classList.toggle('now', i === active)
+      button.classList.toggle('sung', active >= 0 && i < active)
+      if (i === active) button.setAttribute('aria-current', 'true')
+      else button.removeAttribute('aria-current')
+    })
+    if (app.transport.playing) frame = requestAnimationFrame(draw)
+  }
+  const follow = (): void => {
+    if (!sung.isConnected) { app.off('transport', follow); if (frame) cancelAnimationFrame(frame); return }
+    if (frame) cancelAnimationFrame(frame)
+    frame = 0
+    draw()
+  }
   live(sung, () => {
-    const syllables = sungSyllables(clipId)
-    sung.textContent = syllables?.length ? `Sings: ${syllables.join(' ')}` : ''
+    const syllables = sungSyllables(clipId) ?? []
+    const intervals = sungIntervals(clipId) ?? []
+    sung.replaceChildren()
+    if (syllables.length) sung.append('Sings: ')
+    syllables.forEach((text, i) => {
+      const button = document.createElement('button')
+      button.type = 'button'; button.dataset.track = 'voice.syllable_chip'; button.textContent = text
+      button.setAttribute('aria-label', `Sing from syllable ${i + 1}: ${text}`)
+      button.addEventListener('click', () => {
+        const current = app.clip({ trackId, clipId })
+        if (!current || !intervals[i]) return
+        app.transport.setPosition(current.start + intervals[i].start)
+        if (!app.transport.playing) app.togglePlay()
+        else app.emit('transport')
+      })
+      sung.append(button, ' ')
+    })
+    follow()
   })
+  app.on('transport', follow)
 
   const hint = document.createElement('p')
   hint.className = 'voice-hint'
