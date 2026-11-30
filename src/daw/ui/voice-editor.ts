@@ -179,9 +179,9 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     const panel = bar.parentElement
     app.setClipLyrics(trackId, clipId, words)
     make.disabled = true
-    void import('../voice/renderer').then(r => r.syllablesForWords(words)).then(syllables => {
+    void import('../voice/renderer').then(r => r.voiceNoteCount(words)).then(count => {
       const current = app.clip({ trackId, clipId })
-      if (current && current.lyrics === words && syllables.length) app.makeVoiceNotes(trackId, clipId, syllables.length)
+      if (current && current.lyrics === words && count) app.makeVoiceNotes(trackId, clipId, count)
     }).catch(() => {
       const selected = app.selectedClip
       const currentHint = panel?.querySelector<HTMLElement>('.voice-hint')
@@ -210,7 +210,7 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   hint.className = 'voice-hint'
   hint.setAttribute('aria-live', 'polite')
   live(hint, () => {
-    const steps = '1 Type the words · 2 Each note sings one syllable · 3 Press Play · '
+    const steps = '1 Type the words · 2 Each note sings one syllable; type - to stretch one over two notes · 3 Press Play · '
     const text = statusText() || hint.dataset.error || steps + (liveVoiceSlow()
       ? 'Live singing may crackle on this computer; Make notes from my words always works'
       : 'or arm the track and play your keys to sing live')

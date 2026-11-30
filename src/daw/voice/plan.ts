@@ -8,6 +8,7 @@
 import type { Syllable, SungNote } from '../../vendor/chimera/types'
 import { TempoMap, type Clip, type Project, type TrackData, type VoicePatch } from '../project'
 import { tidySyllableLabels } from './syllable-labels'
+import { parseLyrics } from './lyrics'
 
 /** sample rate of the rendered singing */
 export const VOICE_RATE = 44100
@@ -54,12 +55,36 @@ export function hold(prev: Syllable): Syllable {
  * Hand out syllables to notes. `clips` are one track's clips in timeline order, each with its
  * note count and the syllables of its own lyrics. Returns the syllable each note sings.
  */
-export function assignSyllables(clips: { notes: number; syllables: Syllable[] }[], la: Syllable): Syllable[][] {
-  let waiting: Syllable[] = []
+export function lyricSyllables(text: string, syllablesOf: (text: string) => Syllable[]): (Syllable | null)[] {
+  const parsed = parseLyrics(text)
+  const syllables = syllablesOf(parsed.text)
+  const positions = parsed.beforeHolds.map(prefix => syllablesOf(prefix).length)
+  const result: (Syllable | null)[] = []
+  for (let i = 0; i <= syllables.length; i++) {
+    for (const position of positions) if (position === i) result.push(null)
+    if (i < syllables.length) result.push(syllables[i])
+  }
+  return result
+}
+
+export function lyricNoteCount(text: string, syllablesOf: (text: string) => Syllable[]): number {
+  const slots = lyricSyllables(text, syllablesOf)
+  while (slots[0] === null) slots.shift()
+  return slots.length
+}
+
+export function assignSyllables(clips: { notes: number; syllables: (Syllable | null)[] }[], la: Syllable): Syllable[][] {
+  let waiting: (Syllable | null)[] = []
+  let previous: Syllable | undefined
   return clips.map(c => {
     const queue = [...waiting, ...c.syllables]
-    const sung = queue.slice(0, c.notes)
-    waiting = queue.slice(c.notes)
+    const sung: Syllable[] = []
+    while (sung.length < c.notes && queue.length) {
+      const next = queue.shift()!
+      if (next) { sung.push(next); previous = next }
+      else if (previous) sung.push(hold(previous))
+    }
+    waiting = queue
     if (!sung.length) return Array.from({ length: c.notes }, () => la)
     const last = sung[sung.length - 1]
     while (sung.length < c.notes) sung.push(hold(last))
@@ -120,7 +145,7 @@ export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (ly
   const clips = [...track.clips].filter(c => !c.audio).sort((a, b) => a.start - b.start)
   const lines = clips.map(c => voiceNotes(c, map))
   const sung = assignSyllables(
-    clips.map((c, i) => ({ notes: lines[i].length, syllables: c.lyrics ? syllablesOf(c.lyrics) : [] })),
+    clips.map((c, i) => ({ notes: lines[i].length, syllables: c.lyrics ? lyricSyllables(c.lyrics, syllablesOf) : [] })),
     la,
   )
   const allSung = sung.flat()

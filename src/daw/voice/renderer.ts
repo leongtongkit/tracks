@@ -6,7 +6,8 @@
 import type { Syllable } from '../../vendor/chimera/types'
 import { TempoMap, type Clip, type Project } from '../project'
 import { sampleStore } from '../samples'
-import { placedClip, planVoiceTrack, VOICE_RATE, type VoiceJob } from './plan'
+import { lyricNoteCount, placedClip, planVoiceTrack, VOICE_RATE, type VoiceJob } from './plan'
+import { lyricTexts, parseLyrics } from './lyrics'
 import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
 
 type Ask = { type: 'syllables'; texts: string[] } | { type: 'render'; job: VoiceJob } | { type: 'benchmark' }
@@ -76,8 +77,14 @@ async function syllables(texts: string[]): Promise<void> {
 }
 
 export async function syllablesForWords(text: string): Promise<Syllable[]> {
-  await syllables([text])
-  return syllableCache.get(text) ?? []
+  const clean = parseLyrics(text).text
+  await syllables([clean])
+  return syllableCache.get(clean) ?? []
+}
+
+export async function voiceNoteCount(text: string): Promise<number> {
+  await syllables(lyricTexts(text))
+  return lyricNoteCount(text, t => syllableCache.get(t) ?? [])
 }
 
 /** the parts of the song the voice needs, copied, so edits during a render don't mix in */
@@ -93,7 +100,7 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
   const map = new TempoMap(song.bpm, song.tempoMap)
   const first = !syllableCache.has('la')
   if (first) setVoiceStatus({ state: 'loading', message: 'Loading the singing voice…' })
-  await syllables(['la', ...song.tracks.flatMap(t => t.clips.map(c => c.lyrics ?? '').filter(Boolean))])
+  await syllables(['la', ...song.tracks.flatMap(t => t.clips.flatMap(c => lyricTexts(c.lyrics ?? '')))])
   const la = syllableCache.get('la')![0]
 
   const plans = song.tracks.map(t => ({ track: t, parts: planVoiceTrack(t, map, l => syllableCache.get(l) ?? [], la) }))

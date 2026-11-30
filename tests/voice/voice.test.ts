@@ -9,7 +9,7 @@ import { migrateProject, newTrack, TempoMap, type Clip, type Note, type TrackDat
 import { hashToSong, songToHash } from '../../src/daw/share-link'
 import { emptySong, singingSong } from '../../src/daw/templates'
 import { loadEngine, lyricsToSyllables, renderJob } from '../../src/daw/voice/engine'
-import { assignSyllables, LEAD_SEC, placedClip, planVoiceTrack, voiceNotes, VOICE_RATE } from '../../src/daw/voice/plan'
+import { assignSyllables, lyricNoteCount, lyricSyllables, LEAD_SEC, placedClip, planVoiceTrack, voiceNotes, VOICE_RATE } from '../../src/daw/voice/plan'
 
 const LINE = 'Hello there, I am a voice made of air'
 const notes = (pitches: number[], len = 1): Note[] => pitches.map((pitch, i) => ({ start: i * len, dur: len, pitch, vel: 0.8 }))
@@ -41,6 +41,14 @@ describe('singing voice: syllables to notes', () => {
     expect(clip.notes).toHaveLength(syllables.length)
     app.undo()
     expect(app.clip({ trackId: track.id, clipId: clip.id })?.notes).toHaveLength(8)
+  })
+
+  it('makes notes for a hold using the real syllables', () => {
+    const text = 'Hap - py birthday'
+    expect(lyricNoteCount(text, lyricsToSyllables)).toBe(lyricsToSyllables('Hap  py birthday').length + 1)
+    const sung = assignSyllables([{ notes: 5, syllables: lyricSyllables(text, lyricsToSyllables) }], la)[0]
+    expect(sung.map(s => s.text)).toEqual(['Hap', '~', 'py', 'birt', 'hday'])
+    expect(sung.filter(s => !s.melisma)).toEqual(lyricsToSyllables('Hap  py birthday'))
   })
 
   it('reads an English line into syllables', () => {
