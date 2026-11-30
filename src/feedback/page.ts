@@ -16,7 +16,7 @@ function cameFrom(): string | null {
 
 translateDom()
 const intro = document.querySelector<HTMLElement>('.fb-page > p')!
-intro.innerHTML = t("Tell us what works, what doesn't, or what you'd like next. Add your email only if you'd like a reply. What we keep, and for how long, is on the {privacy}.", { privacy: `<a href="/privacy#feedback">${t('privacy page')}</a>` })
+intro.innerHTML = t("Tell us what works, what doesn't, or what you'd like next. Add your email only if you'd like a reply. What we keep, and for how long, is on the {privacy}.", { privacy: `<a href="/privacy#feedback" data-track="feedback.privacy">${t('privacy page')}</a>` })
 
 const from = cameFrom()
 const form = buildFeedbackForm({

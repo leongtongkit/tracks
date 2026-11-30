@@ -360,6 +360,16 @@ body {
   color: var(--ink-soft);
 }
 
+/* Other languages' knob labels run longer: they take two lines (hyphenated in the page's language)
+   rather than widen the panel. English keeps its one-line labels. */
+:root:not(:lang(en)) .knob-label {
+  max-width: 7em;
+  text-align: center;
+  line-height: 1.15;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
 .knob-readout {
   font-family: var(--font-mono);
   font-size: 0.62rem;

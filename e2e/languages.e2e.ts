@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
-import { TRACKS_URL, expect, openStudio, test } from './fixtures'
+import { SYNTH_URL, TRACKS_URL, expect, openStudio, test } from './fixtures'
 
 // Tracks speaks French, Portuguese (Brazil), Japanese, German and Spanish beside English: the browser's language
 // picks one on the first visit, a choice in Settings is remembered, and every language fits a 1024x768 screen and a
@@ -18,12 +18,15 @@ const words = (lang: string): Record<string, string> => JSON.parse(readFileSync(
 /** Visible controls whose text is cut off (wider than their box), apart from ones meant to end in "…". */
 const clipped = (page: Page): Promise<string[]> => page.evaluate(() => {
   const out: string[] = []
+  const name = (el: HTMLElement): string => ((el.textContent ?? '').trim() || el.getAttribute('aria-label') || el.title || el.dataset.track || el.className).slice(0, 40)
   for (const el of document.querySelectorAll<HTMLElement>('button, select, label, a, [role="tab"], h1, h2, h3, .tab')) {
     const r = el.getBoundingClientRect()
     if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue
     if (getComputedStyle(el).textOverflow === 'ellipsis') continue
-    if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible') out.push(`${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 40)}" ${el.scrollWidth}>${el.clientWidth}`)
-    if (r.right > innerWidth + 1) out.push(`${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 40)}" past the right edge`)
+    if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible') out.push(`${el.tagName.toLowerCase()} "${name(el)}" ${el.scrollWidth}>${el.clientWidth}`)
+    // past the right edge counts unless a sideways-scrolling area holds it (the mixer strips scroll by design)
+    const scrolls = (x: HTMLElement | null): boolean => { for (; x; x = x.parentElement) { const o = getComputedStyle(x).overflowX; if ((o === 'auto' || o === 'scroll') && x.scrollWidth > x.clientWidth) return true } return false }
+    if (r.right > innerWidth + 1 && !scrolls(el.parentElement)) out.push(`${el.tagName.toLowerCase()} "${name(el)}" past the right edge`)
   }
   return out
 })
@@ -36,13 +39,18 @@ for (const { lang, locale } of LANGS) {
       const w = words(lang)
       await page.setViewportSize({ width: 1024, height: 768 })
       await openStudio(page)
-      expect(await page.evaluate(() => document.documentElement.lang)).toBe(lang)
+      await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe(lang)
       for (const key of ['Settings', 'Songs', 'Feedback']) {
         expect(w[key], `${key} is translated`).toBeTruthy()
         await expect(page.getByRole('button', { name: w[key], exact: true })).toBeVisible()
       }
       expect(await clipped(page)).toEqual([])
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+      // the bottom panel's other views fit too
+      for (const key of ['Mixer', 'Clip', 'Instrument']) {
+        await page.locator('.bottom-tabs').getByRole('button', { name: w[key], exact: true }).click()
+        expect(await clipped(page), `${key} view`).toEqual([])
+      }
 
       // Settings: the panel fits too, and choosing a language reloads into it and is remembered
       await page.getByRole('button', { name: w['Settings'], exact: true }).click()
@@ -58,10 +66,10 @@ for (const { lang, locale } of LANGS) {
     test(`the sheet music editor and feedback form open in ${lang}`, async ({ page }) => {
       const w = words(lang)
       await page.goto(`${TRACKS_URL}/sheet-music`)
-      expect(await page.evaluate(() => document.documentElement.lang)).toBe(lang)
+      await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe(lang)
       await expect(page.getByRole('button', { name: w['Play'], exact: true }).first()).toBeVisible()
       await page.goto(`${TRACKS_URL}/feedback`)
-      expect(await page.evaluate(() => document.documentElement.lang)).toBe(lang)
+      await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe(lang)
       await expect(page.getByRole('heading', { name: w['Send feedback'] }).first()).toBeVisible()
       await expect(page.getByRole('button', { name: w['Send'], exact: true }).first()).toBeVisible()
     })
@@ -92,7 +100,7 @@ test.describe('a remembered choice', () => {
   test('wins over the browser language, and an unknown browser language gets English', async ({ page, browser }) => {
     await page.addInitScript(() => localStorage.setItem('tracks.lang.v1', 'de'))
     await openStudio(page)
-    expect(await page.evaluate(() => document.documentElement.lang)).toBe('de')
+    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('de')
     await expect(page.getByRole('button', { name: words('de')['Settings'], exact: true })).toBeVisible()
     const ru = await browser.newContext({ locale: 'ru-RU' })
     const p2 = await ru.newPage()
@@ -102,10 +110,13 @@ test.describe('a remembered choice', () => {
   })
 })
 
-test('the synth stays in English for a French browser', async ({ browser }) => {
+test('the synth and the embed player stay in English for a French browser', async ({ browser }) => {
   const ctx = await browser.newContext({ locale: 'fr-FR' })
   const page = await ctx.newPage()
-  await page.goto(`${TRACKS_URL}/embed.html`).catch(() => {})
-  expect(await page.evaluate(() => document.documentElement.lang)).toBe('en')
+  for (const url of [`${SYNTH_URL}/`, `${TRACKS_URL}/embed.html`]) {
+    expect((await page.goto(url))?.status()).toBe(200)
+    expect(await page.evaluate(() => document.documentElement.lang)).toBe('en')
+    expect(await page.evaluate(() => performance.getEntriesByType('resource').some(r => /\/(fr|pt-BR|ja|de|es)-[\w-]+\.js$/.test(r.name)))).toBe(false)
+  }
   await ctx.close()
 })
