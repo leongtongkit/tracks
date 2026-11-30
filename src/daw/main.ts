@@ -4,6 +4,9 @@
 // (style.css, which carries the .mobile-block styles, is loaded by studio.html.)
 import { isPhone, renderMobileBlock } from '../mobile-gate'
 import { readConsent, track } from './analytics'
+import { installUiTracking } from './ui-tracking'
+
+installUiTracking()
 
 let playerShown = false
 

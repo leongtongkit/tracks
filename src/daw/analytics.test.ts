@@ -178,3 +178,62 @@ describe('ecommerce analytics', () => {
     expect(h.sent).toEqual([['begin_checkout', { value: 5, currency: 'USD' }], ['purchase', { transaction_id: 'cs_test_abc', value: 10, currency: 'USD' }]])
   })
 })
+
+describe('UI tracking', () => {
+  test('validates, deduplicates and caps events', async () => {
+    const { UiTracker } = await import('./analytics')
+    const events: [string, Props][] = []
+    let now = 0
+    const tracker = new UiTracker((name, props) => events.push([name, props]), () => now)
+    tracker.click('toolbar.save', 'click')
+    tracker.click('toolbar.save', 'key')
+    tracker.click('track.mute', 'click')
+    expect(events).toEqual([
+      ['ui_click', { control: 'toolbar.save', area: 'toolbar', method: 'click' }],
+      ['ui_click', { control: 'track.mute', area: 'track', method: 'click' }],
+    ])
+    now = 1000
+    tracker.click('toolbar.save', 'click')
+    expect(events).toHaveLength(3)
+    tracker.feature('knob', 'change', 'drag', { control: 'instrument.osc1_wave.saw', count: 0 })
+    tracker.feature('knob', 'change', 'key', { control: 'instrument.osc1_wave.saw' })
+    expect(events).toHaveLength(4)
+    for (const value of ['toolbar.My Song', 'Toolbar.save', 'toolbar.save; drop', 'lyrics.hello', 'a'.repeat(80)]) tracker.click(value, 'click')
+    tracker.feature('bad word', 'change', 'click')
+    tracker.feature('text', 'bad action', 'click')
+    tracker.feature('text', 'edit', 'click', { count: 1.5 })
+    tracker.feature('text', 'edit', 'click', { count: -1 })
+    tracker.feature('text', 'edit', 'click', { name: 'x' } as never)
+    tracker.click('toolbar.save', 'unknown')
+    expect(events).toHaveLength(4)
+    const capped: [string, Props][] = []
+    const limit = new UiTracker((name, props) => capped.push([name, props]), () => 0)
+    for (let i = 0; i < 305; i++) limit.click(`track.button_${i}`, 'click')
+    expect(capped).toHaveLength(301)
+    expect(capped[300]).toEqual(['ui_cap_reached', { cap: 300 }])
+    for (const [, props] of [...events, ...capped]) for (const value of Object.values(props)) {
+      if (typeof value === 'string') expect(value).toMatch(/^[a-z0-9_.]+$/)
+    }
+  })
+
+  test('UI events respect declined consent', async () => {
+    const { UiTracker } = await import('./analytics')
+    const h = harness(false)
+    h.loadZaraz()
+    const tracker = new UiTracker((name, props) => h.a.track(name, props), () => 0)
+    tracker.click('toolbar.save', 'click')
+    tracker.feature('text', 'edit', 'key', { control: 'sheet.text' })
+    expect(h.sent).toEqual([])
+  })
+})
+
+test('button counts never crowd named events out of the queue before the visitor chooses', () => {
+  const h = harness(null)
+  for (let i = 0; i < 40; i++) h.a.track('ui_click', { control: 'toolbar.b' + i, area: 'toolbar', method: 'click' })
+  for (let i = 0; i < 25; i++) h.a.track('first_note')
+  h.loadZaraz()
+  h.choose(true)
+  h.runTimers()
+  expect(h.sent.filter(([n]) => n === 'ui_click')).toHaveLength(30)
+  expect(h.sent.filter(([n]) => n === 'first_note')).toHaveLength(20)
+})

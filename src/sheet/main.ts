@@ -3,6 +3,7 @@
 // and keys change the text through yue-abc.ts so the score keeps YuE2's shape;
 // typing re-checks and redraws as you go. Nothing leaves the browser.
 import { track } from '../daw/analytics'
+import { installUiTracking } from '../daw/ui-tracking'
 import { coffeeLink } from '../feedback/coffee'
 import { watchLeave } from '../feedback/leave'
 import type { DrawnSheet } from '../daw/sheet-render'
@@ -10,6 +11,8 @@ import { isPhone } from '../mobile-gate'
 import { fromFile, isMidi, toFile } from './file'
 import { sendScore, takeScore } from './handoff'
 import { check, edit, locate, newScore, noteName, unitsOf, type Op, type Score, type Target, type VoiceName } from './yue-abc'
+
+installUiTracking()
 
 const STORE = 'tracks.sheet.v1'
 const EDITED = 'tracks.sheet.edited'

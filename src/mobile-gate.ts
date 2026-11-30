@@ -5,6 +5,8 @@
 // screen.* (not window.inner*) means a small desktop browser window is never
 // mistaken for a phone.
 
+import { installUiTracking } from './daw/ui-tracking'
+
 export function isPhone(): boolean {
   try {
     const coarse = window.matchMedia('(pointer: coarse)').matches
@@ -21,6 +23,7 @@ interface BlockLink {
 }
 
 export function renderMobileBlock(name: string, links: BlockLink[], studio = false): HTMLElement {
+  if (studio) installUiTracking()
   const root = document.getElementById('app')
   if (root) root.innerHTML = ''
   const el = document.createElement('div')
