@@ -20,6 +20,7 @@ export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
   top.className = 'drum-editor-top'
   for (const kit of ['808', '909'] as const) {
     const b = document.createElement('button')
+    b.dataset.track = 'instrument.drum_kit'
     b.type = 'button'
     b.className = 'seg-btn'
     b.textContent = kit
@@ -34,6 +35,7 @@ export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
   }
   top.appendChild(
     miniDial({
+      track: 'instrument.drum_level',
       label: 'Level',
       get: () => drums.level,
       set: v => {
@@ -73,6 +75,7 @@ export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
     for (const p of defs) {
       params.appendChild(
         miniDial({
+      track: 'instrument.drum_parameter',
           label: p.label,
           get: () => drums.drums[id]?.[p.key] ?? p.reset,
           set: v => {
@@ -90,6 +93,7 @@ export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
 
   DRUM_ORDER.forEach(({ pitch, label }, i) => {
     const cell = document.createElement('button')
+    cell.dataset.track = 'instrument.drum_audition'
     cell.type = 'button'
     cell.className = 'pad-cell'
     cell.classList.toggle('pad-cell-on', i === selected)

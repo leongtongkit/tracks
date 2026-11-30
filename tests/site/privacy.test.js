@@ -62,9 +62,10 @@ describe('every page with the site footer links Privacy, Cookie settings and Sen
   for (const rel of footed) {
     test(`${rel}`, () => {
       const foot = read(rel).split('class="site-foot"')[1]
-      expect(foot).toContain('<a href="/privacy">Privacy</a>')
+      // pages may add a data-track id to each link for usage counts
+      expect(foot).toMatch(/<a [^>]*href="\/privacy"[^>]*>Privacy<\/a>/)
       expect(foot).toMatch(/<a [^>]*data-cookie-settings[^>]*>Cookie settings<\/a>/)
-      expect(foot).toContain('<a href="/feedback">Send feedback</a>')
+      expect(foot).toMatch(/<a [^>]*href="\/feedback"[^>]*>Send feedback<\/a>/)
     })
   }
 })

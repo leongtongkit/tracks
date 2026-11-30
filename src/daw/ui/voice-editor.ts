@@ -32,6 +32,7 @@ function slider(label: string, value: number, max: number, fmt: (v: number) => s
   const name = document.createElement('span')
   name.textContent = label
   const input = document.createElement('input')
+  input.dataset.track = 'voice.parameter'
   input.type = 'range'
   input.min = '0'
   input.max = String(max)
@@ -63,6 +64,7 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   bodies.setAttribute('aria-label', 'Voice')
   for (const [body, label] of BODIES) {
     const b = document.createElement('button')
+    b.dataset.track = 'voice.body'
     b.type = 'button'
     b.className = 'seg-btn'
     b.textContent = label
@@ -87,6 +89,7 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   const credit = document.createElement('p')
   credit.className = 'sampler-info voice-credit'
   const link = document.createElement('a')
+  link.dataset.track = 'voice.credit'
   link.href = 'https://github.com/jamesondh/chimera-vocal-synth'
   link.target = '_blank'
   link.rel = 'noopener'
@@ -120,6 +123,7 @@ function openVoiceVideo(opener: HTMLButtonElement): void {
   captions.default = true
   video.append(source, captions)
   const close = document.createElement('button')
+  close.dataset.track = 'voice.video_close'
   close.type = 'button'
   close.className = 'fb-btn fb-close'
   close.textContent = 'Close'
@@ -148,6 +152,7 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   const clip = app.track(trackId)?.clips.find(c => c.id === clipId)
 
   const input = document.createElement('input')
+  input.dataset.track = 'voice.lyrics'
   input.type = 'text'
   input.maxLength = MAX_LYRICS
   input.value = clip?.lyrics ?? ''
@@ -164,6 +169,7 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   label.htmlFor = `lyrics-${clipId}`
   input.id = label.htmlFor
   const make = document.createElement('button')
+  make.dataset.track = 'voice.lyrics_to_notes'
   make.type = 'button'
   make.className = 'seg-btn'
   make.textContent = 'Make notes from my words'
@@ -193,6 +199,7 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   })
 
   const watch = document.createElement('button')
+  watch.dataset.track = 'voice.video_open'
   watch.type = 'button'
   watch.className = 'voice-watch'
   watch.textContent = 'Watch how'

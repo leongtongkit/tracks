@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { Analytics, isSongInProgress, readConsent, type AnalyticsEnv, type Props } from './analytics'
+import { Analytics, UiTracker, isSongInProgress, readConsent, type AnalyticsEnv, type Props } from './analytics'
 import { demoSong } from './persist'
 
 function harness(choice: boolean | null) {
@@ -196,8 +196,11 @@ describe('UI tracking', () => {
     tracker.click('toolbar.save', 'click')
     expect(events).toHaveLength(3)
     tracker.feature('knob', 'change', 'drag', { control: 'instrument.osc1_wave.saw', count: 0 })
-    tracker.feature('knob', 'change', 'key', { control: 'instrument.osc1_wave.saw' })
+    tracker.feature('knob', 'change', 'drag', { control: 'instrument.osc1_wave.saw' })
     expect(events).toHaveLength(4)
+    // the same knob by another input method is a separate use
+    tracker.feature('knob', 'change', 'key', { control: 'instrument.osc1_wave.saw' })
+    expect(events).toHaveLength(5)
     for (const value of ['toolbar.My Song', 'Toolbar.save', 'toolbar.save; drop', 'lyrics.hello', 'a'.repeat(80)]) tracker.click(value, 'click')
     tracker.feature('bad word', 'change', 'click')
     tracker.feature('text', 'bad action', 'click')
@@ -205,7 +208,7 @@ describe('UI tracking', () => {
     tracker.feature('text', 'edit', 'click', { count: -1 })
     tracker.feature('text', 'edit', 'click', { name: 'x' } as never)
     tracker.click('toolbar.save', 'unknown')
-    expect(events).toHaveLength(4)
+    expect(events).toHaveLength(5)
     const capped: [string, Props][] = []
     const limit = new UiTracker((name, props) => capped.push([name, props]), () => 0)
     for (let i = 0; i < 305; i++) limit.click(`track.button_${i}`, 'click')
@@ -236,4 +239,13 @@ test('button counts never crowd named events out of the queue before the visitor
   h.runTimers()
   expect(h.sent.filter(([n]) => n === 'ui_click')).toHaveLength(30)
   expect(h.sent.filter(([n]) => n === 'first_note')).toHaveLength(20)
+})
+
+test('the same feature from two input methods is counted for each', () => {
+  const sent: [string, Props][] = []
+  const t = new UiTracker((n, p) => void sent.push([n, p]), () => 0)
+  t.feature('live_keys', 'play', 'key', { count: 12 })
+  t.feature('live_keys', 'play', 'midi', { count: 30 })
+  t.feature('live_keys', 'play', 'midi', { count: 30 })
+  expect(sent.map(([, p]) => p.method)).toEqual(['key', 'midi'])
 })

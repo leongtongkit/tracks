@@ -2,7 +2,7 @@
 // ABC text side by side. Clicking a note picks it in both; the note buttons
 // and keys change the text through yue-abc.ts so the score keeps YuE2's shape;
 // typing re-checks and redraws as you go. Nothing leaves the browser.
-import { track } from '../daw/analytics'
+import { featureUse, track } from '../daw/analytics'
 import { installUiTracking } from '../daw/ui-tracking'
 import { coffeeLink } from '../feedback/coffee'
 import { watchLeave } from '../feedback/leave'
@@ -169,6 +169,7 @@ function showCheck(): void {
   for (const p of score.problems.slice(0, 50)) {
     const li = document.createElement('li')
     const b = document.createElement('button')
+    b.dataset.track = 'sheet.show_problem'
     b.type = 'button'
     b.textContent = p.message
     b.addEventListener('click', () => { ta.focus(); ta.setSelectionRange(p.start, p.end); sel = { start: p.start, end: p.end }; showMirror(); revealInText() })
@@ -363,7 +364,7 @@ $('.se-tools').addEventListener('click', e => {
   if (b.dataset.len) length(Number(b.dataset.len))
   else if (b.dataset.op) doOp(b.dataset.op)
 })
-chordInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doOp('chord') } })
+chordInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); featureUse('shortcut', 'set_chord', 'key'); doOp('chord') } })
 
 document.addEventListener('keydown', e => {
   if (newDialog.open) return
@@ -373,7 +374,7 @@ document.addEventListener('keydown', e => {
   if (mod && /^[zy]$/i.test(e.key)) {
     if (field && el !== ta) return // the lyrics and chord boxes keep their own undo
     e.preventDefault()
-    if (e.key.toLowerCase() === 'y' || e.shiftKey) redo(); else undo()
+    if (e.key.toLowerCase() === 'y' || e.shiftKey) { featureUse('shortcut', 'redo', 'key'); redo() } else { featureUse('shortcut', 'undo', 'key'); undo() }
     return
   }
   if (field || mod) return
@@ -390,10 +391,11 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Delete' || e.key === 'Backspace') which = 'delete'
   else if (/^i$/i.test(e.key) || e.key === 'Insert') which = 'insert'
   else if (e.key === '|') which = 'bar'
-  else if (/^[1-5]$/.test(e.key)) { e.preventDefault(); length([16, 8, 4, 2, 1][Number(e.key) - 1]); return }
-  else if (/^c$/i.test(e.key)) { e.preventDefault(); chordInput.focus(); chordInput.select(); return }
+  else if (/^[1-5]$/.test(e.key)) { e.preventDefault(); featureUse('shortcut', 'set_length', 'key'); length([16, 8, 4, 2, 1][Number(e.key) - 1]); return }
+  else if (/^c$/i.test(e.key)) { e.preventDefault(); featureUse('shortcut', 'focus_chord', 'key'); chordInput.focus(); chordInput.select(); return }
   if (!which) return
   e.preventDefault()
+  featureUse('shortcut', which.replace(/-/g, '_'), 'key')
   doOp(which)
 })
 
@@ -401,6 +403,7 @@ document.addEventListener('keydown', e => {
 
 function download(bytes: BlobPart, file: string, type: string): void {
   const url = URL.createObjectURL(new Blob([bytes], { type }))
+  // track: none (programmatic download link)
   const a = document.createElement('a')
   a.href = url
   a.download = file

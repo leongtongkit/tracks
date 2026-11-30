@@ -44,6 +44,7 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
   card.addEventListener('click', e => e.stopPropagation())
 
   const close = document.createElement('button')
+  close.dataset.track = 'menu.songs_close'
   close.type = 'button'
   close.className = 'seg-btn help-close help-close-top'
   close.textContent = 'Close'
@@ -63,6 +64,7 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
 
   heading('Song name')
   const nameInput = document.createElement('input')
+  nameInput.dataset.track = 'menu.song_rename'
   nameInput.type = 'text'
   nameInput.className = 'songs-name'
   nameInput.maxLength = 60
@@ -87,6 +89,7 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
   starters.className = 'songs-starters'
   const starter = (label: string, run: () => void): void => {
     const b = document.createElement('button')
+    b.dataset.track = 'menu.song_start'
     b.type = 'button'
     b.className = 'seg-btn'
     b.textContent = label
@@ -129,11 +132,13 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
       when.textContent = new Date(s.updatedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
       info.append(name, when)
       const open = document.createElement('button')
+  open.dataset.track = 'menu.song_open'
       open.type = 'button'
       open.className = 'seg-btn'
       open.textContent = 'Open'
       open.addEventListener('click', () => deps.openSong(s.id))
       const del = document.createElement('button')
+      del.dataset.track = 'menu.song_delete'
       del.type = 'button'
       del.className = 'seg-btn'
       del.textContent = 'Delete'

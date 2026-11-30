@@ -215,12 +215,14 @@ export function buildApp(root: HTMLElement, store: Store, cb: AppCallbacks): App
   const octCtl = document.createElement('div')
   octCtl.className = 'oct-ctl'
   const down = document.createElement('button')
+  down.dataset.track = 'instrument.octave_down'
   down.type = 'button'
   down.className = 'seg-btn'
   down.textContent = 'Oct -'
   down.title = 'Octave down (Arrow Down)'
   down.addEventListener('click', cb.octaveDown)
   const up = document.createElement('button')
+  up.dataset.track = 'instrument.octave_up'
   up.type = 'button'
   up.className = 'seg-btn'
   up.textContent = 'Oct +'

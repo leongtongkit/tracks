@@ -54,6 +54,7 @@ function showPhone(): void {
       } catch {
         status.textContent = ''
         const field = document.createElement('input')
+  field.dataset.track = 'phone.share_link'
         field.readOnly = true
         field.value = url
         field.setAttribute('aria-label', 'Link to Tracks Studio')

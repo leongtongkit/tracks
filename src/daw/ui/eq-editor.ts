@@ -56,6 +56,7 @@ export function buildEqEditor(app: DawApp): { open(trackId: string): void } {
   card.appendChild(hint)
 
   const close = document.createElement('button')
+  close.dataset.track = 'instrument.eq_close'
   close.type = 'button'
   close.className = 'help-close'
   close.textContent = 'Done'
@@ -95,6 +96,7 @@ export function buildEqEditor(app: DawApp): { open(trackId: string): void } {
       row.appendChild(chip)
 
       const type = document.createElement('select')
+      type.dataset.track = 'instrument.eq_band_type'
       type.className = 'seg-select'
       for (const t of TYPES) {
         const o = document.createElement('option')
@@ -113,6 +115,7 @@ export function buildEqEditor(app: DawApp): { open(trackId: string): void } {
       row.appendChild(numField('Q', round1(b.q), 0.1, 18, v => patchBand(i, { q: v })))
 
       const onBtn = document.createElement('button')
+      onBtn.dataset.track = 'instrument.eq_band_toggle'
       onBtn.type = 'button'
       onBtn.className = 'seg-btn' + (b.on ? ' seg-on' : '')
       onBtn.textContent = b.on ? 'On' : 'Off'
@@ -121,6 +124,7 @@ export function buildEqEditor(app: DawApp): { open(trackId: string): void } {
       row.appendChild(onBtn)
 
       const del = document.createElement('button')
+      del.dataset.track = 'instrument.eq_band_delete'
       del.type = 'button'
       del.className = 'seg-btn eq-del'
       del.textContent = '×'
@@ -136,6 +140,7 @@ export function buildEqEditor(app: DawApp): { open(trackId: string): void } {
     })
 
     const add = document.createElement('button')
+    add.dataset.track = 'instrument.eq_band_add'
     add.type = 'button'
     add.className = 'seg-btn eq-add'
     add.textContent = '+ band'
@@ -325,6 +330,7 @@ function numField(label: string, value: number, min: number, max: number, set: (
   const tag = document.createElement('span')
   tag.textContent = label
   const input = document.createElement('input')
+  input.dataset.track = 'instrument.eq_band_value'
   input.type = 'number'
   input.value = String(value)
   input.min = String(min)

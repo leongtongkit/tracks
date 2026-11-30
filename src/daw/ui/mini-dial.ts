@@ -3,6 +3,7 @@
 
 export interface MiniDialOpts {
   label: string
+  track?: string
   get(): number
   set(v: number): void
   min: number
@@ -19,6 +20,7 @@ export function miniDial(opts: MiniDialOpts): HTMLElement {
   label.textContent = opts.label
   const chip = document.createElement('output')
   chip.className = 'mini-dial-chip'
+  if (opts.track) { chip.dataset.track = opts.track; chip.dataset.trackDrag = 'dial' }
   el.appendChild(label)
   el.appendChild(chip)
 

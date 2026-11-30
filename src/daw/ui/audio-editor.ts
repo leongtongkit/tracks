@@ -32,9 +32,11 @@ export function buildAudioTrackEditor(app: DawApp, trackId: string): HTMLElement
   const row = document.createElement('div')
   row.className = 'sampler-row'
   const importBtn = document.createElement('button')
+  importBtn.dataset.track = 'clip.audio_import'
   importBtn.type = 'button'
   importBtn.className = 'seg-btn'
   importBtn.textContent = 'Import audio'
+  // track: none (file picker is opened by the load button)
   const file = document.createElement('input')
   file.type = 'file'
   file.accept = 'audio/*,.wav,.mp3,.m4a,.ogg,.flac'
@@ -108,6 +110,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
       const wrap = document.createElement('span')
       wrap.className = 'take-chip' + (i === clip.activeTake ? ' take-active' : '')
       const pick = document.createElement('button')
+      pick.dataset.track = 'clip.take_select'
       pick.type = 'button'
       pick.className = 'take-pick'
       pick.textContent = `Take ${i + 1}`
@@ -115,6 +118,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
       pick.addEventListener('click', () => app.setActiveTake(_trackId, clip.id, i))
       wrap.appendChild(pick)
       const del = document.createElement('button')
+      del.dataset.track = 'clip.take_delete'
       del.type = 'button'
       del.className = 'take-del'
       del.textContent = '×'
@@ -136,6 +140,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
     compTag.textContent = 'Comp'
     compHead.appendChild(compTag)
     const clearComp = document.createElement('button')
+    clearComp.dataset.track = 'clip.comp_clear'
     clearComp.type = 'button'
     clearComp.className = 'seg-btn'
     clearComp.textContent = 'Clear comp'
@@ -177,6 +182,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   row.className = 'sampler-row'
   row.appendChild(
     miniDial({
+      track: 'clip.audio_gain',
       label: 'Gain',
       get: () => region.gain,
       set: v => {
@@ -189,8 +195,9 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
       fmt: v => String(Math.round(v * 100)),
     }),
   )
-  const procBtn = (text: string, title: string, fn: () => void): HTMLButtonElement => {
+  const procBtn = (track: string, text: string, title: string, fn: () => void): HTMLButtonElement => {
     const b = document.createElement('button')
+    b.dataset.track = track
     b.type = 'button'
     b.className = 'seg-btn'
     b.textContent = text
@@ -199,9 +206,9 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
     row.appendChild(b)
     return b
   }
-  procBtn('Normalize', 'Raise the clip to full level', () =>
+  procBtn('clip.normalize', 'Normalize', 'Raise the clip to full level', () =>
     replaceSample(app, clip, 'normalize', 'norm', chs => normalizeChannels(chs)))
-  procBtn('Reverse', 'Flip the audio backwards', () =>
+  procBtn('clip.reverse', 'Reverse', 'Flip the audio backwards', () =>
     replaceSample(app, clip, 'reverse', 'rev', chs => reverseChannels(chs)))
 
   // tempo warp: off / repitch (vinyl) / stretch (pitch-preserving)
@@ -211,6 +218,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   const warpLabel = document.createElement('span')
   warpLabel.textContent = 'Warp'
   const warpSel = document.createElement('select')
+  warpSel.dataset.track = 'clip.warp_mode'
   warpSel.className = 'seg-select'
   for (const [v, text] of [['off', 'Off'], ['repitch', 'Repitch'], ['stretch', 'Stretch']] as const) {
     const o = document.createElement('option')
@@ -229,6 +237,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   row.appendChild(warpWrap)
   row.appendChild(
     miniDial({
+      track: 'clip.fade_in',
       label: 'Fade in',
       get: () => region.fadeIn,
       set: v => {
@@ -244,6 +253,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   )
   row.appendChild(
     miniDial({
+      track: 'clip.fade_out',
       label: 'Fade out',
       get: () => region.fadeOut,
       set: v => {
@@ -259,6 +269,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   )
   row.appendChild(
     miniDial({
+      track: 'clip.original_bpm',
       label: 'Orig BPM',
       get: () => region.origBpm,
       set: v => {
@@ -294,6 +305,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   let amount = 1
   tuneRow.appendChild(
     miniDial({
+      track: 'clip.autotune_speed',
       label: 'Speed',
       get: () => retuneMs,
       set: v => {
@@ -307,6 +319,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   )
   tuneRow.appendChild(
     miniDial({
+      track: 'clip.autotune_amount',
       label: 'Amount',
       get: () => amount,
       set: v => {
@@ -319,6 +332,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
     }),
   )
   const apply = document.createElement('button')
+  apply.dataset.track = 'clip.autotune_apply'
   apply.type = 'button'
   apply.className = 'seg-btn'
   apply.textContent = 'Apply Autotune'
@@ -359,6 +373,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   const extRow = document.createElement('div')
   extRow.className = 'sampler-row'
   const extBtn = document.createElement('button')
+  extBtn.dataset.track = 'clip.stems_extract'
   extBtn.type = 'button'
   extBtn.className = 'seg-btn'
   extBtn.textContent = 'Extract stems'
@@ -414,6 +429,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
 
   // chop at transients onto a fresh Pads track, replayed at original timing
   const sliceBtn = document.createElement('button')
+  sliceBtn.dataset.track = 'clip.slice_to_pads'
   sliceBtn.type = 'button'
   sliceBtn.className = 'seg-btn'
   sliceBtn.textContent = 'Slice to pads'

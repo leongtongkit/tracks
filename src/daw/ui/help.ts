@@ -25,6 +25,7 @@ export function buildHelpOverlay(): { toggle(): void } {
   const card = document.createElement('div')
   card.className = 'help-card'
   const close = document.createElement('button')
+  close.dataset.track = 'help.close'
   close.type = 'button'
   close.className = 'seg-btn help-close help-close-top'
   close.textContent = 'Close'
@@ -45,6 +46,7 @@ export function buildHelpOverlay(): { toggle(): void } {
   }
   card.appendChild(table)
   const tutorial = document.createElement('a')
+  tutorial.dataset.track = 'help.open_guide'
   tutorial.href = '/help/'
   tutorial.target = '_blank'
   tutorial.rel = 'noopener'

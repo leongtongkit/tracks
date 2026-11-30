@@ -8,7 +8,12 @@ const SWEEP_DEG = 270 // -135° .. +135°
 const ARC_R = 24
 const ARC_C = 2 * Math.PI * ARC_R * (SWEEP_DEG / 360)
 
+export function pathToTrackId(path: string): string {
+  return 'instrument.' + (path.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 49) || 'param')
+}
+
 export interface KnobOptions {
+  track?: string
   size?: KnobSize
   accent?: KnobAccent
   label?: string // override registry label
@@ -39,6 +44,8 @@ export class Knob {
 
     const dial = document.createElement('div')
     dial.className = 'knob-dial'
+    dial.dataset.track = opts.track ?? pathToTrackId(param.path)
+    dial.dataset.trackDrag = 'knob'
     dial.tabIndex = 0
     dial.setAttribute('role', 'slider')
     dial.setAttribute('aria-label', opts.label ?? param.label)

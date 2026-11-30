@@ -18,6 +18,7 @@ export function buildSequencer(store: Store, seq: Sequencer): HTMLElement {
   const transport = document.createElement('div')
   transport.className = 'seq-transport'
   const playBtn = document.createElement('button')
+  playBtn.dataset.track = 'clip.sequencer_play'
   playBtn.type = 'button'
   playBtn.className = 'seg-btn seq-play'
   playBtn.textContent = 'Play'
@@ -28,6 +29,7 @@ export function buildSequencer(store: Store, seq: Sequencer): HTMLElement {
     if (!playing) clearPlayhead()
   })
   const clearBtn = document.createElement('button')
+  clearBtn.dataset.track = 'clip.sequencer_clear'
   clearBtn.type = 'button'
   clearBtn.className = 'seg-btn'
   clearBtn.textContent = 'Clear'
@@ -55,6 +57,7 @@ export function buildSequencer(store: Store, seq: Sequencer): HTMLElement {
 
   for (let i = 0; i < STEP_COUNT; i++) {
     const cell = document.createElement('button')
+    cell.dataset.track = 'clip.sequencer_step'
     cell.type = 'button'
     cell.className = 'seq-cell'
     if (i % 4 === 0) cell.classList.add('seq-beat')

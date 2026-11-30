@@ -23,6 +23,7 @@ export function faceRow(onPick: (rating: Rating | null) => void, canUnpick: bool
   let picked: Rating | null = null
   for (const [rating, , label] of FACES) {
     const b = document.createElement('button')
+    b.dataset.track = 'feedback.face_' + rating
     b.type = 'button'
     b.className = 'fb-face'
     b.dataset.rating = rating
@@ -53,6 +54,7 @@ export function topicRow(onPick: (topic: Topic) => void): HTMLElement {
   for (const [value, text, short] of [['broken', "Something's broken", 'Broken'], ['feature', 'I want a new feature', 'New feature'], ['easier', 'Make something easier', 'Easier'], ['other', 'Something else', 'Other']] as const) {
     const label = document.createElement('label')
     const radio = document.createElement('input')
+    radio.dataset.track = 'feedback.topic_' + value
     radio.type = 'radio'
     radio.name = name
     radio.value = value
@@ -81,12 +83,12 @@ export function buildFeedbackForm(opts: FormOptions): HTMLFormElement {
     <h2 class="fb-title" id="${id}-title">Send feedback</h2>
     <p class="fb-lede">What works, what doesn't, what you'd like next.</p>
     <div class="fb-group" role="group" aria-labelledby="${id}-faces"><span class="fb-label" id="${id}-faces">How is Tracks? <span class="fb-opt">(optional)</span></span></div>
-    <label class="fb-field"><span class="fb-label">Message</span><textarea name="message" rows="5" maxlength="${MAX_MESSAGE}" aria-describedby="${id}-count"></textarea></label>
+    <label class="fb-field"><span class="fb-label">Message</span><textarea data-track="feedback.message" name="message" rows="5" maxlength="${MAX_MESSAGE}" aria-describedby="${id}-count"></textarea></label>
     <p class="fb-count" id="${id}-count">0 / ${MAX_MESSAGE}</p>
-    <label class="fb-field"><span class="fb-label fb-email-label">Email <span class="fb-opt">(only if you'd like a reply)</span></span><input type="email" name="email" maxlength="254" autocomplete="email" inputmode="email" /></label>
-    <div class="fb-hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+    <label class="fb-field"><span class="fb-label fb-email-label">Email <span class="fb-opt">(only if you'd like a reply)</span></span><input data-track="feedback.email" type="email" name="email" maxlength="254" autocomplete="email" inputmode="email" /></label>
+    <div class="fb-hp" aria-hidden="true"><label>Leave this empty <input data-track="feedback.website" type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
     <p class="fb-error" role="alert"></p>
-    <div class="fb-actions"><button type="button" class="fb-btn fb-close">Close</button><button type="submit" class="fb-btn fb-send">Send</button></div>`
+    <div class="fb-actions"><button data-track="feedback.close" type="button" class="fb-btn fb-close">Close</button><button data-track="feedback.send" type="submit" class="fb-btn fb-send">Send</button></div>`
   let rating: Rating | null = null
   let topic: Topic | undefined
   const response = crypto.randomUUID()
@@ -142,6 +144,7 @@ export function buildFeedbackForm(opts: FormOptions): HTMLFormElement {
       const coffee = document.createElement('p')
       coffee.append('Enjoying Tracks? You can ', coffeeLink('thanks', 'buy the creator a coffee'), '.')
       const close = document.createElement('button')
+      close.dataset.track = 'feedback.close'
       close.type = 'button'
       close.className = 'fb-btn fb-close'
       close.textContent = 'Close'

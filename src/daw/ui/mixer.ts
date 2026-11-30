@@ -47,12 +47,14 @@ export class MixerView {
 
   private dial(
     label: string,
+    control: string,
     track: TrackData,
     opts: { min: number; max: number; reset: number; fmt?: (v: number) => string },
     get: () => number,
     apply: (v: number) => Partial<TrackData['mixer']>,
   ): HTMLElement {
     return miniDial({
+      track: control,
       label,
       get,
       set: v => this.app.setMixer(track.id, apply(v)),
@@ -79,6 +81,7 @@ export class MixerView {
     if (this.app.armedTrackId === track.id) strip.classList.add('mix-armed')
 
     const name = document.createElement('button')
+    name.dataset.track = 'mixer.track_select'
     name.type = 'button'
     name.className = 'mix-name'
     name.textContent = track.name
@@ -94,6 +97,7 @@ export class MixerView {
     faderCol.className = 'mix-fader-col'
     faderCol.appendChild(
       fader({
+        track: 'mixer.volume',
         get: () => m.volume,
         set: v => this.app.setMixer(track.id, { volume: v }),
         min: 0,
@@ -111,14 +115,16 @@ export class MixerView {
 
     const out = document.createElement('div')
     out.className = 'mix-section'
-    out.appendChild(this.dial('Pan', track, {
+    out.appendChild(this.dial('Pan', 'mixer.pan', track, {
       min: -1, max: 1, reset: 0,
       fmt: v => (Math.abs(v) < 0.05 ? 'C' : v < 0 ? `L${Math.round(-v * 50)}` : `R${Math.round(v * 50)}`),
     }, () => m.pan, v => ({ pan: v })))
     const mute = segBtn('M', 'Mute this track')
+    mute.dataset.track = 'mixer.mute'
     mute.classList.toggle('seg-on', m.mute)
     mute.addEventListener('click', () => this.app.setMixer(track.id, { mute: !m.mute }))
     const solo = segBtn('S', 'Solo: hear only soloed tracks')
+    solo.dataset.track = 'mixer.solo'
     solo.classList.toggle('seg-on', m.solo)
     solo.addEventListener('click', () => this.app.setMixer(track.id, { solo: !m.solo }))
     out.appendChild(mute)
@@ -129,6 +135,7 @@ export class MixerView {
     eq.className = 'mix-section'
     const eqTag = sectionTag('EQ')
     const eqBtn = document.createElement('button')
+    eqBtn.dataset.track = 'mixer.eq_open'
     eqBtn.type = 'button'
     eqBtn.className = 'mix-eq-edit'
     eqBtn.textContent = 'edit'
@@ -140,14 +147,15 @@ export class MixerView {
     eqHead.appendChild(eqBtn)
     eq.appendChild(eqHead)
     // quick gain dials for the first three (low/mid/high) bands
-    eq.appendChild(this.dial('Hi', track, { min: -18, max: 18, reset: 0, fmt: db }, () => m.eq[2]?.gain ?? 0, v => ({ eq: setBandGain(m.eq, 2, v) })))
-    eq.appendChild(this.dial('Mid', track, { min: -18, max: 18, reset: 0, fmt: db }, () => m.eq[1]?.gain ?? 0, v => ({ eq: setBandGain(m.eq, 1, v) })))
-    eq.appendChild(this.dial('Lo', track, { min: -18, max: 18, reset: 0, fmt: db }, () => m.eq[0]?.gain ?? 0, v => ({ eq: setBandGain(m.eq, 0, v) })))
+    eq.appendChild(this.dial('Hi', 'mixer.eq_high', track, { min: -18, max: 18, reset: 0, fmt: db }, () => m.eq[2]?.gain ?? 0, v => ({ eq: setBandGain(m.eq, 2, v) })))
+    eq.appendChild(this.dial('Mid', 'mixer.eq_mid', track, { min: -18, max: 18, reset: 0, fmt: db }, () => m.eq[1]?.gain ?? 0, v => ({ eq: setBandGain(m.eq, 1, v) })))
+    eq.appendChild(this.dial('Lo', 'mixer.eq_low', track, { min: -18, max: 18, reset: 0, fmt: db }, () => m.eq[0]?.gain ?? 0, v => ({ eq: setBandGain(m.eq, 0, v) })))
     col.appendChild(eq)
 
     const comp = document.createElement('div')
     comp.className = 'mix-section'
     const compBtn = segBtn('Comp', 'Compressor on/off')
+    compBtn.dataset.track = 'mixer.compressor_toggle'
     compBtn.classList.toggle('seg-on', m.comp.on)
     compBtn.addEventListener('click', () => {
       this.app.setMixer(track.id, { comp: { ...m.comp, on: !m.comp.on } })
@@ -158,17 +166,18 @@ export class MixerView {
     const compDials = document.createElement('div')
     compDials.className = 'mix-subrow'
     compDials.classList.toggle('mix-dim', !m.comp.on)
-    compDials.appendChild(this.dial('Thr', track, { min: -60, max: 0, reset: -18, fmt: db }, () => m.comp.threshold, v => ({ comp: { ...m.comp, threshold: v } })))
-    compDials.appendChild(this.dial('Rat', track, { min: 1, max: 20, reset: 3, fmt: v => `${v.toFixed(1)}:1` }, () => m.comp.ratio, v => ({ comp: { ...m.comp, ratio: v } })))
-    compDials.appendChild(this.dial('Atk', track, { min: 0.001, max: 0.3, reset: 0.01, fmt: ms }, () => m.comp.attack, v => ({ comp: { ...m.comp, attack: v } })))
-    compDials.appendChild(this.dial('Rel', track, { min: 0.02, max: 1, reset: 0.18, fmt: ms }, () => m.comp.release, v => ({ comp: { ...m.comp, release: v } })))
-    compDials.appendChild(this.dial('Mk', track, { min: 0.25, max: 4, reset: 1, fmt: x100 }, () => m.comp.makeup, v => ({ comp: { ...m.comp, makeup: v } })))
+    compDials.appendChild(this.dial('Thr', 'mixer.compressor_threshold', track, { min: -60, max: 0, reset: -18, fmt: db }, () => m.comp.threshold, v => ({ comp: { ...m.comp, threshold: v } })))
+    compDials.appendChild(this.dial('Rat', 'mixer.compressor_ratio', track, { min: 1, max: 20, reset: 3, fmt: v => `${v.toFixed(1)}:1` }, () => m.comp.ratio, v => ({ comp: { ...m.comp, ratio: v } })))
+    compDials.appendChild(this.dial('Atk', 'mixer.compressor_attack', track, { min: 0.001, max: 0.3, reset: 0.01, fmt: ms }, () => m.comp.attack, v => ({ comp: { ...m.comp, attack: v } })))
+    compDials.appendChild(this.dial('Rel', 'mixer.compressor_release', track, { min: 0.02, max: 1, reset: 0.18, fmt: ms }, () => m.comp.release, v => ({ comp: { ...m.comp, release: v } })))
+    compDials.appendChild(this.dial('Mk', 'mixer.compressor_makeup', track, { min: 0.25, max: 4, reset: 1, fmt: x100 }, () => m.comp.makeup, v => ({ comp: { ...m.comp, makeup: v } })))
     comp.appendChild(compDials)
     col.appendChild(comp)
 
     const gate = document.createElement('div')
     gate.className = 'mix-section'
     const gateBtn = segBtn('Gate', 'Noise gate: silence the track below a threshold')
+    gateBtn.dataset.track = 'mixer.gate_toggle'
     gateBtn.classList.toggle('seg-on', m.gate.on)
     const gateDials = document.createElement('div')
     gateDials.className = 'mix-subrow'
@@ -179,14 +188,15 @@ export class MixerView {
       gateDials.classList.toggle('mix-dim', !m.gate.on)
     })
     gate.appendChild(gateBtn)
-    gateDials.appendChild(this.dial('Thr', track, { min: 0, max: 0.3, reset: 0.04, fmt: x100 }, () => m.gate.threshold, v => ({ gate: { ...m.gate, threshold: v } })))
-    gateDials.appendChild(this.dial('Flr', track, { min: 0, max: 1, reset: 0, fmt: x100 }, () => m.gate.floor, v => ({ gate: { ...m.gate, floor: v } })))
+    gateDials.appendChild(this.dial('Thr', 'mixer.gate_threshold', track, { min: 0, max: 0.3, reset: 0.04, fmt: x100 }, () => m.gate.threshold, v => ({ gate: { ...m.gate, threshold: v } })))
+    gateDials.appendChild(this.dial('Flr', 'mixer.gate_floor', track, { min: 0, max: 1, reset: 0, fmt: x100 }, () => m.gate.floor, v => ({ gate: { ...m.gate, floor: v } })))
     gate.appendChild(gateDials)
     col.appendChild(gate)
 
     const deEss = document.createElement('div')
     deEss.className = 'mix-section'
     const deEssBtn = segBtn('De-ess', 'De-esser: tame harsh sibilance (s/sh sounds)')
+    deEssBtn.dataset.track = 'mixer.deesser_toggle'
     deEssBtn.classList.toggle('seg-on', m.deEss.on)
     const deEssDials = document.createElement('div')
     deEssDials.className = 'mix-subrow'
@@ -197,16 +207,16 @@ export class MixerView {
       deEssDials.classList.toggle('mix-dim', !m.deEss.on)
     })
     deEss.appendChild(deEssBtn)
-    deEssDials.appendChild(this.dial('Amt', track, { min: 0, max: 1, reset: 0.5, fmt: x100 }, () => m.deEss.amount, v => ({ deEss: { ...m.deEss, amount: v } })))
-    deEssDials.appendChild(this.dial('Frq', track, { min: 2000, max: 12000, reset: 6500, fmt: v => `${(v / 1000).toFixed(1)}k` }, () => m.deEss.freq, v => ({ deEss: { ...m.deEss, freq: v } })))
+    deEssDials.appendChild(this.dial('Amt', 'mixer.deesser_amount', track, { min: 0, max: 1, reset: 0.5, fmt: x100 }, () => m.deEss.amount, v => ({ deEss: { ...m.deEss, amount: v } })))
+    deEssDials.appendChild(this.dial('Frq', 'mixer.deesser_frequency', track, { min: 2000, max: 12000, reset: 6500, fmt: v => `${(v / 1000).toFixed(1)}k` }, () => m.deEss.freq, v => ({ deEss: { ...m.deEss, freq: v } })))
     deEss.appendChild(deEssDials)
     col.appendChild(deEss)
 
     const sends = document.createElement('div')
     sends.className = 'mix-section'
     sends.appendChild(sectionTag('Send'))
-    sends.appendChild(this.dial('Rev', track, { min: 0, max: 1, reset: 0, fmt: x100 }, () => m.sendA, v => ({ sendA: v })))
-    sends.appendChild(this.dial('Dly', track, { min: 0, max: 1, reset: 0, fmt: x100 }, () => m.sendB, v => ({ sendB: v })))
+    sends.appendChild(this.dial('Rev', 'mixer.send_reverb', track, { min: 0, max: 1, reset: 0, fmt: x100 }, () => m.sendA, v => ({ sendA: v })))
+    sends.appendChild(this.dial('Dly', 'mixer.send_delay', track, { min: 0, max: 1, reset: 0, fmt: x100 }, () => m.sendB, v => ({ sendB: v })))
     col.appendChild(sends)
 
     // output routing: master or any group bus (a bus can't route to itself)
@@ -216,6 +226,7 @@ export class MixerView {
       route.className = 'mix-section'
       route.appendChild(sectionTag('Out'))
       const sel = document.createElement('select')
+      sel.dataset.track = 'mixer.output'
       sel.className = 'seg-select'
       sel.title = 'Route this track to the master bus or into a group bus'
       const masterOpt = document.createElement('option')
@@ -239,6 +250,7 @@ export class MixerView {
     duck.className = 'mix-section'
     duck.appendChild(sectionTag('Duck'))
     const src = document.createElement('select')
+    src.dataset.track = 'mixer.sidechain_source'
     src.className = 'seg-select'
     src.title = 'Sidechain: dip this track whenever the chosen track plays (classic kick-pump)'
     const none = document.createElement('option')
@@ -257,7 +269,7 @@ export class MixerView {
       this.app.setMixer(track.id, { duck: { amount: m.duck.amount || (src.value ? 0.6 : 0), source: src.value || null } }),
     )
     duck.appendChild(src)
-    duck.appendChild(this.dial('Amt', track, { min: 0, max: 1, reset: 0, fmt: x100 }, () => m.duck.amount, v => ({ duck: { ...m.duck, amount: v } })))
+    duck.appendChild(this.dial('Amt', 'mixer.sidechain_amount', track, { min: 0, max: 1, reset: 0, fmt: x100 }, () => m.duck.amount, v => ({ duck: { ...m.duck, amount: v } })))
     col.appendChild(duck)
 
     main.appendChild(col)
@@ -326,6 +338,7 @@ export class MixerView {
 
 function segBtn(text: string, title: string): HTMLButtonElement {
   const b = document.createElement('button')
+  b.dataset.track = 'mixer.control'
   b.type = 'button'
   b.className = 'seg-btn'
   b.textContent = text

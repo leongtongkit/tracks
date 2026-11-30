@@ -101,6 +101,7 @@ export class BottomPanel {
     this.tabs.innerHTML = ''
     for (const [t, label] of [['clip', 'Clip'], ['instrument', 'Instrument'], ['mixer', 'Mixer']] as const) {
       const b = document.createElement('button')
+      b.dataset.track = 'clip.panel.' + t
       b.type = 'button'
       b.className = 'seg-btn'
       b.textContent = label
@@ -125,6 +126,7 @@ export class BottomPanel {
         ['roll', 'Piano roll', 'Piano roll: draw drum hits at any time, not only on steps'],
       ] as const) {
         const b = document.createElement('button')
+        b.dataset.track = 'clip.drum_view.' + v
         b.type = 'button'
         b.className = 'seg-btn'
         b.textContent = text

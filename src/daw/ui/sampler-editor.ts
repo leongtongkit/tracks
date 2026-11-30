@@ -1,3 +1,4 @@
+import { featureUse } from '../analytics'
 // Sampler editor: load an audio file, set the root note and envelope, and
 // play it across the keyboard. The sample lands in the shared SampleStore
 // (persisted to IndexedDB) and its metadata in project.samples.
@@ -36,9 +37,11 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   row.className = 'sampler-row'
 
   const load = document.createElement('button')
+  load.dataset.track = 'instrument.sample_load'
   load.type = 'button'
   load.className = 'seg-btn'
   load.textContent = 'Load sample'
+  // track: none (file picker is opened by the load button)
   const file = document.createElement('input')
   file.type = 'file'
   file.accept = 'audio/*,.wav,.mp3,.m4a,.ogg,.flac'
@@ -59,6 +62,7 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   load.addEventListener('click', () => file.click())
 
   const play = document.createElement('button')
+  play.dataset.track = 'instrument.sample_audition'
   play.type = 'button'
   play.className = 'seg-btn'
   play.textContent = 'Audition'
@@ -69,11 +73,13 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   play.addEventListener('pointerleave', () => app.song?.noteOff(trackId, sp.root))
 
   const loop = document.createElement('button')
+  loop.dataset.track = 'instrument.sample_loop'
   loop.type = 'button'
   loop.className = 'seg-btn'
   loop.textContent = 'Loop'
   loop.classList.toggle('seg-on', sp.loop)
-  loop.addEventListener('click', () => {
+  loop.addEventListener('click', e => {
+    featureUse('sample_loop', 'toggle', e.detail === 0 ? 'key' : 'click')
     app.checkpoint('sampler loop')
     sp.loop = !sp.loop
     loop.classList.toggle('seg-on', sp.loop)
@@ -85,6 +91,7 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   row.appendChild(loop)
   row.appendChild(
     miniDial({
+      track: 'instrument.sample_root',
       label: 'Root',
       get: () => sp.root,
       set: v => {
@@ -99,6 +106,7 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   )
   row.appendChild(
     miniDial({
+      track: 'instrument.sample_gain',
       label: 'Gain',
       get: () => sp.gain,
       set: v => {
@@ -113,6 +121,7 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   )
   row.appendChild(
     miniDial({
+      track: 'instrument.sample_attack',
       label: 'Att',
       get: () => sp.attack,
       set: v => {
@@ -127,6 +136,7 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   )
   row.appendChild(
     miniDial({
+      track: 'instrument.sample_release',
       label: 'Rel',
       get: () => sp.release,
       set: v => {

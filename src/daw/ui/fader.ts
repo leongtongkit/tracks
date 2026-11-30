@@ -3,6 +3,7 @@
 // affordance instead of a drag-strip chip.
 
 export interface FaderOpts {
+  track?: string
   get(): number
   set(v: number): void
   min: number
@@ -17,6 +18,7 @@ export function fader(opts: FaderOpts): HTMLElement {
   el.title = 'Volume: drag, double-click to reset'
   const rail = document.createElement('div')
   rail.className = 'fader-rail'
+  if (opts.track) { rail.dataset.track = opts.track; rail.dataset.trackDrag = 'fader' }
   const fill = document.createElement('div')
   fill.className = 'fader-fill'
   const handle = document.createElement('div')

@@ -1,3 +1,4 @@
+import { featureUse } from '../analytics'
 // Session view: a scenes × tracks grid of clip slots. Launch a slot to loop it
 // on its track (overriding the arrangement, quantised to the next bar); launch a
 // scene row to fire the whole row. Fill an empty slot from the selected
@@ -18,18 +19,21 @@ export function buildSessionGrid(app: DawApp): { toggle(): void } {
   title.textContent = 'Session'
   head.appendChild(title)
   const stopAll = document.createElement('button')
+  stopAll.dataset.track = 'clip.session_stop_all'
   stopAll.type = 'button'
   stopAll.className = 'seg-btn'
   stopAll.textContent = 'Stop all'
   stopAll.addEventListener('click', () => app.stopAllSession())
   head.appendChild(stopAll)
   const addScene = document.createElement('button')
+  addScene.dataset.track = 'clip.scene_add'
   addScene.type = 'button'
   addScene.className = 'seg-btn'
   addScene.textContent = '+ Scene'
   addScene.addEventListener('click', () => app.addScene())
   head.appendChild(addScene)
   const close = document.createElement('button')
+  close.dataset.track = 'clip.session_close'
   close.type = 'button'
   close.className = 'help-close'
   close.textContent = 'Done'
@@ -73,6 +77,7 @@ export function buildSessionGrid(app: DawApp): { toggle(): void } {
       const sceneCell = document.createElement('div')
       sceneCell.className = 'session-scene'
       const launch = document.createElement('button')
+      launch.dataset.track = 'clip.scene_launch'
       launch.type = 'button'
       launch.className = 'session-scene-launch'
       launch.textContent = '▶'
@@ -93,6 +98,7 @@ export function buildSessionGrid(app: DawApp): { toggle(): void } {
         if (playing) slot.classList.add('session-playing')
         if (clip) {
           const play = document.createElement('button')
+          play.dataset.track = 'clip.session_toggle'
           play.type = 'button'
           play.className = 'session-clip'
           play.textContent = playing ? '■ playing' : `▶ ${clip.notes.length ? `${clip.notes.length} notes` : clip.audio ? 'audio' : 'clip'}`
@@ -100,6 +106,7 @@ export function buildSessionGrid(app: DawApp): { toggle(): void } {
           play.addEventListener('click', () => (playing ? app.stopSlot(t.id) : app.launchSlot(t.id, s)))
           slot.appendChild(play)
           const edit = document.createElement('button')
+          edit.dataset.track = 'clip.session_edit'
           edit.type = 'button'
           edit.className = 'session-edit'
           edit.textContent = '✎'
@@ -110,19 +117,25 @@ export function buildSessionGrid(app: DawApp): { toggle(): void } {
           })
           slot.appendChild(edit)
           const clr = document.createElement('button')
+          clr.dataset.track = 'clip.session_clear'
           clr.type = 'button'
           clr.className = 'session-clear'
           clr.textContent = '×'
           clr.title = 'Clear this slot'
-          clr.addEventListener('click', () => app.clearSlot(t.id, s))
+          clr.addEventListener('click', e => { app.clearSlot(t.id, s); featureUse('clip', 'delete', e.detail === 0 ? 'key' : 'click') })
           slot.appendChild(clr)
         } else {
           const add = document.createElement('button')
+          add.dataset.track = 'clip.session_add'
           add.type = 'button'
           add.className = 'session-add'
           add.textContent = '+'
           add.title = 'Fill from the selected arrangement clip (or a blank clip)'
-          add.addEventListener('click', () => app.captureToSlot(t.id, s))
+          add.addEventListener('click', e => {
+            const selected = app.selectedClip && app.selectedClip.trackId === t.id && app.clip(app.selectedClip)
+            app.captureToSlot(t.id, s)
+            featureUse('clip', selected ? 'copy' : 'draw', e.detail === 0 ? 'key' : 'click')
+          })
           slot.appendChild(add)
         }
         grid.appendChild(slot)

@@ -23,10 +23,12 @@ export function buildSoundFontEditor(app: DawApp, trackId: string): HTMLElement 
   root.appendChild(row)
 
   const load = document.createElement('button')
+  load.dataset.track = 'instrument.soundfont_load'
   load.type = 'button'
   load.className = 'seg-btn'
   load.textContent = 'Load .sf2'
   load.title = 'Load a SoundFont (.sf2) — multisampled instruments (pianos, strings, drums…)'
+  // track: none (file picker is opened by the load button)
   const file = document.createElement('input')
   file.type = 'file'
   file.accept = '.sf2,audio/x-soundfont'
@@ -35,6 +37,7 @@ export function buildSoundFontEditor(app: DawApp, trackId: string): HTMLElement 
   row.appendChild(load)
 
   const presetSel = document.createElement('select')
+  presetSel.dataset.track = 'instrument.soundfont_preset'
   presetSel.className = 'seg-select'
   presetSel.title = 'Choose which instrument (preset) of this SoundFont to play'
   presetSel.addEventListener('change', () => app.setSoundFont(trackId, { presetIndex: Number(presetSel.value) }))

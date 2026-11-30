@@ -8,6 +8,7 @@ export function showFirstVisitTip(): void {
   const title = document.createElement('strong')
   title.textContent = 'Start a beat'
   const close = document.createElement('button')
+  close.dataset.track = 'help.guide_close'
   close.type = 'button'
   close.className = 'seg-btn'
   close.textContent = 'Close'
@@ -31,6 +32,7 @@ export function showFirstVisitTip(): void {
     steps.appendChild(item)
   }
   const link = document.createElement('a')
+  link.dataset.track = 'help.guide_open'
   link.href = '/help/'
   link.target = '_blank'
   link.rel = 'noopener'

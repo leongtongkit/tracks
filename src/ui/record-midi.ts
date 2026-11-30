@@ -15,6 +15,7 @@ export function buildRecordMidi(deps: RecordMidiDeps): HTMLElement {
   let timer: ReturnType<typeof setInterval> | null = null
 
   const recBtn = document.createElement('button')
+  recBtn.dataset.track = 'instrument.record'
   recBtn.type = 'button'
   recBtn.className = 'seg-btn rec-btn'
   recBtn.innerHTML = `<span class="rec-dot" aria-hidden="true"></span>Rec`
@@ -53,6 +54,7 @@ export function buildRecordMidi(deps: RecordMidiDeps): HTMLElement {
   })
 
   const midiBtn = document.createElement('button')
+  midiBtn.dataset.track = 'instrument.connect_midi'
   midiBtn.type = 'button'
   midiBtn.className = 'seg-btn'
   midiBtn.textContent = 'MIDI'

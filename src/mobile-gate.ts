@@ -29,7 +29,7 @@ export function renderMobileBlock(name: string, links: BlockLink[], studio = fal
   const el = document.createElement('div')
   el.className = 'mobile-block'
   const linkHtml = links
-    .map(l => `<a href="${l.href}">${l.label}</a>`)
+    .map(l => `<a data-track="phone.navigation" href="${l.href}">${l.label}</a>`)
     .join('')
   el.innerHTML = `
     <div class="mb-card">
@@ -38,9 +38,9 @@ export function renderMobileBlock(name: string, links: BlockLink[], studio = fal
       <p class="mb-sub">It needs more room than a phone screen. Open it on a
         <strong>desktop, laptop, or tablet</strong> for the full experience.</p>
       ${studio ? `<div class="mb-actions">
-        <a href="/sheet-music" data-choice="sheet">Open the sheet music editor</a>
-        <button type="button" data-choice="demo">Play a demo song</button>
-        <button type="button" data-choice="send">Send this link to my computer</button>
+        <a data-track="phone.sheet" href="/sheet-music" data-choice="sheet">Open the sheet music editor</a>
+        <button data-track="phone.demo" type="button" data-choice="demo">Play a demo song</button>
+        <button data-track="phone.send_link" type="button" data-choice="send">Send this link to my computer</button>
         <p class="mb-status" aria-live="polite"></p>
       </div>` : ''}
       <div class="mb-links">${linkHtml}</div>

@@ -23,11 +23,13 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
     'Tracks is a local tool: projects, recordings, and these settings stay in this browser. Nothing is uploaded anywhere. '
   // the Cookie settings link is picked up by consent.js's [data-cookie-settings] handler
   const privacyLink = document.createElement('a')
+  privacyLink.dataset.track = 'settings.privacy'
   privacyLink.href = '/privacy'
   privacyLink.target = '_blank'
   privacyLink.rel = 'noopener'
   privacyLink.textContent = 'Privacy'
   const cookieLink = document.createElement('a')
+  cookieLink.dataset.track = 'settings.cookie_settings'
   cookieLink.href = '/privacy#cookie-settings'
   cookieLink.dataset.cookieSettings = ''
   cookieLink.textContent = 'Cookie\u00a0settings'
@@ -63,6 +65,7 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
     const tag = document.createElement('span')
     tag.textContent = label
     const sel = document.createElement('select')
+    sel.dataset.track = 'settings.' + String(key).replace(/[A-Z]/g, c => '_' + c.toLowerCase())
     sel.className = 'seg-select'
     for (const [value, text] of options) {
       const o = document.createElement('option')
@@ -86,6 +89,7 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   sound.appendChild(
     miniDial({
       label: 'Output',
+      track: 'settings.output_volume',
       get: () => settings.outputVolume,
       set: v => {
         settings.outputVolume = v
@@ -100,6 +104,7 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   sound.appendChild(
     miniDial({
       label: 'Click',
+      track: 'settings.click_volume',
       get: () => settings.clickVolume,
       set: v => {
         settings.clickVolume = v
@@ -131,6 +136,7 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   const midiLabel = document.createElement('span')
   midiLabel.textContent = 'MIDI in'
   const midiSel = document.createElement('select')
+  midiSel.dataset.track = 'settings.midi_input'
   midiSel.className = 'seg-select'
   const refreshMidi = (): void => {
     const devices = midiInputs()
@@ -183,6 +189,7 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   ])
 
   const close = document.createElement('button')
+  close.dataset.track = 'settings.close'
   close.type = 'button'
   close.className = 'seg-btn settings-close'
   close.textContent = 'Done'

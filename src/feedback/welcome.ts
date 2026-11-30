@@ -20,7 +20,7 @@ export function startWelcome(where: 'studio' | 'sheet'): void {
     const card = document.createElement('section')
     card.className = 'fb-welcome'
     card.setAttribute('aria-label', 'Tracks is now built on your feedback!')
-    card.innerHTML = `<button type="button" class="fb-x" aria-label="Close">×</button><h2 class="fb-title">Tracks is now built on your feedback!</h2><p>Every week we read what you send and build from it. Got an idea or found a bug?</p><div class="fb-actions"><button type="button" class="fb-btn fb-not-now">Not now</button><button type="button" class="fb-btn fb-send">Send feedback</button></div>`
+    card.innerHTML = `<button data-track="feedback.welcome_close" type="button" class="fb-x" aria-label="Close">×</button><h2 class="fb-title">Tracks is now built on your feedback!</h2><p>Every week we read what you send and build from it. Got an idea or found a bug?</p><div class="fb-actions"><button data-track="feedback.welcome_dismiss" type="button" class="fb-btn fb-not-now">Not now</button><button data-track="feedback.welcome_feedback" type="button" class="fb-btn fb-send">Send feedback</button></div>`
     const close = () => { document.removeEventListener('keydown', onKey); card.remove() }
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
     card.querySelector('.fb-x')!.addEventListener('click', close)

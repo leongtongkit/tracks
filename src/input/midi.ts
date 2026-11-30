@@ -5,6 +5,7 @@ export interface MidiHandlers {
   noteOn(note: number, velocity: number): void
   noteOff(note: number): void
   bend(semitones: number): void
+  onConnect?(): void
 }
 
 export type MidiStatus = 'ok' | 'unsupported' | 'denied' | 'no-inputs'
@@ -102,10 +103,10 @@ export async function initMidi(handlers: MidiHandlers): Promise<MidiSession> {
     }
   }
 
-  for (const input of access.inputs.values()) attach(input)
+  for (const input of access.inputs.values()) { attach(input); handlers.onConnect?.() }
   access.onstatechange = e => {
     const port = e.port
-    if (port && port.type === 'input' && port.state === 'connected') attach(port as MIDIInput)
+    if (port && port.type === 'input' && port.state === 'connected') { attach(port as MIDIInput); handlers.onConnect?.() }
   }
 
   const names = [...access.inputs.values()].map(i => i.name ?? 'MIDI device')

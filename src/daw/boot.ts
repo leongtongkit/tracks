@@ -53,7 +53,8 @@ import { showFirstVisitTip } from './ui/first-visit'
 import { confirmReplace } from './ui/replace-confirm'
 import { takeScore } from '../sheet/handoff'
 import { buildSettingsPanel } from './ui/settings-panel'
-import { isSongInProgress, track } from './analytics'
+import { featureUse, isSongInProgress, track } from './analytics'
+import { LiveKeysCounter } from './live-keys'
 import { coffeeLink } from '../feedback/coffee'
 import { watchLeave } from '../feedback/leave'
 import { BackupNudge } from './backup-nudge'
@@ -132,6 +133,7 @@ const pianoLabel = document.createElement('span')
 pianoLabel.className = 'piano-label'
 pianoLabel.textContent = 'Keyboard — your computer keys play these notes'
 const pianoToggle = document.createElement('button')
+  pianoToggle.dataset.track = 'instrument.keyboard_toggle'
 pianoToggle.type = 'button'
 pianoToggle.className = 'seg-btn piano-toggle'
 const syncPiano = (): void => {
@@ -209,10 +211,16 @@ bottom.setInstrumentMount((host, trackId) => {
 root.appendChild(daw)
 showFirstVisitTip()
 
+const liveKeys = new LiveKeysCounter(() => Date.now(), setTimeout, clearTimeout,
+  (method, count) => featureUse('live_keys', 'play', method, { count }))
+window.addEventListener('pagehide', () => liveKeys.flush())
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') liveKeys.flush() })
+
 // musical keyboard (same two-manual layout as the synth) plays the armed track
 // and lights the matching keys on the instrument-section piano
 new KeyboardInput({
   noteOn: n => {
+    liveKeys.note('key')
     app.liveNoteOn(n)
     playPiano.highlight(n, true)
   },
@@ -247,7 +255,8 @@ async function initDawMidi(): Promise<void> {
   if (midiInitStarted) return
   midiInitStarted = true
   midiSession = await initMidi({
-    noteOn: (n, v) => app.liveNoteOn(n, v),
+    noteOn: (n, v) => { liveKeys.note('midi'); app.liveNoteOn(n, v) },
+    onConnect: () => featureUse('midi', 'connect', 'midi'),
     noteOff: n => app.liveNoteOff(n),
     bend: s => app.liveBend(s),
   })
@@ -362,6 +371,7 @@ const songsPanel = buildSongsPanel({
 
 // the song name sits next to the logo and opens the panel
 const songLabel = document.createElement('button')
+  songLabel.dataset.track = 'toolbar.songs'
 songLabel.type = 'button'
 songLabel.className = 'song-name'
 songLabel.title = 'Rename, start, or open a song'
@@ -380,7 +390,7 @@ const offer = document.createElement('div')
 offer.className = 'export-share-offer'
 offer.setAttribute('role', 'status')
 offer.hidden = true
-offer.innerHTML = '<span>Exported. Share a link to this song?</span> <button type="button">Share a link</button> <button type="button" aria-label="Close share offer">×</button>'
+offer.innerHTML = '<span>Exported. Share a link to this song?</span> <button data-track="toolbar.share_offer" type="button">Share a link</button> <button data-track="toolbar.share_offer_close" type="button" aria-label="Close share offer">×</button>'
 let offerTimer: ReturnType<typeof setTimeout>
 const hideOffer = (): void => { offer.hidden = true; clearTimeout(offerTimer) }
 const showOffer = (): void => {
@@ -392,6 +402,7 @@ offer.querySelectorAll('button')[0].addEventListener('click', () => { hideOffer(
 offer.querySelectorAll('button')[1].addEventListener('click', hideOffer)
 offer.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); hideOffer() } })
 const wavBtn = document.createElement('button')
+  wavBtn.dataset.track = 'toolbar.export_wav'
 wavBtn.type = 'button'
 wavBtn.className = 'seg-btn'
 wavBtn.textContent = 'Export WAV'
@@ -413,6 +424,7 @@ wavBtn.addEventListener('click', () => {
   })()
 })
 const mp3Btn = document.createElement('button')
+  mp3Btn.dataset.track = 'toolbar.export_mp3'
 mp3Btn.type = 'button'
 mp3Btn.className = 'seg-btn'
 mp3Btn.textContent = 'MP3'
@@ -437,6 +449,7 @@ mp3Btn.addEventListener('click', () => {
   })()
 })
 const midiBtn = document.createElement('button')
+  midiBtn.dataset.track = 'toolbar.export_midi'
 midiBtn.type = 'button'
 midiBtn.className = 'seg-btn'
 midiBtn.textContent = 'MIDI'
@@ -448,6 +461,7 @@ midiBtn.addEventListener('click', () => {
   showOffer()
 })
 const stemsBtn = document.createElement('button')
+  stemsBtn.dataset.track = 'toolbar.export_stems'
 stemsBtn.type = 'button'
 stemsBtn.className = 'seg-btn'
 stemsBtn.textContent = 'Stems'
@@ -478,6 +492,7 @@ stemsBtn.addEventListener('click', () => {
   })()
 })
 const saveBtn = document.createElement('button')
+  saveBtn.dataset.track = 'toolbar.save'
 saveBtn.type = 'button'
 saveBtn.className = 'seg-btn'
 saveBtn.textContent = 'Save'
@@ -490,7 +505,7 @@ const saveProject = (): void => {
 const nudgeLine = document.createElement('div')
 nudgeLine.className = 'backup-nudge'
 nudgeLine.hidden = true
-nudgeLine.innerHTML = 'Keep a copy: <button type="button">download a backup.</button> <button type="button" aria-label="Close backup reminder">×</button>'
+nudgeLine.innerHTML = 'Keep a copy: <button data-track="toolbar.backup" type="button">download a backup.</button> <button data-track="toolbar.backup_reminder_close" type="button" aria-label="Close backup reminder">×</button>'
 arrange.el.prepend(nudgeLine)
 const nudge = new BackupNudge(localStorage, Date.now(), document.visibilityState === 'visible', () => {
   nudgeLine.hidden = false
@@ -517,6 +532,7 @@ nudgeLine.querySelectorAll('button')[0].addEventListener('click', () => { savePr
 nudgeLine.querySelectorAll('button')[1].addEventListener('click', () => { nudgeLine.hidden = true })
 saveBtn.addEventListener('click', saveProject)
 const shareBtn = document.createElement('button')
+  shareBtn.dataset.track = 'toolbar.share'
 shareBtn.type = 'button'
 shareBtn.className = 'seg-btn'
 shareBtn.textContent = 'Share'
@@ -539,15 +555,26 @@ const openShare = (from: 'button' | 'export'): void => {
     const heading = document.createElement('h2')
     heading.textContent = 'Share song'
     card.appendChild(heading)
+    const makeEmbedField = (): HTMLTextAreaElement => {
+      const field = document.createElement('textarea')
+      field.dataset.track = 'menu.share_embed'
+      return field
+    }
+    const makeLinkField = (): HTMLInputElement => {
+      const field = document.createElement('input')
+      field.dataset.track = 'menu.share_link'
+      return field
+    }
     const addField = (label: string, value: string, multiline: boolean): void => {
       const wrapper = document.createElement('label')
       wrapper.textContent = label
-      const field = multiline ? document.createElement('textarea') : document.createElement('input')
+      const field = multiline ? makeEmbedField() : makeLinkField()
       field.value = value
       field.readOnly = true
       field.setAttribute('aria-label', label)
       wrapper.appendChild(field)
       const copy = document.createElement('button')
+      copy.dataset.track = multiline ? 'menu.copy_embed' : 'menu.copy_link'
       copy.className = 'seg-btn'
       copy.textContent = multiline ? 'Copy embed code' : 'Copy link'
       copy.addEventListener('click', () => { void navigator.clipboard.writeText(value).then(() => toast('Copied.')).catch(() => { field.focus(); field.select() }) })
@@ -561,6 +588,7 @@ const openShare = (from: 'button' | 'export'): void => {
       card.appendChild(note)
     }
     const close = document.createElement('button')
+  close.dataset.track = 'menu.share_close'
     close.className = 'seg-btn'
     close.textContent = 'Close'
     close.addEventListener('click', () => overlay.remove())
@@ -572,10 +600,12 @@ const openShare = (from: 'button' | 'export'): void => {
 }
 shareBtn.addEventListener('click', () => openShare('button'))
 const openBtn = document.createElement('button')
+  openBtn.dataset.track = 'toolbar.open'
 openBtn.type = 'button'
 openBtn.className = 'seg-btn'
 openBtn.textContent = 'Open'
 openBtn.title = 'Open a saved project (.tracks.json) or a MIDI file (.mid)'
+// track: none (file picker opened by the Open button)
 const fileInput = document.createElement('input')
 fileInput.type = 'file'
 fileInput.accept = '.json,application/json,.mid,.midi,audio/midi,.abc,text/vnd.abc,text/plain'
@@ -631,6 +661,7 @@ async function importSheet(file: File, from: 'file' | 'sheet-music' = 'file', ly
   } catch { if (sheetStatus) sheetStatus.textContent = 'Could not open that file.'; else toast('Could not open that file.') }
 }
 const sheetBtn = document.createElement('button')
+  sheetBtn.dataset.track = 'toolbar.sheet'
 sheetBtn.className = 'seg-btn'
 sheetBtn.textContent = 'Sheet music'
 sheetBtn.title = 'See a track as sheet music, print it, or import and export ABC (for example for YuE2)'
@@ -648,6 +679,7 @@ sheetBtn.addEventListener('click', () => {
 window.addEventListener('dragover', e => { if (!e.defaultPrevented && [...(e.dataTransfer?.items ?? [])].some(item => item.kind === 'file')) e.preventDefault() })
 window.addEventListener('drop', e => { if (e.defaultPrevented) return; const f = e.dataTransfer?.files[0]; if (f && /\.abc$/i.test(f.name)) { e.preventDefault(); void importSheet(f) } })
 const helpBtn = document.createElement('button')
+  helpBtn.dataset.track = 'toolbar.help'
 helpBtn.type = 'button'
 helpBtn.className = 'seg-btn'
 helpBtn.textContent = '?'
@@ -655,6 +687,7 @@ helpBtn.title = 'Keyboard shortcuts'
 helpBtn.addEventListener('click', () => help.toggle())
 fileBar.appendChild(helpBtn)
 const settingsBtn = document.createElement('button')
+  settingsBtn.dataset.track = 'toolbar.settings'
 settingsBtn.type = 'button'
 settingsBtn.className = 'seg-btn'
 settingsBtn.textContent = 'Settings'
@@ -666,6 +699,7 @@ fileBar.appendChild(mp3Btn)
 fileBar.appendChild(stemsBtn)
 fileBar.appendChild(midiBtn)
 const songsBtn = document.createElement('button')
+  songsBtn.dataset.track = 'toolbar.songs'
 songsBtn.type = 'button'
 songsBtn.className = 'seg-btn'
 songsBtn.textContent = 'Songs'
@@ -678,6 +712,7 @@ fileBar.appendChild(openBtn)
 fileBar.appendChild(offer)
 fileBar.appendChild(sheetBtn)
 const feedbackBtn = document.createElement('button')
+  feedbackBtn.dataset.track = 'toolbar.feedback'
 feedbackBtn.type = 'button'
 feedbackBtn.className = 'seg-btn'
 feedbackBtn.textContent = 'Feedback'
@@ -712,6 +747,7 @@ backupNotice.className = 'backup-notice'
 const noticeText = document.createElement('span')
 noticeText.textContent = 'Saved in this browser. '
 const backup = document.createElement('button')
+  backup.dataset.track = 'toolbar.backup'
 backup.type = 'button'
 backup.textContent = 'Download a backup.'
 backup.addEventListener('click', saveProject)
@@ -732,37 +768,44 @@ window.addEventListener('keydown', e => {
   if (e.key === '?') {
     e.preventDefault()
     help.toggle()
+    featureUse('shortcut', 'help', 'key')
   } else if (cmd && e.code === 'KeyZ') {
     e.preventDefault()
-    if (e.shiftKey) app.redo()
-    else app.undo()
+    if (e.shiftKey) { app.redo(); featureUse('shortcut', 'redo', 'key'); featureUse('history', 'redo', 'key') }
+    else { app.undo(); featureUse('shortcut', 'undo', 'key'); featureUse('history', 'undo', 'key') }
   } else if (cmd && e.code === 'KeyY') {
     e.preventDefault()
     app.redo()
+    featureUse('shortcut', 'redo', 'key'); featureUse('history', 'redo', 'key')
   } else if (cmd && e.code === 'KeyC') {
-    if (app.copyClip()) e.preventDefault()
+    if (app.copyClip()) { e.preventDefault(); featureUse('shortcut', 'copy', 'key') }
   } else if (cmd && e.code === 'KeyV') {
-    if (app.pasteClip()) e.preventDefault()
+    if (app.pasteClip()) { e.preventDefault(); featureUse('shortcut', 'paste', 'key') }
   } else if (cmd && e.code === 'KeyD') {
     if (app.selectedClip) {
       e.preventDefault()
       app.duplicateClip(app.selectedClip.trackId, app.selectedClip.clipId)
+      featureUse('shortcut', 'duplicate', 'key')
     }
   } else if (cmd && e.code === 'KeyE') {
     if (app.selectedClip) {
       e.preventDefault()
       app.splitClip(app.selectedClip.trackId, app.selectedClip.clipId, app.transport.positionBeat())
+      featureUse('shortcut', 'split', 'key')
     }
   } else if (e.code === 'Space') {
     e.preventDefault()
     app.togglePlay()
+      featureUse('shortcut', 'play_stop', 'key')
   } else if (e.code === 'Enter') {
     app.rewind()
+      featureUse('shortcut', 'rewind', 'key')
   } else if (e.code === 'Delete' || e.code === 'Backspace') {
     if (target?.closest('.proll')) return // the roll handles note deletion itself
     if (app.selectedClip) {
       e.preventDefault()
       app.deleteClip(app.selectedClip.trackId, app.selectedClip.clipId)
+      featureUse('shortcut', 'delete', 'key')
     }
   }
 })

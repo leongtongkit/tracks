@@ -11,15 +11,19 @@ export function buildSaveShare(store: Store, browser: PresetBrowser): HTMLElemen
 
   const saveBtn = button('Save', 'Save current sound to this browser')
   const shareBtn = button('Share', 'Copy a link that opens this exact sound')
+  saveBtn.dataset.track = 'instrument.save'
+  shareBtn.dataset.track = 'instrument.share'
 
   const form = document.createElement('form')
   form.className = 'save-form hidden'
   const input = document.createElement('input')
+  input.dataset.track = 'instrument.save_name'
   input.type = 'text'
   input.maxLength = 24
   input.placeholder = 'Name your sound'
   input.className = 'save-input'
   const confirm = button('OK', 'Confirm save')
+  confirm.dataset.track = 'instrument.save_confirm'
   confirm.type = 'submit'
   form.appendChild(input)
   form.appendChild(confirm)
@@ -70,6 +74,7 @@ export function buildSaveShare(store: Store, browser: PresetBrowser): HTMLElemen
 
 function button(text: string, label: string): HTMLButtonElement {
   const btn = document.createElement('button')
+  btn.dataset.track = 'instrument.save_share'
   btn.type = 'button'
   btn.className = 'seg-btn'
   btn.textContent = text

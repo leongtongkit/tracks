@@ -62,6 +62,7 @@ export class StepGrid {
       bar.appendChild(label)
       for (let p = 0; p < pages; p++) {
         const b = document.createElement('button')
+        b.dataset.track = 'clip.step_bar'
         b.type = 'button'
         b.className = 'seg-btn'
         b.textContent = String(p + 1)
@@ -83,6 +84,7 @@ export class StepGrid {
     grid.className = 'sgrid-grid'
     this.rows.forEach(({ pitch, label }, r) => {
       const name = document.createElement('button')
+      name.dataset.track = 'clip.step_audition'
       name.type = 'button'
       name.className = 'sgrid-name'
       name.textContent = label
@@ -92,6 +94,7 @@ export class StepGrid {
       const rowCells: HTMLButtonElement[] = []
       for (let s = 0; s < STEP_COUNT; s++) {
         const cell = document.createElement('button')
+        cell.dataset.track = 'clip.step_toggle'
         cell.type = 'button'
         cell.className = 'seq-cell sgrid-cell'
         if (s % 4 === 0) cell.classList.add('seq-beat', 'sgrid-group')

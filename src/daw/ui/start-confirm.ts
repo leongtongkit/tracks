@@ -20,6 +20,7 @@ export function confirmStart(message: string, startLabel: string, start: () => v
     ['Cancel', () => {}],
   ] as const) {
     const button = document.createElement('button')
+    button.dataset.track = 'menu.confirm_action'
     button.type = 'button'
     button.className = 'seg-btn'
     button.textContent = label

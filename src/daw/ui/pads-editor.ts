@@ -26,6 +26,7 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
   const params = document.createElement('div')
   params.className = 'sampler-row'
 
+  // track: none (file picker is opened by the load button)
   const file = document.createElement('input')
   file.type = 'file'
   file.accept = 'audio/*,.wav,.mp3,.m4a,.ogg,.flac'
@@ -54,6 +55,7 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
     for (let i = 0; i < PAD_COUNT; i++) {
       const pad = track.pads.pads[i]
       const cell = document.createElement('button')
+      cell.dataset.track = 'instrument.pad_audition'
       cell.type = 'button'
       cell.className = 'pad-cell'
       cell.classList.toggle('pad-cell-on', i === selected)
@@ -111,6 +113,7 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
     params.appendChild(tag)
 
     const load = document.createElement('button')
+    load.dataset.track = 'instrument.pad_load'
     load.type = 'button'
     load.className = 'seg-btn'
     load.textContent = pad.sampleId ? 'Replace' : 'Load'
@@ -120,6 +123,7 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
 
     params.appendChild(
       miniDial({
+      track: 'instrument.pad_gain',
         label: 'Gain',
         get: () => pad.gain,
         set: v => {
@@ -134,6 +138,7 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
     )
     params.appendChild(
       miniDial({
+      track: 'instrument.pad_tune',
         label: 'Tune',
         get: () => pad.tune,
         set: v => {
@@ -148,6 +153,7 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
     )
 
     const mode = document.createElement('button')
+    mode.dataset.track = 'instrument.pad_mode'
     mode.type = 'button'
     mode.className = 'seg-btn'
     mode.textContent = pad.oneshot ? 'One-shot' : 'Gate'
@@ -163,6 +169,7 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
 
     if (pad.sampleId) {
       const clear = document.createElement('button')
+      clear.dataset.track = 'instrument.pad_clear'
       clear.type = 'button'
       clear.className = 'seg-btn'
       clear.textContent = 'Clear'

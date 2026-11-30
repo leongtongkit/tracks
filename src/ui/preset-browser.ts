@@ -27,13 +27,17 @@ export class PresetBrowser {
     this.el.className = 'preset-browser'
 
     const prev = chipButton('<', 'Previous preset')
+    prev.dataset.track = 'instrument.preset_previous'
     prev.addEventListener('click', () =>
       this.load(this.index <= 0 ? this.entries.length - 1 : this.index - 1),
     )
     const next = chipButton('>', 'Next preset')
+    next.dataset.track = 'instrument.preset_next'
     next.addEventListener('click', () => this.load((this.index + 1) % this.entries.length))
 
-    this.nameBtn = document.createElement('button')
+    const nameBtn = document.createElement('button')
+    nameBtn.dataset.track = 'instrument.preset_menu'
+    this.nameBtn = nameBtn
     this.nameBtn.type = 'button'
     this.nameBtn.className = 'preset-name'
     this.nameBtn.textContent = 'Select a preset'
@@ -142,6 +146,7 @@ export class PresetBrowser {
         this.list.appendChild(head)
       }
       const item = document.createElement('button')
+      item.dataset.track = 'instrument.preset_load'
       item.type = 'button'
       item.className = 'preset-item'
       item.dataset.index = String(i)
@@ -151,6 +156,7 @@ export class PresetBrowser {
 
       if (entry.userId) {
         const del = document.createElement('button')
+        del.dataset.track = 'instrument.preset_delete'
         del.type = 'button'
         del.className = 'preset-del'
         del.textContent = 'x'
@@ -169,6 +175,7 @@ export class PresetBrowser {
 
 function chipButton(text: string, label: string): HTMLButtonElement {
   const btn = document.createElement('button')
+  btn.dataset.track = 'instrument.preset_navigation'
   btn.type = 'button'
   btn.className = 'seg-btn'
   btn.textContent = text

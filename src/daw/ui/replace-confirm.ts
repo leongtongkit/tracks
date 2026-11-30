@@ -18,6 +18,7 @@ export function confirmReplace(save: () => void, replace: () => void): void {
     ['Cancel', () => {}],
   ] as const) {
     const button = document.createElement('button')
+    button.dataset.track = 'menu.replace_action'
     button.type = 'button'
     button.className = 'seg-btn'
     button.textContent = label

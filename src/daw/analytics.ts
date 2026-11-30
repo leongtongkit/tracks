@@ -222,7 +222,7 @@ export class UiTracker {
     const props: Props = { feature, action, method }
     if (extra?.control !== undefined) props.control = extra.control
     if (extra?.count !== undefined) props.count = extra.count
-    this.emit('f:' + feature + ':' + action + ':' + (extra?.control ?? ''), 'feature_use', props)
+    this.emit('f:' + feature + ':' + action + ':' + method + ':' + (extra?.control ?? ''), 'feature_use', props)
   }
 }
 

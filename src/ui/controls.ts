@@ -1,3 +1,4 @@
+import { pathToTrackId } from './knob'
 import type { Store } from '../state/store'
 
 // TE-pad-style segmented selector bound to a structural param.
@@ -15,6 +16,8 @@ export function segmented(
   for (const opt of options) {
     const key = String(opt)
     const btn = document.createElement('button')
+    const optionId = key.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 47) || 'option'
+    btn.dataset.track = pathToTrackId(path).slice(0, 59 - optionId.length) + '.' + optionId
     btn.type = 'button'
     btn.className = 'seg-btn'
     btn.textContent = labels?.[key] ?? key
@@ -39,6 +42,7 @@ export function segmented(
 // Chunky power button bound to a boolean param.
 export function power(store: Store, path: string, label: string): HTMLButtonElement {
   const btn = document.createElement('button')
+  btn.dataset.track = pathToTrackId(path).slice(0, 54) + '_power'
   btn.type = 'button'
   btn.className = 'power'
   btn.setAttribute('role', 'switch')

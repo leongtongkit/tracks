@@ -17,7 +17,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
   const song = await hashToSong(location.hash)
   if (!song) {
     window.__tracksPlayer.state = 'error'
-    card.innerHTML = '<p>This link doesn\'t contain a song we can open.</p><a href="/studio">Open the studio</a>'
+    card.innerHTML = '<p>This link doesn\'t contain a song we can open.</p><a data-track="phone.open_studio" href="/studio">Open the studio</a>'
     return
   }
   track('shared_open', { device })
@@ -29,6 +29,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
   subtitle.textContent = 'Shared from Tracks'
   label.append(title, subtitle)
   const button = document.createElement('button')
+  button.dataset.track = 'phone.play_stop'
   button.type = 'button'
   button.textContent = 'Getting the song ready…'
   button.disabled = true
@@ -46,6 +47,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
   actions.className = 'player-actions'
   if (device === 'desktop') {
     const remix = document.createElement('button')
+  remix.dataset.track = 'phone.remix'
     remix.textContent = 'Remix this'
     remix.className = 'player-remix'
     remix.addEventListener('click', () => {
@@ -55,6 +57,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
       void import('../daw/boot')
     })
     const studio = document.createElement('a')
+  studio.dataset.track = 'phone.open_studio'
     studio.href = '/studio'
     studio.textContent = 'Open the studio'
     actions.append(remix, studio)
@@ -62,6 +65,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
     actions.textContent = 'Open this link on a computer to remix it.'
   } else {
     const link = document.createElement('a')
+  link.dataset.track = 'phone.open_studio'
     link.href = 'https://freetracks.app/studio' + location.hash
     link.target = '_blank'
     link.rel = 'noopener'
