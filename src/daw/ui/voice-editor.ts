@@ -179,9 +179,9 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     const panel = bar.parentElement
     app.setClipLyrics(trackId, clipId, words)
     make.disabled = true
-    void import('../voice/renderer').then(r => r.syllablesForWords(words)).then(syllables => {
+    void import('../voice/renderer').then(r => r.voiceNoteCount(words)).then(count => {
       const current = app.clip({ trackId, clipId })
-      if (current && current.lyrics === words && syllables.length) app.makeVoiceNotes(trackId, clipId, syllables.length)
+      if (current && current.lyrics === words && count) app.makeVoiceNotes(trackId, clipId, count)
     }).catch(() => {
       const selected = app.selectedClip
       const currentHint = panel?.querySelector<HTMLElement>('.voice-hint')
@@ -216,6 +216,9 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
       : 'or arm the track and play your keys to sing live')
     hint.textContent = hint.title = text
   })
-  bar.append(label, input, make, watch, hint, sung)
+  const guide = document.createElement('p')
+  guide.className = 'voice-guide'
+  guide.textContent = 'Click a syllable on a note to change it · hap-py splits a word · _ holds a note longer · of+the shares a note'
+  bar.append(label, input, make, watch, hint, guide, sung)
   return bar
 }
