@@ -111,7 +111,7 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   const draw = (): void => {
     const u = 0.5 + (mix.female - 0.5) * (1 - mix.child)
     dot.setAttribute('cx', String(20 + 180 * u)); dot.setAttribute('cy', String(22 + 100 * mix.child))
-    const text = bodyLabel(mix); title.textContent = label.textContent = text
+    const text = bodyLabel(mix, t); title.textContent = label.textContent = text
     pad.setAttribute('aria-valuetext', text); pad.setAttribute('aria-valuenow', String(Math.round(mix.child * 100)))
   }
   const move = (event: PointerEvent): void => {

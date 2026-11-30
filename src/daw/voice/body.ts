@@ -1,4 +1,3 @@
-import { t } from '../../i18n/i18n'
 import type { VoiceBody } from '../project'
 
 export interface BodyMix { female: number; child: number }
@@ -14,7 +13,10 @@ export function presetOf(mix: BodyMix): VoiceBody | undefined {
   const body = nearestPreset(mix)
   return weights(mix)[body] === 1 ? body : undefined
 }
-export function bodyLabel(mix: BodyMix): string {
+type Translate = (en: string, vars?: Record<string, string | number>) => string
+const english: Translate = (en, vars) => (vars ? en.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : en)
+/** The body's name for people. The voice worker loads this file too, so the caller passes the app's t() (from i18n) for the visitor's language. */
+export function bodyLabel(mix: BodyMix, t: Translate = english): string {
   const preset = presetOf(mix)
   if (preset) return { male: t('Adult male'), female: t('Adult female'), child: t('Child') }[preset]
   const w = weights(mix)
