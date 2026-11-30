@@ -380,7 +380,7 @@ const offer = document.createElement('div')
 offer.className = 'export-share-offer'
 offer.setAttribute('role', 'status')
 offer.hidden = true
-offer.innerHTML = '<span>Exported. Share a link to this song?</span> <button type="button">Share a link</button> <button type="button" aria-label="Close">×</button>'
+offer.innerHTML = '<span>Exported. Share a link to this song?</span> <button type="button">Share a link</button> <button type="button" aria-label="Close share offer">×</button>'
 let offerTimer: ReturnType<typeof setTimeout>
 const hideOffer = (): void => { offer.hidden = true; clearTimeout(offerTimer) }
 const showOffer = (): void => {
@@ -490,7 +490,7 @@ const saveProject = (): void => {
 const nudgeLine = document.createElement('div')
 nudgeLine.className = 'backup-nudge'
 nudgeLine.hidden = true
-nudgeLine.innerHTML = 'Keep a copy: <button type="button">download a backup.</button> <button type="button" aria-label="Close">×</button>'
+nudgeLine.innerHTML = 'Keep a copy: <button type="button">download a backup.</button> <button type="button" aria-label="Close backup reminder">×</button>'
 arrange.el.prepend(nudgeLine)
 const nudge = new BackupNudge(localStorage, Date.now(), document.visibilityState === 'visible', () => {
   nudgeLine.hidden = false
