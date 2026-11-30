@@ -271,6 +271,10 @@ export class TempoMap {
     this.segs = segs
   }
 
+  points(): { beat: number; bpm: number; sec: number }[] {
+    return this.segs.map(s => ({ ...s }))
+  }
+
   private segAtBeat(beat: number): { beat: number; bpm: number; sec: number } {
     let s = this.segs[0]
     for (const seg of this.segs) {

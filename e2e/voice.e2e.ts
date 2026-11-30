@@ -103,3 +103,31 @@ test('a singing voice track sings typed lyrics, plays, exports and shares', asyn
   expect(diag.pageErrors).toEqual([])
   expect(diag.consoleErrors).toEqual([])
 })
+
+test('exports a singing part for the CHIMERA plugin', async ({ page }) => {
+  await openStudio(page)
+  const songs = await openSongsPanel(page)
+  await songs.getByRole('button', { name: 'Singing demo', exact: true }).click()
+  await page.locator('.track-name').first().click()
+  await page.getByRole('button', { name: 'Instrument', exact: true }).click()
+  await page.getByRole('button', { name: 'For your music app (CHIMERA plugin)' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Sing this part in your music app' })
+  const lyrics = dialog.getByRole('textbox', { name: 'Lyrics for the plugin' })
+  await expect(lyrics).toHaveValue('We sing beneath the summer sun and let the music take us home')
+  const collect = async () => {
+    const found: import('@playwright/test').Download[] = []
+    for (let i = 0; i < 4; i++) found.push(await page.waitForEvent('download'))
+    return found
+  }
+  const pending = collect()
+  await dialog.getByRole('button', { name: 'Download files' }).click()
+  const downloads = await pending
+  expect(downloads.map(d => d.suggestedFilename())).toEqual(expect.arrayContaining([
+    expect.stringMatching(/-chimera\.mid$/), expect.stringMatching(/-chimera-lyrics\.txt$/),
+    expect.stringMatching(/-chimera-settings\.txt$/), expect.stringMatching(/-chimera-how-to\.txt$/),
+  ]))
+  const midi = downloads.find(d => d.suggestedFilename().endsWith('.mid'))!
+  const text = downloads.find(d => d.suggestedFilename().endsWith('-lyrics.txt'))!
+  expect((await readFile((await midi.path())!)).subarray(0, 4).toString()).toBe('MThd')
+  expect(await readFile((await text.path())!, 'utf8')).toBe(await lyrics.inputValue())
+})

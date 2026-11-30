@@ -186,3 +186,21 @@ async function pump(): Promise<void> {
     running = false
   }
 }
+
+export async function pluginExportFor(project: Project, trackId: string) {
+  const track = project.tracks.find(t => t.id === trackId && t.kind === 'voice')
+  if (!track?.voice) throw new Error('Voice track not found')
+  await syllables(['la', ...track.clips.flatMap(c => lyricTexts(c.lyrics ?? ''))])
+  const { pluginNotes, pluginLyrics, pluginMidi, pluginSettingsText, pluginHowToText, checkPluginLyrics } = await import('./plugin-export')
+  const { fileBase } = await import('../library')
+  const map = new TempoMap(project.bpm, project.tempoMap)
+  const read = (s: string): Syllable[] => syllableCache.get(s) ?? []
+  const notes = pluginNotes(track, map, read, read('la')[0])
+  const lyrics = pluginLyrics(track, notes, read)
+  const res = await ask({ type: 'syllables', texts: [lyrics] })
+  if (!res.ok || !res.syllables) throw new Error(res.ok ? 'no syllables' : res.error)
+  const warning = checkPluginLyrics(res.syllables[0], notes)
+  const warnings = [warning, /[\u3040-\u30ff\u31f0-\u31ff]/u.test(lyrics) ? "The plugin's current release does not read Japanese kana yet, so those words may be skipped." : null].filter((s): s is string => !!s)
+  const base = `${fileBase(project.name)}-${track.name.replaceAll(/\W+/g, '-')}-chimera`
+  return { base, midi: pluginMidi(project, track, notes, map), lyrics, settings: pluginSettingsText(track), howTo: pluginHowToText(track.name, base), warnings, noteCount: notes.length }
+}

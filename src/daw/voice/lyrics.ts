@@ -4,7 +4,7 @@ export type SlotSource = { kind: 'syllable'; word: number; index: number } | { k
 export interface NoteSlot { syllables: Syllable[]; hold: boolean; src: SlotSource }
 
 // Words retain their original offsets, including explicit syllable separators.
-function words(text: string): { start: number; end: number; text: string }[] {
+export function words(text: string): { start: number; end: number; text: string }[] {
   return Array.from(text.matchAll(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+|_(?=[\p{L}\p{N}])[\p{L}\p{N}]+)*/gu), m =>
     ({ start: m.index, end: m.index + m[0].length, text: m[0] }))
 }

@@ -135,10 +135,7 @@ function phrases(notes: VoiceNote[], syllables: AssignedNote[]): VoicePhrase[] {
   return out
 }
 
-/** Everything a voice track sings, clip by clip. `syllablesOf` reads a lyrics line into syllables. */
-export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (lyrics: string) => Syllable[], la: Syllable): VoicePart[] {
-  const voice = track.voice
-  if (track.kind !== 'voice' || !voice) return []
+export function sungLines(track: TrackData, map: TempoMap, syllablesOf: (lyrics: string) => Syllable[], la: Syllable) {
   const clips = [...track.clips].filter(c => !c.audio).sort((a, b) => a.start - b.start)
   const lines = clips.map(c => voiceNotes(c, map))
   const sung = assignSyllables(
@@ -147,6 +144,14 @@ export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (ly
   )
   const allSung = sung.flat().flatMap(n => n.syllables)
   const labels = tidySyllableLabels(allSung.map(s => s.text), allSung.map(s => s.wordEnd))
+  return { clips, lines, sung, labels }
+}
+
+/** Everything a voice track sings, clip by clip. `syllablesOf` reads a lyrics line into syllables. */
+export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (lyrics: string) => Syllable[], la: Syllable): VoicePart[] {
+  const voice = track.voice
+  if (track.kind !== 'voice' || !voice) return []
+  const { clips, lines, sung, labels } = sungLines(track, map, syllablesOf, la)
   let labelOffset = 0
   const parts: VoicePart[] = []
   clips.forEach((clip, i) => {

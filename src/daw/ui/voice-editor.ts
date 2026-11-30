@@ -3,6 +3,8 @@
 // a voice track with notes (see voice/voice-clips.ts).
 
 import type { DawApp } from '../daw-app'
+import { downloadBlob } from '../persist'
+import { track as analyticsTrack } from '../analytics'
 import { MAX_LYRICS, type VoiceBody } from '../project'
 import { onVoiceChange, sungSyllables, voiceStatus, liveVoiceSlow } from '../voice/voice-clips'
 
@@ -96,8 +98,90 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
   link.textContent = 'CHIMERA'
   credit.append('Voice engine: ', link, ' by Jameson Hodge (MIT licence).')
 
-  root.append(intro, bodies, controls, status, credit)
+  const exportButton = document.createElement('button')
+  exportButton.className = 'seg-btn'
+  exportButton.dataset.track = 'voice.plugin_export'
+  exportButton.textContent = 'For your music app (CHIMERA plugin)'
+  exportButton.title = 'Sing this part in your music app with the free CHIMERA plugin'
+  exportButton.addEventListener('click', async () => {
+    if (!app.track(trackId)?.clips.some(c => !c.audio && c.notes.length)) {
+      status.textContent = 'Add notes to this track first.'
+      return
+    }
+    exportButton.disabled = true
+    exportButton.textContent = 'Preparing…'
+    try {
+      const { pluginExportFor } = await import('../voice/renderer')
+      const result = await pluginExportFor(app.project, trackId)
+      openPluginDialog(exportButton, result)
+    } catch {
+      status.textContent = 'Could not prepare the files. Please try again.'
+    } finally {
+      exportButton.disabled = false
+      exportButton.textContent = 'For your music app (CHIMERA plugin)'
+    }
+  })
+  root.append(intro, bodies, controls, exportButton, status, credit)
   return root
+}
+
+function openPluginDialog(opener: HTMLButtonElement, result: Awaited<ReturnType<typeof import('../voice/renderer').pluginExportFor>>): void {
+  const dialog = document.createElement('dialog')
+  dialog.className = 'fb-dialog voice-video-dialog voice-plugin-dialog'
+  dialog.setAttribute('aria-label', 'Sing this part in your music app')
+  const title = document.createElement('h2')
+  title.className = 'fb-title'
+  title.textContent = 'Sing this part in your music app'
+  const credit = document.createElement('p')
+  credit.textContent = 'Tracks works with the free CHIMERA plugin. CHIMERA is made by Jameson Hodge, not by Tracks.'
+  const steps = document.createElement('ol')
+  const first = document.createElement('li')
+  const link = document.createElement('a')
+  link.href = 'https://chimera.audio/plugin/'
+  link.target = '_blank'; link.rel = 'noopener'; link.dataset.track = 'voice.plugin_link'; link.textContent = 'Get the free CHIMERA plugin'
+  first.append(link)
+  const second = document.createElement('li')
+  second.textContent = `Add CHIMERA to a MIDI (instrument) track, set its Mode to Sing, and drop ${result.base}.mid at the start of the song.`
+  const third = document.createElement('li')
+  third.textContent = 'Open CHIMERA’s window and paste the lyrics into its lyrics box. Press play.'
+  steps.append(first, second, third)
+  const label = document.createElement('label')
+  label.textContent = 'Lyrics for the plugin'
+  const lyrics = document.createElement('textarea')
+  lyrics.dataset.track = 'voice.plugin_lyrics'
+  lyrics.readOnly = true; lyrics.value = result.lyrics; lyrics.setAttribute('aria-label', 'Lyrics for the plugin')
+  label.append(lyrics)
+  const copy = document.createElement('button')
+  copy.className = 'fb-btn'; copy.dataset.track = 'voice.plugin_copy'; copy.textContent = 'Copy lyrics'
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(result.lyrics); copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy lyrics' }, 2000) }
+    catch { lyrics.focus(); lyrics.select() }
+  })
+  const settings = document.createElement('pre'); settings.textContent = result.settings
+  const warnings = document.createElement('p'); warnings.setAttribute('role', 'status'); warnings.textContent = result.warnings.join(' ')
+  const download = document.createElement('button')
+  download.className = 'fb-btn'; download.dataset.track = 'voice.plugin_download'; download.textContent = 'Download files'
+  download.addEventListener('click', async () => {
+    const files: [Blob, string][] = [
+      [new Blob([result.midi.buffer as ArrayBuffer], { type: 'audio/midi' }), `${result.base}.mid`],
+      ...[['lyrics', result.lyrics], ['settings', result.settings], ['how-to', result.howTo]].map(([name, text]): [Blob, string] => [new Blob([text], { type: 'text/plain;charset=utf-8' }), `${result.base}-${name}.txt`]),
+    ]
+    for (let i = 0; i < files.length; i++) {
+      if (i) await new Promise(resolve => setTimeout(resolve, 400))
+      downloadBlob(...files[i])
+    }
+    analyticsTrack('export_audio', { format: 'chimera' })
+  })
+  const close = document.createElement('button')
+  close.className = 'fb-btn fb-close'; close.dataset.track = 'voice.plugin_close'; close.textContent = 'Close'
+  close.addEventListener('click', () => dialog.close())
+  dialog.append(title, credit, steps, label, copy, settings, warnings, download, close)
+  let downOutside = false
+  dialog.addEventListener('pointerdown', e => { downOutside = e.target === dialog })
+  dialog.addEventListener('click', e => { if (e.target === dialog && downOutside) dialog.close() })
+  dialog.addEventListener('keydown', e => e.stopPropagation())
+  dialog.addEventListener('close', () => { dialog.remove(); opener.focus() })
+  document.body.appendChild(dialog); dialog.showModal()
 }
 
 /** Open the how-to only when requested, so its media is not loaded with the studio. */

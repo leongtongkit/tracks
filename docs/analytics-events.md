@@ -7,7 +7,7 @@
 | backup_nudge_shown | Studio backup reminder | — |
 | begin_checkout **NEW** | Coffee link clicked in studio, sheet editor, site or feedback thanks | value, currency, where, products |
 | embed_play | Embedded player plays | — |
-| export_audio | Studio audio, MIDI or stems export | format |
+| export_audio | Studio audio, MIDI, stems or CHIMERA export | format |
 | feature_use **NEW** | A feature is used in the studio or sheet editor (see below) | feature, action, method, control (some), count (live_keys) |
 | feedback_opened | Feedback form opens | where |
 | feedback_sent | Feedback form or leaving card submitted | source, where, rating, topic, comment (leaving card) |
@@ -323,6 +323,12 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `instrument.voice_mode.legato` | option for voice.mode |
 | `instrument.voice_mode.mono` | option for voice.mode |
 | `instrument.voice_mode.poly` | option for voice.mode |
+| `voice.plugin_export` | Voice: CHIMERA plugin export |
+| `voice.plugin_link` | Voice: CHIMERA plugin link |
+| `voice.plugin_lyrics` | Voice: CHIMERA plugin lyrics |
+| `voice.plugin_copy` | Voice: CHIMERA plugin copy |
+| `voice.plugin_download` | Voice: CHIMERA plugin download |
+| `voice.plugin_close` | Voice: CHIMERA plugin close |
 | `voice.body` | Voice editor: body |
 | `voice.credit` | Voice editor: credit |
 | `voice.lyrics` | Voice editor: lyrics |
