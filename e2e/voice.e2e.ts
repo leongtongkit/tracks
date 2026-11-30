@@ -113,10 +113,11 @@ test('exports a singing part for the CHIMERA plugin', async ({ page }) => {
   await page.getByRole('button', { name: 'For your music app (CHIMERA plugin)' }).click()
   const dialog = page.getByRole('dialog', { name: 'Sing this part in your music app' })
   const lyrics = dialog.getByRole('textbox', { name: 'Lyrics for the plugin' })
-  await expect(lyrics).toHaveValue('We sing beneath the summer sun and let the music take us home')
+  // the export reads the lyrics back through the voice engine, which first finishes rendering the demo (slow on CI)
+  await expect(lyrics).toHaveValue('We sing beneath the summer sun and let the music take us home', { timeout: 60_000 })
   const collect = async () => {
     const found: import('@playwright/test').Download[] = []
-    for (let i = 0; i < 4; i++) found.push(await page.waitForEvent('download'))
+    for (let i = 0; i < 4; i++) found.push(await page.waitForEvent('download', { timeout: 30_000 }))
     return found
   }
   const pending = collect()
