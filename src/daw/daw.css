@@ -222,7 +222,7 @@
 
 .add-track-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
   gap: 4px;
   margin: 10px 8px;
 }
@@ -235,6 +235,7 @@
 .add-track-row .seg-btn {
   font-size: 0.56rem;
   padding: 4px 2px;
+  white-space: nowrap;
 }
 
 /* ---------- lanes ---------- */
