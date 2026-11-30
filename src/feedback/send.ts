@@ -1,7 +1,9 @@
-import type { Rating } from './rules'
+import type { Rating, Topic } from './rules'
 
 export interface Submission {
   source: 'button' | 'page' | 'leave'
+  topic?: Topic
+  response: string
   rating: Rating | null
   message: string
   email?: string

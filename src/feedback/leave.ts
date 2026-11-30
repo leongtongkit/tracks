@@ -3,6 +3,7 @@
 // card. Only the studio and the sheet music editor start this. The card itself loads on demand.
 
 import { track } from '../daw/analytics'
+import { startWelcome, visit } from './welcome'
 import { isDesktop, leftThroughTop, mayPromptOnLeave, readMemory, remember } from './rules'
 
 export interface LeaveWatch {
@@ -12,6 +13,7 @@ export interface LeaveWatch {
 
 export function watchLeave(where: 'studio' | 'sheet'): LeaveWatch {
   const startedAt = Date.now()
+  startWelcome(where)
   let used = false
   const onOut = (e: MouseEvent): void => {
     if (!leftThroughTop(e) || document.querySelector('dialog[open]')) return
@@ -22,13 +24,14 @@ export function watchLeave(where: 'studio' | 'sheet'): LeaveWatch {
     } catch {
       memory = {}
     }
-    if (!mayPromptOnLeave({ now: Date.now(), startedAt, used, desktop, memory })) return
+    if (!mayPromptOnLeave({ now: Date.now(), startedAt, used, desktop, memory, welcomeShown: visit.welcomeShown })) return
     document.removeEventListener('mouseout', onOut)
     try {
       remember(localStorage, { prompted: Date.now() })
     } catch {
       /* storage blocked */
     }
+    visit.leaveShown = true
     track('leave_prompt_shown', { where })
     void import('./prompt').then(m => m.showLeavePrompt(where)).catch(() => {})
   }

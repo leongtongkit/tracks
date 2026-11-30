@@ -3,7 +3,8 @@
 
 import './feedback.css'
 import { track } from '../daw/analytics'
-import { FACES, MAX_MESSAGE, checkMessage, remember, type Rating } from './rules'
+import { FACES, MAX_MESSAGE, checkMessage, remember, type Rating, type Topic } from './rules'
+import { coffeeLink } from './coffee'
 import { sendFeedback } from './send'
 
 export interface FormOptions {
@@ -20,22 +21,18 @@ export function faceRow(onPick: (rating: Rating | null) => void, canUnpick: bool
   const row = document.createElement('div')
   row.className = 'fb-face-row'
   let picked: Rating | null = null
-  for (const [rating, face, label] of FACES) {
+  for (const [rating, , label] of FACES) {
     const b = document.createElement('button')
     b.type = 'button'
     b.className = 'fb-face'
     b.dataset.rating = rating
     b.setAttribute('aria-label', label)
     b.setAttribute('aria-pressed', 'false')
-    const icon = document.createElement('span')
-    icon.className = 'fb-face-icon'
-    icon.setAttribute('aria-hidden', 'true')
-    icon.textContent = face
     const name = document.createElement('span')
     name.className = 'fb-face-name'
     name.setAttribute('aria-hidden', 'true')
     name.textContent = label
-    b.append(icon, name)
+    b.append(name)
     b.addEventListener('click', () => {
       picked = picked === rating && canUnpick ? null : rating
       for (const other of row.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other.dataset.rating === picked))
@@ -44,6 +41,34 @@ export function faceRow(onPick: (rating: Rating | null) => void, canUnpick: bool
     row.appendChild(b)
   }
   return row
+}
+
+export function topicRow(onPick: (topic: Topic) => void): HTMLElement {
+  const group = document.createElement('fieldset')
+  group.className = 'fb-topics'
+  const name = `fb-topic-${++uid}`
+  group.innerHTML = `<legend class="fb-label">What's it about? <span class="fb-opt">(optional)</span></legend>`
+  const choices = document.createElement('div')
+  choices.className = 'fb-topic-row'
+  for (const [value, text, short] of [['broken', "Something's broken", 'Broken'], ['feature', 'I want a new feature', 'New feature'], ['easier', 'Make something easier', 'Easier'], ['other', 'Something else', 'Other']] as const) {
+    const label = document.createElement('label')
+    const radio = document.createElement('input')
+    radio.type = 'radio'
+    radio.name = name
+    radio.value = value
+    radio.setAttribute('aria-label', text)
+    radio.addEventListener('change', () => onPick(value))
+    const caption = document.createElement('span')
+    caption.textContent = short
+    label.append(radio, caption)
+    choices.appendChild(label)
+  }
+  group.appendChild(choices)
+  return group
+}
+
+export function topicPlaceholder(topic: Topic): string {
+  return { broken: 'What went wrong? What were you doing?', feature: 'What should Tracks do for you?', easier: 'What felt harder than it should?', other: '' }[topic]
 }
 
 export function buildFeedbackForm(opts: FormOptions): HTMLFormElement {
@@ -58,13 +83,20 @@ export function buildFeedbackForm(opts: FormOptions): HTMLFormElement {
     <div class="fb-group" role="group" aria-labelledby="${id}-faces"><span class="fb-label" id="${id}-faces">How is Tracks? <span class="fb-opt">(optional)</span></span></div>
     <label class="fb-field"><span class="fb-label">Message</span><textarea name="message" rows="5" maxlength="${MAX_MESSAGE}" aria-describedby="${id}-count"></textarea></label>
     <p class="fb-count" id="${id}-count">0 / ${MAX_MESSAGE}</p>
-    <label class="fb-field"><span class="fb-label">Email <span class="fb-opt">(only if you'd like a reply)</span></span><input type="email" name="email" maxlength="254" autocomplete="email" inputmode="email" /></label>
+    <label class="fb-field"><span class="fb-label fb-email-label">Email <span class="fb-opt">(only if you'd like a reply)</span></span><input type="email" name="email" maxlength="254" autocomplete="email" inputmode="email" /></label>
     <div class="fb-hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
     <p class="fb-error" role="alert"></p>
     <div class="fb-actions"><button type="button" class="fb-btn fb-close">Close</button><button type="submit" class="fb-btn fb-send">Send</button></div>`
   let rating: Rating | null = null
+  let topic: Topic | undefined
+  const response = crypto.randomUUID()
   form.querySelector('.fb-group')!.appendChild(faceRow(r => (rating = r), true))
   const message = form.querySelector('textarea')!
+  form.querySelector('.fb-group')!.after(topicRow(picked => {
+    topic = picked
+    message.placeholder = topicPlaceholder(picked)
+    form.querySelector('.fb-email-label')!.innerHTML = picked === 'feature' ? "Email me when it's built <span class=\"fb-opt\">(optional)</span>" : "Email <span class=\"fb-opt\">(only if you'd like a reply)</span>"
+  }))
   const email = form.querySelector<HTMLInputElement>('input[name=email]')!
   const website = form.querySelector<HTMLInputElement>('input[name=website]')!
   const count = form.querySelector('.fb-count')!
@@ -93,7 +125,7 @@ export function buildFeedbackForm(opts: FormOptions): HTMLFormElement {
     send.disabled = true
     send.textContent = 'Sending…'
     error.textContent = ''
-    void sendFeedback({ source: opts.source, rating, message: message.value.trim(), email: email.value.trim(), path: opts.path, website: website.value }).then(failed => {
+    void sendFeedback({ source: opts.source, rating, topic, response, message: message.value.trim(), email: email.value.trim(), path: opts.path, website: website.value }).then(failed => {
       busy = false
       send.disabled = false
       send.textContent = 'Send'
@@ -102,11 +134,13 @@ export function buildFeedbackForm(opts: FormOptions): HTMLFormElement {
         return
       }
       remember(localStorage, { sent: Date.now() })
-      track('feedback_sent', { source: opts.source, where: opts.where, rating: rating ?? 'none' })
+      track('feedback_sent', { source: opts.source, where: opts.where, rating: rating ?? 'none', topic: topic ?? 'none' })
       const thanks = document.createElement('p')
       thanks.className = 'fb-thanks'
       thanks.setAttribute('role', 'status')
       thanks.textContent = 'Thanks, we read every one.'
+      const coffee = document.createElement('p')
+      coffee.append('Enjoying Tracks? You can ', coffeeLink('thanks', 'buy the creator a coffee'), '.')
       const close = document.createElement('button')
       close.type = 'button'
       close.className = 'fb-btn fb-close'
@@ -115,7 +149,7 @@ export function buildFeedbackForm(opts: FormOptions): HTMLFormElement {
       const actions = document.createElement('div')
       actions.className = 'fb-actions'
       actions.appendChild(close)
-      form.replaceChildren(form.querySelector('.fb-title')!, thanks, actions)
+      form.replaceChildren(form.querySelector('.fb-title')!, thanks, coffee, actions)
       close.focus()
     })
   })
@@ -125,7 +159,7 @@ export function buildFeedbackForm(opts: FormOptions): HTMLFormElement {
 let current: HTMLDialogElement | null = null
 
 /** The form in a dialog over the page. Esc, Close or a click outside it closes it. */
-export function openFeedbackDialog(where: 'studio' | 'sheet', opener?: HTMLElement): void {
+export function openFeedbackDialog(where: 'studio' | 'sheet' | 'welcome', opener?: HTMLElement): void {
   if (current) return
   const dialog = document.createElement('dialog')
   dialog.className = 'fb-dialog'

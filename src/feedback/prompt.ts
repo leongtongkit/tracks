@@ -4,8 +4,8 @@
 
 import './feedback.css'
 import { track } from '../daw/analytics'
-import { faceRow } from './form'
-import { MAX_MESSAGE, type Rating } from './rules'
+import { faceRow, topicRow, topicPlaceholder } from './form'
+import { MAX_MESSAGE, remember, type Rating, type Topic } from './rules'
 import { sendFeedback } from './send'
 
 export function showLeavePrompt(where: string): void {
@@ -26,6 +26,9 @@ export function showLeavePrompt(where: string): void {
   const website = dialog.querySelector<HTMLInputElement>('input[name=website]')!
   const path = location.pathname
   let rating: Rating | null = null
+  let topic: Topic | undefined
+  const response = crypto.randomUUID()
+  more.prepend(topicRow(picked => { topic = picked; more.querySelector('textarea')!.placeholder = topicPlaceholder(picked) }))
 
   const close = (): void => {
     document.removeEventListener('keydown', onKey)
@@ -45,7 +48,7 @@ export function showLeavePrompt(where: string): void {
     if (!picked || rating) return
     rating = picked
     for (const b of faces.querySelectorAll('button')) b.disabled = true
-    void sendFeedback({ source: 'leave', rating, message: '', path, website: website.value }).then(failed => {
+    void sendFeedback({ source: 'leave', rating, response, message: '', path, website: website.value }).then(failed => {
       if (failed) {
         error.textContent = failed
         rating = null
@@ -55,7 +58,8 @@ export function showLeavePrompt(where: string): void {
         }
         return
       }
-      track('feedback_sent', { source: 'leave', where, rating: picked, comment: 0 })
+      remember(localStorage, { sent: Date.now() })
+      track('feedback_sent', { source: 'leave', where, rating: picked, topic: 'none', comment: 0 })
       more.hidden = false
     })
   }, false)
@@ -72,13 +76,13 @@ export function showLeavePrompt(where: string): void {
     }
     const send = more.querySelector<HTMLButtonElement>('.fb-send')!
     send.disabled = true
-    void sendFeedback({ source: 'leave', rating, message, path, website: website.value }).then(failed => {
+    void sendFeedback({ source: 'leave', rating, topic, response, message, path, website: website.value }).then(failed => {
       send.disabled = false
       if (failed) {
         error.textContent = failed
         return
       }
-      track('feedback_sent', { source: 'leave', where, rating: rating!, comment: 1 })
+      track('feedback_sent', { source: 'leave', where, rating: rating!, topic: topic ?? 'none', comment: 1 })
       const thanks = document.createElement('p')
       thanks.className = 'fb-thanks'
       thanks.setAttribute('role', 'status')

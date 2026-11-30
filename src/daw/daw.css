@@ -15,17 +15,16 @@
   background: var(--desk);
 }
 
-.transport-bar {
-  height: 46px;
-}
-
 /* ---------- transport bar ---------- */
 
 .transport-bar {
   display: flex;
+  flex-wrap: wrap;
+  height: auto;
   align-items: center;
   gap: 8px;
-  padding: 0 12px;
+  row-gap: 6px;
+  padding: 6px 12px;
   background: var(--body-grey);
   border-bottom: 1px solid #b5b4ab;
   color: var(--ink);
@@ -64,6 +63,16 @@
   justify-content: flex-end;
   gap: 6px;
 }
+
+.bar-top-right {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.bar-break { flex-basis: 100%; height: 0; }
+.coffee-short { display: none; }
 
 /* ---------- mini dial ---------- */
 
@@ -104,9 +113,33 @@
 
 .arrange-body {
   display: grid;
-  grid-template-columns: 216px 1fr;
+  grid-template-columns: var(--channels-w, 216px) minmax(0, 1fr);
   min-height: 0;
+  position: relative;
 }
+
+.channels-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--channels-w, 216px) - 7px);
+  width: 7px;
+  z-index: 4;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.channels-resize::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+.channels-resize:hover::after,
+.channels-resize:focus-visible::after,
+.channels-resize.dragging::after { background: var(--accent); }
 
 .track-headers {
   background: var(--body-grey);
@@ -152,6 +185,7 @@
 
 .track-name {
   flex: 1;
+  min-width: 0;
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -178,7 +212,7 @@
 .track-head-controls {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .track-head-controls .seg-btn {
@@ -188,14 +222,20 @@
 
 .add-track-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
   gap: 4px;
   margin: 10px 8px;
+}
+
+@media (min-width: 1001px) {
+  .track-head-controls:has(> select) { flex-wrap: wrap; }
+  .track-head-controls > select { order: 1; flex-basis: 100%; min-width: 0; }
 }
 
 .add-track-row .seg-btn {
   font-size: 0.56rem;
   padding: 4px 2px;
+  white-space: nowrap;
 }
 
 /* ---------- lanes ---------- */
@@ -1175,6 +1215,7 @@
 /* ---------- small screens (tablet / phone) ---------- */
 
 @media (max-width: 1000px) {
+  .channels-resize { display: none; }
   .arrange-body {
     grid-template-columns: 168px 1fr;
   }
@@ -1216,6 +1257,8 @@
     padding: 4px 5px;
     font-size: 0.54rem;
   }
+
+  .bar-space { flex-wrap: wrap; }
 
   .seg-btn {
     min-height: 30px; /* touch targets */
@@ -1806,13 +1849,10 @@
   text-decoration: underline;
   cursor: pointer;
 }
-@media (max-width: 1300px) {
-  .transport-bar { height: auto; flex-wrap: wrap; padding: 6px 10px; }
-  .bar-space { flex: 1 1 auto; flex-wrap: wrap; }
-}
-
 /* ---------- songs panel ---------- */
 .song-name {
+  flex: 1 1 0;
+  min-width: 40px;
   max-width: 14ch;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1825,6 +1865,14 @@
   font-size: 0.72rem;
   color: var(--ink);
   cursor: pointer;
+}
+@media (max-width: 1140px) {
+  .transport-bar { gap: 5px; padding-left: 8px; padding-right: 8px; }
+  .transport-bar .brand { margin-right: 4px; }
+  .bar-top-right .coffee-long { display: none; }
+  .bar-top-right .coffee-short { display: inline; }
+  .bar-top-right .seg-btn { padding-left: 7px; padding-right: 7px; }
+  .song-name { max-width: 10ch; }
 }
 .songs-card { width: min(520px, 92vw); }
 .songs-heading {

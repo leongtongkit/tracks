@@ -370,6 +370,7 @@ body {
 }
 
 .seg-btn {
+  text-decoration: none;
   font-family: var(--font-text);
   font-size: 0.6rem;
   font-weight: 600;
@@ -1044,3 +1045,21 @@ body {
 .legal-links a { color: var(--bone-dim); text-decoration: none; }
 .legal-links a:hover,
 .legal-links a:focus-visible { color: var(--bone); text-decoration: underline; }
+
+.mobile-block:has(.mb-actions) { overflow-y: auto; place-content: safe center; }
+.mobile-block .mb-actions { display: grid; gap: .5rem; margin-top: 1rem; }
+.mobile-block .mb-actions a, .mobile-block .mb-actions button {
+  display: flex; align-items: center; justify-content: center; min-height: 44px;
+  padding: .5rem .75rem; font: inherit; color: var(--accent); background: var(--desk);
+  border: 1px solid var(--accent); border-radius: var(--radius-sm); text-decoration: none; cursor: pointer;
+}
+.mobile-block .mb-status { overflow-wrap: anywhere; color: var(--bone); margin: 0; }
+.mobile-block .mb-status input { width: 100%; min-width: 0; }
+.mobile-block:has(.mb-actions) .mb-links { margin-top: .5rem; }
+.mobile-block:has(.mb-actions) .mb-links a { display: flex; align-items: center; min-height: 44px; }
+.bar-space { position: relative; }
+.arrange:has(> .backup-nudge:not([hidden])) { grid-template-rows: auto auto 1fr; }
+.export-share-offer { position: absolute; right: 0; top: 100%; z-index: 20; padding: .5rem; font-size: .8rem; background: var(--desk); color: var(--bone); border: 1px solid var(--well-edge); }
+.export-share-offer[hidden], .backup-nudge[hidden] { display: none; }
+.export-share-offer button, .backup-nudge button { color: var(--accent); background: transparent; border: 0; cursor: pointer; text-decoration: underline; }
+.backup-nudge { padding: .35rem .75rem; font-size: .8rem; color: var(--bone); background: var(--desk); border-bottom: 1px solid var(--well-edge); }

@@ -11,7 +11,7 @@ export const KEEP_MS = 365 * 24 * HOUR_MS
 const MAX_BODY = 16_384
 const RATINGS = ['bad', 'ok', 'good']
 const SOURCES = ['button', 'page', 'leave']
-const FIELDS = new Set(['source', 'rating', 'message', 'email', 'path', 'screen', 'website'])
+const FIELDS = new Set(['source', 'rating', 'message', 'email', 'path', 'screen', 'website', 'topic', 'response'])
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export const ERRORS = {
@@ -48,10 +48,16 @@ export function checkFeedback(body) {
   if (body.email !== undefined && body.email !== null && typeof body.email !== 'string') return { error: 'invalid' }
   const email = (body.email ?? '').trim()
   if (email && (email.length > MAX_EMAIL || !EMAIL.test(email))) return { error: 'email' }
+  const topic = body.topic === undefined ? null : body.topic
+  if (topic !== null && !['broken', 'feature', 'easier', 'other'].includes(topic)) return { error: 'invalid' }
+  if (body.topic === null) return { error: 'invalid' }
+  const response = body.response === undefined ? null : body.response
+  if (response !== null && (typeof response !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(response))) return { error: 'invalid' }
+  if (body.response === null) return { error: 'invalid' }
   const rawPath = typeof body.path === 'string' ? body.path.split(/[?#]/, 1)[0] : ''
   const path = /^\/[\w\-./]{0,200}$/.test(rawPath) ? rawPath : '/'
   const screen = typeof body.screen === 'string' && /^\d{2,5}x\d{2,5}$/.test(body.screen) ? body.screen : ''
-  return { value: { source, rating, message, email: email || null, path, screen } }
+  return { value: { source, rating, message, email: email || null, path, screen, topic, response } }
 }
 
 /** The rate-limit key: a salted hash of the visitor's address and browser. */
@@ -92,14 +98,21 @@ export async function handleFeedback(request, env, now = Date.now()) {
   const visitor = await visitorKey(salt, request.headers.get('CF-Connecting-IP') || '', userAgent)
   const hourAgo = new Date(now - HOUR_MS).toISOString()
   try {
+    const v = checked.value
+    if (v.source === 'leave' && v.response && v.message) {
+      const match = await db.prepare("SELECT id FROM feedback WHERE response = ? AND visitor = ? AND source = 'leave' AND message = '' AND created_at >= ? AND created_at <= ? ORDER BY id DESC LIMIT 1").bind(v.response, visitor, new Date(now - 30 * 60_000).toISOString(), new Date(now).toISOString()).first()
+      if (match) {
+        await db.prepare("UPDATE feedback SET message = ?, topic = ?, email = ?, rating = ? WHERE id = ? AND message = ''").bind(v.message, v.topic, v.email, v.rating, match.id).run()
+        return new Response('{"ok":true}', { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
+      }
+    }
     const recent = await db.prepare('SELECT COUNT(*) AS n FROM feedback WHERE visitor = ? AND created_at > ?').bind(visitor, hourAgo).first()
     if ((recent?.n ?? 0) >= RATE_LIMIT) return plain(429, ERRORS.limit, { 'Retry-After': '3600' })
-    const v = checked.value
     await db.batch([
       db.prepare('UPDATE feedback SET visitor = NULL WHERE visitor IS NOT NULL AND created_at <= ?').bind(hourAgo),
       db.prepare('DELETE FROM feedback WHERE created_at < ?').bind(new Date(now - KEEP_MS).toISOString()),
-      db.prepare('INSERT INTO feedback (created_at, source, rating, message, email, path, build, user_agent, screen, visitor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-        .bind(new Date(now).toISOString(), v.source, v.rating, v.message, v.email, v.path, await liveBuild(request, env), userAgent, v.screen, visitor),
+      db.prepare('INSERT INTO feedback (created_at, source, rating, message, email, path, build, user_agent, screen, visitor, topic, response) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(new Date(now).toISOString(), v.source, v.rating, v.message, v.email, v.path, await liveBuild(request, env), userAgent, v.screen, visitor, v.topic, v.response),
     ])
   } catch {
     return plain(503, ERRORS.down)

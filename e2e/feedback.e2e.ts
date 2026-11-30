@@ -1,3 +1,4 @@
+import { COFFEE_URL } from '../src/feedback/coffee'
 import type { Page, Request } from '@playwright/test'
 import { TRACKS_URL, expect, openStudio, test } from './fixtures'
 
@@ -33,6 +34,51 @@ async function play(page: Page): Promise<void> {
 
 const remembered = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('tracks.feedback.v1') || '{}'))
 
+test('feedback and coffee sit at the top right', async ({ page }) => {
+  await openStudio(page)
+  await expect(page.locator('.bar-top-right').getByRole('link')).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  const layout = await page.evaluate(() => {
+    const bar = document.querySelector('.transport-bar')!
+    const rect = (element: Element) => {
+      const { left, right, top, bottom } = element.getBoundingClientRect()
+      return { left, right, top, bottom }
+    }
+    const controls = [...bar.querySelectorAll('button, a, select, input, output')]
+      .filter(element => {
+        const box = element.getBoundingClientRect()
+        return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== 'hidden'
+      }).map(rect)
+    const rows: number[] = []
+    for (const control of controls) {
+      const center = (control.top + control.bottom) / 2
+      if (!rows.some(row => Math.abs(row - center) <= 6)) rows.push(center)
+    }
+    const overlaps: number[][] = []
+    controls.forEach((a, i) => controls.slice(i + 1).forEach((b, j) => {
+      if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) overlaps.push([i, i + j + 1])
+    }))
+    return {
+      controls, rows, overlaps, width: innerWidth,
+      bar: rect(bar), play: rect(bar.querySelector('.transport-play')!),
+      feedback: rect(bar.querySelector('.bar-top-right button')!),
+      coffee: rect(bar.querySelector('.bar-top-right a')!),
+    }
+  })
+  expect(layout.rows).toHaveLength(2)
+  expect(Math.abs(layout.feedback.top - layout.play.top)).toBeLessThanOrEqual(6)
+  expect(Math.abs(layout.coffee.top - layout.play.top)).toBeLessThanOrEqual(6)
+  expect(layout.bar.right - layout.coffee.right).toBeLessThanOrEqual(20)
+  expect(layout.coffee.left - layout.feedback.right).toBeGreaterThanOrEqual(0)
+  expect(layout.coffee.left - layout.feedback.right).toBeLessThanOrEqual(8)
+  expect(layout.overlaps).toEqual([])
+  for (const control of layout.controls) {
+    expect(control.left).toBeGreaterThanOrEqual(0)
+    expect(control.top).toBeGreaterThanOrEqual(0)
+    expect(control.right).toBeLessThanOrEqual(layout.width)
+  }
+})
+
 test('the studio Feedback button sends a message', async ({ page, diag }, info) => {
   // one real message per run, from one browser size; the other checks what would be sent
   const real = info.project.name === 'chromium-1280'
@@ -48,6 +94,10 @@ test('the studio Feedback button sends a message', async ({ page, diag }, info) 
   // nothing goes without a message
   await dialog.getByRole('button', { name: 'Send' }).click()
   await expect(dialog.getByRole('alert')).toHaveText('Please write a message.')
+  await expect(dialog.getByRole('group', { name: /What's it about/ })).toBeVisible()
+  await dialog.getByLabel('I want a new feature').check()
+  await expect(dialog.getByRole('textbox', { name: 'Message' })).toHaveAttribute('placeholder', 'What should Tracks do for you?')
+  await expect(dialog.getByLabel(/Email me when it's built/)).toBeVisible()
   await dialog.getByRole('button', { name: 'Good' }).click()
   await expect(dialog.getByRole('button', { name: 'Good' })).toHaveAttribute('aria-pressed', 'true')
   const message = `TEST e2e studio feedback ${new Date().toISOString()}`
@@ -63,7 +113,7 @@ test('the studio Feedback button sends a message', async ({ page, diag }, info) 
     dialog.getByRole('button', { name: 'Send' }).click(),
   ])
   const body = (request as Request).postDataJSON()
-  expect(body).toMatchObject({ source: 'button', rating: 'good', message, path: '/studio', website: '' })
+  expect(body).toMatchObject({ source: 'button', rating: 'good', topic: 'feature', message, path: '/studio', website: '' })
   expect(body.screen).toMatch(/^\d+x\d+$/)
   expect(body).not.toHaveProperty('email')
   if (real) expect((await request.response())?.status()).toBe(200)
@@ -90,7 +140,7 @@ test('the form works from the keyboard, and Esc or a click outside closes it', a
   expect(await page.evaluate(() => (window as unknown as { __tracksApp: { transport: { playing: boolean } } }).__tracksApp.transport.playing)).toBe(false)
   await expect(page.locator('.help-overlay:not(.hidden)')).toHaveCount(0)
   await page.keyboard.press('Shift+Tab')
-  await expect(dialog.getByRole('button', { name: 'Good' })).toBeFocused()
+  await expect(dialog.locator('input[type=radio]:focus')).toHaveCount(1)
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
   await expect(button).toBeFocused()
@@ -141,6 +191,9 @@ test('site footers link the feedback page, which sends the page you came from', 
 })
 
 test.describe('the leaving card', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('tracks.welcome.v1', '1'))
+  })
   test('desktop: only after 3 minutes and an edit or play, then never again', async ({ page, diag }) => {
     const sent = await stubFeedback(page)
     await page.clock.install()
@@ -277,5 +330,50 @@ test.describe('on a tablet', () => {
     await page.clock.fastForward('10:00')
     await leaveThroughTop(page)
     await expect(page.getByRole('dialog', { name: PROMPT })).toHaveCount(0)
+  })
+})
+
+
+test('welcome card appears for returning visitors and coffee links open Stripe', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('tracks.seen.v1', String(Date.now() - 2 * 24 * 3600_000)))
+  await openStudio(page)
+  const coffee = page.getByRole('link', { name: /^Buy (the creator|me) a coffee$/ }).first()
+  await expect(coffee).toHaveAttribute('href', COFFEE_URL)
+  await expect(coffee).toHaveAttribute('target', '_blank')
+  const card = page.getByRole('region', { name: 'Tracks is now built on your feedback!' })
+  await expect(card).toBeVisible({ timeout: 10000 })
+  await card.getByRole('button', { name: 'Send feedback' }).click()
+  await expect(page.getByRole('dialog', { name: 'Send feedback' })).toBeVisible()
+})
+
+test('welcome card does not appear on a fresh profile', async ({ browser }) => {
+  const context = await browser.newContext()
+  const page = await context.newPage()
+  await page.clock.install()
+  await page.goto(`${TRACKS_URL}/sheet-music`)
+  await page.clock.fastForward('00:06')
+  await expect(page.getByRole('region', { name: 'Tracks is now built on your feedback!' })).toHaveCount(0)
+  await context.close()
+})
+
+test('welcome card does not appear for a recent visitor', async ({ page }) => {
+  await page.clock.install()
+  await page.addInitScript(() => localStorage.setItem('tracks.seen.v1', String(Date.now() - 60_000)))
+  await page.goto(`${TRACKS_URL}/sheet-music`)
+  await page.clock.fastForward('00:06')
+  await expect(page.getByRole('region', { name: 'Tracks is now built on your feedback!' })).toHaveCount(0)
+})
+
+test.describe('welcome on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: PHONE_UA })
+  test('shows a bottom bar in the sheet editor', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('tracks.seen.v1', String(Date.now() - 2 * 24 * 3600_000)))
+    await page.goto(`${TRACKS_URL}/sheet-music`)
+    const card = page.getByRole('region', { name: 'Tracks is now built on your feedback!' })
+    await expect(card).toBeVisible({ timeout: 10000 })
+    const box = await card.boundingBox()
+    expect(box!.x).toBeGreaterThanOrEqual(0)
+    expect(box!.x + box!.width).toBeLessThanOrEqual(390)
+    expect(box!.y + box!.height).toBeGreaterThan(800)
   })
 })

@@ -20,7 +20,7 @@ interface BlockLink {
   label: string
 }
 
-export function renderMobileBlock(name: string, links: BlockLink[]): void {
+export function renderMobileBlock(name: string, links: BlockLink[], studio = false): HTMLElement {
   const root = document.getElementById('app')
   if (root) root.innerHTML = ''
   const el = document.createElement('div')
@@ -34,7 +34,14 @@ export function renderMobileBlock(name: string, links: BlockLink[]): void {
       <p class="mb-lead">${name} isn't available on phones.</p>
       <p class="mb-sub">It needs more room than a phone screen. Open it on a
         <strong>desktop, laptop, or tablet</strong> for the full experience.</p>
+      ${studio ? `<div class="mb-actions">
+        <a href="/sheet-music" data-choice="sheet">Open the sheet music editor</a>
+        <button type="button" data-choice="demo">Play a demo song</button>
+        <button type="button" data-choice="send">Send this link to my computer</button>
+        <p class="mb-status" aria-live="polite"></p>
+      </div>` : ''}
       <div class="mb-links">${linkHtml}</div>
     </div>`
   document.body.appendChild(el)
+  return el
 }

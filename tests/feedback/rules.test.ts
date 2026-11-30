@@ -7,6 +7,7 @@ import {
   PROMPT_GAP_MS,
   checkMessage,
   isDesktop,
+  isReturning,
   leftThroughTop,
   mayPromptOnLeave,
   readMemory,
@@ -109,5 +110,31 @@ describe('leaving through the top of the window', () => {
     expect(leftThroughTop({ relatedTarget: null, clientY: -3 })).toBe(true)
     expect(leftThroughTop({ relatedTarget: null, clientY: 400 })).toBe(false)
     expect(leftThroughTop({ relatedTarget: {} as EventTarget, clientY: 0 })).toBe(false)
+  })
+})
+
+describe('welcome card rules', () => {
+  it('recognizes returning visitors by their first visit or legacy tip', () => {
+    const state = { seenAt: null, tipSeen: false, now: NOW }
+    expect(isReturning(state)).toBe(false)
+    expect(isReturning({ ...state, seenAt: NOW - 5 * 60_000 })).toBe(false)
+    expect(isReturning({ ...state, seenAt: NOW - 2 * 24 * 3600_000 })).toBe(true)
+    expect(isReturning({ ...state, tipSeen: true })).toBe(true)
+    expect(isReturning({ ...state, seenAt: NOW - 5 * 60_000, tipSeen: true })).toBe(false)
+    expect(isReturning({ ...state, seenAt: Number('garbage') })).toBe(false)
+  })
+  it('only shows to returning studio and sheet visitors for a new version', async () => {
+    const { mayShowWelcome } = await import('../../src/feedback/rules')
+    const state = { where: 'studio', returning: true, shownVersion: 0, version: 1, now: NOW, memory: {}, leaveShown: false }
+    expect(mayShowWelcome(state)).toBe(true)
+    expect(mayShowWelcome({ ...state, where: 'sheet' })).toBe(true)
+    expect(mayShowWelcome({ ...state, where: 'site' })).toBe(false)
+    expect(mayShowWelcome({ ...state, returning: false })).toBe(false)
+    expect(mayShowWelcome({ ...state, shownVersion: 1 })).toBe(false)
+    expect(mayShowWelcome({ ...state, shownVersion: 1, version: 2 })).toBe(true)
+    expect(mayShowWelcome({ ...state, memory: { sent: NOW - 1000 } })).toBe(false)
+    expect(mayShowWelcome({ ...state, memory: { sent: NOW - 31 * 24 * 3600_000 } })).toBe(true)
+    expect(mayShowWelcome({ ...state, leaveShown: true })).toBe(false)
+    expect(mayPromptOnLeave({ ...ready, welcomeShown: true })).toBe(false)
   })
 })

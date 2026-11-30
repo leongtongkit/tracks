@@ -180,3 +180,30 @@ describe('retention and set-up', () => {
     expect(await res.text()).toBe('page')
   })
 })
+
+describe('topics and response pairing', () => {
+  const response = 'b1f9eb19-c3f5-4c95-92c5-fc75155c1c10'
+  const face = { source: 'leave', rating: 'good', message: '', response }
+  it('accepts topics and UUID v4 response ids, and refuses invalid values', async () => {
+    for (const topic of ['broken', 'feature', 'easier', 'other']) expect(checkFeedback({ message: 'hi', topic, response }).value?.topic).toBe(topic)
+    for (const topic of ['unknown', null, 1]) expect(checkFeedback({ message: 'hi', topic }).error).toBe('invalid')
+    for (const id of ['not-a-uuid', 'b1f9eb19-c3f5-1c95-92c5-fc75155c1c10', null]) expect(checkFeedback({ message: 'hi', response: id }).error).toBe('invalid')
+  })
+  it('updates a recent empty response even when the visitor is at the rate limit', async () => {
+    const now = Date.now()
+    await send(face, undefined, now)
+    for (let i = 0; i < RATE_LIMIT - 1; i++) await send({ message: `test ${i}` }, undefined, now)
+    expect((await send({ ...face, message: 'Idea', topic: 'feature', email: 'test@example.com', rating: 'ok' }, undefined, now + 1000)).status).toBe(200)
+    expect(rows()).toHaveLength(RATE_LIMIT)
+    expect(rows()[0]).toMatchObject({ message: 'Idea', topic: 'feature', email: 'test@example.com', rating: 'ok', response })
+    expect((await send({ message: 'extra' }, undefined, now + 1000)).status).toBe(429)
+  })
+  it.each(['different visitor', 'old response', 'message already set'])('inserts for %s', async reason => {
+    const now = Date.now()
+    await send(reason === 'message already set' ? { ...face, message: 'first' } : face, undefined, now)
+    const opts = reason === 'different visitor' ? { ip: '198.51.100.9' } : undefined
+    const later = now + (reason === 'old response' ? 30 * 60_000 + 1 : 1000)
+    expect((await send({ ...face, message: 'second' }, opts, later)).status).toBe(200)
+    expect(rows()).toHaveLength(2)
+  })
+})
