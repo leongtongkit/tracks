@@ -21,22 +21,18 @@ export function faceRow(onPick: (rating: Rating | null) => void, canUnpick: bool
   const row = document.createElement('div')
   row.className = 'fb-face-row'
   let picked: Rating | null = null
-  for (const [rating, face, label] of FACES) {
+  for (const [rating, , label] of FACES) {
     const b = document.createElement('button')
     b.type = 'button'
     b.className = 'fb-face'
     b.dataset.rating = rating
     b.setAttribute('aria-label', label)
     b.setAttribute('aria-pressed', 'false')
-    const icon = document.createElement('span')
-    icon.className = 'fb-face-icon'
-    icon.setAttribute('aria-hidden', 'true')
-    icon.textContent = face
     const name = document.createElement('span')
     name.className = 'fb-face-name'
     name.setAttribute('aria-hidden', 'true')
     name.textContent = label
-    b.append(icon, name)
+    b.append(name)
     b.addEventListener('click', () => {
       picked = picked === rating && canUnpick ? null : rating
       for (const other of row.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other.dataset.rating === picked))
@@ -52,16 +48,22 @@ export function topicRow(onPick: (topic: Topic) => void): HTMLElement {
   group.className = 'fb-topics'
   const name = `fb-topic-${++uid}`
   group.innerHTML = `<legend class="fb-label">What's it about? <span class="fb-opt">(optional)</span></legend>`
-  for (const [value, text] of [['broken', "Something's broken"], ['feature', 'I want a new feature'], ['easier', 'Make something easier'], ['other', 'Something else']] as const) {
+  const choices = document.createElement('div')
+  choices.className = 'fb-topic-row'
+  for (const [value, text, short] of [['broken', "Something's broken", 'Broken'], ['feature', 'I want a new feature', 'New feature'], ['easier', 'Make something easier', 'Easier'], ['other', 'Something else', 'Other']] as const) {
     const label = document.createElement('label')
     const radio = document.createElement('input')
     radio.type = 'radio'
     radio.name = name
     radio.value = value
+    radio.setAttribute('aria-label', text)
     radio.addEventListener('change', () => onPick(value))
-    label.append(radio, document.createTextNode(` ${text}`))
-    group.appendChild(label)
+    const caption = document.createElement('span')
+    caption.textContent = short
+    label.append(radio, caption)
+    choices.appendChild(label)
   }
+  group.appendChild(choices)
   return group
 }
 
