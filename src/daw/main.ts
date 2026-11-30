@@ -5,9 +5,12 @@
 import { isPhone, renderMobileBlock } from '../mobile-gate'
 import { readConsent, track } from './analytics'
 
+let playerShown = false
+
 function showPhone(): void {
   document.querySelector('.mobile-block')?.remove()
   if (location.hash.startsWith('#s=')) {
+    playerShown = true
     void import('../player/player').then(({ showPlayer }) => showPlayer('phone'))
     return
   }
@@ -61,7 +64,8 @@ function showPhone(): void {
 
 if (isPhone()) {
   showPhone()
-  window.addEventListener('hashchange', showPhone)
+  // Back from the player (or another link): a reload stops a song that is still playing
+  window.addEventListener('hashchange', () => { if (playerShown) location.reload(); else showPhone() })
 } else if (location.hash.startsWith('#s=')) {
   void import('../player/player').then(({ showPlayer }) => showPlayer('desktop'))
 } else {

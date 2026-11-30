@@ -27,6 +27,13 @@ test('demo opens the player without loading the studio', async ({ page }) => {
   await page.waitForFunction(() => window.__tracksPlayer && window.__tracksPlayer.state !== 'loading')
   expect(await page.evaluate(() => window.__tracksPlayer.state)).not.toBe('error')
   expect(requests.filter(url => /\/boot(?:-[^/]+\.js|\.ts)/.test(url))).toEqual([])
+  // Back leaves the player for the phone page again (a reload, so no song keeps playing)
+  await page.locator('.shared-player').getByRole('button', { name: 'Play' }).tap()
+  await page.waitForFunction(() => window.__tracksPlayer.state === 'playing')
+  await page.goBack()
+  await page.waitForFunction(() => !window.__tracksPlayer)
+  await expect(page.getByRole('button', { name: 'Play a demo song' })).toBeVisible()
+  await expect(page.locator('.shared-player')).toHaveCount(0)
 })
 
 test('send uses the share sheet', async ({ page }) => {
