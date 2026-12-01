@@ -25,6 +25,13 @@ describe('IndexNow', () => {
     expect(urlsForChangedFiles(['public/help/index.html', 'README.md'])).toEqual([])
   })
 
+  test('maps changed language copies of the home and help pages to their live URLs', () => {
+    expect(urlsForChangedFiles(['public/fr/index.html', 'public/pt-br/help/index.html', 'public/xx/index.html', 'public/ja/other.html'])).toEqual([
+      `${SITE}/fr/`,
+      `${SITE}/pt-br/help/`,
+    ])
+  })
+
   test('groups sitemap URLs by host, one request per host', () => {
     const urls = ['public/sitemap.xml', 'public/sitemap-synth.xml'].flatMap((p) => sitemapUrls(read(p)))
     const groups = byHost(urls)

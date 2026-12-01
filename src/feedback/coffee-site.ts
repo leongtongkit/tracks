@@ -3,13 +3,14 @@ import { uiClick } from '../daw/analytics'
 import { SEEN_KEY } from './rules'
 import { LANG_KEY, LANG_NAMES, LANGS, pickLang, type Lang } from '../i18n/langs'
 
+// shown when the language changes on a page that has no copy in other languages (the blog, privacy)
 const notes: Record<Lang, string> = {
-  en: 'The blog, help and privacy pages are in English for now.',
-  fr: 'Le blog et les pages d’aide et de confidentialité sont pour le moment en anglais.',
-  'pt-BR': 'O blog e as páginas de ajuda e privacidade estão em inglês por enquanto.',
-  ja: 'ブログ、ヘルプ、プライバシーのページは現在英語のみです。',
-  de: 'Blog, Hilfe und Datenschutzseiten sind derzeit auf Englisch.',
-  es: 'El blog y las páginas de ayuda y privacidad están en inglés por ahora.',
+  en: 'This page is only in English for now.',
+  fr: 'Cette page n’existe qu’en anglais pour le moment.',
+  'pt-BR': 'Esta página está disponível só em inglês por enquanto.',
+  ja: 'このページは現在英語のみです。',
+  de: 'Diese Seite gibt es derzeit nur auf Englisch.',
+  es: 'Esta página solo está en inglés por ahora.',
 }
 const coffeeText: Record<Lang, string> = {
   en: 'Buy the creator a coffee', fr: 'Offrir un café au créateur',
@@ -22,7 +23,12 @@ try {
   stored = localStorage.getItem(LANG_KEY)
   if (localStorage.getItem(SEEN_KEY) === null) localStorage.setItem(SEEN_KEY, String(Date.now()))
 } catch { /* storage blocked */ }
-const chosen = pickLang(stored, navigator.languages)
+// The home and help pages have copies in each language, listed as hreflang alternates: there the picker shows the
+// page's own language and moves to the chosen language's copy (same path on this host, so staging stays on staging).
+const copies = new Map<string, string>()
+for (const link of document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]')) copies.set(link.hreflang, new URL(link.href).pathname)
+const pageLang = copies.size ? LANGS.find(l => l.toLowerCase() === document.documentElement.lang.toLowerCase()) : undefined
+const chosen = pageLang ?? pickLang(stored, navigator.languages)
 
 for (const link of document.querySelectorAll('footer a[href="/feedback"]')) {
   const coffee = coffeeLink('site', appPage ? coffeeText[chosen] : coffeeText.en)
@@ -35,7 +41,9 @@ for (const link of document.querySelectorAll('footer a[href="/feedback"]')) {
   picker.addEventListener('change', () => {
     const lang = picker.value as Lang
     try { localStorage.setItem(LANG_KEY, lang) } catch { /* storage blocked */ }
-    if (appPage) location.reload()
+    const copy = copies.get(lang)
+    if (copy) location.assign(copy + location.hash)
+    else if (appPage) location.reload()
     else note.textContent = ' ' + notes[lang]
   })
   link.after(document.createTextNode(' · '), coffee, document.createTextNode(' · '), picker, note)
