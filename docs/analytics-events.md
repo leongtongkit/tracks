@@ -51,7 +51,7 @@ These count which controls and features are used, never what was typed or made.
 
 ## Control ids
 
-393 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
+396 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
 Repeated controls share one id (every track's mute button is `track.mute`).
 
 | control | what it is |
@@ -417,6 +417,9 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `help.guide_open` | Help: guide open |
 | `help.tip_open` | Help: open or fold the first-visit tip |
 | `help.open_guide` | Help: open guide |
+| `help.open_controls` | Help: open the basic controls video on the help page |
+| `help.video.controls` | Help page: the basic controls video starts playing (once per viewing) |
+| `help.video.singing` | Help page: the singing how-to video starts playing (once per viewing) |
 | `phone.demo` | Phone: demo |
 | `phone.navigation` | Phone: navigation |
 | `phone.open_studio` | Phone: open studio |

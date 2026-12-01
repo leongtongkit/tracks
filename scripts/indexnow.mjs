@@ -2,7 +2,7 @@
 // Tell IndexNow search engines (Bing, Yandex, Seznam, Naver and others share
 // one endpoint) which pages changed, so they re-crawl them without waiting.
 //
-//   node scripts/indexnow.mjs --changed <base-commit>   blog pages changed since <base-commit>
+//   node scripts/indexnow.mjs --changed <base-commit>   blog pages and language copies changed since <base-commit>
 //   node scripts/indexnow.mjs --all                      every URL in both sitemaps
 //   add --dry-run to print the URLs without sending
 //
@@ -23,6 +23,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 export function urlsForChangedFiles(files) {
   const urls = new Set()
   for (const f of files) {
+    // the home and help pages' copies in other languages (public/fr/index.html, public/fr/help/index.html)
+    const copy = /^public\/(fr|pt-br|ja|de|es)\/(help\/)?index\.html$/.exec(f.trim())
+    if (copy) urls.add(`${SITE}/${copy[1]}/${copy[2] ?? ''}`)
     const m = /^public\/blog\/([a-z0-9-]+)\.html$/.exec(f.trim())
     if (!m) continue
     urls.add(m[1] === 'index' ? `${SITE}/blog/` : `${SITE}/blog/${m[1]}`)

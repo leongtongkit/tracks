@@ -53,7 +53,14 @@ export function buildHelpOverlay(): { toggle(): void } {
   tutorial.rel = 'noopener'
   tutorial.textContent = t('Full tutorial')
   tutorial.className = 'help-tutorial'
-  card.appendChild(tutorial)
+  const controls = document.createElement('a')
+  controls.dataset.track = 'help.open_controls'
+  controls.href = '/help/#controls'
+  controls.target = '_blank'
+  controls.rel = 'noopener'
+  controls.textContent = t('Watch the basic controls')
+  controls.className = 'help-tutorial'
+  card.append(controls, tutorial)
   overlay.appendChild(card)
   overlay.addEventListener('click', e => {
     if (e.target === overlay) overlay.classList.add('hidden')
