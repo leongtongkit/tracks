@@ -540,8 +540,9 @@ export class DawApp {
     const clip = this.clip({ trackId, clipId })
     if (!live || live.trackId !== trackId || !clip || this.selectedClip?.trackId !== trackId || this.selectedClip.clipId !== clipId) return
     const rules = this.track(trackId)?.voice?.lyricRules ?? 1
-    if (chip === 'start') live.instance.seekStart(clipId, clip.lyrics ?? '', rules)
-    else live.instance.seekWord(clipId, clip.lyrics ?? '', rules, voiceSources(clipId)?.[chip], label)
+    const lang = this.track(trackId)?.voice?.lang
+    if (chip === 'start') live.instance.seekStart(clipId, clip.lyrics ?? '', rules, lang)
+    else live.instance.seekWord(clipId, clip.lyrics ?? '', rules, voiceSources(clipId)?.[chip], label, lang)
   }
 
   renameTrack(id: string, name: string): void {

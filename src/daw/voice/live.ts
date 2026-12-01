@@ -9,6 +9,9 @@ import { fastEnough, LiveLegato, SyllableCursor } from './live-logic'
 import { liveBenchmark, syllablesForWords } from './renderer'
 import { setLiveBenchmarkMs, setLiveVoiceSlow, setVoiceStatus, voiceStatus } from './voice-clips'
 
+// where the live keys are in a clip's words: a change of words, rules or reading language starts over
+const cursorKey = (key: string, rules: 1 | 2, words: string, lang?: VoiceLang): string => key + '\0' + rules + '\0' + words + (lang ? '\0' + lang : '')
+
 export class LiveSinging {
   private readonly cursor = new SyllableCursor()
   private ready: Promise<AudioWorkletNode | null> | null = null
@@ -64,19 +67,19 @@ export class LiveSinging {
   }
 
   /** From the start: the next live key sings this clip's first syllable. */
-  seekStart(key: string, words: string, rules: 1 | 2): void {
-    this.cursor.seek(key + '\0' + rules + '\0' + words, 0)
+  seekStart(key: string, words: string, rules: 1 | 2, lang?: VoiceLang): void {
+    this.cursor.seek(cursorKey(key, rules, words, lang), 0)
   }
 
-  seekWord(key: string, words: string, rules: 1 | 2, source: { clipId: string; src: SlotSource } | null | undefined, label: string): void {
+  seekWord(key: string, words: string, rules: 1 | 2, source: { clipId: string; src: SlotSource } | null | undefined, label: string, lang?: VoiceLang): void {
     const entry = this.words.get(key)
-    if (source?.clipId !== key || source.src.kind !== 'syllable' || entry?.text !== words || entry.rules !== rules || !entry.value || label.startsWith('~')) return
+    if (source?.clipId !== key || source.src.kind !== 'syllable' || entry?.text !== words || entry.rules !== rules || entry.lang !== lang || !entry.value || label.startsWith('~')) return
     let word = 0, index = 0
     for (let i = 0; i < entry.value.length; i++) {
       const syllable = entry.value[i]
       if (syllable.melisma) continue
       if (word === source.src.word && index === source.src.index) {
-        if (syllable.text === label.split(/\s+/)[0]) this.cursor.seek(key + '\0' + rules + '\0' + words, i)
+        if (syllable.text === label.split(/\s+/)[0]) this.cursor.seek(cursorKey(key, rules, words, lang), i)
         return
       }
       if (syllable.wordEnd) { word++; index = 0 } else index++
@@ -115,10 +118,10 @@ export class LiveSinging {
       melisma: (midi, options) => call<Gesture[]>('planMelisma', { midi, options }),
       noteOff: (syl, midi, body) => call<Gesture[]>('planNoteOff', { syl, midi, body }),
     }, call<{ exhaleLabel: string }>('catalog', {}).exhaleLabel)
-    const cursorKey = key + '\0' + (voice.lyricRules ?? 1) + '\0' + words
-    const item = this.cursor.take(cursorKey, syllables, la[0])
+    const at = cursorKey(key, voice.lyricRules ?? 1, words, voice.lang)
+    const item = this.cursor.take(at, syllables, la[0])
     const body = bodyMix(voice)
-    this.current = { key: cursorKey, syllables: item.syllables, body }
+    this.current = { key: at, syllables: item.syllables, body }
     this.logic.press(pitch, velocity, item.syllables, item.index, body, voice.vibrato, { type: 'voice', pitch, ...body, breathiness: voice.breathiness, vibratoRate: voice.vibratoRate, epilarynx: voice.epilarynx, brightness: voice.brightness }, la[0])
   }
   off(pitch: number): void {
