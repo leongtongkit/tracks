@@ -4,7 +4,9 @@
 import type { Syllable } from '../../vendor/chimera/types'
 import type { VoiceLang } from '../project'
 
-const HAN = /[㐀-䶿一-鿿豈-﫿]/u
+// Han characters (CJK blocks, as the CHIMERA site's hasHan). Escapes, not the characters: Unicode
+// normalisation turns U+F900 into U+8C48, which would stretch the last range over Hangul.
+const HAN = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/u
 export const MANDARIN_ERROR = 'Chinese words could not be loaded'
 
 export function needsMandarin(texts: readonly string[]): boolean {

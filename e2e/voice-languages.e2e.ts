@@ -8,6 +8,7 @@ import type { Page } from '@playwright/test'
 const MANDARIN = /mandarin[^/]*\.gz/
 const TURKISH = 'Merhaba, ben havadan yapılmış bir sesim.'
 const CHINESE = '长亭外，古道边'
+const KOREAN = '안녕하세요'
 
 async function newVoiceClip(page: Page, add = '+ Singing voice'): Promise<void> {
   await page.getByRole('button', { name: add }).click()
@@ -49,6 +50,10 @@ test('Latin words read as English or Turkish, Chinese loads its word list once',
   await expect(sung(page)).not.toHaveText(english, { timeout: 60_000 })
   expect(mandarin, 'Turkish words do not fetch the Mandarin list').toEqual([])
 
+  await type(page, KOREAN)
+  await expect(sung(page)).toContainText('녕', { timeout: 60_000 })
+  expect(mandarin, 'Korean words do not fetch the Mandarin list').toEqual([])
+
   await type(page, CHINESE)
   await expect(sung(page)).toContainText('长', { timeout: 60_000 })
   await expect(sung(page)).toContainText('边')
@@ -85,4 +90,19 @@ test('the app in French still reads Latin words as English until TR is pressed',
   await expect(page.locator('[data-track="voice.lang_en"]')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('[data-track="voice.lang_tr"]')).toHaveAttribute('aria-pressed', 'false')
   expect(await page.evaluate(() => (window as unknown as { __tracksApp: { project: { tracks: { voice?: { lang?: string } }[] } } }).__tracksApp.project.tracks.find(t => t.voice)?.voice?.lang)).toBeUndefined()
+})
+
+test('TR pressed straight after typing reads the typed words as Turkish', async ({ page }) => {
+  test.setTimeout(150_000)
+  await openStudio(page)
+  const songs = await openSongsPanel(page)
+  await songs.getByRole('button', { name: 'New empty song', exact: true }).click()
+  await newVoiceClip(page)
+  await page.getByRole('button', { name: 'Clip', exact: true }).click()
+  await lyricsBox(page).fill(TURKISH) // no Enter: the words are still being typed
+  const tr = page.locator('[data-track="voice.lang_tr"]')
+  await tr.click()
+  await expect(tr, 'one press is enough').toHaveAttribute('aria-pressed', 'true')
+  await expect(sung(page), 'Turkish reads yapılmış as ya-pıl-mış (English: yap)').toHaveText(/dan ya(?!p)/, { timeout: 60_000 })
+  expect(await page.evaluate(() => (window as unknown as { __tracksApp: { project: { tracks: { voice?: unknown; clips: { lyrics?: string }[] }[] } } }).__tracksApp.project.tracks.find(t => t.voice)?.clips[0]?.lyrics)).toBe('Merhaba, ben havadan yapılmış bir sesim.')
 })

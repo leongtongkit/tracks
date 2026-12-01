@@ -512,7 +512,13 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     const b = document.createElement('button')
     b.type = 'button'; b.className = 'seg-btn'; b.dataset.track = `voice.lang_${id}`; b.textContent = text
     b.title = name; b.setAttribute('aria-label', name)
-    b.addEventListener('click', () => app.setVoice(trackId, { lang }))
+    // like Make notes: keep the box focused (leaving it redraws the bar and would lose this click),
+    // and sing the words typed so far in the language picked
+    b.addEventListener('pointerdown', e => e.preventDefault())
+    b.addEventListener('click', () => {
+      if (input.value !== (app.clip({ trackId, clipId })?.lyrics ?? '')) app.setClipLyrics(trackId, clipId, input.value)
+      app.setVoice(trackId, { lang })
+    })
     return { b, lang }
   })
   const showLang = (): void => {
