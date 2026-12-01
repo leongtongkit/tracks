@@ -2,7 +2,7 @@ import { t } from '../../i18n/i18n'
 import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
 import type { Gesture, Syllable } from '../../vendor/chimera/types'
 import workletUrl from './live-worklet.ts?worker&url'
-import type { VoicePatch } from '../project'
+import type { VoiceLang, VoicePatch } from '../project'
 import { lyricSlots, lyricTexts, mayDifferUnderRules2, type SlotSource } from './lyrics'
 import { assignSyllables, bodyMix, lyricNoteCount } from './plan'
 import { fastEnough, LiveLegato, SyllableCursor } from './live-logic'
@@ -13,7 +13,7 @@ export class LiveSinging {
   private readonly cursor = new SyllableCursor()
   private ready: Promise<AudioWorkletNode | null> | null = null
   private node: AudioWorkletNode | null = null
-  private readonly words = new Map<string, { text: string; rules: 1 | 2; value?: Syllable[]; pending: Promise<Syllable[]> }>()
+  private readonly words = new Map<string, { text: string; rules: 1 | 2; lang?: VoiceLang; value?: Syllable[]; pending: Promise<Syllable[]> }>()
   private la: Syllable[] | null = null
   private laPending: Promise<Syllable[]> | null = null
   private serial = 0
@@ -42,19 +42,19 @@ export class LiveSinging {
     })()
   }
 
-  refreshWords(key: string, text: string, rules: 1 | 2 = 1): Promise<Syllable[]> {
+  refreshWords(key: string, text: string, rules: 1 | 2 = 1, lang?: VoiceLang): Promise<Syllable[]> {
     const current = this.words.get(key)
-    if (current?.text === text && current.rules === rules) return current.pending
-    const entry: { text: string; rules: 1 | 2; value?: Syllable[]; pending: Promise<Syllable[]> } = {
-      text, rules,
+    if (current?.text === text && current.rules === rules && current.lang === lang) return current.pending
+    const entry: { text: string; rules: 1 | 2; lang?: VoiceLang; value?: Syllable[]; pending: Promise<Syllable[]> } = {
+      text, rules, lang,
       pending: (rules === 2 && mayDifferUnderRules2(text) ? (async () => {
         const texts = lyricTexts(text)
-        const results = await Promise.all(texts.map(syllablesForWords))
+        const results = await Promise.all(texts.map(t => syllablesForWords(t, lang)))
         const lookup = new Map(texts.map((t, i) => [t, results[i]]))
         const slots = lyricSlots(text, t => lookup.get(t) ?? [], rules)
         const fallback = results.flat()[0]
         return fallback ? assignSyllables([{ notes: lyricNoteCount(text, t => lookup.get(t) ?? [], rules), slots }], fallback)[0].flatMap(n => n.syllables) : []
-      })() : syllablesForWords(text)).then(value => { entry.value = value; return value }).catch(error => {
+      })() : syllablesForWords(text, lang)).then(value => { entry.value = value; return value }).catch(error => {
         if (this.words.get(key) === entry) this.words.delete(key)
         throw error
       }),
@@ -87,7 +87,7 @@ export class LiveSinging {
     const serial = ++this.serial
     this.held.set(pitch, serial)
     const entry = this.words.get(key)
-    if (!this.queue && this.node && entry?.text === words && entry.rules === (voice.lyricRules ?? 1) && entry.value && this.la) {
+    if (!this.queue && this.node && entry?.text === words && entry.rules === (voice.lyricRules ?? 1) && entry.lang === voice.lang && entry.value && this.la) {
       this.postOn(this.node, pitch, velocity, key, words, voice, entry.value, this.la)
       return
     }
@@ -95,7 +95,7 @@ export class LiveSinging {
       this.laPending = null
       throw error
     })
-    const ready = Promise.all([this.prepare(), this.refreshWords(key, words, voice.lyricRules ?? 1), la])
+    const ready = Promise.all([this.prepare(), this.refreshWords(key, words, voice.lyricRules ?? 1, voice.lang), la])
     return this.enqueue(async () => {
       const [node, syllables, fallback] = await ready
       if (node && this.held.get(pitch) === serial) this.postOn(node, pitch, velocity, key, words, voice, syllables, fallback)

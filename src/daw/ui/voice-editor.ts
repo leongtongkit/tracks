@@ -344,7 +344,7 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     const panel = bar.parentElement
     app.setClipLyrics(trackId, clipId, words)
     make.disabled = true
-    void import('../voice/renderer').then(r => r.voiceNoteCount(words, app.track(trackId)?.voice?.lyricRules ?? 1)).then(count => {
+    void import('../voice/renderer').then(r => r.voiceNoteCount(words, app.track(trackId)?.voice?.lyricRules ?? 1, app.track(trackId)?.voice?.lang)).then(count => {
       const current = app.clip({ trackId, clipId })
       if (current && current.lyrics === words && count) app.makeVoiceNotes(trackId, clipId, count)
     }).catch(() => {
@@ -406,7 +406,7 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
         const t = chosen(), words = t.lyrics ?? (input.value.trim() ? input.value : la(t))
         const voice = app.track(trackId)?.voice
         if (!voice) return
-        const slots = await renderer.readLyricSlots(words, voice.lyricRules ?? 1)
+        const slots = await renderer.readLyricSlots(words, voice.lyricRules ?? 1, voice.lang)
         const result = fitClip(t, words, slots, voice, Number(keySelect.value))
         app.applyVoiceFit(trackId, clipId, words, result, tempo.checked ? t.bpm : undefined)
       })().catch(() => { hint.textContent = t('Could not fit the tune. Please try again.') }).finally(() => { fit.disabled = false })
@@ -504,7 +504,30 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   showTune()
   const tools = document.createElement('div')
   tools.className = 'voice-tune'
-  tools.append(tuneLabel, make, keyLabel, fit, tempoLabel)
+  // how Latin-script words are read: English unless TR is chosen (the app's own language never decides this)
+  const langs = document.createElement('div')
+  langs.setAttribute('role', 'group')
+  langs.setAttribute('aria-label', t('Language of the words'))
+  const langButtons = ([['en', 'EN', t('English'), undefined], ['tr', 'TR', t('Turkish'), 'tr']] as const).map(([id, text, name, lang]) => {
+    const b = document.createElement('button')
+    b.type = 'button'; b.className = 'seg-btn'; b.dataset.track = `voice.lang_${id}`; b.textContent = text
+    b.title = name; b.setAttribute('aria-label', name)
+    b.addEventListener('click', () => app.setVoice(trackId, { lang }))
+    return { b, lang }
+  })
+  const showLang = (): void => {
+    if (!langs.isConnected && langs.dataset.shown) { app.off('tracks', showLang); return }
+    langs.dataset.shown = '1'
+    const current = app.track(trackId)?.voice?.lang
+    for (const { b, lang } of langButtons) {
+      b.setAttribute('aria-pressed', String(lang === current))
+      b.classList.toggle('seg-on', lang === current)
+    }
+  }
+  langs.append(...langButtons.map(x => x.b))
+  showLang()
+  app.on('tracks', showLang)
+  tools.append(langs, tuneLabel, make, keyLabel, fit, tempoLabel)
   const singRow = document.createElement('div')
   singRow.className = 'voice-sing-row'
   singRow.append(sung, fromStart)

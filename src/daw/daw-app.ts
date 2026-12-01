@@ -108,7 +108,7 @@ export class DawApp {
       syncVoices(this.project)
       const live = this.liveVoice
       if (live) for (const clip of this.track(live.trackId)?.clips ?? []) {
-        void live.instance.refreshWords(clip.id, clip.lyrics ?? '', this.track(live.trackId)?.voice?.lyricRules ?? 1).catch(e => console.error('Could not read live lyrics', e))
+        void live.instance.refreshWords(clip.id, clip.lyrics ?? '', this.track(live.trackId)?.voice?.lyricRules ?? 1, this.track(live.trackId)?.voice?.lang).catch(e => console.error('Could not read live lyrics', e))
       }
     }
     for (const ev of events) {
@@ -492,6 +492,7 @@ export class DawApp {
     Object.assign(track.voice, patch)
     if (patch.mix) { delete track.voice.mix; Object.assign(track.voice, normaliseMix(patch.mix)) }
     if (track.voice.mix === undefined) delete track.voice.mix
+    if (track.voice.lang !== 'tr') delete track.voice.lang
     const controls = normaliseVoiceControls(track.voice)
     delete track.voice.vibratoRate; delete track.voice.epilarynx; delete track.voice.brightness
     Object.assign(track.voice, controls)
