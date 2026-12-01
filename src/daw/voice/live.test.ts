@@ -118,4 +118,20 @@ describe('seeking live singing from a chip', () => {
     live.on(62, 96, 'clip', 'one two three', voice)
     expect(vi.mocked(call).mock.lastCall?.[1]).toMatchObject({ syl: { text: 'two' } })
   })
+  it('starts the words over when the reading language changes, as when the words change', () => {
+    const en = { ...newTrack('Voice', { kind: 'voice' }).voice!, lyricRules: 1 as const }
+    const tr = { ...en, lang: 'tr' as const }
+    const live = new LiveSinging({} as AudioContext, {} as AudioNode)
+    const state = live as any
+    state.node = { port: { postMessage: vi.fn() } }; state.la = [syl('la')]
+    const english = [syl('ben'), syl('ha'), syl('va')]
+    const turkish = [syl('ben'), syl('ha'), syl('va'), syl('dan')]
+    state.words.set('clip', { text: 'ben havadan', rules: 1, value: english, pending: Promise.resolve(english) })
+    live.on(60, 96, 'clip', 'ben havadan', en)
+    live.on(62, 96, 'clip', 'ben havadan', en)
+    expect(vi.mocked(call).mock.lastCall?.[1]).toMatchObject({ syl: { text: 'ha' } })
+    state.words.set('clip', { text: 'ben havadan', rules: 1, lang: 'tr', value: turkish, pending: Promise.resolve(turkish) })
+    live.on(64, 96, 'clip', 'ben havadan', tr)
+    expect(vi.mocked(call).mock.lastCall?.[1]).toMatchObject({ syl: { text: 'ben' } })
+  })
 })

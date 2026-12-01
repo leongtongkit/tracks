@@ -5,6 +5,7 @@
 import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
 import type { DemoSong, Gesture, Syllable } from '../../vendor/chimera/types'
 import { writeGestures } from '../../vendor/chimera/wire'
+import type { VoiceLang } from '../project'
 import { VOICE_RATE, type VoiceJob } from './plan'
 import { bestLiveBenchmark } from './live-logic'
 
@@ -41,12 +42,18 @@ export async function loadEngine(wasm: BufferSource, dictionary: string | null):
   }
 }
 
-export function lyricsToSyllables(text: string): Syllable[] {
-  return call<Syllable[]>('lyricsToSyllables', { text })
+/** Lyrics to syllables. `lang` only says how Latin-script words are read (English unless 'tr'); other scripts are detected. */
+export function lyricsToSyllables(text: string, lang?: VoiceLang): Syllable[] {
+  return call<Syllable[]>('lyricsToSyllables', lang ? { text, lang } : { text })
+}
+
+/** Give the engine the Mandarin word list (the unzipped text of mandarin.txt.gz). */
+export function loadMandarin(text: string): void {
+  call('zhLoad', { text })
 }
 
 export function demoSongs(): DemoSong[] {
-  return call<{ demoSongs: DemoSong[] }>('catalog', {}).demoSongs.filter(d => ['Made of air', 'Twinkle, twinkle', 'Daisy Bell'].includes(d.name))
+  return call<{ demoSongs: DemoSong[] }>('catalog', {}).demoSongs.filter(d => ['Made of air', 'Twinkle, twinkle', 'Daisy Bell', 'Ночной ветер', 'さくら さくら', '送别'].includes(d.name))
 }
 
 /** Render one clip's singing, mono, at VOICE_RATE. */
