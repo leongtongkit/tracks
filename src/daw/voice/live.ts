@@ -2,18 +2,21 @@ import { t } from '../../i18n/i18n'
 import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
 import type { Gesture, Syllable } from '../../vendor/chimera/types'
 import workletUrl from './live-worklet.ts?worker&url'
-import type { VoicePatch } from '../project'
+import type { VoiceLang, VoicePatch } from '../project'
 import { lyricSlots, lyricTexts, mayDifferUnderRules2, type SlotSource } from './lyrics'
 import { assignSyllables, bodyMix, lyricNoteCount } from './plan'
 import { fastEnough, LiveLegato, SyllableCursor } from './live-logic'
 import { liveBenchmark, syllablesForWords } from './renderer'
 import { setLiveBenchmarkMs, setLiveVoiceSlow, setVoiceStatus, voiceStatus } from './voice-clips'
 
+// where the live keys are in a clip's words: a change of words, rules or reading language starts over
+const cursorKey = (key: string, rules: 1 | 2, words: string, lang?: VoiceLang): string => key + '\0' + rules + '\0' + words + (lang ? '\0' + lang : '')
+
 export class LiveSinging {
   private readonly cursor = new SyllableCursor()
   private ready: Promise<AudioWorkletNode | null> | null = null
   private node: AudioWorkletNode | null = null
-  private readonly words = new Map<string, { text: string; rules: 1 | 2; value?: Syllable[]; pending: Promise<Syllable[]> }>()
+  private readonly words = new Map<string, { text: string; rules: 1 | 2; lang?: VoiceLang; value?: Syllable[]; pending: Promise<Syllable[]> }>()
   private la: Syllable[] | null = null
   private laPending: Promise<Syllable[]> | null = null
   private serial = 0
@@ -42,19 +45,19 @@ export class LiveSinging {
     })()
   }
 
-  refreshWords(key: string, text: string, rules: 1 | 2 = 1): Promise<Syllable[]> {
+  refreshWords(key: string, text: string, rules: 1 | 2 = 1, lang?: VoiceLang): Promise<Syllable[]> {
     const current = this.words.get(key)
-    if (current?.text === text && current.rules === rules) return current.pending
-    const entry: { text: string; rules: 1 | 2; value?: Syllable[]; pending: Promise<Syllable[]> } = {
-      text, rules,
+    if (current?.text === text && current.rules === rules && current.lang === lang) return current.pending
+    const entry: { text: string; rules: 1 | 2; lang?: VoiceLang; value?: Syllable[]; pending: Promise<Syllable[]> } = {
+      text, rules, lang,
       pending: (rules === 2 && mayDifferUnderRules2(text) ? (async () => {
         const texts = lyricTexts(text)
-        const results = await Promise.all(texts.map(syllablesForWords))
+        const results = await Promise.all(texts.map(t => syllablesForWords(t, lang)))
         const lookup = new Map(texts.map((t, i) => [t, results[i]]))
         const slots = lyricSlots(text, t => lookup.get(t) ?? [], rules)
         const fallback = results.flat()[0]
         return fallback ? assignSyllables([{ notes: lyricNoteCount(text, t => lookup.get(t) ?? [], rules), slots }], fallback)[0].flatMap(n => n.syllables) : []
-      })() : syllablesForWords(text)).then(value => { entry.value = value; return value }).catch(error => {
+      })() : syllablesForWords(text, lang)).then(value => { entry.value = value; return value }).catch(error => {
         if (this.words.get(key) === entry) this.words.delete(key)
         throw error
       }),
@@ -64,19 +67,19 @@ export class LiveSinging {
   }
 
   /** From the start: the next live key sings this clip's first syllable. */
-  seekStart(key: string, words: string, rules: 1 | 2): void {
-    this.cursor.seek(key + '\0' + rules + '\0' + words, 0)
+  seekStart(key: string, words: string, rules: 1 | 2, lang?: VoiceLang): void {
+    this.cursor.seek(cursorKey(key, rules, words, lang), 0)
   }
 
-  seekWord(key: string, words: string, rules: 1 | 2, source: { clipId: string; src: SlotSource } | null | undefined, label: string): void {
+  seekWord(key: string, words: string, rules: 1 | 2, source: { clipId: string; src: SlotSource } | null | undefined, label: string, lang?: VoiceLang): void {
     const entry = this.words.get(key)
-    if (source?.clipId !== key || source.src.kind !== 'syllable' || entry?.text !== words || entry.rules !== rules || !entry.value || label.startsWith('~')) return
+    if (source?.clipId !== key || source.src.kind !== 'syllable' || entry?.text !== words || entry.rules !== rules || entry.lang !== lang || !entry.value || label.startsWith('~')) return
     let word = 0, index = 0
     for (let i = 0; i < entry.value.length; i++) {
       const syllable = entry.value[i]
       if (syllable.melisma) continue
       if (word === source.src.word && index === source.src.index) {
-        if (syllable.text === label.split(/\s+/)[0]) this.cursor.seek(key + '\0' + rules + '\0' + words, i)
+        if (syllable.text === label.split(/\s+/)[0]) this.cursor.seek(cursorKey(key, rules, words, lang), i)
         return
       }
       if (syllable.wordEnd) { word++; index = 0 } else index++
@@ -87,7 +90,7 @@ export class LiveSinging {
     const serial = ++this.serial
     this.held.set(pitch, serial)
     const entry = this.words.get(key)
-    if (!this.queue && this.node && entry?.text === words && entry.rules === (voice.lyricRules ?? 1) && entry.value && this.la) {
+    if (!this.queue && this.node && entry?.text === words && entry.rules === (voice.lyricRules ?? 1) && entry.lang === voice.lang && entry.value && this.la) {
       this.postOn(this.node, pitch, velocity, key, words, voice, entry.value, this.la)
       return
     }
@@ -95,7 +98,7 @@ export class LiveSinging {
       this.laPending = null
       throw error
     })
-    const ready = Promise.all([this.prepare(), this.refreshWords(key, words, voice.lyricRules ?? 1), la])
+    const ready = Promise.all([this.prepare(), this.refreshWords(key, words, voice.lyricRules ?? 1, voice.lang), la])
     return this.enqueue(async () => {
       const [node, syllables, fallback] = await ready
       if (node && this.held.get(pitch) === serial) this.postOn(node, pitch, velocity, key, words, voice, syllables, fallback)
@@ -115,10 +118,10 @@ export class LiveSinging {
       melisma: (midi, options) => call<Gesture[]>('planMelisma', { midi, options }),
       noteOff: (syl, midi, body) => call<Gesture[]>('planNoteOff', { syl, midi, body }),
     }, call<{ exhaleLabel: string }>('catalog', {}).exhaleLabel)
-    const cursorKey = key + '\0' + (voice.lyricRules ?? 1) + '\0' + words
-    const item = this.cursor.take(cursorKey, syllables, la[0])
+    const at = cursorKey(key, voice.lyricRules ?? 1, words, voice.lang)
+    const item = this.cursor.take(at, syllables, la[0])
     const body = bodyMix(voice)
-    this.current = { key: cursorKey, syllables: item.syllables, body }
+    this.current = { key: at, syllables: item.syllables, body }
     this.logic.press(pitch, velocity, item.syllables, item.index, body, voice.vibrato, { type: 'voice', pitch, ...body, breathiness: voice.breathiness, vibratoRate: voice.vibratoRate, epilarynx: voice.epilarynx, brightness: voice.brightness }, la[0])
   }
   off(pitch: number): void {

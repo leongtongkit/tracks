@@ -5,13 +5,13 @@ import { t } from '../../i18n/i18n'
 // unchanged clip is not rendered again.
 
 import type { DemoSong, Syllable } from '../../vendor/chimera/types'
-import { TempoMap, type Clip, type Project } from '../project'
+import { TempoMap, type Clip, type Project, type VoiceLang } from '../project'
 import { sampleStore } from '../samples'
 import { lyricNoteCount, placedClip, planVoiceTrack, VOICE_RATE, type VoiceJob } from './plan'
 import { lyricTexts, type SlotSource } from './lyrics'
 import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
 
-type Ask = { type: 'syllables'; texts: string[] } | { type: 'render'; job: VoiceJob } | { type: 'benchmark' } | { type: 'catalog' }
+type Ask = { type: 'syllables'; texts: string[]; lang?: VoiceLang } | { type: 'render'; job: VoiceJob } | { type: 'benchmark' } | { type: 'catalog' }
 export type VoiceRequest = Ask & { id: number }
 export type VoiceResponse =
   | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number; demos?: DemoSong[] }
@@ -77,29 +77,33 @@ function hash(text: string): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36)
 }
 
-async function syllables(texts: string[]): Promise<void> {
-  const missing = [...new Set(texts)].filter(t => t.trim() && !syllableCache.has(t))
+// the cache keeps each text once per reading language (English unless the track says 'tr')
+const cacheKey = (text: string, lang?: VoiceLang): string => (lang ? `${lang}\0${text}` : text)
+const cached = (lang?: VoiceLang) => (text: string): Syllable[] => syllableCache.get(cacheKey(text, lang)) ?? []
+
+async function syllables(texts: string[], lang?: VoiceLang): Promise<void> {
+  const missing = [...new Set(texts)].filter(t => t.trim() && !syllableCache.has(cacheKey(t, lang)))
   if (!missing.length) return
-  const res = await ask({ type: 'syllables', texts: missing })
+  const res = await ask({ type: 'syllables', texts: missing, ...(lang ? { lang } : {}) })
   if (!res.ok || !res.syllables) throw new Error(res.ok ? t('no syllables') : res.error)
-  missing.forEach((t, i) => syllableCache.set(t, res.syllables![i]))
+  missing.forEach((t, i) => syllableCache.set(cacheKey(t, lang), res.syllables![i]))
 }
 
-export async function syllablesForWords(text: string): Promise<Syllable[]> {
+export async function syllablesForWords(text: string, lang?: VoiceLang): Promise<Syllable[]> {
   const clean = text.replace(/_/g, '').replace(/\+/g, ' ')
-  await syllables([clean])
-  return syllableCache.get(clean) ?? []
+  await syllables([clean], lang)
+  return cached(lang)(clean)
 }
 
-export async function readLyricSlots(text: string, rules: 1 | 2) {
-  await syllables(lyricTexts(text))
+export async function readLyricSlots(text: string, rules: 1 | 2, lang?: VoiceLang) {
+  await syllables(lyricTexts(text), lang)
   const { lyricSlots } = await import('./lyrics')
-  return lyricSlots(text, t => syllableCache.get(t) ?? [], rules)
+  return lyricSlots(text, cached(lang), rules)
 }
 
-export async function voiceNoteCount(text: string, rules: 1 | 2 = 1): Promise<number> {
-  await syllables(lyricTexts(text))
-  return lyricNoteCount(text, t => syllableCache.get(t) ?? [], rules)
+export async function voiceNoteCount(text: string, rules: 1 | 2 = 1, lang?: VoiceLang): Promise<number> {
+  await syllables(lyricTexts(text), lang)
+  return lyricNoteCount(text, cached(lang), rules)
 }
 
 /** the parts of the song the voice needs, copied, so edits during a render don't mix in */
@@ -115,10 +119,13 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
   const map = new TempoMap(song.bpm, song.tempoMap)
   const first = !syllableCache.has('la')
   if (first) setVoiceStatus({ state: 'loading', message: t('Loading the singing voice…') })
-  await syllables(['la', ...song.tracks.flatMap(t => t.clips.flatMap(c => lyricTexts(c.lyrics ?? '')))])
+  await syllables(['la'])
+  for (const lang of new Set(song.tracks.map(t => t.voice?.lang))) {
+    await syllables(song.tracks.filter(t => t.voice?.lang === lang).flatMap(t => t.clips.flatMap(c => lyricTexts(c.lyrics ?? ''))), lang)
+  }
   const la = syllableCache.get('la')![0]
 
-  const plans = song.tracks.map(t => ({ track: t, parts: planVoiceTrack(t, map, l => syllableCache.get(l) ?? [], la) }))
+  const plans = song.tracks.map(t => ({ track: t, parts: planVoiceTrack(t, map, cached(t.voice?.lang), la) }))
   const todo = plans.flatMap(p => p.parts).filter(part => !sampleStore.has(sampleIdOf(part.job))).length
   let done = 0
   const errors: string[] = []
@@ -207,14 +214,16 @@ async function pump(): Promise<void> {
 export async function pluginExportFor(project: Project, trackId: string) {
   const track = project.tracks.find(t => t.id === trackId && t.kind === 'voice')
   if (!track?.voice) throw new Error('Voice track not found')
-  await syllables(['la', ...track.clips.flatMap(c => lyricTexts(c.lyrics ?? ''))])
+  const lang = track.voice.lang
+  await syllables(['la'])
+  await syllables(track.clips.flatMap(c => lyricTexts(c.lyrics ?? '')), lang)
   const { pluginNotes, pluginLyrics, pluginMidi, pluginSettingsText, pluginHowToText, checkPluginLyrics } = await import('./plugin-export')
   const { fileBase } = await import('../library')
   const map = new TempoMap(project.bpm, project.tempoMap)
-  const read = (s: string): Syllable[] => syllableCache.get(s) ?? []
-  const notes = pluginNotes(track, map, read, read('la')[0])
+  const read = cached(lang)
+  const notes = pluginNotes(track, map, read, cached()('la')[0])
   const lyrics = pluginLyrics(track, notes, read)
-  const res = await ask({ type: 'syllables', texts: [lyrics] })
+  const res = await ask({ type: 'syllables', texts: [lyrics], ...(lang ? { lang } : {}) })
   if (!res.ok || !res.syllables) throw new Error(res.ok ? t('no syllables') : res.error)
   const warning = checkPluginLyrics(res.syllables[0], notes)
   const warnings = [warning, /[\u3040-\u30ff\u31f0-\u31ff]/u.test(lyrics) ? t("The plugin's current release does not read Japanese kana yet, so those words may be skipped.") : null].filter((s): s is string => !!s)

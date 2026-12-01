@@ -88,6 +88,18 @@ const MOODS: Tune[] = [
   fromDemo(demos, "twinkle", "Twinkle, twinkle", "Twinkle, twinkle", [7, 7]),
 ];
 
-const d = demos.find(song => song.name === "Daisy Bell")!;
-return [...MOODS, { id: `song:${d.name}`, name: d.name, bpm: d.bpm, octave: d.octave, phrases: [d.notes.map(([m, b]): [number, number] => [m, b])], lyrics: d.lyrics }];
+const ready = (name: string): Tune => {
+  const d = demos.find(song => song.name === name)!;
+  return { id: `song:${d.name}`, name: d.name, bpm: d.bpm, octave: d.octave, phrases: [d.notes.map(([m, b]): [number, number] => [m, b])], lyrics: d.lyrics };
+};
+return [
+  ...MOODS,
+  ready("Daisy Bell"),
+  // Ночной ветер: original tune and words from CHIMERA (MIT)
+  ready("Ночной ветер"),
+  // さくら さくら: traditional (public domain), words from the 1888 school songbook
+  ready("さくら さくら"),
+  // 送别: words by Li Shutong (1915, died 1942) to J. P. Ordway's "Dreaming of Home and Mother" (1851), public domain
+  ready("送别"),
+];
 }

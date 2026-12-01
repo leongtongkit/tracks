@@ -505,6 +505,8 @@ dl.kv dd { color: var(--body-grey); font-size: 0.95rem; padding: 0.5rem 0; borde
 .shortcut-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 .shortcut-table td { padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--well-edge); color: var(--body-grey); vertical-align: top; }
 .shortcut-table td:first-child { white-space: nowrap; color: var(--bone); width: 38%; }
+.gesture-table td:first-child { white-space: normal; }
+.gesture-table kbd { white-space: nowrap; }
 kbd { font-family: var(--font-mono); font-size: 0.8em; background: var(--well); border: 1px solid var(--well-edge); border-bottom-width: 2px; border-radius: 4px; padding: 0.1em 0.4em; color: var(--bone); }
 
 /* ---------- responsive ---------- */

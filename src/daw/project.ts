@@ -171,10 +171,12 @@ export interface SoundFontPatch {
 
 // A singing voice track's settings.
 export type VoiceBody = 'male' | 'female' | 'child'
+export type VoiceLang = 'tr'
 export interface VoicePatch {
   body: VoiceBody
   mix?: { female: number; child: number }
   lyricRules?: 1 | 2
+  lang?: VoiceLang // how Latin-script words are read: absent = English
   vibrato: number // cents, 0..100
   breathiness: number // 0..1
   vibratoRate?: number
@@ -458,6 +460,7 @@ function migrateVoice(raw: unknown): VoicePatch {
     body: BODIES.includes(v.body as VoiceBody) ? (v.body as VoiceBody) : d.body,
     ...(validMix ? normaliseMix({ female: mix.female as number, child: mix.child as number }) : {}),
     ...(v.lyricRules === 2 ? { lyricRules: 2 as const } : {}),
+    ...(v.lang === 'tr' ? { lang: 'tr' as const } : {}),
     vibrato: clamp(v.vibrato, 0, 100, d.vibrato),
     breathiness: clamp(v.breathiness, 0, 1, d.breathiness),
     ...normaliseVoiceControls(v),
