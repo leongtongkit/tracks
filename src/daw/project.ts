@@ -7,6 +7,8 @@
 // Sample BINARY data never lives here — it lives in the runtime SampleStore
 // and is embedded only when exporting a project file.
 
+import { normaliseMix } from './voice/body'
+import { mayDifferUnderRules2 } from './voice/lyrics'
 import { buildPresetPatch, PRESETS } from '../patch/presets'
 import { defaultPatch, migrate, type Patch } from '../patch/schema'
 
@@ -45,6 +47,12 @@ export function warpRate(region: AudioRegion, bpm: number): number {
   return region.warp === 'off' ? 1 : bpm / region.origBpm
 }
 
+function validFit(value: unknown): value is NonNullable<Clip['fit']> {
+  if (!value || typeof value !== 'object') return false
+  const f = value as Record<string, unknown>
+  return typeof f.lyrics === 'string' && ['starts', 'from', 'ends'].every(k => Array.isArray(f[k]) && (f[k] as unknown[]).every(n => typeof n === 'number' && Number.isFinite(n)))
+}
+
 export interface Clip {
   id: string
   start: number // beats, on the song timeline
@@ -60,6 +68,7 @@ export interface Clip {
   comp?: { atBeat: number; take: number }[]
   // voice tracks: the words this clip sings, one syllable per note
   lyrics?: string
+  fit?: { lyrics: string; starts: number[]; from: number[]; ends: number[] }
 }
 
 export type CurveShape = 'linear' | 'hold' | 'exp'
@@ -164,14 +173,19 @@ export interface SoundFontPatch {
 export type VoiceBody = 'male' | 'female' | 'child'
 export interface VoicePatch {
   body: VoiceBody
+  mix?: { female: number; child: number }
+  lyricRules?: 1 | 2
   vibrato: number // cents, 0..100
   breathiness: number // 0..1
+  vibratoRate?: number
+  epilarynx?: number
+  brightness?: number
 }
 
 export const MAX_LYRICS = 500
 
 export function defaultVoice(): VoicePatch {
-  return { body: 'female', vibrato: 35, breathiness: 0.15 }
+  return { body: 'female', vibrato: 35, breathiness: 0.15, lyricRules: 2 }
 }
 
 export const PAD_COUNT = 16
@@ -269,6 +283,10 @@ export class TempoMap {
       segs.push({ beat: pts[i].beat, bpm: pts[i].bpm, sec })
     }
     this.segs = segs
+  }
+
+  points(): { beat: number; bpm: number; sec: number }[] {
+    return this.segs.map(s => ({ ...s }))
   }
 
   private segAtBeat(beat: number): { beat: number; bpm: number; sec: number } {
@@ -419,13 +437,30 @@ const clamp = (v: unknown, min: number, max: number, fallback: number): number =
 const KINDS: TrackKind[] = ['synth', 'drums', 'sampler', 'pads', 'audio', 'bus', 'soundfont', 'voice']
 const BODIES: VoiceBody[] = ['male', 'female', 'child']
 
+export function normaliseVoiceControls(raw: Partial<Record<'vibratoRate' | 'epilarynx' | 'brightness', unknown>>): Pick<VoicePatch, 'vibratoRate' | 'epilarynx' | 'brightness'> {
+  const result: Pick<VoicePatch, 'vibratoRate' | 'epilarynx' | 'brightness'> = {}
+  for (const [key, min, max, fallback] of [['vibratoRate', 3.5, 7.5, 6], ['epilarynx', 0, 1, 0], ['brightness', 0, 1, 0.25]] as const) {
+    const value = raw[key]
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      const bounded = Math.min(max, Math.max(min, value))
+      if (bounded !== fallback) result[key] = bounded
+    }
+  }
+  return result
+}
+
 function migrateVoice(raw: unknown): VoicePatch {
   const v = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
   const d = defaultVoice()
+  const mix = v.mix as Record<string, unknown> | null
+  const validMix = mix && typeof mix.female === 'number' && Number.isFinite(mix.female) && typeof mix.child === 'number' && Number.isFinite(mix.child)
   return {
     body: BODIES.includes(v.body as VoiceBody) ? (v.body as VoiceBody) : d.body,
+    ...(validMix ? normaliseMix({ female: mix.female as number, child: mix.child as number }) : {}),
+    ...(v.lyricRules === 2 ? { lyricRules: 2 as const } : {}),
     vibrato: clamp(v.vibrato, 0, 100, d.vibrato),
     breathiness: clamp(v.breathiness, 0, 1, d.breathiness),
+    ...normaliseVoiceControls(v),
   }
 }
 const SCALES: ScaleName[] = ['chromatic', 'major', 'minor']
@@ -555,7 +590,13 @@ function migrateTrack(raw: unknown, index: number): TrackData {
     },
     auto: migrateAuto(auto),
     ...(t.nameFromPreset === true ? { nameFromPreset: true } : {}),
-    ...(kind === 'voice' ? { voice: migrateVoice(t.voice) } : {}),
+    ...(kind === 'voice' ? { voice: (() => {
+      const voice = migrateVoice(t.voice)
+      const allClips = [...clips, ...(Array.isArray(t.session) ? t.session : [])]
+      const differs = allClips.some(c => c && typeof c === 'object' && typeof (c as Record<string, unknown>).lyrics === 'string' && mayDifferUnderRules2((c as Record<string, string>).lyrics))
+      voice.lyricRules = voice.lyricRules === 2 || !differs ? 2 : 1
+      return voice
+    })() } : {}),
     clips: clips.slice(0, 256).map(migrateClip).filter((c): c is Clip => c !== null),
     session: (Array.isArray(t.session) ? t.session : []).slice(0, 64).map(s => (s === null ? null : migrateClip(s))),
     ...(() => {
@@ -754,5 +795,6 @@ function migrateClip(raw: unknown): Clip | null {
     ...(audio && takes ? { audio: takes[activeTake ?? 0], takes, activeTake } : {}),
     ...(comp && comp.length ? { comp } : {}),
     ...(typeof c.lyrics === 'string' && c.lyrics.trim() ? { lyrics: c.lyrics.slice(0, MAX_LYRICS) } : {}),
+    ...(validFit(c.fit) ? { fit: c.fit } : {}),
   }
 }

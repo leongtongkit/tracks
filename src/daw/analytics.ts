@@ -8,6 +8,8 @@ import type { Project } from './project'
 const CONSENT_KEY = 'jfound_cookie_consent' // written by public/consent.js
 const CONSENT_EVENT = 'jfound:consent' // consent.js fires this in the tab that chose
 const MAX_QUEUE = 50
+const UI_QUEUE = 30
+const UI_EVENTS = new Set(['ui_click', 'feature_use', 'ui_cap_reached'])
 const RETRY_MS = 500
 const MAX_RETRIES = 120 // give Zaraz up to a minute to load
 
@@ -57,7 +59,10 @@ export class Analytics {
 
   track(name: string, props?: Props): void {
     if (this.consent === false) return
-    if (this.queue.length < MAX_QUEUE) this.queue.push({ kind: 'track', name, props })
+    // button and feature counts may fill at most UI_QUEUE places while the visitor has not chosen
+    // yet, so the named events (first_note, export_audio, ...) always keep room
+    const ui = UI_EVENTS.has(name)
+    if (this.queue.length < (ui ? UI_QUEUE : MAX_QUEUE)) this.queue.push({ kind: 'track', name, props })
     this.flush()
   }
 
@@ -170,4 +175,66 @@ export function trackOnce(name: string, props?: Props): void {
 
 export function ecommerce(name: string, props: EcommerceProps): void {
   instance()?.ecommerce(name, props)
+}
+
+export const UI_AREAS = ['toolbar', 'track', 'mixer', 'clip', 'instrument', 'voice', 'sheet', 'help', 'phone', 'feedback', 'settings', 'menu', 'scrim'] as const
+export const UI_METHODS = ['click', 'key', 'menu', 'drag', 'touch', 'wheel', 'midi'] as const
+
+export function isControlId(s: string): boolean {
+  if (typeof s !== 'string' || s.length > 60 || !/^[a-z0-9_]+(?:\.[a-z0-9_]+){1,3}$/.test(s)) return false
+  return (UI_AREAS as readonly string[]).includes(s.split('.')[0])
+}
+
+export type UiExtra = { control?: string; count?: number }
+
+export class UiTracker {
+  private readonly last = new Map<string, number>()
+  private count = 0
+  private capped = false
+
+  constructor(private readonly send: (name: string, props: Props) => void, private readonly now: () => number, private readonly cap = 300, private readonly dedupeMs = 1000) {}
+
+  private emit(key: string, name: string, props: Props): void {
+    if (this.capped) return
+    const time = this.now()
+    const previous = this.last.get(key)
+    if (previous !== undefined && time - previous < this.dedupeMs) return
+    if (this.count >= this.cap) {
+      this.capped = true
+      this.send('ui_cap_reached', { cap: this.cap })
+      return
+    }
+    this.last.set(key, time)
+    this.count++
+    this.send(name, props)
+  }
+
+  click(control: string, method: string): void {
+    if (!isControlId(control) || !(UI_METHODS as readonly string[]).includes(method)) return
+    this.emit('c:' + control, 'ui_click', { control, area: control.split('.')[0], method })
+  }
+
+  feature(feature: string, action: string, method: string, extra?: UiExtra): void {
+    const word = /^[a-z][a-z0-9_]{0,39}$/
+    if (typeof feature !== 'string' || typeof action !== 'string' || !word.test(feature) || !word.test(action) || !(UI_METHODS as readonly string[]).includes(method)) return
+    if (extra !== undefined && (extra === null || typeof extra !== 'object' || Reflect.ownKeys(extra).some(k => k !== 'control' && k !== 'count'))) return
+    if (extra && (('control' in extra && !isControlId(extra.control as string)) || ('count' in extra && (!Number.isInteger(extra.count) || extra.count! < 0 || extra.count! > 100000)))) return
+    const props: Props = { feature, action, method }
+    if (extra?.control !== undefined) props.control = extra.control
+    if (extra?.count !== undefined) props.count = extra.count
+    this.emit('f:' + feature + ':' + action + ':' + method + ':' + (extra?.control ?? ''), 'feature_use', props)
+  }
+}
+
+let sharedUi: UiTracker | undefined
+function uiTracker(): UiTracker {
+  return sharedUi ??= new UiTracker(track, () => typeof performance !== 'undefined' ? performance.now() : Date.now())
+}
+
+export function uiClick(control: string, method: string): void {
+  try { uiTracker().click(control, method) } catch { /* analytics must never break the studio */ }
+}
+
+export function featureUse(feature: string, action: string, method: string, extra?: UiExtra): void {
+  try { uiTracker().feature(feature, action, method, extra) } catch { /* analytics must never break the studio */ }
 }

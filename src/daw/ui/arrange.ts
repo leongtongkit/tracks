@@ -1,3 +1,6 @@
+import { t } from '../../i18n/i18n'
+import { frameDue } from '../light-mode'
+import { featureUse } from '../analytics'
 // Arrangement view: transport bar, track headers with mixer, beat-ruler with
 // loop region, the clip grid with drag/move/resize, and the playhead.
 
@@ -73,35 +76,42 @@ export class ArrangeView {
 
     const brand = document.createElement('span')
     brand.className = 'brand'
-    brand.innerHTML = 'TRA<b>CKS</b>'
+    brand.innerHTML = 'TRA<b>CKS</b>' // i18n: none (brand name)
 
-    this.playBtn = btn('Play', 'Play / stop (Space)')
+    this.playBtn = btn(t('Play'), t('Play / stop (Space)'))
+    this.playBtn.dataset.track = 'toolbar.play'
     this.playBtn.classList.add('transport-play')
     this.playBtn.addEventListener('click', () => this.app.togglePlay())
 
-    const rewind = btn('|<', 'Back to start (Enter)')
+    const rewind = btn('|<', t('Back to start (Enter)'))
+    rewind.dataset.track = 'toolbar.rewind'
     rewind.addEventListener('click', () => this.app.rewind())
 
-    const recBtn = btn('Rec', 'Record what you play into the armed track')
+    const recBtn = btn(t('Rec'), t('Record what you play into the armed track'))
+    recBtn.dataset.track = 'toolbar.record'
     recBtn.classList.add('transport-rec')
     recBtn.addEventListener('click', () => this.app.toggleRecord())
     this.recBtn = recBtn
 
-    this.loopBtn = btn('Loop', 'Loop the marked region (drag on the ruler)')
-    this.loopBtn.addEventListener('click', () => {
+    this.loopBtn = btn(t('Loop'), t('Loop the marked region (drag on the ruler)'))
+    this.loopBtn.dataset.track = 'toolbar.loop'
+    this.loopBtn.addEventListener('click', e => {
+      featureUse('loop', 'toggle', e.detail === 0 ? 'key' : 'click')
       this.app.project.loop.on = !this.app.project.loop.on
       this.app.emit('project')
       this.renderRuler()
     })
 
-    this.metroBtn = btn('Click', 'Metronome')
+    this.metroBtn = btn(t('Click'), t('Metronome'))
+    this.metroBtn.dataset.track = 'toolbar.metronome'
     this.metroBtn.addEventListener('click', () => {
       this.app.transport.metronome = !this.app.transport.metronome
       this.metroBtn.classList.toggle('seg-on', this.app.transport.metronome)
     })
 
-    this.writeBtn = btn('W', 'Automation write: while the song plays, moving a mixer knob such as volume or pan records the movement so the song repeats it. Click again to turn off.')
-    tip(this.writeBtn, 'Automation write: while the song plays, moving a mixer knob such as volume or pan records the movement so the song repeats it. Click again to turn off.')
+    this.writeBtn = btn(t('W'), t('Automation write: while the song plays, moving a mixer knob such as volume or pan records the movement so the song repeats it. Click again to turn off.'))
+    this.writeBtn.dataset.track = 'toolbar.automation_write'
+    tip(this.writeBtn, t('Automation write: while the song plays, moving a mixer knob such as volume or pan records the movement so the song repeats it. Click again to turn off.'))
     this.writeBtn.addEventListener('click', () => this.app.toggleAutomationWrite())
 
     this.positionChip = document.createElement('output')
@@ -109,6 +119,7 @@ export class ArrangeView {
     this.positionChip.textContent = '1.1'
 
     const bpm = miniDial({
+      track: 'toolbar.tempo',
       label: 'BPM',
       get: () => this.app.project.bpm,
       set: v => this.app.setBpm(v),
@@ -122,11 +133,12 @@ export class ArrangeView {
     const key = document.createElement('span')
     key.className = 'mini-dial'
     const keyLabel = document.createElement('span')
-    keyLabel.textContent = 'Key'
+    keyLabel.textContent = t('Key')
     const rootSel = document.createElement('select')
+    rootSel.dataset.track = 'toolbar.key_root'
     rootSel.className = 'seg-select'
-    rootSel.setAttribute('aria-label', 'Key')
-    tip(rootSel, 'Key of the song: the note it is built around')
+    rootSel.setAttribute('aria-label', t('Key'))
+    tip(rootSel, t('Key of the song: the note it is built around'))
     ;['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].forEach((n, i) => {
       const o = document.createElement('option')
       o.value = String(i)
@@ -136,10 +148,11 @@ export class ArrangeView {
     })
     rootSel.addEventListener('change', () => this.app.setKey({ root: Number(rootSel.value) }))
     const scaleSel = document.createElement('select')
+    scaleSel.dataset.track = 'toolbar.scale'
     scaleSel.className = 'seg-select'
-    scaleSel.setAttribute('aria-label', 'Scale')
-    tip(scaleSel, 'Scale: Chromatic = all notes allowed. Major or Minor = only the notes of the chosen key (used by autotune).')
-    for (const [v, label] of [['chromatic', 'Chrom'], ['major', 'Major'], ['minor', 'Minor']] as const) {
+    scaleSel.setAttribute('aria-label', t('Scale'))
+    tip(scaleSel, t('Scale: Chromatic = all notes allowed. Major or Minor = only the notes of the chosen key (used by autotune).'))
+    for (const [v, label] of [['chromatic', t('Chrom')], ['major', t('Major')], ['minor', t('Minor')]] as const) {
       const o = document.createElement('option')
       o.value = v
       o.textContent = label
@@ -154,13 +167,14 @@ export class ArrangeView {
     // time signature (display: bar grouping on the ruler/grid)
     const sig = document.createElement('span')
     sig.className = 'mini-dial'
-    sig.title = 'Time signature (sets the bar length shown on the ruler)'
+    sig.title = t('Time signature (sets the bar length shown on the ruler)')
     const sigLabel = document.createElement('span')
-    sigLabel.textContent = 'Sig'
+    sigLabel.textContent = t('Sig')
     const sigSel = document.createElement('select')
+    sigSel.dataset.track = 'toolbar.time_signature'
     sigSel.className = 'seg-select'
-    sigSel.setAttribute('aria-label', 'Time signature')
-    sigSel.title = 'Time signature'
+    sigSel.setAttribute('aria-label', t('Time signature'))
+    sigSel.title = t('Time signature')
     for (const [num, den] of [[4, 4], [3, 4], [2, 4], [5, 4], [6, 8], [7, 8], [12, 8]] as const) {
       const o = document.createElement('option')
       o.value = `${num}/${den}`
@@ -184,13 +198,16 @@ export class ArrangeView {
       sigSel.value = `${p.timeSig.num}/${p.timeSig.den}`
     }
 
-    const session = btn('Session', 'Session view — launch looping clips in a scenes × tracks grid')
+    const session = btn(t('Session'), t('Session view — launch looping clips in a scenes × tracks grid'))
+    session.dataset.track = 'toolbar.session'
     session.addEventListener('click', () => this.sessionGrid.toggle())
 
-    const zoomOut = btn('-', 'Zoom out')
-    zoomOut.addEventListener('click', () => this.setZoom(this.ppb / 1.4))
-    const zoomIn = btn('+', 'Zoom in')
-    zoomIn.addEventListener('click', () => this.setZoom(this.ppb * 1.4))
+    const zoomOut = btn('-', t('Zoom out'))
+    zoomOut.dataset.track = 'toolbar.zoom_out'
+    zoomOut.addEventListener('click', e => { this.setZoom(this.ppb / 1.4); featureUse('zoom', 'out', e.detail === 0 ? 'key' : 'click') })
+    const zoomIn = btn('+', t('Zoom in'))
+    zoomIn.dataset.track = 'toolbar.zoom_in'
+    zoomIn.addEventListener('click', e => { this.setZoom(this.ppb * 1.4); featureUse('zoom', 'in', e.detail === 0 ? 'key' : 'click') })
 
     const spacer = document.createElement('span')
     spacer.className = 'bar-space'
@@ -266,10 +283,11 @@ export class ArrangeView {
   private bindChannelsResize(body: HTMLElement): void {
     const handle = document.createElement('div')
     handle.className = 'channels-resize'
+    handle.dataset.track = 'track.pane_resize'
     handle.tabIndex = 0
     handle.setAttribute('role', 'separator')
     handle.setAttribute('aria-orientation', 'vertical')
-    handle.setAttribute('aria-label', 'Resize channels')
+    handle.setAttribute('aria-label', t('Resize channels'))
     body.appendChild(handle)
 
     let saved: string | null = null
@@ -317,6 +335,7 @@ export class ArrangeView {
       if (!drag || drag.id !== e.pointerId) return
       if (frame) cancelAnimationFrame(frame)
       flush()
+      if (e.type === 'pointerup' && width !== drag.width) featureUse('pane', 'resize', 'drag')
       drag = null
       handle.classList.remove('dragging')
     }
@@ -336,6 +355,7 @@ export class ArrangeView {
       e.preventDefault()
       e.stopPropagation()
       setWidth(next)
+      featureUse('pane', 'resize', 'key')
     })
   }
 
@@ -401,6 +421,7 @@ export class ArrangeView {
         this.app.emit('transport')
       } else {
         this.app.emit('project')
+        if (e.type === 'pointerup') featureUse('loop', 'set', e.pointerType === 'touch' ? 'touch' : 'drag')
       }
       dragStart = null
     }
@@ -412,11 +433,11 @@ export class ArrangeView {
       if (tgt.classList.contains('ruler-marker') || tgt.classList.contains('ruler-tempo')) return
       const beat = Math.round(this.beatAt(e) * 4) / 4
       if (e.shiftKey) {
-        const next = prompt('Tempo (BPM) from this point', String(Math.round(this.app.project.bpm)))
+        const next = prompt(t('Tempo (BPM) from this point'), String(Math.round(this.app.project.bpm)))
         const bpm = Number(next)
         if (next && Number.isFinite(bpm) && bpm > 0) this.app.addTempo(beat, bpm)
       } else {
-        const name = prompt('Marker name', `Section ${this.app.project.markers.length + 1}`)
+        const name = prompt(t('Marker name'), t('Section {n}', { n: this.app.project.markers.length + 1 }))
         if (name?.trim()) this.app.addMarker(beat, name.trim())
       }
     })
@@ -443,7 +464,7 @@ export class ArrangeView {
   }
 
   private renderTransport(): void {
-    this.playBtn.textContent = this.app.transport.playing ? 'Stop' : 'Play'
+    this.playBtn.textContent = this.app.transport.playing ? t('Stop') : t('Play')
     this.playBtn.classList.toggle('seg-on', this.app.transport.playing)
     this.recBtn.classList.toggle('rec-live', this.app.recording)
     this.loopBtn.classList.toggle('seg-on', this.app.project.loop.on)
@@ -458,16 +479,17 @@ export class ArrangeView {
     const add = document.createElement('div')
     add.className = 'add-track-row'
     for (const [label, kind, title] of [
-      ['+ Synth', 'synth', 'Add a synthesizer track'],
-      ['+ Drums', 'drums', 'Add an 808/909 drum machine track'],
-      ['+ Sampler', 'sampler', 'Add a sampler track (load any audio, play it across the keys)'],
-      ['+ Pads', 'pads', 'Add a 16-pad sample bank (drop audio on pads, finger-drum them)'],
-      ['+ Audio', 'audio', 'Add an audio track (record mic / import files)'],
-      ['+ SoundFont', 'soundfont', 'Add a SoundFont track — load a .sf2 bank of multisampled instruments'],
-      ['+ Singing voice', 'voice', 'Add a singing voice: each clip sings the lyrics you type, one syllable per note'],
-      ['+ Group', 'bus', 'Add a group bus — route other tracks into it for shared EQ/comp/FX and one fader'],
+      [t('+ Synth'), 'synth', t('Add a synthesizer track')],
+      [t('+ Drums'), 'drums', t('Add an 808/909 drum machine track')],
+      [t('+ Sampler'), 'sampler', t('Add a sampler track (load any audio, play it across the keys)')],
+      [t('+ Pads'), 'pads', t('Add a 16-pad sample bank (drop audio on pads, finger-drum them)')],
+      [t('+ Audio'), 'audio', t('Add an audio track (record mic / import files)')],
+      [t('+ SoundFont'), 'soundfont', t('Add a SoundFont track — load a .sf2 bank of multisampled instruments')],
+      [t('+ Singing voice'), 'voice', t('Add a singing voice: each clip sings the lyrics you type, one syllable per note')],
+      [t('+ Group'), 'bus', t('Add a group bus — route other tracks into it for shared EQ/comp/FX and one fader')],
     ] as const) {
       const b = btn(label, title)
+      b.dataset.track = 'track.add.' + kind
       b.addEventListener('click', () => {
         this.app.addTrack(kind)
         if (kind === 'voice') document.querySelector<HTMLInputElement>('.voice-lyrics input')?.focus()
@@ -483,7 +505,7 @@ export class ArrangeView {
     el.className = 'track-head'
     if (this.app.armedTrackId === track.id) el.classList.add('track-armed')
     if (track.frozen) el.classList.add('track-frozen')
-    el.title = 'Click to select this track and open its instrument'
+    el.title = t('Click to select this track and open its instrument')
     // clicking anywhere that isn't a control arms the track + shows its instrument
     el.addEventListener('click', e => {
       const t = e.target as HTMLElement
@@ -494,38 +516,41 @@ export class ArrangeView {
     const top = document.createElement('div')
     top.className = 'track-head-top'
     const arm = document.createElement('button')
+    arm.dataset.track = 'track.arm'
     arm.type = 'button'
     arm.className = 'arm-dot'
-    tip(arm, 'Arm for recording: your keyboard plays this track and Rec records into it')
+    tip(arm, t('Arm for recording: your keyboard plays this track and Rec records into it'))
     arm.addEventListener('click', () => this.app.armTrack(track.id))
     const name = document.createElement('span')
     name.className = 'track-name'
     name.textContent = track.name
-    name.title = 'Double-click to rename'
+    name.title = t('Double-click to rename')
     name.addEventListener('dblclick', () => {
-      const next = prompt('Track name', track.name)
+      const next = prompt(t('Track name'), track.name)
       if (next?.trim()) this.app.renameTrack(track.id, next)
     })
     const del = document.createElement('button')
+    del.dataset.track = 'track.delete'
     del.type = 'button'
     del.className = 'track-del'
     del.textContent = 'x'
-    del.title = 'Delete track'
+    del.title = t('Delete track')
     del.addEventListener('click', () => {
-      if (confirm(`Delete track "${track.name}" and its clips?`)) this.app.removeTrack(track.id)
+      if (confirm(t('Delete track "{name}" and its clips?', { name: track.name }))) this.app.removeTrack(track.id)
     })
     top.appendChild(arm)
     top.appendChild(name)
     if (track.kind !== 'bus' && track.kind !== 'voice') {
       const busy = this.app.freezing === track.id
       const frz = document.createElement('button')
+      frz.dataset.track = 'track.freeze'
       frz.type = 'button'
       frz.className = 'track-freeze' + (track.frozen ? ' seg-on' : '')
-      frz.textContent = busy ? '…' : track.frozen ? 'Frozen' : 'Freeze'
+      frz.textContent = busy ? '…' : track.frozen ? t('Frozen') : t('Freeze')
       frz.disabled = busy
       tip(frz, track.frozen
-        ? 'Frozen: this track is now audio. Click to unfreeze and edit it again.'
-        : 'Freeze: turn this track into audio to save computer power; click again to edit it')
+        ? t('Frozen: this track is now audio. Click to unfreeze and edit it again.')
+        : t('Freeze: turn this track into audio to save computer power; click again to edit it'))
       frz.addEventListener('click', () => {
         if (track.frozen) this.app.unfreezeTrack(track.id)
         else void this.app.freezeTrack(track.id)
@@ -538,8 +563,9 @@ export class ArrangeView {
 
     const controls = document.createElement('div')
     controls.className = 'track-head-controls'
-    const auto = btn('A', 'Automation: draw how this track\'s volume, pan or effects change over time')
-    tip(auto, 'Automation: draw how this track\'s volume, pan or effects change over time')
+    const auto = btn(t('A'), t('Automation: draw how this track\'s volume, pan or effects change over time'))
+    auto.dataset.track = 'track.automation'
+    tip(auto, t('Automation: draw how this track\'s volume, pan or effects change over time'))
     auto.classList.toggle('seg-on', this.autoOpen.has(track.id))
     auto.addEventListener('click', () => {
       if (this.autoOpen.has(track.id)) this.autoOpen.delete(track.id)
@@ -550,11 +576,12 @@ export class ArrangeView {
     controls.appendChild(auto)
     if (this.autoOpen.has(track.id)) {
       const sel = document.createElement('select')
+      sel.dataset.track = 'track.automation_target'
       sel.className = 'seg-select'
       for (const meta of AUTO_TARGETS) {
         const o = document.createElement('option')
         o.value = meta.key
-        o.textContent = meta.label + ((track.auto[meta.key]?.length ?? 0) > 0 ? ' •' : '')
+        o.textContent = ({ volume: t('Volume'), pan: t('Pan'), sendA: t('Reverb send'), sendB: t('Delay send'), eqLow: t('EQ low'), eqMid: t('EQ mid'), eqHigh: t('EQ high') }[meta.key]) + ((track.auto[meta.key]?.length ?? 0) > 0 ? ' •' : '')
         if (this.autoOpen.get(track.id) === meta.key) o.selected = true
         sel.appendChild(o)
       }
@@ -564,16 +591,19 @@ export class ArrangeView {
       })
       controls.appendChild(sel)
     }
-    const mute = btn('M', 'Mute: silence this track')
-    tip(mute, 'Mute: silence this track')
+    const mute = btn(t('M'), t('Mute: silence this track'))
+    mute.dataset.track = 'track.mute'
+    tip(mute, t('Mute: silence this track'))
     mute.classList.toggle('seg-on', track.mixer.mute)
     mute.addEventListener('click', () => this.app.setMixer(track.id, { mute: !track.mixer.mute }))
-    const solo = btn('S', 'Solo: hear only this track (and other soloed tracks)')
-    tip(solo, 'Solo: hear only this track (and other soloed tracks)')
+    const solo = btn(t('S'), t('Solo: hear only this track (and other soloed tracks)'))
+    solo.dataset.track = 'track.solo'
+    tip(solo, t('Solo: hear only this track (and other soloed tracks)'))
     solo.classList.toggle('seg-on', track.mixer.solo)
     solo.addEventListener('click', () => this.app.setMixer(track.id, { solo: !track.mixer.solo }))
     const vol = miniDial({
-      label: 'Vol',
+      track: 'track.volume',
+      label: t('Vol'),
       get: () => track.mixer.volume,
       set: v => this.app.setMixer(track.id, { volume: v }),
       min: 0,
@@ -582,13 +612,14 @@ export class ArrangeView {
       fmt: v => String(Math.round(v * 100)),
     })
     const pan = miniDial({
-      label: 'Pan',
+      track: 'track.pan',
+      label: t('Pan'),
       get: () => track.mixer.pan,
       set: v => this.app.setMixer(track.id, { pan: v }),
       min: -1,
       max: 1,
       reset: 0,
-      fmt: v => (Math.abs(v) < 0.05 ? 'C' : v < 0 ? `L${Math.round(-v * 50)}` : `R${Math.round(v * 50)}`),
+      fmt: v => (Math.abs(v) < 0.05 ? t('C') : v < 0 ? t('L{n}', { n: Math.round(-v * 50) }) : t('R{n}', { n: Math.round(v * 50) })),
     })
     controls.appendChild(mute)
     controls.appendChild(solo)
@@ -619,13 +650,13 @@ export class ArrangeView {
       flag.className = 'ruler-tempo'
       flag.style.left = `${ev.beat * this.ppb}px`
       flag.textContent = `${Math.round(ev.bpm)}`
-      flag.title = `Tempo ${Math.round(ev.bpm)} BPM — click to change, ${altKey()}-click to delete`
+      flag.title = t('Tempo {bpm} BPM — click to change, {key}-click to delete', { bpm: Math.round(ev.bpm), key: altKey() })
       flag.addEventListener('pointerdown', e => {
         e.stopPropagation()
         if (e.altKey) {
           this.app.removeTempo(i)
         } else {
-          const next = prompt('Tempo (BPM) at this point', String(Math.round(ev.bpm)))
+          const next = prompt(t('Tempo (BPM) at this point'), String(Math.round(ev.bpm)))
           const bpm = Number(next)
           if (next && Number.isFinite(bpm) && bpm > 0) this.app.addTempo(ev.beat, bpm)
         }
@@ -638,7 +669,7 @@ export class ArrangeView {
       flag.className = 'ruler-marker'
       flag.style.left = `${m.beat * this.ppb}px`
       flag.textContent = m.name
-      flag.title = `${m.name} — click to jump, ${altKey()}-click to delete`
+      flag.title = t('{name} — click to jump, {key}-click to delete', { name: m.name, key: altKey() })
       flag.addEventListener('pointerdown', e => {
         e.stopPropagation()
         if (e.altKey) {
@@ -675,12 +706,12 @@ export class ArrangeView {
       lane.addEventListener('dblclick', e => {
         const rect = this.lanes.getBoundingClientRect()
         const beat = Math.floor((e.clientX - rect.left) / this.ppb / SNAP()) * SNAP()
-        if (track.kind !== 'audio' && track.kind !== 'bus') this.app.addClip(track.id, beat)
+        if (track.kind !== 'audio' && track.kind !== 'bus') { this.app.addClip(track.id, beat); featureUse('clip', 'draw', 'click') }
       })
       if (track.kind === 'voice' && !track.clips.length) {
         const hint = document.createElement('span')
         hint.className = 'lane-voice-hint'
-        hint.textContent = 'Double-click to add a clip'
+        hint.textContent = t('Double-click to add a clip')
         lane.appendChild(hint)
       }
       if (track.kind === 'audio' || track.kind === 'sampler' || track.kind === 'pads') {
@@ -694,7 +725,7 @@ export class ArrangeView {
           lane.classList.remove('lane-drop')
           const file = e.dataTransfer?.files?.[0]
           if (!file) return
-          const fail = (): void => alert('Could not decode that audio file.')
+          const fail = (): void => alert(t('Could not decode that audio file.'))
           if (track.kind === 'audio') {
             const rect = this.lanes.getBoundingClientRect()
             const beat = Math.max(0, Math.floor((e.clientX - rect.left) / this.ppb / SNAP()) * SNAP())
@@ -743,21 +774,21 @@ export class ArrangeView {
     if (!clip.audio && clip.notes.length) {
       preview = document.createElement('canvas')
       preview.className = 'clip-notes'
-      preview.setAttribute('aria-label', `${clip.notes.length} notes`)
+      preview.setAttribute('aria-label', t('{n} notes', { n: clip.notes.length }))
       drawNotes(preview, clip, this.ppb)
       el.appendChild(preview)
-      el.title = `${clip.notes.length} notes`
+      el.title = t('{n} notes', { n: clip.notes.length })
       if (clip.lyrics && track.kind === 'voice') {
         const words = document.createElement('span')
         words.className = 'clip-label clip-lyrics'
         words.textContent = clip.lyrics
         el.appendChild(words)
-        el.title = `${clip.notes.length} notes: ${clip.lyrics}`
+        el.title = t('{n} notes: {lyrics}', { n: clip.notes.length, lyrics: clip.lyrics })
       }
     } else {
       const label = document.createElement('span')
       label.className = 'clip-label'
-      label.textContent = clip.audio ? (sampleStore.name(clip.audio.sampleId) ?? 'audio') : 'empty'
+      label.textContent = clip.audio ? (sampleStore.name(clip.audio.sampleId) ?? t('audio')) : t('empty')
       el.appendChild(label)
     }
 
@@ -820,8 +851,9 @@ export class ArrangeView {
         el.style.width = `${clip.length * this.ppb}px`
       }
     })
-    const up = (): void => {
+    const up = (e: PointerEvent): void => {
       if (!mode) return
+      if (moved && e.type === 'pointerup') featureUse('clip', mode === 'move' ? 'move' : 'resize', e.pointerType === 'touch' ? 'touch' : 'drag')
       mode = null
       this.app.selectClip(track.id, clip.id)
       if (moved) this.app.emit('clips')
@@ -892,7 +924,7 @@ export class ArrangeView {
         dot.style.top = `${toY(p.value) - 4}px`
         dot.classList.toggle('auto-dot-hold', p.shape === 'hold')
         dot.classList.toggle('auto-dot-exp', p.shape === 'exp')
-        dot.title = `${meta.fmt(p.value)} — alt-click cycles curve shape (${p.shape ?? 'linear'}), double-click deletes`
+        dot.title = t('{value} — alt-click cycles curve shape ({shape}), double-click deletes', { value: meta.fmt(p.value), shape: p.shape === 'hold' ? t('hold') : p.shape === 'exp' ? t('exp') : t('linear') })
       }
       place()
       let dragging = false
@@ -968,12 +1000,17 @@ export class ArrangeView {
   // ---------- playhead ----------
 
   private tickPlayhead(): void {
+    let lastDraw = -Infinity
     const step = (): void => {
       const beat = this.app.transport.positionBeat()
-      this.playhead.style.transform = `translateX(${beat * this.ppb}px)`
-      const bar = Math.floor(beat / 4) + 1
-      const sub = Math.floor(beat % 4) + 1
-      this.positionChip.textContent = `${bar}.${sub}`
+      const now = performance.now()
+      if (frameDue(now, lastDraw, 66)) {
+        lastDraw = now
+        this.playhead.style.transform = `translateX(${beat * this.ppb}px)`
+        const bar = Math.floor(beat / 4) + 1
+        const sub = Math.floor(beat % 4) + 1
+        this.positionChip.textContent = `${bar}.${sub}`
+      }
       if (this.app.transport.playing) {
         const x = beat * this.ppb
         const view = this.scroller
@@ -1038,6 +1075,7 @@ function drawWave(canvas: HTMLCanvasElement, clip: Clip, bpm: number): void {
 
 function btn(text: string, title: string): HTMLButtonElement {
   const b = document.createElement('button')
+  b.dataset.track = 'toolbar.control'
   b.type = 'button'
   b.className = 'seg-btn'
   b.textContent = text

@@ -1,3 +1,5 @@
+import { t } from '../../i18n/i18n'
+import { frameDue } from '../light-mode'
 // Drum step grid: one row per drum sound, 16 sixteenth-note steps per bar.
 // Click a step to switch a hit on or off; click a row name to hear that drum.
 // Edits go straight into the clip's notes, so the piano roll shows the same beat.
@@ -53,20 +55,21 @@ export class StepGrid {
     bar.className = 'sgrid-bar'
     const hint = document.createElement('span')
     hint.className = 'sgrid-hint'
-    hint.textContent = 'Click a square to add or remove a hit. Click a name to hear it.'
+    hint.textContent = t('Click a square to add or remove a hit. Click a name to hear it.')
     bar.appendChild(hint)
     if (pages > 1) {
       const label = document.createElement('span')
       label.className = 'sgrid-bar-label'
-      label.textContent = 'Bar'
+      label.textContent = t('Bar')
       bar.appendChild(label)
       for (let p = 0; p < pages; p++) {
         const b = document.createElement('button')
+        b.dataset.track = 'clip.step_bar'
         b.type = 'button'
         b.className = 'seg-btn'
         b.textContent = String(p + 1)
-        b.title = `Show bar ${p + 1} of this clip`
-        b.setAttribute('aria-label', `Show bar ${p + 1}`)
+        b.title = t('Show bar {bar} of this clip', { bar: p + 1 })
+        b.setAttribute('aria-label', t('Show bar {bar}', { bar: p + 1 }))
         b.classList.toggle('seg-on', p === this.page)
         b.addEventListener('click', () => {
           this.page = p
@@ -83,15 +86,17 @@ export class StepGrid {
     grid.className = 'sgrid-grid'
     this.rows.forEach(({ pitch, label }, r) => {
       const name = document.createElement('button')
+      name.dataset.track = 'clip.step_audition'
       name.type = 'button'
       name.className = 'sgrid-name'
       name.textContent = label
-      name.title = `Click to hear ${label}`
+      name.title = t('Click to hear {label}', { label })
       name.addEventListener('click', () => this.audition(pitch))
       grid.appendChild(name)
       const rowCells: HTMLButtonElement[] = []
       for (let s = 0; s < STEP_COUNT; s++) {
         const cell = document.createElement('button')
+        cell.dataset.track = 'clip.step_toggle'
         cell.type = 'button'
         cell.className = 'seq-cell sgrid-cell'
         if (s % 4 === 0) cell.classList.add('seq-beat', 'sgrid-group')
@@ -103,7 +108,7 @@ export class StepGrid {
         } else {
           cell.addEventListener('click', () => this.toggle(r, s))
         }
-        cell.setAttribute('aria-label', `${label}, bar ${this.page + 1}, step ${s + 1}`)
+        cell.setAttribute('aria-label', t('{label}, bar {bar}, step {step}', { label, bar: this.page + 1, step: s + 1 }))
         grid.appendChild(cell)
         rowCells.push(cell)
       }
@@ -157,12 +162,19 @@ export class StepGrid {
   private startPlayhead(): void {
     if (this.running) return
     this.running = true
+    let lastDraw = -Infinity
     const tick = (): void => {
       if (!this.el.isConnected) {
         this.running = false
         this.setLit(null)
         return
       }
+      const now = performance.now()
+      if (!frameDue(now, lastDraw, 66)) {
+        requestAnimationFrame(tick)
+        return
+      }
+      lastDraw = now
       const clip = this.clip
       let pos: { page: number; step: number } | null = null
       if (clip && this.app.transport.playing) {

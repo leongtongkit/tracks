@@ -1,3 +1,5 @@
+import { t } from '../../i18n/i18n'
+import { featureUse } from '../analytics'
 // Sampler editor: load an audio file, set the root note and envelope, and
 // play it across the keyboard. The sample lands in the shared SampleStore
 // (persisted to IndexedDB) and its metadata in project.samples.
@@ -25,9 +27,11 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   const renderInfo = (): void => {
     if (sp.sampleId && sampleStore.has(sp.sampleId)) {
       const buf = sampleStore.get(sp.sampleId)!
-      info.textContent = `${sampleStore.name(sp.sampleId) ?? 'sample'} — ${buf.duration.toFixed(2)}s, ${buf.numberOfChannels === 2 ? 'stereo' : 'mono'}`
+      info.textContent = buf.numberOfChannels === 2
+        ? t('{name} — {duration}s, stereo', { name: sampleStore.name(sp.sampleId) ?? t('sample'), duration: buf.duration.toFixed(2) })
+        : t('{name} — {duration}s, mono', { name: sampleStore.name(sp.sampleId) ?? t('sample'), duration: buf.duration.toFixed(2) })
     } else {
-      info.textContent = 'No sample loaded. Load any audio file (wav/mp3/m4a/ogg) and play it across the keyboard.'
+      info.textContent = t('No sample loaded. Load any audio file (wav/mp3/m4a/ogg) and play it across the keyboard.')
     }
   }
   renderInfo()
@@ -36,9 +40,11 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   row.className = 'sampler-row'
 
   const load = document.createElement('button')
+  load.dataset.track = 'instrument.sample_load'
   load.type = 'button'
   load.className = 'seg-btn'
-  load.textContent = 'Load sample'
+  load.textContent = t('Load sample')
+  // track: none (file picker is opened by the load button)
   const file = document.createElement('input')
   file.type = 'file'
   file.accept = 'audio/*,.wav,.mp3,.m4a,.ogg,.flac'
@@ -53,15 +59,16 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
         app.ensureAudio().noteOn(trackId, sp.root, 0.9)
         setTimeout(() => app.song?.noteOff(trackId, sp.root), 400)
       })
-      .catch(() => alert('Could not decode that audio file.'))
+      .catch(() => alert(t('Could not decode that audio file.')))
     file.value = ''
   })
   load.addEventListener('click', () => file.click())
 
   const play = document.createElement('button')
+  play.dataset.track = 'instrument.sample_audition'
   play.type = 'button'
   play.className = 'seg-btn'
-  play.textContent = 'Audition'
+  play.textContent = t('Audition')
   play.addEventListener('pointerdown', () => {
     app.ensureAudio().noteOn(trackId, sp.root, 0.9)
   })
@@ -69,11 +76,13 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   play.addEventListener('pointerleave', () => app.song?.noteOff(trackId, sp.root))
 
   const loop = document.createElement('button')
+  loop.dataset.track = 'instrument.sample_loop'
   loop.type = 'button'
   loop.className = 'seg-btn'
-  loop.textContent = 'Loop'
+  loop.textContent = t('Loop')
   loop.classList.toggle('seg-on', sp.loop)
-  loop.addEventListener('click', () => {
+  loop.addEventListener('click', e => {
+    featureUse('sample_loop', 'toggle', e.detail === 0 ? 'key' : 'click')
     app.checkpoint('sampler loop')
     sp.loop = !sp.loop
     loop.classList.toggle('seg-on', sp.loop)
@@ -85,7 +94,8 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   row.appendChild(loop)
   row.appendChild(
     miniDial({
-      label: 'Root',
+      track: 'instrument.sample_root',
+      label: t('Root'),
       get: () => sp.root,
       set: v => {
         app.checkpoint('sampler root')
@@ -99,7 +109,8 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   )
   row.appendChild(
     miniDial({
-      label: 'Gain',
+      track: 'instrument.sample_gain',
+      label: t('Gain'),
       get: () => sp.gain,
       set: v => {
         app.checkpoint('sampler gain')
@@ -113,7 +124,8 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   )
   row.appendChild(
     miniDial({
-      label: 'Att',
+      track: 'instrument.sample_attack',
+      label: t('Att'),
       get: () => sp.attack,
       set: v => {
         app.checkpoint('sampler att')
@@ -127,7 +139,8 @@ export function buildSamplerEditor(app: DawApp, trackId: string): HTMLElement {
   )
   row.appendChild(
     miniDial({
-      label: 'Rel',
+      track: 'instrument.sample_release',
+      label: t('Rel'),
       get: () => sp.release,
       set: v => {
         app.checkpoint('sampler rel')

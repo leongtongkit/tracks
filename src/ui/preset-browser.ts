@@ -1,8 +1,14 @@
+import { t } from '../i18n/i18n'
 import { buildPresetPatch, PRESETS } from '../patch/presets'
 import type { Patch } from '../patch/schema'
 import { deleteUserPatch, loadUserPatches } from '../patch/storage'
 import type { Store } from '../state/store'
 import { toast } from './toast'
+
+const categoryLabel = (category: string): string => ({
+  bass: t('bass'), lead: t('lead'), pad: t('pad'), pluck: t('pluck'), keys: t('keys'),
+  bell: t('bell'), brass: t('brass'), wobble: t('wobble'), fx: t('fx'), user: t('user'),
+} as Record<string, string>)[category] ?? category
 
 interface Entry {
   label: string
@@ -26,17 +32,21 @@ export class PresetBrowser {
     this.el = document.createElement('div')
     this.el.className = 'preset-browser'
 
-    const prev = chipButton('<', 'Previous preset')
+    const prev = chipButton('<', t('Previous preset'))
+    prev.dataset.track = 'instrument.preset_previous'
     prev.addEventListener('click', () =>
       this.load(this.index <= 0 ? this.entries.length - 1 : this.index - 1),
     )
-    const next = chipButton('>', 'Next preset')
+    const next = chipButton('>', t('Next preset'))
+    next.dataset.track = 'instrument.preset_next'
     next.addEventListener('click', () => this.load((this.index + 1) % this.entries.length))
 
-    this.nameBtn = document.createElement('button')
+    const nameBtn = document.createElement('button')
+    nameBtn.dataset.track = 'instrument.preset_menu'
+    this.nameBtn = nameBtn
     this.nameBtn.type = 'button'
     this.nameBtn.className = 'preset-name'
-    this.nameBtn.textContent = 'Select a preset'
+    this.nameBtn.textContent = t('Select a preset')
     this.nameBtn.setAttribute('aria-haspopup', 'listbox')
     this.nameBtn.addEventListener('click', () => {
       const opening = this.list.classList.contains('hidden')
@@ -125,7 +135,7 @@ export class PresetBrowser {
   private showName(entry: Pick<Entry, 'label' | 'category'>): void {
     this.nameBtn.innerHTML = ''
     const cat = document.createElement('em')
-    cat.textContent = entry.category
+    cat.textContent = categoryLabel(entry.category)
     this.nameBtn.appendChild(cat)
     this.nameBtn.appendChild(document.createTextNode(entry.label))
   }
@@ -138,10 +148,11 @@ export class PresetBrowser {
         lastCategory = entry.category
         const head = document.createElement('div')
         head.className = 'preset-cat'
-        head.textContent = entry.category
+        head.textContent = categoryLabel(entry.category)
         this.list.appendChild(head)
       }
       const item = document.createElement('button')
+      item.dataset.track = 'instrument.preset_load'
       item.type = 'button'
       item.className = 'preset-item'
       item.dataset.index = String(i)
@@ -151,14 +162,15 @@ export class PresetBrowser {
 
       if (entry.userId) {
         const del = document.createElement('button')
+        del.dataset.track = 'instrument.preset_delete'
         del.type = 'button'
         del.className = 'preset-del'
         del.textContent = 'x'
-        del.setAttribute('aria-label', `Delete ${entry.label}`)
+        del.setAttribute('aria-label', t('Delete {name}', { name: entry.label }))
         del.addEventListener('click', e => {
           e.stopPropagation()
           deleteUserPatch(entry.userId!)
-          toast(`Deleted "${entry.label}"`)
+          toast(t('Deleted "{name}"', { name: entry.label }))
           this.refresh()
         })
         item.appendChild(del)
@@ -169,6 +181,7 @@ export class PresetBrowser {
 
 function chipButton(text: string, label: string): HTMLButtonElement {
   const btn = document.createElement('button')
+  btn.dataset.track = 'instrument.preset_navigation'
   btn.type = 'button'
   btn.className = 'seg-btn'
   btn.textContent = text

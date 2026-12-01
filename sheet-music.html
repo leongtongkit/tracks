@@ -35,133 +35,133 @@
   </head>
   <body class="site sheet-page">
     <header class="site-nav">
-      <a class="brand" href="/"><span class="brand-mark">●</span><span class="brand-name">TRACKS</span></a>
+      <a data-track="sheet.nav_home" class="brand" href="/"><span class="brand-mark">●</span><span class="brand-name">TRACKS</span></a>
       <nav class="nav-links">
-        <a href="/help/">Help</a>
-        <a href="/blog/">Guides</a>
-        <a href="/community/">Community</a>
-        <a class="nav-cta" href="/studio">Open studio</a>
+        <a data-track="sheet.nav_help" href="/help/" data-i18n>Help</a>
+        <a data-track="sheet.nav_guides" href="/blog/" data-i18n>Guides</a>
+        <a data-track="sheet.nav_community" href="/community/" data-i18n>Community</a>
+        <a data-track="sheet.nav_studio" class="nav-cta" href="/studio" data-i18n>Open studio</a>
       </nav>
     </header>
     <main class="se">
       <div class="se-intro">
-        <h1>Sheet music editor</h1>
-        <p>Edit a score in the ABC format <a href="/blog/yue2-sheet-music-tracks">YuE2</a> reads and writes. The sheet music and the text stay in step: click a note to pick it, change it with the buttons or the keyboard, or type in the text. A MIDI file opens too: its Vocal and Ins parts become the score's two parts. Everything stays in your browser.</p>
+        <h1 data-i18n>Sheet music editor</h1>
+        <p>Edit a score in the ABC format <a data-track="sheet.nav_yue_guide" href="/blog/yue2-sheet-music-tracks" data-i18n>YuE2</a> reads and writes. The sheet music and the text stay in step: click a note to pick it, change it with the buttons or the keyboard, or type in the text. A MIDI file opens too: its Vocal and Ins parts become the score's two parts. Everything stays in your browser.</p>
       </div>
 
-      <div class="se-files" role="toolbar" aria-label="Score">
-        <button type="button" class="se-btn" data-act="new">New score</button>
-        <button type="button" class="se-btn" data-act="open">Open .abc / .mid</button>
-        <input type="file" accept=".abc,.mid,.midi,text/vnd.abc,text/plain,audio/midi,audio/x-midi" hidden />
-        <button type="button" class="se-btn" data-act="save">Save .abc</button>
-        <button type="button" class="se-btn" data-act="print">Print / PDF</button>
-        <button type="button" class="se-btn se-play" data-act="play">Play</button>
-        <label class="se-sing" title="Play sings the Vocal part with the lyrics below, one syllable per note"><input type="checkbox" /> Sing lyrics</label>
-        <button type="button" class="se-btn" data-act="studio">Send to studio</button>
-        <button type="button" class="se-btn" data-act="feedback" title="Tell us what works, what doesn't, or what you'd like next">Feedback</button>
+      <div class="se-files" role="toolbar" aria-label="Score" data-i18n-attr="aria-label">
+        <button data-track="sheet.file_new" type="button" class="se-btn" data-act="new" data-i18n>New score</button>
+        <button data-track="sheet.file_open" type="button" class="se-btn" data-act="open" data-i18n>Open .abc / .mid</button>
+        <!-- track: none (opened by the open score button) --><input type="file" accept=".abc,.mid,.midi,text/vnd.abc,text/plain,audio/midi,audio/x-midi" hidden />
+        <button data-track="sheet.file_save" type="button" class="se-btn" data-act="save" data-i18n>Save .abc</button>
+        <button data-track="sheet.file_print" type="button" class="se-btn" data-act="print" data-i18n>Print / PDF</button>
+        <button data-track="sheet.file_play" type="button" class="se-btn se-play" data-act="play" data-i18n>Play</button>
+        <label class="se-sing" title="Play sings the Vocal part with the lyrics below, one syllable per note" data-i18n-attr="title"><input data-track="sheet.sing_lyrics" type="checkbox" /> <span data-i18n>Sing lyrics</span></label>
+        <button data-track="sheet.file_studio" type="button" class="se-btn" data-act="studio" data-i18n>Send to studio</button>
+        <button data-track="sheet.file_feedback" type="button" class="se-btn" data-act="feedback" title="Tell us what works, what doesn't, or what you'd like next" data-i18n data-i18n-attr="title">Feedback</button>
         <span class="se-name" aria-live="polite"></span>
       </div>
 
-      <div class="se-tools" role="toolbar" aria-label="Note tools">
+      <div class="se-tools" role="toolbar" aria-label="Note tools" data-i18n-attr="aria-label">
         <span class="se-group">
-          <button type="button" class="se-btn" data-op="prev" title="Previous note (←)" aria-label="Previous note">◀</button>
-          <button type="button" class="se-btn" data-op="next" title="Next note (→)" aria-label="Next note">▶</button>
+          <button data-track="sheet.note_prev" type="button" class="se-btn" data-op="prev" title="Previous note (←)" aria-label="Previous note" data-i18n-attr="aria-label title">◀</button>
+          <button data-track="sheet.note_next" type="button" class="se-btn" data-op="next" title="Next note (→)" aria-label="Next note" data-i18n-attr="aria-label title">▶</button>
         </span>
-        <span class="se-group" aria-label="Pitch">
-          <button type="button" class="se-btn" data-op="step-up" title="Up a step (↑)">Up</button>
-          <button type="button" class="se-btn" data-op="step-down" title="Down a step (↓)">Down</button>
-          <button type="button" class="se-btn" data-op="sharp" title="Up a semitone (Alt+↑)" aria-label="Up a semitone">♯</button>
-          <button type="button" class="se-btn" data-op="flat" title="Down a semitone (Alt+↓)" aria-label="Down a semitone">♭</button>
-          <button type="button" class="se-btn" data-op="oct-up" title="Up an octave (Shift+↑)">8va</button>
-          <button type="button" class="se-btn" data-op="oct-down" title="Down an octave (Shift+↓)">8vb</button>
+        <span class="se-group" aria-label="Pitch" data-i18n-attr="aria-label">
+          <button data-track="sheet.note_step_up" type="button" class="se-btn" data-op="step-up" title="Up a step (↑)" data-i18n data-i18n-attr="title">Up</button>
+          <button data-track="sheet.note_step_down" type="button" class="se-btn" data-op="step-down" title="Down a step (↓)" data-i18n data-i18n-attr="title">Down</button>
+          <button data-track="sheet.note_sharp" type="button" class="se-btn" data-op="sharp" title="Up a semitone (Alt+↑)" aria-label="Up a semitone" data-i18n-attr="aria-label title">♯</button>
+          <button data-track="sheet.note_flat" type="button" class="se-btn" data-op="flat" title="Down a semitone (Alt+↓)" aria-label="Down a semitone" data-i18n-attr="aria-label title">♭</button>
+          <button data-track="sheet.note_oct_up" type="button" class="se-btn" data-op="oct-up" title="Up an octave (Shift+↑)" data-i18n-attr="title">8va</button>
+          <button data-track="sheet.note_oct_down" type="button" class="se-btn" data-op="oct-down" title="Down an octave (Shift+↓)" data-i18n-attr="title">8vb</button>
         </span>
-        <span class="se-group" aria-label="Length">
-          <button type="button" class="se-btn" data-len="16" title="Sixteenth note (1)" aria-label="Sixteenth note">1/16</button>
-          <button type="button" class="se-btn" data-len="8" title="Eighth note (2)" aria-label="Eighth note">1/8</button>
-          <button type="button" class="se-btn" data-len="4" title="Quarter note (3)" aria-label="Quarter note">1/4</button>
-          <button type="button" class="se-btn" data-len="2" title="Half note (4)" aria-label="Half note">1/2</button>
-          <button type="button" class="se-btn" data-len="1" title="Whole note (5)" aria-label="Whole note">1</button>
-          <button type="button" class="se-btn" data-op="dot" title="Dotted (.)">Dot</button>
+        <span class="se-group" aria-label="Length" data-i18n-attr="aria-label">
+          <button data-track="sheet.length_16" type="button" class="se-btn" data-len="16" title="Sixteenth note (1)" aria-label="Sixteenth note" data-i18n-attr="aria-label title">1/16</button>
+          <button data-track="sheet.length_8" type="button" class="se-btn" data-len="8" title="Eighth note (2)" aria-label="Eighth note" data-i18n-attr="aria-label title">1/8</button>
+          <button data-track="sheet.length_4" type="button" class="se-btn" data-len="4" title="Quarter note (3)" aria-label="Quarter note" data-i18n-attr="aria-label title">1/4</button>
+          <button data-track="sheet.length_2" type="button" class="se-btn" data-len="2" title="Half note (4)" aria-label="Half note" data-i18n-attr="aria-label title">1/2</button>
+          <button data-track="sheet.length_1" type="button" class="se-btn" data-len="1" title="Whole note (5)" aria-label="Whole note" data-i18n-attr="aria-label title">1</button>
+          <button data-track="sheet.note_dot" type="button" class="se-btn" data-op="dot" title="Dotted (.)" data-i18n data-i18n-attr="title">Dot</button>
         </span>
         <span class="se-group">
-          <button type="button" class="se-btn" data-op="rest" title="Rest / note (R)">Rest</button>
-          <button type="button" class="se-btn" data-op="delete" title="Delete (Delete)">Delete</button>
-          <button type="button" class="se-btn" data-op="insert" title="Split into two notes (I)">Insert after</button>
-          <button type="button" class="se-btn" data-op="bar" title="Add a bar after this one (|)">Add bar</button>
+          <button data-track="sheet.note_rest" type="button" class="se-btn" data-op="rest" title="Rest / note (R)" data-i18n data-i18n-attr="title">Rest</button>
+          <button data-track="sheet.note_delete" type="button" class="se-btn" data-op="delete" title="Delete (Delete)" data-i18n data-i18n-attr="title">Delete</button>
+          <button data-track="sheet.note_insert" type="button" class="se-btn" data-op="insert" title="Split into two notes (I)" data-i18n data-i18n-attr="title">Insert after</button>
+          <button data-track="sheet.note_bar" type="button" class="se-btn" data-op="bar" title="Add a bar after this one (|)" data-i18n data-i18n-attr="title">Add bar</button>
         </span>
         <span class="se-group se-chord">
-          <label>Chord <input type="text" size="7" placeholder="Am7" aria-label="Chord symbol" autocomplete="off" spellcheck="false" /></label>
-          <button type="button" class="se-btn" data-op="chord" title="Put this chord on the picked note (Enter)">Set chord</button>
+          <label><span data-i18n>Chord</span> <input data-track="sheet.chord_input" type="text" size="7" placeholder="Am7" aria-label="Chord symbol" autocomplete="off" spellcheck="false" data-i18n-attr="aria-label" /></label>
+          <button data-track="sheet.note_chord" type="button" class="se-btn" data-op="chord" title="Put this chord on the picked note (Enter)" data-i18n data-i18n-attr="title">Set chord</button>
         </span>
         <span class="se-group">
-          <button type="button" class="se-btn" data-op="undo" title="Undo (Ctrl+Z)">Undo</button>
-          <button type="button" class="se-btn" data-op="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+          <button data-track="sheet.note_undo" type="button" class="se-btn" data-op="undo" title="Undo (Ctrl+Z)" data-i18n data-i18n-attr="title">Undo</button>
+          <button data-track="sheet.note_redo" type="button" class="se-btn" data-op="redo" title="Redo (Ctrl+Shift+Z)" data-i18n data-i18n-attr="title">Redo</button>
         </span>
       </div>
-      <p class="se-phone-note" hidden>The studio needs a computer or tablet. Save the score here and open it in the studio there.</p>
+      <p class="se-phone-note" hidden data-i18n>The studio needs a computer or tablet. Save the score here and open it in the studio there.</p>
       <p class="se-picked" aria-live="polite"></p>
 
       <div class="se-panes">
-        <section class="se-view-wrap" aria-label="Sheet music">
-          <div class="se-view" tabindex="0" aria-label="Sheet music: click a note to pick it"><div class="se-sheet"></div></div>
+        <section class="se-view-wrap" aria-label="Sheet music" data-i18n-attr="aria-label">
+          <div class="se-view" tabindex="0" aria-label="Sheet music: click a note to pick it" data-i18n-attr="aria-label"><div class="se-sheet"></div></div>
         </section>
         <section class="se-text-wrap">
-          <label for="se-text">ABC text</label>
+          <label for="se-text" data-i18n>ABC text</label>
           <div class="se-text">
             <div class="se-mirror" aria-hidden="true"></div>
-            <textarea id="se-text" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+            <textarea data-track="sheet.abc_text" id="se-text" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
           </div>
         </section>
       </div>
 
-      <section class="se-check" aria-label="Score check">
-        <h2>Score check</h2>
+      <section class="se-check" aria-label="Score check" data-i18n-attr="aria-label">
+        <h2 data-i18n>Score check</h2>
         <p class="se-verdict" role="status"></p>
         <ul class="se-problems"></ul>
       </section>
 
       <section class="se-lyrics">
-        <h2>Lyrics</h2>
-        <p>YuE2 takes lyrics separately from the score, so they're saved as their own text file. Mark each part with a tag like [Verse] or [Chorus].</p>
+        <h2 data-i18n>Lyrics</h2>
+        <p data-i18n>YuE2 takes lyrics separately from the score, so they're saved as their own text file. Mark each part with a tag like [Verse] or [Chorus].</p>
         <p>Tick <strong>Sing lyrics</strong>, next to Play, to hear the Vocal part sing them, one syllable per note (the tags aren't sung). Send to studio then brings the Vocal part in as a Singing voice track with these lyrics.</p>
-        <textarea aria-label="Lyrics" rows="6" placeholder="[Verse]&#10;First line of the verse&#10;&#10;[Chorus]&#10;First line of the chorus"></textarea>
-        <button type="button" class="se-btn" data-act="lyrics">Save lyrics (.txt)</button>
+        <textarea data-track="sheet.lyrics_text" aria-label="Lyrics" rows="6" placeholder="[Verse]&#10;First line of the verse&#10;&#10;[Chorus]&#10;First line of the chorus" data-i18n-attr="aria-label placeholder"></textarea>
+        <button data-track="sheet.file_lyrics" type="button" class="se-btn" data-act="lyrics" data-i18n>Save lyrics (.txt)</button>
       </section>
 
       <section class="se-help">
-        <h2>Keys</h2>
-        <p>With the sheet music picked (not the text): ← → move between notes · ↑ ↓ a step · Shift+↑ ↓ an octave · Alt+↑ ↓ a semitone · 1–5 sixteenth to whole note · . dotted · R rest · Delete · I insert after · | add bar · Ctrl+Z undo · Ctrl+Shift+Z redo.</p>
-        <p>The buttons change the text so that every bar stays the right length and the score stays in YuE2's format. Open a score with Open .abc / .mid, or drop an .abc or MIDI file on the page. MIDI notes snap to the nearest sixteenth note, and where notes overlap the top one is kept. The <a href="/blog/yue2-sheet-music-tracks">YuE2 guide</a> shows how to use the score you save.</p>
+        <h2 data-i18n>Keys</h2>
+        <p data-i18n>With the sheet music picked (not the text): ← → move between notes · ↑ ↓ a step · Shift+↑ ↓ an octave · Alt+↑ ↓ a semitone · 1–5 sixteenth to whole note · . dotted · R rest · Delete · I insert after · | add bar · Ctrl+Z undo · Ctrl+Shift+Z redo.</p>
+        <p>The buttons change the text so that every bar stays the right length and the score stays in YuE2's format. Open a score with Open .abc / .mid, or drop an .abc or MIDI file on the page. MIDI notes snap to the nearest sixteenth note, and where notes overlap the top one is kept. The <a data-track="sheet.nav_yue_guide" href="/blog/yue2-sheet-music-tracks" data-i18n>YuE2 guide</a> shows how to use the score you save.</p>
       </section>
 
-      <dialog class="se-new" aria-label="New score">
+      <dialog class="se-new" aria-label="New score" data-i18n-attr="aria-label">
         <form method="dialog">
-          <h2>New score</h2>
-          <label>Tempo (BPM) <input name="bpm" type="number" min="40" max="240" value="96" required /></label>
-          <label>Time signature
-            <select name="meter"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option><option>12/8</option></select>
+          <h2 data-i18n>New score</h2>
+          <label><span data-i18n>Tempo (BPM)</span> <input data-track="sheet.new_bpm" name="bpm" type="number" min="40" max="240" value="96" required /></label>
+          <label><span data-i18n>Time signature</span>
+            <select data-track="sheet.new_meter" name="meter"><option>4/4</option><option>3/4</option><option>2/4</option><option>6/8</option><option>12/8</option></select>
           </label>
-          <label>Key <select name="key"></select></label>
-          <label>Bars <input name="bars" type="number" min="1" max="64" value="8" required /></label>
-          <p>The current score stays in Undo.</p>
+          <label><span data-i18n>Key</span> <select data-track="sheet.new_key" name="key"></select></label>
+          <label><span data-i18n>Bars</span> <input data-track="sheet.new_bars" name="bars" type="number" min="1" max="64" value="8" required /></label>
+          <p data-i18n>The current score stays in Undo.</p>
           <div class="se-new-actions">
-            <button type="submit" class="se-btn" value="create">Create</button>
-            <button type="submit" class="se-btn" value="cancel" formnovalidate>Cancel</button>
+            <button data-track="sheet.new_create" type="submit" class="se-btn" value="create" data-i18n>Create</button>
+            <button data-track="sheet.new_cancel" type="submit" class="se-btn" value="cancel" formnovalidate data-i18n>Cancel</button>
           </div>
         </form>
       </dialog>
     </main>
     <footer class="site-foot">
       <div class="foot-cols">
-        <div><span class="brand-name">TRACKS</span><p class="foot-tag">A free music studio for the open web.</p></div>
+        <div><span class="brand-name">TRACKS</span><p class="foot-tag" data-i18n>A free music studio for the open web.</p></div>
         <nav>
-          <a href="/studio">Studio</a>
-          <a href="/help/">Help</a>
-          <a href="/blog/">Guides</a>
-          <a href="/community/">Community</a>
+          <a data-track="sheet.nav_studio" href="/studio" data-i18n>Studio</a>
+          <a data-track="sheet.nav_help" href="/help/" data-i18n>Help</a>
+          <a data-track="sheet.nav_guides" href="/blog/" data-i18n>Guides</a>
+          <a data-track="sheet.nav_community" href="/community/" data-i18n>Community</a>
         </nav>
       </div>
-      <p class="foot-fine">Built by JFound · Your music never leaves your device. · <a href="/privacy">Privacy</a> · <a href="/privacy#cookie-settings" data-cookie-settings>Cookie settings</a> · <a href="/feedback">Send feedback</a></p>
+      <p class="foot-fine"><span data-i18n>Built by JFound</span> · <span data-i18n>Your music never leaves your device.</span> · <a data-track="sheet.nav_privacy" href="/privacy" data-i18n>Privacy</a> · <a data-track="sheet.nav_cookie_settings" href="/privacy#cookie-settings" data-cookie-settings data-i18n>Cookie settings</a> · <a data-track="sheet.nav_feedback" href="/feedback" data-i18n>Send feedback</a></p>
     </footer>
     <script type="module" src="/src/sheet/main.ts"></script>
     <script type="module" src="/src/feedback/coffee-site.ts"></script>

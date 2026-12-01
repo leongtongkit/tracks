@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n'
 // Full instrument surface: oscillators, filter, envelopes, voice/FM, LFOs, FX rack.
 
 import { CONTINUOUS, type ContinuousParam } from '../params/registry'
@@ -17,98 +18,98 @@ function knob(
   return new Knob(param, store, opts).el
 }
 
-const WAVE_LABELS = { saw: 'saw', square: 'sqr', sine: 'sin', triangle: 'tri', noise: 'nse', sawtooth: 'saw' }
+const WAVE_LABELS = { saw: t('saw'), square: t('sqr'), sine: t('sin'), triangle: t('tri'), noise: t('nse'), sawtooth: t('saw') }
 
 function oscPanel(store: Store, i: number): HTMLElement {
   const uni = segmented(store, `osc.${i}.unison.count`, [1, 3, 5, 7])
-  uni.setAttribute('aria-label', `Oscillator ${i + 1} unison voices`)
+  uni.setAttribute('aria-label', t('Oscillator {n} unison voices', { n: i + 1 }))
   const el = panel(
-    `OSC ${i + 1}`,
+    t('OSC {n}', { n: i + 1 }),
     'coral',
     segmented(store, `osc.${i}.wave`, ['saw', 'square', 'sine', 'triangle', 'noise'], WAVE_LABELS),
     knobRow(
-      knob(store, `osc.${i}.level`, { size: 'lg', label: 'Level' }),
-      knob(store, `osc.${i}.octave`, { size: 'sm', label: 'Oct' }),
-      knob(store, `osc.${i}.semi`, { size: 'sm', label: 'Semi' }),
-      knob(store, `osc.${i}.fine`, { size: 'sm', label: 'Fine' }),
+      knob(store, `osc.${i}.level`, { size: 'lg', label: t('Level') }),
+      knob(store, `osc.${i}.octave`, { size: 'sm', label: t('Oct') }),
+      knob(store, `osc.${i}.semi`, { size: 'sm', label: t('Semi') }),
+      knob(store, `osc.${i}.fine`, { size: 'sm', label: t('Fine') }),
     ),
     uni,
     knobRow(
-      knob(store, `osc.${i}.unison.detune`, { size: 'sm', label: 'Detune' }),
-      knob(store, `osc.${i}.unison.spread`, { size: 'sm', label: 'Spread' }),
+      knob(store, `osc.${i}.unison.detune`, { size: 'sm', label: t('Detune') }),
+      knob(store, `osc.${i}.unison.spread`, { size: 'sm', label: t('Spread') }),
     ),
   )
-  panelHeadExtra(el, power(store, `osc.${i}.enabled`, `Oscillator ${i + 1} on`))
+  panelHeadExtra(el, power(store, `osc.${i}.enabled`, t('Oscillator {n} on', { n: i + 1 })))
   return el
 }
 
 function filterPanel(store: Store): HTMLElement {
   return panel(
-    'Filter',
+    t('Filter'),
     'coral',
     segmented(store, 'filter.type', ['lowpass', 'highpass', 'bandpass'], {
-      lowpass: 'LP',
-      highpass: 'HP',
-      bandpass: 'BP',
+      lowpass: t('LP'),
+      highpass: t('HP'),
+      bandpass: t('BP'),
     }),
     knobRow(
-      knob(store, 'filter.cutoff', { size: 'lg', label: 'Cutoff' }),
-      knob(store, 'filter.resonance', { label: 'Reso' }),
-      knob(store, 'filter.envAmount', { label: 'Env' }),
-      knob(store, 'filter.keyTrack', { size: 'sm', label: 'Track' }),
+      knob(store, 'filter.cutoff', { size: 'lg', label: t('Cutoff') }),
+      knob(store, 'filter.resonance', { label: t('Reso') }),
+      knob(store, 'filter.envAmount', { label: t('Env') }),
+      knob(store, 'filter.keyTrack', { size: 'sm', label: t('Track') }),
     ),
   )
 }
 
 function envPanel(store: Store, kind: 'amp' | 'filter'): HTMLElement {
   return panel(
-    kind === 'amp' ? 'Amp Env' : 'Filter Env',
+    kind === 'amp' ? t('Amp Env') : t('Filter Env'),
     'coral',
     knobRow(
-      knob(store, `env.${kind}.a`, { size: 'sm', label: 'Atk' }),
-      knob(store, `env.${kind}.d`, { size: 'sm', label: 'Dec' }),
-      knob(store, `env.${kind}.s`, { size: 'sm', label: 'Sus' }),
-      knob(store, `env.${kind}.r`, { size: 'sm', label: 'Rel' }),
+      knob(store, `env.${kind}.a`, { size: 'sm', label: t('Atk') }),
+      knob(store, `env.${kind}.d`, { size: 'sm', label: t('Dec') }),
+      knob(store, `env.${kind}.s`, { size: 'sm', label: t('Sus') }),
+      knob(store, `env.${kind}.r`, { size: 'sm', label: t('Rel') }),
     ),
   )
 }
 
 function voicePanel(store: Store): HTMLElement {
   const el = panel(
-    'Voice + FM',
+    t('Voice + FM'),
     'teal',
-    segmented(store, 'voice.mode', ['poly', 'mono', 'legato']),
+    segmented(store, 'voice.mode', ['poly', 'mono', 'legato'], { poly: t('poly'), mono: t('mono'), legato: t('legato') }),
     knobRow(
-      knob(store, 'voice.glide', { accent: 'teal', size: 'sm', label: 'Glide' }),
-      knob(store, 'fm.ratio', { accent: 'teal', size: 'sm', label: 'FM Rat' }),
-      knob(store, 'fm.depth', { accent: 'teal', size: 'sm', label: 'FM Dep' }),
+      knob(store, 'voice.glide', { accent: 'teal', size: 'sm', label: t('Glide') }),
+      knob(store, 'fm.ratio', { accent: 'teal', size: 'sm', label: t('FM Rat') }),
+      knob(store, 'fm.depth', { accent: 'teal', size: 'sm', label: t('FM Dep') }),
     ),
   )
-  panelHeadExtra(el, power(store, 'fm.enabled', 'FM on'))
+  panelHeadExtra(el, power(store, 'fm.enabled', t('FM on')))
   return el
 }
 
 function lfoPanel(store: Store, i: number): HTMLElement {
   return panel(
-    `LFO ${i + 1}`,
+    t('LFO {n}', { n: i + 1 }),
     'teal',
     segmented(store, `lfo.${i}.wave`, ['sine', 'triangle', 'square', 'sawtooth'], WAVE_LABELS),
     knobRow(
-      knob(store, `lfo.${i}.rate`, { accent: 'teal', label: 'Rate' }),
-      knob(store, `lfo.${i}.targets.pitch`, { accent: 'teal', size: 'sm', label: 'Pitch' }),
-      knob(store, `lfo.${i}.targets.filter`, { accent: 'teal', size: 'sm', label: 'Filter' }),
-      knob(store, `lfo.${i}.targets.amp`, { accent: 'teal', size: 'sm', label: 'Amp' }),
+      knob(store, `lfo.${i}.rate`, { accent: 'teal', label: t('Rate') }),
+      knob(store, `lfo.${i}.targets.pitch`, { accent: 'teal', size: 'sm', label: t('Pitch') }),
+      knob(store, `lfo.${i}.targets.filter`, { accent: 'teal', size: 'sm', label: t('Filter') }),
+      knob(store, `lfo.${i}.targets.amp`, { accent: 'teal', size: 'sm', label: t('Amp') }),
     ),
   )
 }
 
 const FX_DEFS: { id: string; name: string; knobs: [string, string][] }[] = [
-  { id: 'distortion', name: 'Drive', knobs: [['drive', 'Drive'], ['tone', 'Tone'], ['mix', 'Mix']] },
-  { id: 'bitcrusher', name: 'Crush', knobs: [['bits', 'Bits'], ['downsample', 'Rate'], ['mix', 'Mix']] },
-  { id: 'chorus', name: 'Chorus', knobs: [['rate', 'Rate'], ['depth', 'Depth'], ['mix', 'Mix']] },
-  { id: 'phaser', name: 'Phaser', knobs: [['rate', 'Rate'], ['depth', 'Depth'], ['mix', 'Mix']] },
-  { id: 'delay', name: 'Delay', knobs: [['time', 'Time'], ['feedback', 'Fdbk'], ['mix', 'Mix']] },
-  { id: 'reverb', name: 'Reverb', knobs: [['size', 'Size'], ['decay', 'Decay'], ['mix', 'Mix']] },
+  { id: 'distortion', name: t('Drive'), knobs: [['drive', t('Drive')], ['tone', t('Tone')], ['mix', t('Mix')]] },
+  { id: 'bitcrusher', name: t('Crush'), knobs: [['bits', t('Bits')], ['downsample', t('Rate')], ['mix', t('Mix')]] },
+  { id: 'chorus', name: t('Chorus'), knobs: [['rate', t('Rate')], ['depth', t('Depth')], ['mix', t('Mix')]] },
+  { id: 'phaser', name: t('Phaser'), knobs: [['rate', t('Rate')], ['depth', t('Depth')], ['mix', t('Mix')]] },
+  { id: 'delay', name: t('Delay'), knobs: [['time', t('Time')], ['feedback', t('Fdbk')], ['mix', t('Mix')]] },
+  { id: 'reverb', name: t('Reverb'), knobs: [['size', t('Size')], ['decay', t('Decay')], ['mix', t('Mix')]] },
 ]
 
 // Store-driven FX rack; the DAW also mounts this standalone on non-synth tracks.
@@ -123,7 +124,7 @@ export function fxRack(store: Store): HTMLElement {
     const name = document.createElement('h3')
     name.textContent = def.name
     head.appendChild(name)
-    head.appendChild(power(store, `fx.${def.id}.on`, `${def.name} on`))
+    head.appendChild(power(store, `fx.${def.id}.on`, t('{name} on', { name: def.name })))
     mod.appendChild(head)
     mod.appendChild(
       knobRow(
@@ -179,10 +180,10 @@ export function buildApp(root: HTMLElement, store: Store, cb: AppCallbacks): App
   brandRow.className = 'brand-row'
   const brand = document.createElement('span')
   brand.className = 'brand'
-  brand.innerHTML = 'SYN<b>TH</b>'
+  brand.innerHTML = 'SYN<b>TH</b>' // i18n: none (brand name)
   const presetSlot = document.createElement('div')
   presetSlot.className = 'preset-slot'
-  const masterKnob = knob(store, 'master.gain', { size: 'sm', accent: 'ink', label: 'Vol' })
+  const masterKnob = knob(store, 'master.gain', { size: 'sm', accent: 'ink', label: t('Vol') })
   masterKnob.classList.add('master-knob')
   brandRow.appendChild(brand)
   brandRow.appendChild(presetSlot)
@@ -215,16 +216,18 @@ export function buildApp(root: HTMLElement, store: Store, cb: AppCallbacks): App
   const octCtl = document.createElement('div')
   octCtl.className = 'oct-ctl'
   const down = document.createElement('button')
+  down.dataset.track = 'instrument.octave_down'
   down.type = 'button'
   down.className = 'seg-btn'
-  down.textContent = 'Oct -'
-  down.title = 'Octave down (Arrow Down)'
+  down.textContent = t('Oct -')
+  down.title = t('Octave down (Arrow Down)')
   down.addEventListener('click', cb.octaveDown)
   const up = document.createElement('button')
+  up.dataset.track = 'instrument.octave_up'
   up.type = 'button'
   up.className = 'seg-btn'
-  up.textContent = 'Oct +'
-  up.title = 'Octave up (Arrow Up)'
+  up.textContent = t('Oct +')
+  up.title = t('Octave up (Arrow Up)')
   up.addEventListener('click', cb.octaveUp)
   const octaveReadout = document.createElement('span')
   octaveReadout.className = 'oct-readout'

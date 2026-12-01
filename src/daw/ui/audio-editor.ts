@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 // Audio track + audio clip editors. The track editor (Instrument tab) covers
 // importing and how to record; the clip editor (Clip tab) covers per-clip
 // gain and processing. Autotune mounts into the clip editor.
@@ -18,8 +19,7 @@ export function buildAudioTrackEditor(app: DawApp, trackId: string): HTMLElement
   const info = document.createElement('p')
   info.className = 'audio-hint'
   info.textContent =
-    'Record: arm this track, hit Rec, sing or play — the take lands on the timeline when you stop. ' +
-    'Import: drop an audio file on this track’s lane, or use the button.'
+    t('Record: arm this track, hit Rec, sing or play — the take lands on the timeline when you stop. Import: drop an audio file on this track’s lane, or use the button.')
   root.appendChild(info)
 
   if (app.micError) {
@@ -32,9 +32,11 @@ export function buildAudioTrackEditor(app: DawApp, trackId: string): HTMLElement
   const row = document.createElement('div')
   row.className = 'sampler-row'
   const importBtn = document.createElement('button')
+  importBtn.dataset.track = 'clip.audio_import'
   importBtn.type = 'button'
   importBtn.className = 'seg-btn'
-  importBtn.textContent = 'Import audio'
+  importBtn.textContent = t('Import audio')
+  // track: none (file picker is opened by the load button)
   const file = document.createElement('input')
   file.type = 'file'
   file.accept = 'audio/*,.wav,.mp3,.m4a,.ogg,.flac'
@@ -43,7 +45,7 @@ export function buildAudioTrackEditor(app: DawApp, trackId: string): HTMLElement
     const f = file.files?.[0]
     if (!f) return
     const at = Math.floor(app.transport.positionBeat())
-    void app.importAudioFile(f, trackId, at).catch(() => alert('Could not decode that audio file.'))
+    void app.importAudioFile(f, trackId, at).catch(() => alert(t('Could not decode that audio file.')))
     file.value = ''
   })
   importBtn.addEventListener('click', () => file.click())
@@ -92,8 +94,8 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   const info = document.createElement('p')
   info.className = 'audio-hint'
   info.textContent = buffer
-    ? `${sampleStore.name(region.sampleId) ?? 'audio'} — ${buffer.duration.toFixed(2)}s @ ${buffer.sampleRate} Hz. Drag the clip to move it; drag its right edge to trim.`
-    : 'Sample missing (it was not embedded in this project file).'
+    ? t('{name} — {duration}s @ {rate} Hz. Drag the clip to move it; drag its right edge to trim.', { name: sampleStore.name(region.sampleId) ?? t('audio'), duration: buffer.duration.toFixed(2), rate: buffer.sampleRate })
+    : t('Sample missing (it was not embedded in this project file).')
   root.appendChild(info)
 
   // comping: take selector (only when this clip has more than one recorded take)
@@ -102,23 +104,25 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
     takes.className = 'sampler-row take-row'
     const tag = document.createElement('span')
     tag.className = 'mix-tag'
-    tag.textContent = 'Takes'
+    tag.textContent = t('Takes')
     takes.appendChild(tag)
     clip.takes.forEach((_, i) => {
       const wrap = document.createElement('span')
       wrap.className = 'take-chip' + (i === clip.activeTake ? ' take-active' : '')
       const pick = document.createElement('button')
+      pick.dataset.track = 'clip.take_select'
       pick.type = 'button'
       pick.className = 'take-pick'
-      pick.textContent = `Take ${i + 1}`
-      pick.title = 'Play this take'
+      pick.textContent = t('Take {number}', { number: i + 1 })
+      pick.title = t('Play this take')
       pick.addEventListener('click', () => app.setActiveTake(_trackId, clip.id, i))
       wrap.appendChild(pick)
       const del = document.createElement('button')
+      del.dataset.track = 'clip.take_delete'
       del.type = 'button'
       del.className = 'take-del'
       del.textContent = '×'
-      del.title = 'Delete this take'
+      del.title = t('Delete this take')
       del.addEventListener('click', () => app.removeTake(_trackId, clip.id, i))
       wrap.appendChild(del)
       takes.appendChild(wrap)
@@ -133,13 +137,14 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
     compHead.className = 'sampler-row'
     const compTag = document.createElement('span')
     compTag.className = 'mix-tag'
-    compTag.textContent = 'Comp'
+    compTag.textContent = t('Comp')
     compHead.appendChild(compTag)
     const clearComp = document.createElement('button')
+    clearComp.dataset.track = 'clip.comp_clear'
     clearComp.type = 'button'
     clearComp.className = 'seg-btn'
-    clearComp.textContent = 'Clear comp'
-    clearComp.title = 'Reset to a single take across the whole clip'
+    clearComp.textContent = t('Clear comp')
+    clearComp.title = t('Reset to a single take across the whole clip')
     clearComp.addEventListener('click', () => app.clearComp(_trackId, clip.id))
     compHead.appendChild(clearComp)
     compWrap.appendChild(compHead)
@@ -161,7 +166,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
         fill.style.width = `${((s.endRel - s.startRel) / clip.length) * 100}%`
         strip.appendChild(fill)
       }
-      strip.title = `Click to play Take ${i + 1} from that point`
+      strip.title = t('Click to play Take {number} from that point', { number: i + 1 })
       strip.addEventListener('pointerdown', e => {
         const rect = strip.getBoundingClientRect()
         const beat = ((e.clientX - rect.left) / rect.width) * clip.length
@@ -177,7 +182,8 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   row.className = 'sampler-row'
   row.appendChild(
     miniDial({
-      label: 'Gain',
+      track: 'clip.audio_gain',
+      label: t('Gain'),
       get: () => region.gain,
       set: v => {
         app.checkpoint('clip gain')
@@ -189,8 +195,9 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
       fmt: v => String(Math.round(v * 100)),
     }),
   )
-  const procBtn = (text: string, title: string, fn: () => void): HTMLButtonElement => {
+  const procBtn = (track: string, text: string, title: string, fn: () => void): HTMLButtonElement => {
     const b = document.createElement('button')
+    b.dataset.track = track
     b.type = 'button'
     b.className = 'seg-btn'
     b.textContent = text
@@ -199,20 +206,21 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
     row.appendChild(b)
     return b
   }
-  procBtn('Normalize', 'Raise the clip to full level', () =>
+  procBtn('clip.normalize', t('Normalize'), t('Raise the clip to full level'), () =>
     replaceSample(app, clip, 'normalize', 'norm', chs => normalizeChannels(chs)))
-  procBtn('Reverse', 'Flip the audio backwards', () =>
+  procBtn('clip.reverse', t('Reverse'), t('Flip the audio backwards'), () =>
     replaceSample(app, clip, 'reverse', 'rev', chs => reverseChannels(chs)))
 
   // tempo warp: off / repitch (vinyl) / stretch (pitch-preserving)
   const warpWrap = document.createElement('span')
   warpWrap.className = 'mini-dial'
-  warpWrap.title = 'Follow the song tempo. Repitch = speed+pitch move together (vinyl); Stretch = tempo changes, pitch stays'
+  warpWrap.title = t('Follow the song tempo. Repitch = speed+pitch move together (vinyl); Stretch = tempo changes, pitch stays')
   const warpLabel = document.createElement('span')
-  warpLabel.textContent = 'Warp'
+  warpLabel.textContent = t('Warp')
   const warpSel = document.createElement('select')
+  warpSel.dataset.track = 'clip.warp_mode'
   warpSel.className = 'seg-select'
-  for (const [v, text] of [['off', 'Off'], ['repitch', 'Repitch'], ['stretch', 'Stretch']] as const) {
+  for (const [v, text] of [['off', t('Off')], ['repitch', t('Repitch')], ['stretch', t('Stretch')]] as const) {
     const o = document.createElement('option')
     o.value = v
     o.textContent = text
@@ -229,7 +237,8 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   row.appendChild(warpWrap)
   row.appendChild(
     miniDial({
-      label: 'Fade in',
+      track: 'clip.fade_in',
+      label: t('Fade in'),
       get: () => region.fadeIn,
       set: v => {
         app.checkpoint('fade in')
@@ -244,7 +253,8 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   )
   row.appendChild(
     miniDial({
-      label: 'Fade out',
+      track: 'clip.fade_out',
+      label: t('Fade out'),
       get: () => region.fadeOut,
       set: v => {
         app.checkpoint('fade out')
@@ -259,7 +269,8 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   )
   row.appendChild(
     miniDial({
-      label: 'Orig BPM',
+      track: 'clip.original_bpm',
+      label: t('Orig BPM'),
       get: () => region.origBpm,
       set: v => {
         app.checkpoint('warp bpm')
@@ -279,13 +290,13 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   tune.className = 'autotune'
   const tag = document.createElement('span')
   tag.className = 'mix-tag'
-  tag.textContent = 'Autotune'
+  tag.textContent = t('Autotune')
   tune.appendChild(tag)
 
   const keyNote = document.createElement('span')
   keyNote.className = 'audio-hint'
   const keyName = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][app.project.key.root]
-  keyNote.textContent = `Snaps to the song key (${keyName} ${app.project.key.scale}) — set it in the transport bar.`
+  keyNote.textContent = t('Snaps to the song key ({key} {scale}) — set it in the transport bar.', { key: keyName, scale: app.project.key.scale === 'major' ? t('major') : t('minor') })
   tune.appendChild(keyNote)
 
   const tuneRow = document.createElement('div')
@@ -294,7 +305,8 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   let amount = 1
   tuneRow.appendChild(
     miniDial({
-      label: 'Speed',
+      track: 'clip.autotune_speed',
+      label: t('Speed'),
       get: () => retuneMs,
       set: v => {
         retuneMs = v
@@ -307,7 +319,8 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   )
   tuneRow.appendChild(
     miniDial({
-      label: 'Amount',
+      track: 'clip.autotune_amount',
+      label: t('Amount'),
       get: () => amount,
       set: v => {
         amount = v
@@ -319,13 +332,14 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
     }),
   )
   const apply = document.createElement('button')
+  apply.dataset.track = 'clip.autotune_apply'
   apply.type = 'button'
   apply.className = 'seg-btn'
-  apply.textContent = 'Apply Autotune'
-  apply.title = 'Pitch-correct this clip to the song key (5ms speed = hard snap)'
+  apply.textContent = t('Apply Autotune')
+  apply.title = t('Pitch-correct this clip to the song key (5ms speed = hard snap)')
   apply.addEventListener('click', () => {
     apply.disabled = true
-    apply.textContent = 'Tuning...'
+    apply.textContent = t('Tuning...')
     setTimeout(() => {
       try {
         replaceSample(app, clip, 'autotune', 'tuned', (chs, rate) => {
@@ -336,7 +350,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
         })
       } finally {
         apply.disabled = false
-        apply.textContent = 'Apply Autotune'
+        apply.textContent = t('Apply Autotune')
       }
     }, 30)
   })
@@ -350,19 +364,20 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   ext.className = 'autotune'
   const extTag = document.createElement('span')
   extTag.className = 'mix-tag'
-  extTag.textContent = 'Extract'
+  extTag.textContent = t('Extract')
   ext.appendChild(extTag)
   const extNote = document.createElement('span')
   extNote.className = 'audio-hint'
-  extNote.textContent = 'Split this clip into vocals / drums / bass / other — each lands on its own new track.'
+  extNote.textContent = t('Split this clip into vocals / drums / bass / other — each lands on its own new track.')
   ext.appendChild(extNote)
   const extRow = document.createElement('div')
   extRow.className = 'sampler-row'
   const extBtn = document.createElement('button')
+  extBtn.dataset.track = 'clip.stems_extract'
   extBtn.type = 'button'
   extBtn.className = 'seg-btn'
-  extBtn.textContent = 'Extract stems'
-  extBtn.title = 'Separate vocal, drum, bass, and remaining components of this clip'
+  extBtn.textContent = t('Extract stems')
+  extBtn.title = t('Separate vocal, drum, bass, and remaining components of this clip')
   extBtn.addEventListener('click', () => {
     void (async () => {
       const buffer = sampleStore.get(region.sampleId)
@@ -377,7 +392,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
           channels.push(buffer.getChannelData(c).slice(i0, i1))
         }
         const stems = await extractStems(channels, buffer.sampleRate, frac => {
-          extBtn.textContent = `Extracting ${Math.round(frac * 100)}%`
+          extBtn.textContent = t('Extracting {percent}%', { percent: Math.round(frac * 100) })
         })
         app.checkpoint('extract stems')
         const base = (sampleStore.name(region.sampleId) ?? 'audio').replace(/ \(.*\)$/, '')
@@ -388,24 +403,25 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
           out.copyToChannel(stem.channels[0], 0)
           out.copyToChannel(stem.channels[1], 1)
           const id = newId()
-          const name = `${base} (${stem.name})`
+          const stemLabel = { vocals: t('vocals'), drums: t('drums'), bass: t('bass'), other: t('other') }[stem.name]
+          const name = t('{base} ({stem})', { base, stem: stemLabel })
           sampleStore.put(id, name, out)
           app.project.samples[id] = { name, duration: out.duration }
-          const trackName = stem.name[0].toUpperCase() + stem.name.slice(1)
-          const t = newTrack(trackName, { kind: 'audio' })
-          t.clips = [{ id: newId(), start: clip.start, length: clip.length, notes: [], audio: { sampleId: id, offsetSec: 0, gain: 1, warp: region.warp, origBpm: region.origBpm, fadeIn: 0, fadeOut: 0 } }]
-          app.project.tracks.push(t)
+          const trackName = { vocals: t('Vocals'), drums: t('Drums'), bass: t('Bass'), other: t('Other') }[stem.name]
+          const track = newTrack(trackName, { kind: 'audio' })
+          track.clips = [{ id: newId(), start: clip.start, length: clip.length, notes: [], audio: { sampleId: id, offsetSec: 0, gain: 1, warp: region.warp, origBpm: region.origBpm, fadeIn: 0, fadeOut: 0 } }]
+          app.project.tracks.push(track)
           made++
         }
         void app.song?.syncTracks(app.project)
         app.emit('tracks', 'clips')
-        extBtn.textContent = made > 0 ? `Done — ${made} tracks added` : 'Nothing to extract'
+        extBtn.textContent = made > 0 ? t('Done — {count} tracks added', { count: made }) : t('Nothing to extract')
         setTimeout(() => {
-          extBtn.textContent = 'Extract stems'
+          extBtn.textContent = t('Extract stems')
           extBtn.disabled = false
         }, 1800)
       } catch {
-        extBtn.textContent = 'Extract stems'
+        extBtn.textContent = t('Extract stems')
         extBtn.disabled = false
       }
     })()
@@ -414,10 +430,11 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
 
   // chop at transients onto a fresh Pads track, replayed at original timing
   const sliceBtn = document.createElement('button')
+  sliceBtn.dataset.track = 'clip.slice_to_pads'
   sliceBtn.type = 'button'
   sliceBtn.className = 'seg-btn'
-  sliceBtn.textContent = 'Slice to pads'
-  sliceBtn.title = 'Chop this clip at its transients onto a new 16-pad track, with a clip replaying the chops'
+  sliceBtn.textContent = t('Slice to pads')
+  sliceBtn.title = t('Chop this clip at its transients onto a new 16-pad track, with a clip replaying the chops')
   sliceBtn.addEventListener('click', () => {
     const buffer = sampleStore.get(region.sampleId)
     if (!buffer) return
@@ -428,13 +445,13 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
     const mono = buffer.getChannelData(0).slice(i0, i1)
     const onsets = detectOnsets(mono, buffer.sampleRate, 16)
     if (onsets.length < 2) {
-      sliceBtn.textContent = 'No transients found'
-      setTimeout(() => (sliceBtn.textContent = 'Slice to pads'), 1500)
+      sliceBtn.textContent = t('No transients found')
+      setTimeout(() => (sliceBtn.textContent = t('Slice to pads')), 1500)
       return
     }
     app.checkpoint('slice to pads')
     const base = (sampleStore.name(region.sampleId) ?? 'audio').replace(/ \(.*\)$/, '')
-    const padsTrack = newTrack(`${base.slice(0, 12)} chops`, { kind: 'pads' })
+    const padsTrack = newTrack(t('{base} chops', { base: base.slice(0, 12) }), { kind: 'pads' })
     const notes = []
     for (let s = 0; s < onsets.length; s++) {
       const from = onsets[s]

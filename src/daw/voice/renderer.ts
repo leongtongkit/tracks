@@ -1,22 +1,23 @@
+import { t } from '../../i18n/i18n'
 // The singing voice, main-thread side (loaded only when a song has a voice track): works out what
 // each voice clip sings, has the voice worker render the clips that changed, and publishes the
 // results as audio clips. Renders are kept by their content while something plays them, so an
 // unchanged clip is not rendered again.
 
-import type { Syllable } from '../../vendor/chimera/types'
+import type { DemoSong, Syllable } from '../../vendor/chimera/types'
 import { TempoMap, type Clip, type Project } from '../project'
 import { sampleStore } from '../samples'
 import { lyricNoteCount, placedClip, planVoiceTrack, VOICE_RATE, type VoiceJob } from './plan'
 import { lyricTexts, type SlotSource } from './lyrics'
 import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
 
-type Ask = { type: 'syllables'; texts: string[] } | { type: 'render'; job: VoiceJob } | { type: 'benchmark' }
+type Ask = { type: 'syllables'; texts: string[] } | { type: 'render'; job: VoiceJob } | { type: 'benchmark' } | { type: 'catalog' }
 export type VoiceRequest = Ask & { id: number }
 export type VoiceResponse =
-  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number }
+  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number; demos?: DemoSong[] }
   | { id: number; ok: false; error: string }
 
-const ENGINE_BUILD = 'chimera-68b4bc7b' // part of every render's key: a new engine renders afresh
+const ENGINE_BUILD = 'chimera-3bcba2f0' // part of every render's key: a new engine renders afresh
 
 let worker: Worker | null = null
 let nextId = 1
@@ -34,7 +35,7 @@ function ask(req: Ask): Promise<VoiceResponse> {
       e.preventDefault()
       worker?.terminate()
       worker = null
-      for (const p of pending.values()) p.reject(new Error(e.message || 'the voice engine stopped'))
+      for (const p of pending.values()) p.reject(new Error(e.message || t('the voice engine stopped')))
       pending.clear()
     }
   }
@@ -42,6 +43,14 @@ function ask(req: Ask): Promise<VoiceResponse> {
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject })
     worker!.postMessage({ ...req, id })
+  })
+}
+
+let catalogPromise: Promise<DemoSong[]> | undefined
+export function voiceCatalog(): Promise<DemoSong[]> {
+  return catalogPromise ??= ask({ type: 'catalog' }).then(res => {
+    if (!res.ok || !res.demos) throw new Error('Could not read tunes')
+    return res.demos
   })
 }
 
@@ -72,7 +81,7 @@ async function syllables(texts: string[]): Promise<void> {
   const missing = [...new Set(texts)].filter(t => t.trim() && !syllableCache.has(t))
   if (!missing.length) return
   const res = await ask({ type: 'syllables', texts: missing })
-  if (!res.ok || !res.syllables) throw new Error(res.ok ? 'no syllables' : res.error)
+  if (!res.ok || !res.syllables) throw new Error(res.ok ? t('no syllables') : res.error)
   missing.forEach((t, i) => syllableCache.set(t, res.syllables![i]))
 }
 
@@ -82,9 +91,15 @@ export async function syllablesForWords(text: string): Promise<Syllable[]> {
   return syllableCache.get(clean) ?? []
 }
 
-export async function voiceNoteCount(text: string): Promise<number> {
+export async function readLyricSlots(text: string, rules: 1 | 2) {
   await syllables(lyricTexts(text))
-  return lyricNoteCount(text, t => syllableCache.get(t) ?? [])
+  const { lyricSlots } = await import('./lyrics')
+  return lyricSlots(text, t => syllableCache.get(t) ?? [], rules)
+}
+
+export async function voiceNoteCount(text: string, rules: 1 | 2 = 1): Promise<number> {
+  await syllables(lyricTexts(text))
+  return lyricNoteCount(text, t => syllableCache.get(t) ?? [], rules)
 }
 
 /** the parts of the song the voice needs, copied, so edits during a render don't mix in */
@@ -99,7 +114,7 @@ function snapshot(project: Project): Pick<Project, 'bpm' | 'tempoMap' | 'tracks'
 async function render(song: ReturnType<typeof snapshot>): Promise<void> {
   const map = new TempoMap(song.bpm, song.tempoMap)
   const first = !syllableCache.has('la')
-  if (first) setVoiceStatus({ state: 'loading', message: 'Loading the singing voice…' })
+  if (first) setVoiceStatus({ state: 'loading', message: t('Loading the singing voice…') })
   await syllables(['la', ...song.tracks.flatMap(t => t.clips.flatMap(c => lyricTexts(c.lyrics ?? '')))])
   const la = syllableCache.get('la')![0]
 
@@ -109,6 +124,7 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
   const errors: string[] = []
   const tracks = new Map<string, Clip[]>()
   const sung = new Map<string, string[]>()
+  const intervals = new Map<string, import('./chips').SungInterval[]>()
   const sources = new Map<string, ({ clipId: string; src: SlotSource } | null)[]>()
   for (const { track, parts } of plans) {
     const clips: Clip[] = []
@@ -116,26 +132,27 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
       const id = sampleIdOf(part.job)
       let buffer = sampleStore.get(id)
       if (!buffer) {
-        setVoiceStatus({ state: 'rendering', message: `Singing… (${done + 1} of ${todo})` })
+        setVoiceStatus({ state: 'rendering', message: t('Singing… ({done} of {total})', { done: done + 1, total: todo }) })
         const res = await ask({ type: 'render', job: part.job }).catch((e: Error) => ({ id: 0, ok: false as const, error: e.message }))
         done++
         if (!res.ok || !res.samples) {
-          errors.push(res.ok ? 'no sound' : res.error)
+          errors.push(res.ok ? t('no sound') : res.error)
           continue
         }
         buffer = new AudioBuffer({ length: res.samples.length, numberOfChannels: 1, sampleRate: VOICE_RATE })
         buffer.copyToChannel(res.samples, 0)
-        sampleStore.putTransient(id, 'Singing voice', buffer)
+        sampleStore.putTransient(id, t('Singing voice'), buffer)
         rendered.add(id)
       }
       clips.push(placedClip(part, id, buffer.duration, map))
       sung.set(part.clipId, part.sung)
+      intervals.set(part.clipId, part.intervals)
       sources.set(part.clipId, part.sources)
     }
     tracks.set(track.id, clips)
   }
   if (!currentVoiceSnapshot(song)) return
-  publishVoices(tracks, sung, sources)
+  publishVoices(tracks, sung, sources, intervals)
   // let go of renders nothing plays any more
   const playing = playingSamples()
   for (const id of rendered) {
@@ -144,10 +161,10 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
       rendered.delete(id)
     }
   }
-  setVoiceStatus(errors.length ? { state: 'error', message: `Some notes could not be sung (${errors[0]}).` } : { state: 'ready', message: '' })
+  setVoiceStatus(errors.length ? { state: 'error', message: t('Some notes could not be sung ({error}).', { error: errors[0] }) } : { state: 'ready', message: '' })
 }
 
-function sampleIdOf(job: VoiceJob): string {
+export function sampleIdOf(job: VoiceJob): string {
   return `voice-${hash(ENGINE_BUILD + JSON.stringify(job))}`
 }
 
@@ -177,7 +194,7 @@ async function pump(): Promise<void> {
       try {
         await render(q.song)
       } catch (e) {
-        setVoiceStatus({ state: 'error', message: `The singing voice could not load (${e instanceof Error ? e.message : String(e)}).` })
+        setVoiceStatus({ state: 'error', message: t('The singing voice could not load ({error}).', { error: e instanceof Error ? e.message : String(e) }) })
       } finally {
         for (const w of q.waiters) w()
       }
@@ -185,4 +202,22 @@ async function pump(): Promise<void> {
   } finally {
     running = false
   }
+}
+
+export async function pluginExportFor(project: Project, trackId: string) {
+  const track = project.tracks.find(t => t.id === trackId && t.kind === 'voice')
+  if (!track?.voice) throw new Error('Voice track not found')
+  await syllables(['la', ...track.clips.flatMap(c => lyricTexts(c.lyrics ?? ''))])
+  const { pluginNotes, pluginLyrics, pluginMidi, pluginSettingsText, pluginHowToText, checkPluginLyrics } = await import('./plugin-export')
+  const { fileBase } = await import('../library')
+  const map = new TempoMap(project.bpm, project.tempoMap)
+  const read = (s: string): Syllable[] => syllableCache.get(s) ?? []
+  const notes = pluginNotes(track, map, read, read('la')[0])
+  const lyrics = pluginLyrics(track, notes, read)
+  const res = await ask({ type: 'syllables', texts: [lyrics] })
+  if (!res.ok || !res.syllables) throw new Error(res.ok ? t('no syllables') : res.error)
+  const warning = checkPluginLyrics(res.syllables[0], notes)
+  const warnings = [warning, /[\u3040-\u30ff\u31f0-\u31ff]/u.test(lyrics) ? t("The plugin's current release does not read Japanese kana yet, so those words may be skipped.") : null].filter((s): s is string => !!s)
+  const base = `${fileBase(project.name)}-${track.name.replaceAll(/\W+/g, '-')}-chimera`
+  return { base, midi: pluginMidi(project, track, notes, map), lyrics, settings: pluginSettingsText(track), howTo: pluginHowToText(track.name, base), warnings, noteCount: notes.length }
 }

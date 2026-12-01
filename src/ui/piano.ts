@@ -63,6 +63,7 @@ export class Piano {
     for (let semi = spec.startSemi, k = 0; semi <= spec.endSemi; semi++, k++) {
       const isWhite = WHITE_SEMIS.includes(((semi % 12) + 12) % 12)
       const key = document.createElement('div')
+      key.dataset.track = 'instrument.piano_key'
       key.dataset.semi = String(semi)
       if (isWhite) {
         key.className = 'key-w'

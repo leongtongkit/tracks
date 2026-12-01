@@ -1,4 +1,7 @@
-import { liveVoiceInfo } from './voice/voice-clips'
+import { t } from '../i18n/i18n'
+import { normaliseVoiceControls } from './project'
+import { normaliseMix } from './voice/body'
+import { liveVoiceInfo, voiceSources } from './voice/voice-clips'
 // Central DAW state: the project document, the audio graph, the transport,
 // selection/arm state, undo history, and a coarse change bus the UI
 // re-renders from.
@@ -31,8 +34,10 @@ import { settings } from './settings'
 import { SongEngine } from './song-engine'
 import { Transport } from './transport'
 import { trackOnce } from './analytics'
+import { PerfMonitor } from './perf-monitor'
+import { isLight } from './light-mode'
 import { ensureVoices, syncVoices } from './voice/voice-clips'
-import { hasVoice } from './voice/plan'
+import { fitMatches, hasVoice } from './voice/plan'
 import { voiceMelody } from './voice/melody'
 
 export type DawEvent = 'project' | 'tracks' | 'clips' | 'selection' | 'transport' | 'mixer' | 'arm'
@@ -40,6 +45,7 @@ export type DawEvent = 'project' | 'tracks' | 'clips' | 'selection' | 'transport
 const TRACK_PRESETS = ['Fat Saw', 'EP Glow', 'Retro Solo', 'Warm Pad', 'Pop Pluck', 'FM Bell', 'Synth Brass', 'Dub Wob']
 
 export class DawApp {
+  readonly perf = new PerfMonitor()
   readonly liveVoiceInfo = liveVoiceInfo
   project: Project = defaultProject()
   song: SongEngine | null = null
@@ -73,6 +79,9 @@ export class DawApp {
         sessionSlice: (from, to, beatToTime) => this.bookSessionSlice(from, to, beatToTime),
       },
     })
+    this.on('transport', () => this.transport.playing ? this.perf.start() : this.perf.stop())
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => this.perf.visibilityChanged())
+    if (typeof window !== 'undefined') window.addEventListener('pagehide', () => this.perf.report())
     this.history = new History(this)
     this.armedTrackId = this.project.tracks[0]?.id ?? null
   }
@@ -88,13 +97,18 @@ export class DawApp {
     set.add(fn)
   }
 
+  off(event: DawEvent, fn: () => void): void { this.listeners.get(event)?.delete(fn) }
+
   emit(...events: DawEvent[]): void {
     // a voice track sings what its notes and lyrics say: keep the singing in step
     if (events.some(ev => ev === 'project' || ev === 'tracks' || ev === 'clips')) {
+      for (const track of this.project.tracks) for (const clip of track.clips) {
+        if (clip.fit && !fitMatches(clip)) delete clip.fit
+      }
       syncVoices(this.project)
       const live = this.liveVoice
       if (live) for (const clip of this.track(live.trackId)?.clips ?? []) {
-        void live.instance.refreshWords(clip.id, clip.lyrics ?? '').catch(e => console.error('Could not read live lyrics', e))
+        void live.instance.refreshWords(clip.id, clip.lyrics ?? '', this.track(live.trackId)?.voice?.lyricRules ?? 1).catch(e => console.error('Could not read live lyrics', e))
       }
     }
     for (const ev of events) {
@@ -119,7 +133,8 @@ export class DawApp {
 
   ensureAudio(): SongEngine {
     if (!this.song) {
-      this.ctx = new AudioContext({ latencyHint: 'interactive' })
+      this.ctx = new AudioContext({ latencyHint: isLight() && !this.recording ? 'balanced' : 'interactive' })
+      this.perf.setAudioContext(this.ctx)
       this.song = new SongEngine(this.ctx)
       void this.song.syncTracks(this.project)
       this.clickGain = this.ctx.createGain()
@@ -251,7 +266,7 @@ export class DawApp {
 
   addMarker(beat: number, name: string): void {
     this.checkpoint('add marker')
-    this.project.markers.push({ beat: Math.max(0, beat), name: name.slice(0, 40) || 'Mark' })
+    this.project.markers.push({ beat: Math.max(0, beat), name: name.slice(0, 40) || t('Mark') })
     this.project.markers.sort((a, b) => a.beat - b.beat)
     this.emit('project')
   }
@@ -279,7 +294,7 @@ export class DawApp {
 
   addScene(): void {
     this.checkpoint('add scene')
-    this.project.scenes.push({ name: `Scene ${this.project.scenes.length + 1}` })
+    this.project.scenes.push({ name: t('Scene {n}', { n: this.project.scenes.length + 1 }) })
     this.emit('tracks')
   }
 
@@ -295,7 +310,7 @@ export class DawApp {
     this.checkpoint('capture session clip')
     while (track.session.length <= sceneIndex) track.session.push(null)
     track.session[sceneIndex] = clip
-    if (sceneIndex >= this.project.scenes.length) this.project.scenes.push({ name: `Scene ${sceneIndex + 1}` })
+    if (sceneIndex >= this.project.scenes.length) this.project.scenes.push({ name: t('Scene {n}', { n: sceneIndex + 1 }) })
     this.emit('tracks')
   }
 
@@ -311,7 +326,7 @@ export class DawApp {
       clip = { id: newId(), start: 0, length: 4, notes: [] }
       while (track.session.length <= sceneIndex) track.session.push(null)
       track.session[sceneIndex] = clip
-      if (sceneIndex >= this.project.scenes.length) this.project.scenes.push({ name: `Scene ${sceneIndex + 1}` })
+      if (sceneIndex >= this.project.scenes.length) this.project.scenes.push({ name: t('Scene {n}', { n: sceneIndex + 1 }) })
     }
     this.selectClip(trackId, clip.id)
   }
@@ -391,12 +406,12 @@ export class DawApp {
       track = newTrack(preset, { preset })
       track.nameFromPreset = true
     } else {
-      const names: Record<TrackKind, string> = { synth: 'Synth', drums: 'Drums', sampler: 'Sampler', pads: 'Pads', audio: 'Audio', bus: 'Group', soundfont: 'SoundFont', voice: 'Voice' }
+      const names: Record<TrackKind, string> = { synth: t('Synth'), drums: t('Drums'), sampler: t('Sampler'), pads: t('Pads'), audio: t('Audio'), bus: t('Group'), soundfont: t('SoundFont'), voice: t('Voice') }
       track = newTrack(names[kind], { kind })
     }
     if (kind === 'voice') {
       const bar = beatsPerBar(this.project.timeSig)
-      const clip: Clip = { id: newId(), start: Math.max(0, Math.floor(this.transport.positionBeat() / bar) * bar), length: bar * 2, notes: voiceMelody(this.project.key, 8, bar * 2 / 8), lyrics: 'Type your own words here' }
+      const clip: Clip = { id: newId(), start: Math.max(0, Math.floor(this.transport.positionBeat() / bar) * bar), length: bar * 2, notes: voiceMelody(this.project.key, 8, bar * 2 / 8), lyrics: t('Type your own words here') }
       track.clips.push(clip)
       this.selectedClip = { trackId: track.id, clipId: clip.id }
     }
@@ -436,7 +451,7 @@ export class DawApp {
       const solo: Project = { ...this.project, tracks: [clone], loop: { on: false, start: 0, end: endBeat } }
       const buf = await renderProject(solo, 44100, { neutralMaster: true })
       const sid = newId()
-      const name = `${track.name} (frozen)`
+      const name = t('{name} (frozen)', { name: track.name })
       sampleStore.put(sid, name, buf)
       this.project.samples[sid] = { name, duration: buf.duration }
       this.checkpoint('freeze track')
@@ -475,6 +490,11 @@ export class DawApp {
     if (!track?.voice) return
     this.checkpoint(`voice ${id} ${Object.keys(patch).join(',')}`)
     Object.assign(track.voice, patch)
+    if (patch.mix) { delete track.voice.mix; Object.assign(track.voice, normaliseMix(patch.mix)) }
+    if (track.voice.mix === undefined) delete track.voice.mix
+    const controls = normaliseVoiceControls(track.voice)
+    delete track.voice.vibratoRate; delete track.voice.epilarynx; delete track.voice.brightness
+    Object.assign(track.voice, controls)
     this.emit('tracks')
   }
 
@@ -484,6 +504,7 @@ export class DawApp {
     const next = text.slice(0, MAX_LYRICS)
     if (!clip || (clip.lyrics ?? '') === next) return
     this.checkpoint('lyrics', coalesce)
+    delete clip.fit
     if (next.trim()) clip.lyrics = next
     else delete clip.lyrics
     this.emit('clips')
@@ -493,9 +514,33 @@ export class DawApp {
     const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
     if (!clip || count < 1) return
     this.checkpoint('notes from words', false)
+    delete clip.fit
     clip.notes = voiceMelody(this.project.key, count, 1)
     clip.length = Math.max(clip.length, count)
     this.emit('clips')
+  }
+
+  applyVoiceFit(trackId: string, clipId: string, lyrics: string, result: { notes: { midi: number; beats: number; syl: { phraseEnd: boolean } }[]; from: number[] }, bpm?: number): void {
+    const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
+    if (!clip || !result.notes.length) return
+    this.checkpoint('fit tune', false)
+    let beat = 0
+    clip.notes = result.notes.map(n => { const start = beat; beat += n.beats; return { start, dur: n.beats, pitch: n.midi, vel: 0.8 } })
+    clip.length = Math.max(clip.length, beat)
+    clip.lyrics = lyrics
+    clip.fit = { lyrics, starts: clip.notes.map(n => n.start), from: result.from, ends: result.notes.flatMap((n, i) => n.syl.phraseEnd ? [i] : []) }
+    if (bpm !== undefined) { this.project.bpm = bpm; this.transport.reanchor() }
+    this.emit('clips', 'project')
+  }
+
+  /** A syllable chip (or From the start) was clicked: the next live key on this track sings from there. */
+  seekLiveSyllable(trackId: string, clipId: string, chip: number | 'start', label = ''): void {
+    const live = this.liveVoice
+    const clip = this.clip({ trackId, clipId })
+    if (!live || live.trackId !== trackId || !clip || this.selectedClip?.trackId !== trackId || this.selectedClip.clipId !== clipId) return
+    const rules = this.track(trackId)?.voice?.lyricRules ?? 1
+    if (chip === 'start') live.instance.seekStart(clipId, clip.lyrics ?? '', rules)
+    else live.instance.seekWord(clipId, clip.lyrics ?? '', rules, voiceSources(clipId)?.[chip], label)
   }
 
   renameTrack(id: string, name: string): void {
@@ -529,11 +574,7 @@ export class DawApp {
   }
 
   armTrack(id: string): void {
-    if (id !== this.armedTrackId && this.liveVoicePitch !== null) {
-      this.liveVoice?.instance.off(this.liveVoicePitch)
-      this.liveVoicePitch = null
-      ++this.liveVoiceRequest
-    }
+    if (id !== this.armedTrackId) this.stopLiveVoice()
     this.armedTrackId = id
     this.emit('tracks', 'arm')
   }
@@ -689,44 +730,51 @@ export class DawApp {
   // live keyboard/MIDI input goes to the armed track
   private liveVoice: { trackId: string; instance: import('./voice/live').LiveSinging } | null = null
   private liveVoiceModule: typeof import('./voice/live') | null = null
-  private liveVoiceRequest = 0
-  private liveVoicePitch: number | null = null
+  private liveVoiceQueue: Promise<void> | null = null
   private readonly heldRec = new Map<number, { startBeat: number; vel: number }>()
 
-  liveNoteOn(pitch: number, vel = 1): void {
+  stopLiveVoice(): void {
+    if (this.liveVoiceQueue) {
+      const pending = this.liveVoiceQueue.then(() => this.liveVoice?.instance.stop())
+      this.liveVoiceQueue = pending
+      void pending.finally(() => { if (this.liveVoiceQueue === pending) this.liveVoiceQueue = null })
+    } else this.liveVoice?.instance.stop()
+  }
+
+  liveNoteOn(pitch: number, vel?: number): void {
     if (!this.armedTrackId) return
     const track = this.track(this.armedTrackId)
     const song = this.ensureAudio()
     if (track?.kind === 'voice' && track.voice) {
-      const request = ++this.liveVoiceRequest
-      if (this.liveVoicePitch !== null) this.liveVoice?.instance.off(this.liveVoicePitch)
-      this.liveVoicePitch = pitch
       const clip = (this.selectedClip?.trackId === track.id && track.clips.find(c => c.id === this.selectedClip?.clipId)) || track.clips[0]
       const input = song.channel(track.id)?.input
       const ctx = this.ctx
       if (input && ctx) {
         const start = ({ LiveSinging }: typeof import('./voice/live')) => {
-          if (request !== this.liveVoiceRequest) return
           if (this.liveVoice?.trackId !== track.id) this.liveVoice = { trackId: track.id, instance: new LiveSinging(ctx, input) }
-          void this.liveVoice.instance.on(pitch, clip?.id ?? track.id, clip?.lyrics ?? '', track.voice!)
+          void this.liveVoice.instance.on(pitch, vel === undefined ? 96 : Math.round(vel * 127), clip?.id ?? track.id, clip?.lyrics ?? '', track.voice!)
         }
-        if (this.liveVoiceModule) start(this.liveVoiceModule)
-        else void import('./voice/live').then(module => { this.liveVoiceModule = module; start(module) })
+        if (this.liveVoiceModule && !this.liveVoiceQueue) start(this.liveVoiceModule)
+        else {
+          const pending = (this.liveVoiceQueue ?? import('./voice/live').then(module => { this.liveVoiceModule = module })).then(() => start(this.liveVoiceModule!))
+          this.liveVoiceQueue = pending
+          void pending.finally(() => { if (this.liveVoiceQueue === pending) this.liveVoiceQueue = null })
+        }
       }
-    } else song.noteOn(this.armedTrackId, pitch, vel)
+    } else song.noteOn(this.armedTrackId, pitch, vel ?? 1)
     if (this.recording && this.transport.playing) {
-      this.heldRec.set(pitch, { startBeat: this.transport.positionBeat(), vel })
+      this.heldRec.set(pitch, { startBeat: this.transport.positionBeat(), vel: vel ?? 1 })
     }
   }
 
   liveNoteOff(pitch: number): void {
     if (!this.armedTrackId) return
     if (this.track(this.armedTrackId)?.kind === 'voice') {
-      if (this.liveVoicePitch === pitch) {
-        ++this.liveVoiceRequest
-        this.liveVoicePitch = null
-        this.liveVoice?.instance.off(pitch)
-      }
+      if (this.liveVoiceQueue) {
+        const pending = this.liveVoiceQueue.then(() => this.liveVoice?.instance.off(pitch))
+        this.liveVoiceQueue = pending
+        void pending.finally(() => { if (this.liveVoiceQueue === pending) this.liveVoiceQueue = null })
+      } else this.liveVoice?.instance.off(pitch)
     } else this.song?.noteOff(this.armedTrackId, pitch)
     const held = this.heldRec.get(pitch)
     if (held) {
@@ -866,7 +914,7 @@ export class DawApp {
       await this.mic.start(ctx, settings.micProcessing)
       this.micStartBeat = this.transport.positionBeat()
     } catch {
-      this.micError = 'Microphone unavailable or denied.'
+      this.micError = t('Microphone unavailable or denied.')
       this.mic = null
       this.emit('transport')
     }
@@ -882,8 +930,8 @@ export class DawApp {
     this.checkpoint('record audio')
     const n = Object.keys(this.project.samples).length + 1
     const id = newId()
-    sampleStore.put(id, `Recording ${n}`, buffer)
-    this.project.samples[id] = { name: `Recording ${n}`, duration: buffer.duration }
+    sampleStore.put(id, t('Recording {n}', { n }), buffer)
+    this.project.samples[id] = { name: t('Recording {n}', { n }), duration: buffer.duration }
     const spb = 60 / this.project.bpm
     const start = Math.max(0, this.micStartBeat)
     const region = { sampleId: id, offsetSec: 0, gain: 1, warp: 'off' as const, origBpm: this.project.bpm, fadeIn: 0, fadeOut: 0 }

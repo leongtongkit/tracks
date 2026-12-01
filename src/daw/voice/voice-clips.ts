@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 // Singing voice tracks play as audio. Each voice clip's singing is rendered off the main thread
 // into a sample, and the transport, the bounce and the share player play that sample like an
 // audio clip. This is the small, always-loaded part: it holds what was rendered and loads the
@@ -6,6 +7,7 @@
 import type { Clip, Project } from '../project'
 import { hasVoice } from './plan'
 import type { SlotSource } from './lyrics'
+import type { SungInterval } from './chips'
 
 export type VoiceState = 'idle' | 'loading' | 'rendering' | 'ready' | 'error'
 export interface VoiceStatus {
@@ -15,6 +17,7 @@ export interface VoiceStatus {
 
 const playable = new Map<string, Clip[]>() // track id → the audio clips that play its singing
 const sungByClip = new Map<string, string[]>() // clip id → what each of its notes sings
+const intervalsByClip = new Map<string, SungInterval[]>()
 const sourcesByClip = new Map<string, ({ clipId: string; src: SlotSource } | null)[]>()
 let liveSlow = false
 let liveBenchmarkMs: number | null = null
@@ -43,6 +46,7 @@ function updateFingerprint(project: Project): void {
   if (next !== voiceFingerprint) {
     voiceFingerprint = next
     sungByClip.clear()
+    intervalsByClip.clear()
     sourcesByClip.clear()
     changed()
   }
@@ -57,6 +61,8 @@ export function voiceClips(trackId: string): Clip[] {
 export function sungSyllables(clipId: string): string[] | undefined {
   return sungByClip.get(clipId)
 }
+
+export function sungIntervals(clipId: string): SungInterval[] | undefined { return intervalsByClip.get(clipId) }
 
 export function voiceSources(clipId: string): ({ clipId: string; src: SlotSource } | null)[] | undefined {
   return sourcesByClip.get(clipId)
@@ -76,10 +82,11 @@ function changed(): void {
 }
 
 /** for the renderer: new results for some tracks */
-export function publishVoices(tracks: Map<string, Clip[]>, sung: Map<string, string[]>, sources: Map<string, ({ clipId: string; src: SlotSource } | null)[]>): void {
+export function publishVoices(tracks: Map<string, Clip[]>, sung: Map<string, string[]>, sources: Map<string, ({ clipId: string; src: SlotSource } | null)[]>, intervals: Map<string, SungInterval[]> = new Map()): void {
   for (const [id, clips] of tracks) playable.set(id, clips)
   for (const [id, s] of sung) sungByClip.set(id, s)
   for (const [id, s] of sources) sourcesByClip.set(id, s)
+  for (const [id, s] of intervals) intervalsByClip.set(id, s)
   changed()
 }
 
@@ -101,6 +108,7 @@ function prune(project: Project): void {
   for (const id of playable.keys()) if (!tracks.has(id)) playable.delete(id)
   const clips = new Set(project.tracks.flatMap(t => t.clips.map(c => c.id)))
   for (const id of sungByClip.keys()) if (!clips.has(id)) sungByClip.delete(id)
+  for (const id of intervalsByClip.keys()) if (!clips.has(id)) intervalsByClip.delete(id)
   for (const id of sourcesByClip.keys()) if (!clips.has(id)) sourcesByClip.delete(id)
 }
 
@@ -118,7 +126,7 @@ export async function ensureVoices(project: Project): Promise<void> {
     await (await renderer).renderVoices(project)
   } catch (e) {
     renderer = null // a failed download is tried again next time
-    setVoiceStatus({ state: 'error', message: `The singing voice could not load (${e instanceof Error ? e.message : String(e)}).` })
+    setVoiceStatus({ state: 'error', message: t('The singing voice could not load ({error}).', { error: e instanceof Error ? e.message : String(e) }) })
   }
 }
 

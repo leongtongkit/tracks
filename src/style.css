@@ -44,6 +44,13 @@
 
   --ease-snap: cubic-bezier(0.2, 0.9, 0.3, 1);
 }
+/* Japanese pages: Latin text keeps its fonts, Japanese characters use the system's Japanese font */
+:root:lang(ja) {
+  --font-display: 'Array', 'Arial Narrow', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+  --font-text: 'Satoshi', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Noto Sans JP', 'Noto Sans CJK JP', monospace;
+}
+
 
 * {
   margin: 0;
@@ -98,6 +105,13 @@ body {
 #scrim .scrim-help {
   font-size: 0.68rem;
   color: #5c5b55;
+}
+
+#scrim .scrim-actions { display: grid; justify-items: center; gap: 0.65rem; }
+#scrim .scrim-actions button { cursor: pointer; padding: 0.55rem 1rem; }
+#scrim .scrim-actions .scrim-start-beat {
+  background: var(--accent); color: var(--desk); border: 0; font-size: 1rem; font-weight: 700;
+  padding: 0.85rem 1.4rem;
 }
 
 #scrim.hidden {
@@ -344,6 +358,16 @@ body {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-soft);
+}
+
+/* Other languages' knob labels run longer: they take two lines (hyphenated in the page's language)
+   rather than widen the panel. English keeps its one-line labels. */
+:root:not(:lang(en)) .knob-label {
+  max-width: 7em;
+  text-align: center;
+  line-height: 1.15;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 .knob-readout {

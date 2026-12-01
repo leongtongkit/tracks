@@ -151,12 +151,12 @@ test('armed voice sings a computer key through the master', async ({ page }) => 
     let messageTime = 0
     const postMessage = MessagePort.prototype.postMessage
     MessagePort.prototype.postMessage = function (message: any, ...args: any[]) {
-      if (message?.type === 'on' && keyTime) messageTime = performance.now()
+      if (message?.type === 'schedule' && keyTime && !messageTime) messageTime = performance.now()
       return (postMessage as any).call(this, message, ...args)
     }
     w.__restorePostMessage = () => { MessagePort.prototype.postMessage = postMessage }
     window.addEventListener('keydown', event => {
-      if (event.code !== 'KeyZ' || event.repeat) return
+      if (event.code !== 'KeyA' || event.repeat) return
       keyTime = performance.now()
       keyAudioTime = ctx.currentTime
       messageTime = 0
@@ -170,23 +170,23 @@ test('armed voice sings a computer key through the master', async ({ page }) => 
     }
   })
   // Let the first press load and benchmark the voice before measuring.
-  await page.keyboard.down('z')
+  await page.keyboard.down('a')
   await page.waitForTimeout(10000)
-  await page.keyboard.up('z')
+  await page.keyboard.up('a')
   const liveInfo = await page.evaluate(() => (window as any).__tracksApp.liveVoiceInfo())
   console.log(`Live singing: ${JSON.stringify(liveInfo)}`)
   for (let i = 0; i < 3; i++) {
     await page.waitForTimeout(1000)
     await page.evaluate(() => (window as any).__liveProbe.port.postMessage('arm'))
     await page.waitForTimeout(50)
-    await page.keyboard.down('z')
+    await page.keyboard.down('a')
     try {
       await page.waitForFunction(count => (window as any).__liveResults.length === count, i + 1, { timeout: 20_000 })
     } catch (error) {
       const info = await page.evaluate(() => (window as any).__tracksApp.liveVoiceInfo())
       throw new Error(`Live singing press ${i + 1} produced no result: ${JSON.stringify(info)}`, { cause: error })
     }
-    await page.keyboard.up('z')
+    await page.keyboard.up('a')
   }
   const timings = await page.evaluate(() => {
     const w = window as any

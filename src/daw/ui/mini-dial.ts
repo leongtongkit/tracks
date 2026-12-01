@@ -1,8 +1,10 @@
+import { t } from '../../i18n/i18n'
 // Tiny drag-strip value control for mixer rows: drag vertically, double-click
 // to reset. Reads like an LED chip, costs almost no space.
 
 export interface MiniDialOpts {
   label: string
+  track?: string
   get(): number
   set(v: number): void
   min: number
@@ -14,11 +16,12 @@ export interface MiniDialOpts {
 export function miniDial(opts: MiniDialOpts): HTMLElement {
   const el = document.createElement('div')
   el.className = 'mini-dial'
-  el.title = `${opts.label}: drag up/down to change, double-click to reset`
+  el.title = t('{label}: drag up/down to change, double-click to reset', { label: opts.label })
   const label = document.createElement('span')
   label.textContent = opts.label
   const chip = document.createElement('output')
   chip.className = 'mini-dial-chip'
+  if (opts.track) { chip.dataset.track = opts.track; chip.dataset.trackDrag = 'dial' }
   el.appendChild(label)
   el.appendChild(chip)
 

@@ -41,6 +41,13 @@
   --ease-snap: cubic-bezier(0.2, 0.9, 0.3, 1);
   --maxw: 1080px;
 }
+/* Japanese pages: Latin text keeps its fonts, Japanese characters use the system's Japanese font */
+:root:lang(ja) {
+  --font-display: 'Array', 'Arial Narrow', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+  --font-text: 'Satoshi', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Noto Sans JP', 'Noto Sans CJK JP', system-ui, sans-serif;
+  --font-mono: 'Satoshi', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', Meiryo, 'Noto Sans JP', 'Noto Sans CJK JP', monospace;
+}
+
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 

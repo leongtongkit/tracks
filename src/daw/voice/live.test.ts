@@ -2,12 +2,13 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Syllable } from '../../vendor/chimera/types'
 import { newTrack } from '../project'
 
-vi.mock('../../vendor/chimera/chimera', () => ({ call: vi.fn(() => ({ gestures: [] })), chimeraModule: vi.fn(), initChimera: vi.fn() }))
+vi.mock('../../vendor/chimera/chimera', () => ({ call: vi.fn((name: string) => name === 'catalog' ? { exhaleLabel: 'exhale' } : []), chimeraModule: vi.fn(), initChimera: vi.fn() }))
 vi.mock('./renderer', () => ({ liveBenchmark: vi.fn(), syllablesForWords: vi.fn() }))
 
 import { LiveSinging } from './live'
 import { liveBenchmark, syllablesForWords } from './renderer'
 import { liveVoiceInfo } from './voice-clips'
+import { call } from '../../vendor/chimera/chimera'
 
 const syl = (text: string): Syllable => ({ text, onset: [], nucleus: { ipa: 'a' }, coda: [], wordEnd: true, phraseEnd: false })
 
@@ -22,15 +23,33 @@ describe('live singing readiness', () => {
     vi.mocked(syllablesForWords).mockImplementation(async text => [syl(text)])
     try {
       const live = new LiveSinging({ audioWorklet: { addModule } } as unknown as AudioContext, input)
-      await live.on(60, 'clip', 'hello', newTrack('Voice', { kind: 'voice' }).voice!)
+      await live.on(60, 96, 'clip', 'hello', newTrack('Voice', { kind: 'voice' }).voice!)
       expect(liveVoiceInfo()).toEqual({ slow: true, benchmarkMs: 600 })
       expect(addModule).toHaveBeenCalledOnce()
       expect(connect).toHaveBeenCalledWith(input)
-      expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'on', pitch: 60 }))
+      expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'voice', pitch: 60 }))
     } finally {
       vi.unstubAllGlobals()
       vi.mocked(syllablesForWords).mockReset()
     }
+  })
+  it('cancels a released press before readiness and preserves held presses in order', async () => {
+    const postMessage = vi.fn()
+    const live = new LiveSinging({} as AudioContext, {} as AudioNode)
+    const state = live as any
+    let resolveNode!: (node: AudioWorkletNode) => void
+    state.ready = new Promise<AudioWorkletNode>(resolve => { resolveNode = resolve })
+    vi.mocked(syllablesForWords).mockImplementation(async text => [syl(text)])
+    const voice = newTrack('Voice', { kind: 'voice' }).voice!
+    const a = live.on(60, 96, 'clip', 'hello', voice)
+    live.off(60)
+    const b = live.on(62, 96, 'clip', 'hello', voice)
+    const node = { port: { postMessage } } as unknown as AudioWorkletNode
+    state.node = node; resolveNode(node)
+    await Promise.all([a, b])
+    expect(postMessage.mock.calls.filter(([m]) => m.type === 'voice').map(([m]) => m.pitch)).toEqual([62])
+    live.stop()
+    expect(postMessage).toHaveBeenLastCalledWith({ type: 'off' })
   })
   it('posts in the caller task when ready, and waits only for new words', async () => {
     const postMessage = vi.fn()
@@ -45,16 +64,58 @@ describe('live singing readiness', () => {
     vi.mocked(syllablesForWords).mockReturnValueOnce(new Promise(resolve => { resolveWords = resolve }))
     const voice = newTrack('Voice', { kind: 'voice' }).voice!
 
-    const pending = live.on(60, 'clip', 'hello', voice)
+    const pending = live.on(60, 96, 'clip', 'hello', voice)
     expect(pending).toBeInstanceOf(Promise)
     expect(postMessage).not.toHaveBeenCalled()
     resolveWords([syl('hello')])
     await pending
-    expect(postMessage).toHaveBeenCalledTimes(1)
+    expect(postMessage).toHaveBeenCalledTimes(2)
     postMessage.mockClear()
-    expect(live.on(62, 'clip', 'hello', voice)).toBeUndefined()
-    expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'on', pitch: 62 }))
+    expect(live.on(62, 96, 'clip', 'hello', voice)).toBeUndefined()
+    expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'voice', pitch: 62 }))
     live.off(62)
-    expect(postMessage).toHaveBeenLastCalledWith({ type: 'off' })
+    expect(postMessage).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'schedule' }))
+    live.off(60)
+    expect(postMessage).toHaveBeenLastCalledWith({ type: 'rest' })
+  })
+})
+
+
+describe('seeking live singing from a chip', () => {
+  const words = 'Twin-kle, twin-kle, lit-tle star ~, how I won-der what you are.'
+  const parts = ['Twin', 'kle', 'twin', 'kle', 'lit', 'tle', 'star', 'how', 'I', 'won', 'der', 'what', 'you', 'are']
+  const ends = [false, true, false, true, false, true, true, true, true, false, true, true, true, true]
+  const sources = [[0,0], [0,1], [1,0], [1,1], [2,0], [2,1], [3,0], [4,0], [5,0], [6,0], [6,1], [7,0], [8,0], [9,0]]
+  for (const rules of [1, 2] as const) {
+    it(`sings each clicked syllable with rules ${rules}`, async () => {
+      const voice = { ...newTrack('Voice', { kind: 'voice' }).voice!, lyricRules: rules }
+      const live = new LiveSinging({} as AudioContext, {} as AudioNode)
+      const state = live as any
+      state.node = { port: { postMessage: vi.fn() } }; state.la = [syl('la')]
+      const syllables = parts.map((text, i) => ({ ...syl(text), wordEnd: ends[i] }))
+      if (rules === 2) syllables.splice(7, 0, { ...syl('~'), melisma: true })
+      state.words.set('clip', { text: words, rules, value: syllables, pending: Promise.resolve(syllables) })
+      for (let i = 0; i < parts.length; i++) {
+        const [word, index] = sources[i]
+        live.seekWord('clip', words, rules, { clipId: 'clip', src: { kind: 'syllable', word, index } }, parts[i])
+        live.on(60, 96, 'clip', words, voice)
+        expect(vi.mocked(call).mock.lastCall?.[1]).toMatchObject({ syl: { text: parts[i] } })
+      }
+    })
+  }
+  it('leaves the next syllable alone for holds, carry-over, and uncertain words or text', () => {
+    const voice = { ...newTrack('Voice', { kind: 'voice' }).voice!, lyricRules: 1 as const }
+    const live = new LiveSinging({} as AudioContext, {} as AudioNode)
+    const state = live as any
+    state.node = { port: { postMessage: vi.fn() } }; state.la = [syl('la')]
+    const syllables = [syl('one'), syl('two'), syl('three')]
+    state.words.set('clip', { text: 'one two three', rules: 1, value: syllables, pending: Promise.resolve(syllables) })
+    live.on(60, 96, 'clip', 'one two three', voice)
+    live.seekWord('clip', 'one two three', 1, { clipId: 'clip', src: { kind: 'mark', mark: 0 } }, '~')
+    live.seekWord('clip', 'one two three', 1, { clipId: 'other', src: { kind: 'syllable', word: 2, index: 0 } }, 'three')
+    live.seekWord('clip', 'new words', 1, { clipId: 'clip', src: { kind: 'syllable', word: 2, index: 0 } }, 'three')
+    live.seekWord('clip', 'one two three', 1, { clipId: 'clip', src: { kind: 'syllable', word: 2, index: 0 } }, 'wrong')
+    live.on(62, 96, 'clip', 'one two three', voice)
+    expect(vi.mocked(call).mock.lastCall?.[1]).toMatchObject({ syl: { text: 'two' } })
   })
 })

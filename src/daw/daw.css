@@ -1821,7 +1821,44 @@
   box-shadow: 0 8px 24px #0006;
   font-size: 0.75rem;
 }
-.first-visit-tip > button { float: right; }
+.first-visit-tip > button:not(.first-visit-open) { display: none; }
+.first-visit-card > button { float: right; }
+.first-visit-folded > button:not(.first-visit-open) { display: block; }
+.first-visit-tip.first-visit-folded {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  bottom: auto;
+  transform: translateX(-50%);
+  max-width: none;
+  height: 34px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--body-grey);
+  border: 0;
+  box-shadow: none;
+  white-space: nowrap;
+}
+.bottom-panel:has(.first-visit-open[aria-expanded="true"]) { overflow: visible; }
+.first-visit-folded .first-visit-card {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 330px;
+  max-width: calc(100vw - 28px);
+  box-sizing: border-box;
+  padding: 12px;
+  white-space: normal;
+  color: var(--ink);
+  background: var(--body-grey);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px #0006;
+}
+.first-visit-folded .first-visit-card[hidden], .first-visit-open[hidden] { display: none; }
 .first-visit-tip ol { padding-left: 20px; line-height: 1.5; }
 .first-visit-tip a { color: inherit; }
 .replace-card .seg-btn { margin-right: 6px; }
@@ -2052,9 +2089,9 @@
   grid-template-columns: minmax(0, 1fr);
 }
 .voice-lyrics {
-  /* row 1: label, words, Make notes, Watch how, hint (shrinks first); row 2: the guide line */
+  /* row 1: label, words, tune and Make notes, Watch how, hint (shrinks first); then the guide line and the sung syllables */
   display: grid;
-  grid-template-columns: auto minmax(260px, 1fr) auto auto minmax(0, max-content);
+  grid-template-columns: auto minmax(260px, 2fr) auto auto minmax(0, 1fr);
   align-items: center;
   gap: 4px 10px;
   min-width: 0;
@@ -2090,16 +2127,28 @@
   color: var(--ink-soft);
 }
 .voice-sung {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
 }
+.voice-sung { font-size: 12px; }
+.voice-tune { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; white-space: nowrap; }
+.voice-sing-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
+.voice-tune [hidden] { display: none; }
+.voice-tune label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.voice-tune select { font: inherit; font-size: 0.75rem; letter-spacing: 0; text-transform: none; padding: 1px 2px; }
+.voice-lyrics .voice-tempo { gap: 4px; font-size: 0.75rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.voice-sing-row .voice-sung { flex: 0 1 auto; }
+.voice-sing-row .voice-from-start { padding-top: 1px; padding-bottom: 1px; }
+.voice-sung button { font: inherit; line-height: 16px; color: var(--ink); background: transparent; border: 1px solid var(--edge); border-radius: 4px; padding: 0 5px; }
+.voice-sung button.now { background: var(--accent); color: var(--ink); }
+.voice-sung button.sung { opacity: 0.6; }
+.voice-sung button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .voice-slider {
   display: flex;
   align-items: center;
@@ -2153,8 +2202,21 @@
 }
 .voice-video-dialog video { display: block; width: 100%; height: auto; margin: 12px 0; }
 
+.voice-blend { color: var(--ink); align-items: center; }
+.voice-blend svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.voice-blend-shape { fill: var(--panel-grey); stroke: var(--ink-soft); }
+.voice-blend-dot { fill: var(--accent); }
 .voice-guide { grid-column: 1 / -1; margin: 0; font-size: 0.75rem; color: var(--ink-soft); }
 .proll-syllable { pointer-events: auto; cursor: text; }
 .proll-syllable-input { box-sizing: border-box; width: 100%; height: 100%; padding: 0; font: inherit; font-size: 10px; }
 .proll-menu { position: fixed; z-index: 1000; display: grid; padding: 4px; background: var(--panel-grey); border: 1px solid var(--edge); box-shadow: 0 3px 12px #0005; }
 .proll-menu button { text-align: left; }
+.voice-plugin-dialog textarea { display: block; width: 100%; min-height: 6em; margin: 8px 0; }
+.voice-plugin-dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.voice-plugin-dialog ol { margin: 10px 0; padding-left: 1.5em; list-style: decimal; }
+.voice-plugin-dialog li { margin: 4px 0; }
+.voice-plugin-dialog label { display: block; margin-top: 10px; }
+.voice-plugin-dialog details { margin: 10px 0; }
+.voice-plugin-dialog summary { cursor: pointer; }
+.voice-plugin-dialog [role=status]:empty { display: none; }
+.voice-plugin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

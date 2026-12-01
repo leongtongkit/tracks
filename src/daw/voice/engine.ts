@@ -3,7 +3,7 @@
 // tests), never on the page's main thread.
 
 import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
-import type { Gesture, Syllable } from '../../vendor/chimera/types'
+import type { DemoSong, Gesture, Syllable } from '../../vendor/chimera/types'
 import { writeGestures } from '../../vendor/chimera/wire'
 import { VOICE_RATE, type VoiceJob } from './plan'
 import { bestLiveBenchmark } from './live-logic'
@@ -21,6 +21,7 @@ interface VoiceExports {
   engine_set_body: Fn
   engine_values: Fn
   engine_set_source: Fn
+  engine_set_artic: Fn
   engine_records: Fn
   engine_schedule: Fn
   engine_render: Fn
@@ -42,6 +43,10 @@ export async function loadEngine(wasm: BufferSource, dictionary: string | null):
 
 export function lyricsToSyllables(text: string): Syllable[] {
   return call<Syllable[]>('lyricsToSyllables', { text })
+}
+
+export function demoSongs(): DemoSong[] {
+  return call<{ demoSongs: DemoSong[] }>('catalog', {}).demoSongs.filter(d => ['Made of air', 'Twinkle, twinkle', 'Daisy Bell'].includes(d.name))
 }
 
 /** Render one clip's singing, mono, at VOICE_RATE. */
@@ -67,7 +72,13 @@ export function renderJob(job: VoiceJob): Float32Array<ArrayBuffer> {
     values[3] = job.breathiness
     values[4] = 0.55
     values[10] = 1
+    if (job.vibratoRate !== undefined && job.vibratoRate !== 6) values[8] = job.vibratoRate
+    if (job.brightness !== undefined && job.brightness !== 0.25) values[11] = job.brightness
     v.engine_set_source(h)
+    if (job.epilarynx !== undefined && job.epilarynx !== 0) {
+      values.fill(NaN); values[13] = job.epilarynx
+      v.engine_set_artic(h, 2)
+    }
     let pos = 0
     let next = 0
     while (pos < total) {

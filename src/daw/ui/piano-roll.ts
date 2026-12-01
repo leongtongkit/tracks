@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 import { onVoiceChange, sungSyllables, voiceSources } from '../voice/voice-clips'
 import { editLyric, holdLyric, lyricMenuState, lyricWords, plusWords, type SlotSource } from '../voice/lyrics'
 import { tidySyllableLabels } from '../voice/syllable-labels'
@@ -8,7 +9,7 @@ import { tidySyllableLabels } from '../voice/syllable-labels'
 
 import type { DawApp } from '../daw-app'
 import type { Clip, Note } from '../project'
-import { trackOnce } from '../analytics'
+import { featureUse, trackOnce } from '../analytics'
 
 const KEY_H = 13
 const PPB = 64 // pixels per beat
@@ -74,12 +75,14 @@ export class PianoRoll {
       if ((e.code === 'Delete' || e.code === 'Backspace') && this.selection.size > 0 && this.clip) {
         e.preventDefault()
         e.stopPropagation()
+        featureUse('note', 'delete', 'key')
         this.app.checkpoint('delete notes', false)
         this.clip.notes = this.clip.notes.filter(n => !this.selection.has(n))
         this.selection.clear()
         this.app.emit('clips')
         this.render()
       } else if (e.code === 'Escape') {
+        if (this.selection.size) featureUse('selection', 'clear', 'key')
         this.selection.clear()
         this.render()
       }
@@ -224,8 +227,9 @@ export class PianoRoll {
     const bar = document.createElement('div')
     bar.className = 'proll-bar'
 
-    const mk = (text: string, title: string, fn: () => void): HTMLButtonElement => {
+    const mk = (track: string, text: string, title: string, fn: () => void): HTMLButtonElement => {
       const b = document.createElement('button')
+      b.dataset.track = track
       b.type = 'button'
       b.className = 'seg-btn'
       b.textContent = text
@@ -236,8 +240,9 @@ export class PianoRoll {
 
     const label = document.createElement('span')
     label.className = 'proll-bar-label'
-    label.textContent = 'Grid'
+    label.textContent = t('Grid')
     const grid = document.createElement('select')
+    grid.dataset.track = 'clip.note_grid'
     grid.className = 'seg-select'
     for (const [text, val] of [['1/4', '1'], ['1/8', '0.5'], ['1/16', '0.25'], ['1/32', '0.125']] as const) {
       const o = document.createElement('option')
@@ -251,9 +256,10 @@ export class PianoRoll {
     })
 
     const swing = document.createElement('select')
+    swing.dataset.track = 'clip.quantize_swing'
     swing.className = 'seg-select'
-    swing.title = 'Swing: delay off-beats toward a triplet groove when you quantize'
-    for (const [text, val] of [['Straight', '0'], ['Swing 25%', '0.25'], ['Swing 50%', '0.5'], ['Swing 75%', '0.75']] as const) {
+    swing.title = t('Swing: delay off-beats toward a triplet groove when you quantize')
+    for (const [text, val] of [[t('Straight'), '0'], [t('Swing 25%'), '0.25'], [t('Swing 50%'), '0.5'], [t('Swing 75%'), '0.75']] as const) {
       const o = document.createElement('option')
       o.value = val
       o.textContent = text
@@ -267,17 +273,17 @@ export class PianoRoll {
     bar.appendChild(label)
     bar.appendChild(grid)
     bar.appendChild(swing)
-    bar.appendChild(mk('Quantize', 'Snap every note start to the grid (with the chosen swing)', () => {
+    bar.appendChild(mk('clip.quantize', t('Quantize'), t('Snap every note start to the grid (with the chosen swing)'), () => {
       if (this.clip) this.app.quantizeClip(this.trackId, this.clip.id, this.gridBeats, this.swing)
     }))
-    bar.appendChild(mk('Humanize', 'Add subtle timing and velocity variation', () => {
+    bar.appendChild(mk('clip.humanize', t('Humanize'), t('Add subtle timing and velocity variation'), () => {
       if (this.clip) this.app.humanizeClip(this.trackId, this.clip.id)
     }))
-    bar.appendChild(mk('Repeat x2', 'Double the clip and tile its notes into the new half', () => {
+    bar.appendChild(mk('clip.repeat', t('Repeat x2'), t('Double the clip and tile its notes into the new half'), () => {
       if (this.clip) this.app.repeatClip(this.trackId, this.clip.id)
     }))
     for (const [text, semi] of [['-12', -12], ['-1', -1], ['+1', 1], ['+12', 12]] as const) {
-      bar.appendChild(mk(text, `Transpose ${semi > 0 ? 'up' : 'down'} ${Math.abs(semi)} semitone${Math.abs(semi) > 1 ? 's' : ''} (selection if any, else all)`, () => {
+      bar.appendChild(mk('clip.transpose', text, semi > 0 ? (semi > 1 ? t('Transpose up {n} semitones (selection if any, else all)', { n: Math.abs(semi) }) : t('Transpose up {n} semitone (selection if any, else all)', { n: Math.abs(semi) })) : (semi < -1 ? t('Transpose down {n} semitones (selection if any, else all)', { n: Math.abs(semi) }) : t('Transpose down {n} semitone (selection if any, else all)', { n: Math.abs(semi) })), () => {
         if (!this.clip) return
         if (this.selection.size > 0) {
           this.app.checkpoint('transpose selection')
@@ -292,8 +298,8 @@ export class PianoRoll {
     const hint = document.createElement('span')
     hint.className = 'proll-bar-hint'
     hint.textContent = this.selection.size > 0
-      ? `${this.selection.size} of ${this.clip?.notes.length ?? 0} notes selected — shift-drag to select, Delete removes`
-      : `${this.clip?.notes.length ?? 0} notes — shift-drag selects`
+      ? t('{selected} of {total} notes selected — shift-drag to select, Delete removes', { selected: this.selection.size, total: this.clip?.notes.length ?? 0 })
+      : t('{count} notes — shift-drag selects', { count: this.clip?.notes.length ?? 0 })
     bar.appendChild(hint)
     return bar
   }
@@ -305,7 +311,7 @@ export class PianoRoll {
     lane.className = 'proll-vel'
     const tag = document.createElement('span')
     tag.className = 'proll-vel-tag'
-    tag.textContent = 'VEL'
+    tag.textContent = t('VEL')
     lane.appendChild(tag)
 
     this.velViewport = document.createElement('div')
@@ -354,7 +360,8 @@ export class PianoRoll {
       note.vel = Math.min(1, Math.max(0.05, frac))
       place()
     })
-    const up = (): void => {
+    const up = (e: PointerEvent): void => {
+      if (dragging && touched && e.type === 'pointerup') featureUse('note', 'velocity', e.pointerType === 'touch' ? 'touch' : 'drag')
       if (dragging && touched) this.app.emit('clips')
       dragging = false
     }
@@ -391,6 +398,8 @@ export class PianoRoll {
   // draw a new note by pressing on empty grid and dragging right;
   // shift-drag sweeps a marquee selection instead
   private bindGrid(grid: HTMLElement): void {
+    let drawStartX = 0
+    let drawStartY = 0
     let draft: Note | null = null
     let draftEl: HTMLElement | null = null
     let marqueeFrom: { beat: number; pitch: number } | null = null
@@ -415,6 +424,8 @@ export class PianoRoll {
       }
       this.selection.clear()
       if (beat >= clip.length) return
+      drawStartX = e.clientX
+      drawStartY = e.clientY
       draft = { start: beat, dur: Math.min(this.gridBeats, clip.length - beat), pitch, vel: 0.8 }
       draftEl = this.noteEl(draft)
       this.notesLayer.appendChild(draftEl)
@@ -450,6 +461,7 @@ export class PianoRoll {
         for (const n of this.clip.notes) {
           if (n.start < b1 && n.start + n.dur > b0 && n.pitch >= p0 && n.pitch <= p1) this.selection.add(n)
         }
+        featureUse('selection', 'set', e.pointerType === 'touch' ? 'touch' : 'drag')
         marqueeEl?.remove()
         marqueeFrom = null
         marqueeEl = null
@@ -457,6 +469,7 @@ export class PianoRoll {
         return
       }
       if (!draft || !this.clip) return
+      featureUse('note', 'draw', e.pointerType === 'touch' ? 'touch' : Math.hypot(e.clientX - drawStartX, e.clientY - drawStartY) > 3 ? 'drag' : 'click')
       this.app.checkpoint('add note', false)
       this.clip.notes.push(draft)
       trackOnce('first_note')
@@ -518,8 +531,8 @@ export class PianoRoll {
     const missing = source ? 0 : gap < 0 ? index : gap
     const empty = !text.trim()
     const next = action === 'hold' || (action === 'set' && (value.trim() === '_' || value.trim() === '~'))
-      ? holdLyric(text, src, labels, missing, empty)
-      : editLyric(text, src, labels, action === 'unhold' ? '' : value, missing, empty, chain)
+      ? holdLyric(text, src, labels, missing, empty, track.voice?.lyricRules ?? 1)
+      : editLyric(text, src, labels, action === 'unhold' ? '' : value, missing, empty, chain, track.voice?.lyricRules ?? 1)
     this.app.setClipLyrics(this.trackId, target.id, next, false)
   }
 
@@ -528,8 +541,9 @@ export class PianoRoll {
     const label = note && this.noteEls.get(note)?.querySelector<HTMLElement>('.proll-syllable')
     if (!label) return
     const input = document.createElement('input')
+    input.dataset.track = 'voice.syllable'
     input.className = 'proll-syllable-input'
-    input.setAttribute('aria-label', 'Note syllable')
+    input.setAttribute('aria-label', t('Note syllable'))
     input.value = label.textContent ?? ''
     label.replaceChildren(input)
     input.focus()
@@ -580,8 +594,9 @@ export class PianoRoll {
     menu.style.top = `${y}px`
     const close = (): void => { menu.remove(); if (this.menu === menu) this.menu = null; document.removeEventListener('pointerdown', outside, true) }
     const outside = (e: Event): void => { if (!menu.contains(e.target as Node)) close() }
-    for (const [text, enabled, action] of [['Hold the syllable before', state.hold, 'hold'], ['Sing the next syllable here', state.unhold, 'unhold']] as const) {
+    for (const [text, enabled, action] of [[t('Hold the syllable before'), state.hold, 'hold'], [t('Sing the next syllable here'), state.unhold, 'unhold']] as const) {
       const button = document.createElement('button')
+      button.dataset.track = 'menu.lyric_' + action
       button.type = 'button'
       button.className = 'seg-btn'
       button.setAttribute('role', 'menuitem')
@@ -679,8 +694,9 @@ export class PianoRoll {
         place()
       }
     })
-    const up = (): void => {
+    const up = (e: PointerEvent): void => {
       if (!mode) return
+      if (touched && e.type === 'pointerup') featureUse('note', mode === 'move' ? 'move' : 'resize', e.pointerType === 'touch' ? 'touch' : 'drag')
       const pitchChanged = note.pitch !== orig.pitch
       const wasGroup = group !== null
       mode = null
@@ -708,6 +724,7 @@ export class PianoRoll {
       clearTimeout(this.clickTimer)
       e.stopPropagation()
       if (!this.clip) return
+      featureUse('note', 'delete', 'click')
       this.app.checkpoint('delete note', false)
       const i = this.clip.notes.indexOf(note)
       if (i !== -1) this.clip.notes.splice(i, 1)

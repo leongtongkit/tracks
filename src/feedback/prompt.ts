@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n'
 // "Before you go: how was Tracks today?" A small card at the top of the window, shown at most once
 // (see leave.ts for when). It never blocks the page: nothing behind it is covered by a backdrop,
 // focus stays where it was, and Esc, the close button or a click anywhere else puts it away.
@@ -13,12 +14,12 @@ export function showLeavePrompt(where: string): void {
   dialog.className = 'fb-dialog fb-leave'
   dialog.setAttribute('aria-labelledby', 'fb-leave-title')
   dialog.innerHTML = `
-    <button type="button" class="fb-x" aria-label="Close">×</button>
-    <h2 class="fb-title" id="fb-leave-title">Before you go: how was Tracks today?</h2>
+    <button data-track="feedback.leave_close" type="button" class="fb-x" aria-label="${t('Close')}">×</button>
+    <h2 class="fb-title" id="fb-leave-title">${t('Before you go: how was Tracks today?')}</h2>
     <form class="fb-leave-more" novalidate hidden>
-      <label class="fb-field"><span class="fb-label">Thanks! Anything to add? <span class="fb-opt">(optional)</span></span><textarea name="message" rows="3" maxlength="${MAX_MESSAGE}"></textarea></label>
-      <div class="fb-hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
-      <div class="fb-actions"><button type="submit" class="fb-btn fb-send">Send</button></div>
+      <label class="fb-field"><span class="fb-label">${t('Thanks! Anything to add?')} <span class="fb-opt">${t('(optional)')}</span></span><textarea data-track="feedback.leave_message" name="message" rows="3" maxlength="${MAX_MESSAGE}"></textarea></label>
+      <div class="fb-hp" aria-hidden="true"><label>${t('Leave this empty')} <input data-track="feedback.website" type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <div class="fb-actions"><button data-track="feedback.leave_send" type="submit" class="fb-btn fb-send">${t('Send')}</button></div>
     </form>
     <p class="fb-error" role="alert"></p>`
   const more = dialog.querySelector('form')!
@@ -86,7 +87,7 @@ export function showLeavePrompt(where: string): void {
       const thanks = document.createElement('p')
       thanks.className = 'fb-thanks'
       thanks.setAttribute('role', 'status')
-      thanks.textContent = 'Thanks, we read every one.'
+      thanks.textContent = t('Thanks, we read every one.')
       more.replaceWith(thanks)
       setTimeout(close, 2500)
     })

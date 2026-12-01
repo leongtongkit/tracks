@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n'
 // The Sheet music dialog: shows a track as notation (with chord names from a
 // second track), plays along with a cursor, prints, and imports or exports ABC
 // for YuE2, or opens the score in the sheet music editor. Loaded on first open,
@@ -21,13 +22,13 @@ export function openSheetDialog(ctx: SheetDialogContext): { close(): void; statu
   const { app } = ctx
   const overlay = document.createElement('div'); overlay.className = 'help-overlay sheet-overlay'
   const card = document.createElement('div'); card.className = 'help-card replace-card sheet-card'
-  card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Sheet music')
-  card.innerHTML = `<div class="sheet-head"><h2>Sheet music</h2><button class="seg-btn sheet-close" type="button">Close</button></div>
-<div class="sheet-bar"><label>Melody from <select aria-label="Melody from"></select></label><label>Chords from <select aria-label="Chords from"><option value="">No chords</option></select></label><button class="seg-btn sheet-play" type="button">Play</button><button class="seg-btn sheet-print" type="button">Print / Save as PDF</button></div>
+  card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', t('Sheet music'))
+  card.innerHTML = `<div class="sheet-head"><h2>${t('Sheet music')}</h2><button class="seg-btn sheet-close" data-track="sheet.close" type="button">${t('Close')}</button></div>
+<div class="sheet-bar"><label>${t('Melody from')} <select aria-label="${t('Melody from')}" data-track="sheet.melody_track"></select></label><label>${t('Chords from')} <select aria-label="${t('Chords from')}" data-track="sheet.chords_track"><option value="">${t('No chords')}</option></select></label><button class="seg-btn sheet-play" data-track="sheet.play_stop" type="button">${t('Play')}</button><button class="seg-btn sheet-print" data-track="sheet.print" type="button">${t('Print / Save as PDF')}</button></div>
 <p class="sheet-meta"></p><div class="sheet-score"></div><p class="sheet-note"></p>
-<div class="sheet-io"><h3>Import</h3><button class="seg-btn sheet-choose" type="button">Choose .abc file</button><input type="file" accept=".abc,text/vnd.abc,text/plain" hidden><div class="sheet-drop">or drop an .abc file here</div><p>Notes, chords, tempo, time signature and key come in. Lyrics don't.</p><h3>Export</h3><p>Saves the melody and chords shown above as an .abc file, or opens them in the sheet music editor, where you can edit the score note by note.</p><div class="sheet-bar"><button class="seg-btn sheet-download" type="button">Download .abc</button><button class="seg-btn sheet-edit" type="button">Edit as sheet music</button></div><p role="status"></p><a href="/blog/yue2-sheet-music-tracks" target="_blank" rel="noopener">How to use this with YuE2</a></div>`
+<div class="sheet-io"><h3>${t('Import')}</h3><button class="seg-btn sheet-choose" data-track="sheet.import" type="button">${t('Choose .abc file')}</button><!-- track: none (file picker opened by the import button) --><input type="file" accept=".abc,text/vnd.abc,text/plain" hidden><div class="sheet-drop">${t('or drop an .abc file here')}</div><p>${t("Notes, chords, tempo, time signature and key come in. Lyrics don't.")}</p><h3>${t('Export')}</h3><p>${t('Saves the melody and chords shown above as an .abc file, or opens them in the sheet music editor, where you can edit the score note by note.')}</p><div class="sheet-bar"><button class="seg-btn sheet-download" data-track="sheet.download" type="button">${t('Download .abc')}</button><button class="seg-btn sheet-edit" data-track="sheet.edit" type="button">${t('Edit as sheet music')}</button></div><p role="status"></p><a href="/blog/yue2-sheet-music-tracks" data-track="sheet.guide" target="_blank" rel="noopener">${t('How to use this with YuE2')}</a></div>`
   const $ = <T extends Element>(sel: string): T => card.querySelector<T>(sel)!
-  const input = $<HTMLInputElement>('input'), melody = $<HTMLSelectElement>('[aria-label="Melody from"]'), chords = $<HTMLSelectElement>('[aria-label="Chords from"]')
+  const input = $<HTMLInputElement>('input'), melody = $<HTMLSelectElement>('.sheet-bar label:first-child select'), chords = $<HTMLSelectElement>('.sheet-bar label:nth-child(2) select')
   const score = $<HTMLElement>('.sheet-score'), meta = $<HTMLElement>('.sheet-meta'), note = $<HTMLElement>('.sheet-note')
   const play = $<HTMLButtonElement>('.sheet-play'), print = $<HTMLButtonElement>('.sheet-print'), download = $<HTMLButtonElement>('.sheet-download'), editor = $<HTMLButtonElement>('.sheet-edit')
   const status = $<HTMLElement>('[role="status"]')
@@ -65,7 +66,7 @@ export function openSheetDialog(ctx: SheetDialogContext): { close(): void; statu
   download.disabled = print.disabled = play.disabled = editor.disabled = !tracks.length
 
   // the Play button follows the transport, whoever started it
-  const follow = (): void => { const label = app.transport.playing ? 'Stop' : 'Play'; if (play.textContent !== label) play.textContent = label; frame = requestAnimationFrame(follow) }
+  const follow = (): void => { const label = app.transport.playing ? t('Stop') : t('Play'); if (play.textContent !== label) play.textContent = label; frame = requestAnimationFrame(follow) }
   follow()
   play.addEventListener('click', () => app.togglePlay())
   print.addEventListener('click', () => window.print())
@@ -74,21 +75,21 @@ export function openSheetDialog(ctx: SheetDialogContext): { close(): void; statu
     drawn?.destroy(); drawn = null
     const render = ++renders
     score.removeAttribute('role'); score.removeAttribute('aria-label')
-    if (!tracks.length) { score.textContent = 'Add a track with notes to see it here as sheet music.'; meta.textContent = ''; return }
+    if (!tracks.length) { score.textContent = t('Add a track with notes to see it here as sheet music.'); meta.textContent = ''; return }
     const sheet = notationAbc(app.project, melody.value, chords.value)
     const name = melody.selectedOptions[0]?.text ?? ''
-    meta.textContent = `${keyName(app.project.key)} · ${Math.round(app.project.bpm)} BPM · ${app.project.timeSig.num}/${app.project.timeSig.den} · ${name}${chords.value ? ` with chords from ${chords.selectedOptions[0]?.text}` : ''}`
+    meta.textContent = chords.value ? t('{key} · {bpm} BPM · {num}/{den} · {name} with chords from {chords}', { key: keyName(app.project.key), bpm: Math.round(app.project.bpm), num: app.project.timeSig.num, den: app.project.timeSig.den, name, chords: chords.selectedOptions[0]?.text ?? '' }) : t('{key} · {bpm} BPM · {num}/{den} · {name}', { key: keyName(app.project.key), bpm: Math.round(app.project.bpm), num: app.project.timeSig.num, den: app.project.timeSig.den, name })
     note.textContent = sheet.messages.join(' ')
     if (sheet.error) { score.textContent = sheet.error; return }
-    score.textContent = 'Drawing the notes…'
+    score.textContent = t('Drawing the notes…')
     try {
       const { drawSheet } = await import('./sheet-render')
       if (closed || render !== renders) return // closed, or another track was picked meanwhile
       drawn = drawSheet(score, sheet.text, Math.round(app.project.bpm), () => app.transport.positionBeat())
-      score.setAttribute('role', 'img'); score.setAttribute('aria-label', `Sheet music for ${name}`)
+      score.setAttribute('role', 'img'); score.setAttribute('aria-label', t('Sheet music for {name}', { name }))
       if (!viewed) { viewed = true; track('sheet_view', { notes: sheet.notes, chords: sheet.chords, clef: sheet.clef }) }
     } catch {
-      if (!closed && render === renders) score.textContent = 'Could not draw the sheet music. Check your connection and try again.'
+      if (!closed && render === renders) score.textContent = t('Could not draw the sheet music. Check your connection and try again.')
     }
   }
   melody.addEventListener('change', () => { void show() })
@@ -99,7 +100,7 @@ export function openSheetDialog(ctx: SheetDialogContext): { close(): void; statu
     if (result.error) { status.textContent = result.error; return }
     const file = `${fileBase(app.project.name)}.abc`
     downloadBlob(new Blob([result.text], { type: 'text/vnd.abc' }), file)
-    status.textContent = result.messages.join(' ') || `Saved ${file}.`
+    status.textContent = result.messages.join(' ') || t('Saved {file}.', { file })
     track('abc_export', { notes: result.notes, chords: result.chords, top_note: result.notes_dropped ? 1 : 0 })
   })
 
@@ -107,7 +108,7 @@ export function openSheetDialog(ctx: SheetDialogContext): { close(): void; statu
   editor.addEventListener('click', () => {
     const result = exportAbc(app.project, melody.value, chords.value)
     if (result.error) { status.textContent = result.error; return }
-    if (!sendScore('sheet-music', { text: result.text, name: `${fileBase(app.project.name)}.abc` })) { status.textContent = "This browser wouldn't hand the score over. Use Download .abc, then open the file in the editor."; return }
+    if (!sendScore('sheet-music', { text: result.text, name: `${fileBase(app.project.name)}.abc` })) { status.textContent = t("This browser wouldn't hand the score over. Use Download .abc, then open the file in the editor."); return }
     location.assign('/sheet-music?from=studio')
   })
 

@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n'
 import type { Rating, Topic } from './rules'
 
 export interface Submission {
@@ -19,8 +20,8 @@ export async function sendFeedback(s: Submission): Promise<string | null> {
     const res = await fetch('/api/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     if (res.ok) return null
     const text = (await res.text()).trim()
-    return /^text\/plain/.test(res.headers.get('content-type') || '') && text && text.length < 200 ? text : 'That could not be sent. Please try again.'
+    return /^text\/plain/.test(res.headers.get('content-type') || '') && text && text.length < 200 ? text : t('That could not be sent. Please try again.')
   } catch {
-    return "Couldn't reach Tracks. Check your connection and try again."
+    return t("Couldn't reach Tracks. Check your connection and try again.")
   }
 }

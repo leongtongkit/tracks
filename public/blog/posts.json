@@ -1,5 +1,19 @@
 [
   {
+    "slug": "make-rock-music-browser",
+    "title": "How to make rock music in your browser",
+    "dek": "Build a rock track in a free browser studio: a driving backbeat, power chords with distortion, a bass locked to the kick and a louder chorus.",
+    "date": "2026-12-01",
+    "tags": [
+      "rock",
+      "genre",
+      "drums",
+      "bass",
+      "arrangement"
+    ],
+    "readingTime": 6
+  },
+  {
     "slug": "bitwig-alternative-browser",
     "title": "A free Bitwig Studio alternative that runs in your browser",
     "dek": "Bitwig Studio is a paid desktop DAW built around clip launching and modular sound design. Here is an honest look at what a free browser DAW covers, and where Bitwig still wins.",

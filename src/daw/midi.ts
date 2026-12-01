@@ -194,12 +194,12 @@ function ascii(bytes: Uint8Array, off: number, len: number): string {
   return String.fromCharCode(...bytes.subarray(off, off + len))
 }
 
-function endTrack(data: number[]): void {
+export function endTrack(data: number[]): void {
   pushVarLen(data, 0)
   data.push(0xff, 0x2f, 0x00)
 }
 
-function trackChunk(data: number[]): Uint8Array {
+export function trackChunk(data: number[]): Uint8Array {
   const out = new Uint8Array(8 + data.length)
   out.set([0x4d, 0x54, 0x72, 0x6b]) // MTrk
   new DataView(out.buffer).setUint32(4, data.length)
@@ -207,7 +207,7 @@ function trackChunk(data: number[]): Uint8Array {
   return out
 }
 
-function pushVarLen(data: number[], value: number): void {
+export function pushVarLen(data: number[], value: number): void {
   let v = Math.max(0, Math.round(value))
   const bytes = [v & 0x7f]
   while ((v >>= 7) > 0) bytes.unshift((v & 0x7f) | 0x80)

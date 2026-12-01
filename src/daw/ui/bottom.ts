@@ -1,3 +1,4 @@
+import { t } from '../../i18n/i18n'
 // Bottom editor panel: Clip (piano roll) / Instrument / Mixer tabs for the
 // current selection.
 
@@ -33,7 +34,7 @@ export class BottomPanel {
     // drag handle: resize the whole bottom panel
     const grip = document.createElement('div')
     grip.className = 'bottom-resize'
-    grip.title = 'Drag to resize'
+    grip.title = t('Drag to resize')
     grip.addEventListener('pointerdown', e => {
       e.preventDefault()
       try {
@@ -99,13 +100,14 @@ export class BottomPanel {
     const trackId = this.tab === 'clip' ? sel?.trackId : this.app.armedTrackId
 
     this.tabs.innerHTML = ''
-    for (const [t, label] of [['clip', 'Clip'], ['instrument', 'Instrument'], ['mixer', 'Mixer']] as const) {
+    for (const [tab, label] of [['clip', t('Clip')], ['instrument', t('Instrument')], ['mixer', t('Mixer')]] as const) {
       const b = document.createElement('button')
+      b.dataset.track = 'clip.panel.' + tab
       b.type = 'button'
       b.className = 'seg-btn'
       b.textContent = label
-      b.classList.toggle('seg-on', this.tab === t)
-      b.addEventListener('click', () => this.setTab(t))
+      b.classList.toggle('seg-on', this.tab === tab)
+      b.addEventListener('click', () => this.setTab(tab))
       this.tabs.appendChild(b)
     }
     const trackName = this.app.track(trackId ?? '')?.name
@@ -121,10 +123,11 @@ export class BottomPanel {
       const sw = document.createElement('span')
       sw.className = 'bottom-view-switch'
       for (const [v, text, title] of [
-        ['grid', 'Grid', 'Step grid: click squares to build a beat'],
-        ['roll', 'Piano roll', 'Piano roll: draw drum hits at any time, not only on steps'],
+        ['grid', t('Grid'), t('Step grid: click squares to build a beat')],
+        ['roll', t('Piano roll'), t('Piano roll: draw drum hits at any time, not only on steps')],
       ] as const) {
         const b = document.createElement('button')
+        b.dataset.track = 'clip.drum_view.' + v
         b.type = 'button'
         b.className = 'seg-btn'
         b.textContent = text
@@ -157,7 +160,7 @@ export class BottomPanel {
         }
         this.body.appendChild(this.roll.el)
       } else {
-        this.hint('Select a clip to edit notes. Double-click an empty lane to create one. Draw notes by dragging; double-click a note to delete it.')
+        this.hint(t('Select a clip to edit notes. Double-click an empty lane to create one. Draw notes by dragging; double-click a note to delete it.'))
       }
     } else if (this.tab === 'mixer') {
       this.app.ensureAudio()
@@ -165,7 +168,7 @@ export class BottomPanel {
     } else if (trackId && this.mountInstrument) {
       this.mountInstrument(this.body, trackId)
     } else {
-      this.hint('Arm or select a track to edit its instrument.')
+      this.hint(t('Arm or select a track to edit its instrument.'))
     }
   }
 
