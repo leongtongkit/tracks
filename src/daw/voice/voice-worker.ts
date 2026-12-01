@@ -3,12 +3,14 @@
 
 import wasmUrl from '../../vendor/chimera/chimera.wasm?url'
 import dictionaryUrl from '../../vendor/chimera/cmudict.txt.gz?url'
-import { benchmarkLive, demoSongs, loadEngine, lyricsToSyllables, renderJob } from './engine'
+import mandarinUrl from '../../vendor/chimera/mandarin.txt.gz?url'
+import { benchmarkLive, demoSongs, loadEngine, loadMandarin, lyricsToSyllables, renderJob } from './engine'
+import { syllableReader } from './mandarin'
 import type { VoiceRequest, VoiceResponse } from './renderer'
 
-async function dictionary(): Promise<string | null> {
+async function gzipText(url: string): Promise<string | null> {
   try {
-    const res = await fetch(dictionaryUrl)
+    const res = await fetch(url)
     if (!res.ok) return null
     const bytes = new Uint8Array(await res.arrayBuffer())
     // the file is gzip; a server may already have unpacked it on the way
@@ -18,6 +20,9 @@ async function dictionary(): Promise<string | null> {
     return null
   }
 }
+
+const dictionary = (): Promise<string | null> => gzipText(dictionaryUrl)
+const readSyllables = syllableReader(() => gzipText(mandarinUrl), loadMandarin, lyricsToSyllables)
 
 const ready = (async () => {
   const [wasm, words] = await Promise.all([
@@ -35,9 +40,9 @@ const reply = (msg: VoiceResponse, transfer: Transferable[] = []): void => self.
 self.onmessage = (e: MessageEvent<VoiceRequest>) => {
   const req = e.data
   void ready
-    .then(() => {
+    .then(async () => {
       if (req.type === 'syllables') {
-        reply({ id: req.id, ok: true, syllables: req.texts.map(lyricsToSyllables) })
+        reply({ id: req.id, ok: true, syllables: await readSyllables(req.texts, req.lang) })
       } else if (req.type === 'catalog') {
         reply({ id: req.id, ok: true, demos: demoSongs() })
       } else if (req.type === 'benchmark') {

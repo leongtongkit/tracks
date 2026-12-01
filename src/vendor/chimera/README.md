@@ -9,9 +9,11 @@ built from a pinned commit so the site build needs no Rust toolchain.
 | Rust toolchain | 1.100.1, target `wasm32-unknown-unknown` |
 | `chimera.wasm` | 1,253,711 bytes, sha256 `462c96dfe6c0e55cc92d2b61de05edee1b3916681be9abde16cf49dabc20963d` |
 | `cmudict.txt.gz` | 868,793 bytes, sha256 `336293a10a93c3ba183483308a22eab8e2b6a5e1ac91262dd0d3d4b85da285b5` |
+| `mandarin.txt.gz` | 207,607 bytes, sha256 `15529cebf851d13def12c14eb94bbc0f088f324c497a120db5cbe0dd0137853d` |
 
 Files: `chimera.wasm` (the engine), `chimera.ts`, `wire.ts` and `types.ts` (its JavaScript interface),
-`cmudict.txt.gz` (the CMU Pronouncing Dictionary), `LICENSE` and `CMUDICT-LICENSE.txt`.
+`cmudict.txt.gz` (the CMU Pronouncing Dictionary), `mandarin.txt.gz` (the Mandarin pinyin word list,
+loaded only for Chinese lyrics), `LICENSE`, `CMUDICT-LICENSE.txt` and `MANDARIN-PINYIN-LICENSE.txt`.
 
 ## Rebuilding
 

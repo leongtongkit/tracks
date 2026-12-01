@@ -512,7 +512,7 @@ export class PianoRoll {
       if (!word) return
       const { syllablesForWords } = await import('../voice/renderer')
       const labelsOf = async (w: { start: number; end: number }): Promise<string[]> => {
-        const syllables = await syllablesForWords(text.slice(w.start, w.end).replace(/_/g, '-'))
+        const syllables = await syllablesForWords(text.slice(w.start, w.end).replace(/_/g, '-'), track.voice?.lang)
         return tidySyllableLabels(syllables.map(s => s.text), syllables.map(s => s.wordEnd))
       }
       labels = await labelsOf(word)
