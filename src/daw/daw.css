@@ -1865,6 +1865,7 @@
 .replace-card p { color: var(--ink); font-size: 0.85rem; line-height: 1.45; margin: 0 0 14px; }
 .help-close-top { float: right; margin: -4px 0 0 12px; }
 .help-tutorial { display: inline-block; margin-top: 12px; color: var(--ink); font-size: 0.8rem; }
+.help-tutorial + .help-tutorial { margin-left: 16px; }
 .bottom-panel { position: relative; }
 .backup-notice {
   position: absolute;

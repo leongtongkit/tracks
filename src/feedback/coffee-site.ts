@@ -1,4 +1,5 @@
 import { coffeeLink } from './coffee'
+import { uiClick } from '../daw/analytics'
 import { SEEN_KEY } from './rules'
 import { LANG_KEY, LANG_NAMES, LANGS, pickLang, type Lang } from '../i18n/langs'
 
@@ -38,4 +39,16 @@ for (const link of document.querySelectorAll('footer a[href="/feedback"]')) {
     else note.textContent = ' ' + notes[lang]
   })
   link.after(document.createTextNode(' · '), coffee, document.createTextNode(' · '), picker, note)
+}
+
+// Help page how-to videos: each viewing counts once as the video's help id (help.video.<name>).
+// A resume after a pause is the same viewing; a replay after the end is a new one.
+for (const video of document.querySelectorAll<HTMLVideoElement>('video[data-track]')) {
+  let counted = false
+  video.addEventListener('play', () => {
+    if (counted) return
+    counted = true
+    uiClick(video.dataset.track!, 'click')
+  })
+  video.addEventListener('ended', () => { counted = false })
 }
