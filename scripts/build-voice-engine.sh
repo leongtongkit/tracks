@@ -10,7 +10,7 @@
 set -euo pipefail
 
 REPO=https://github.com/jamesondh/chimera-vocal-synth.git
-COMMIT=3bcba2f0276c6c182e4f14b33b661cbb425c56a1
+COMMIT=9ce7771455630d616f29a4aa5cf1e152643ddb75
 TOOLCHAIN=1.100.1
 TARGET=wasm32-unknown-unknown
 

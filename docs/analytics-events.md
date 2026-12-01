@@ -348,6 +348,7 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `voice.from_start` | Voice editor: sing from the first syllable |
 | `voice.lang_en` | Voice editor: read Latin-script words as English |
 | `voice.lang_tr` | Voice editor: read Latin-script words as Turkish |
+| `voice.lang_fi` | Voice editor: read Latin-script words as Finnish |
 | `voice.syllable` | Piano roll: syllable |
 | `voice.video_close` | Voice editor: video close |
 | `voice.video_open` | Voice editor: video open |

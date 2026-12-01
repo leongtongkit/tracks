@@ -1,12 +1,13 @@
 import { expect, openSongsPanel, openStudio, test } from './fixtures'
 import type { Page } from '@playwright/test'
 
-// A singing voice reads Latin-script words as English unless TR is chosen, and Chinese characters
+// A singing voice reads Latin-script words as English unless TR or FI is chosen, and Chinese characters
 // only after the Mandarin word list is fetched (once, and only then). The app's own language never
 // changes how the words are read.
 
 const MANDARIN = /mandarin[^/]*\.gz/
 const TURKISH = 'Merhaba, ben havadan yapılmış bir sesim.'
+const FINNISH = 'Hei, olen ilmasta tehty ääni.'
 const CHINESE = '长亭外，古道边'
 const KOREAN = '안녕하세요'
 
@@ -90,6 +91,38 @@ test('the app in French still reads Latin words as English until TR is pressed',
   await expect(page.locator('[data-track="voice.lang_en"]')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.locator('[data-track="voice.lang_tr"]')).toHaveAttribute('aria-pressed', 'false')
   expect(await page.evaluate(() => (window as unknown as { __tracksApp: { project: { tracks: { voice?: { lang?: string } }[] } } }).__tracksApp.project.tracks.find(t => t.voice)?.voice?.lang)).toBeUndefined()
+})
+
+test('FI reads Latin words as Finnish, as on the CHIMERA site, and EN goes back', async ({ page }) => {
+  test.setTimeout(150_000)
+  await openStudio(page)
+  const songs = await openSongsPanel(page)
+  await songs.getByRole('button', { name: 'New empty song', exact: true }).click()
+  await newVoiceClip(page)
+  await page.getByRole('button', { name: 'Clip', exact: true }).click()
+  const en = page.locator('[data-track="voice.lang_en"]')
+  const fi = page.locator('[data-track="voice.lang_fi"]')
+  await expect(fi).toHaveText('FI')
+  await expect(fi).toHaveAttribute('aria-pressed', 'false')
+  const lang = () => page.evaluate(() => (window as unknown as { __tracksApp: { project: { tracks: { voice?: { lang?: string } }[] } } }).__tracksApp.project.tracks.find(t => t.voice)?.voice?.lang)
+
+  // the site's own opening words: English drops the "ää" of ääni, Finnish sings it
+  await type(page, FINNISH)
+  await expect(sung(page)).toContainText('Sings:', { timeout: 60_000 })
+  await expect(sung(page)).not.toContainText('ää')
+  await fi.click()
+  await expect(fi).toHaveAttribute('aria-pressed', 'true')
+  await expect(en).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('[data-track="voice.lang_tr"]')).toHaveAttribute('aria-pressed', 'false')
+  // a note for every syllable (a new clip has fewer notes than the line has syllables)
+  await page.getByRole('button', { name: 'Make notes from my words' }).click()
+  await expect(sung(page)).toHaveText(/teh ty ää ni/, { timeout: 60_000 })
+  expect(await lang()).toBe('fi')
+
+  await en.click()
+  await expect(en).toHaveAttribute('aria-pressed', 'true')
+  await expect(sung(page)).not.toContainText('ää', { timeout: 60_000 })
+  expect(await lang(), 'English writes no lang').toBeUndefined()
 })
 
 test('TR pressed straight after typing reads the typed words as Turkish', async ({ page }) => {

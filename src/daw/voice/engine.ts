@@ -42,7 +42,7 @@ export async function loadEngine(wasm: BufferSource, dictionary: string | null):
   }
 }
 
-/** Lyrics to syllables. `lang` only says how Latin-script words are read (English unless 'tr'); other scripts are detected. */
+/** Lyrics to syllables. `lang` only says how Latin-script words are read (English unless 'tr' or 'fi'); other scripts are detected. */
 export function lyricsToSyllables(text: string, lang?: VoiceLang): Syllable[] {
   return call<Syllable[]>('lyricsToSyllables', lang ? { text, lang } : { text })
 }

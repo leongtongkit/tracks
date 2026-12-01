@@ -504,11 +504,11 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   showTune()
   const tools = document.createElement('div')
   tools.className = 'voice-tune'
-  // how Latin-script words are read: English unless TR is chosen (the app's own language never decides this)
+  // how Latin-script words are read: English unless TR or FI is chosen (the app's own language never decides this)
   const langs = document.createElement('div')
   langs.setAttribute('role', 'group')
   langs.setAttribute('aria-label', t('Language of the words'))
-  const langButtons = ([['en', 'EN', t('English'), undefined], ['tr', 'TR', t('Turkish'), 'tr']] as const).map(([id, text, name, lang]) => {
+  const langButtons = ([['en', 'EN', t('English'), undefined], ['tr', 'TR', t('Turkish'), 'tr'], ['fi', 'FI', t('Finnish'), 'fi']] as const).map(([id, text, name, lang]) => {
     const b = document.createElement('button')
     b.type = 'button'; b.className = 'seg-btn'; b.dataset.track = `voice.lang_${id}`; b.textContent = text
     b.title = name; b.setAttribute('aria-label', name)

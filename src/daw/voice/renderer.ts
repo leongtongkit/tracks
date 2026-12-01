@@ -17,7 +17,7 @@ export type VoiceResponse =
   | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number; demos?: DemoSong[] }
   | { id: number; ok: false; error: string }
 
-const ENGINE_BUILD = 'chimera-3bcba2f0' // part of every render's key: a new engine renders afresh
+const ENGINE_BUILD = 'chimera-9ce77714' // part of every render's key: a new engine renders afresh
 
 let worker: Worker | null = null
 let nextId = 1
@@ -77,7 +77,7 @@ function hash(text: string): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36)
 }
 
-// the cache keeps each text once per reading language (English unless the track says 'tr')
+// the cache keeps each text once per reading language (English unless the track says 'tr' or 'fi')
 const cacheKey = (text: string, lang?: VoiceLang): string => (lang ? `${lang}\0${text}` : text)
 const cached = (lang?: VoiceLang) => (text: string): Syllable[] => syllableCache.get(cacheKey(text, lang)) ?? []
 

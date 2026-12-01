@@ -1,5 +1,5 @@
 import { t } from '../i18n/i18n'
-import { normaliseVoiceControls } from './project'
+import { normaliseVoiceControls, VOICE_LANGS, type VoiceLang } from './project'
 import { normaliseMix } from './voice/body'
 import { liveVoiceInfo, voiceSources } from './voice/voice-clips'
 // Central DAW state: the project document, the audio graph, the transport,
@@ -492,7 +492,7 @@ export class DawApp {
     Object.assign(track.voice, patch)
     if (patch.mix) { delete track.voice.mix; Object.assign(track.voice, normaliseMix(patch.mix)) }
     if (track.voice.mix === undefined) delete track.voice.mix
-    if (track.voice.lang !== 'tr') delete track.voice.lang
+    if (!VOICE_LANGS.includes(track.voice.lang as VoiceLang)) delete track.voice.lang
     const controls = normaliseVoiceControls(track.voice)
     delete track.voice.vibratoRate; delete track.voice.epilarynx; delete track.voice.brightness
     Object.assign(track.voice, controls)

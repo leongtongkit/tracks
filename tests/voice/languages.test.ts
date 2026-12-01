@@ -1,4 +1,4 @@
-// Singing in other languages and scripts: Latin words read as English or Turkish, Hangul, kana,
+// Singing in other languages and scripts: Latin words read as English, Turkish or Finnish, Hangul, kana,
 // Cyrillic and pinyin read by the engine itself, Chinese characters through the Mandarin word list.
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
@@ -6,10 +6,10 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { migrateProject, newTrack } from '../../src/daw/project'
 import { emptySong } from '../../src/daw/templates'
 import { loadEngine, loadMandarin, lyricsToSyllables } from '../../src/daw/voice/engine'
-import { lyricNoteCount } from '../../src/daw/voice/plan'
+import { hold, lyricNoteCount } from '../../src/daw/voice/plan'
 import { MANDARIN_ERROR, needsMandarin, syllableReader } from '../../src/daw/voice/mandarin'
 
-const phonemes = (text: string, lang?: 'tr'): string => JSON.stringify(lyricsToSyllables(text, lang).map(s => (s as unknown as Record<string, unknown>).phonemes ?? s))
+const phonemes = (text: string, lang?: 'tr' | 'fi'): string => JSON.stringify(lyricsToSyllables(text, lang).map(s => (s as unknown as Record<string, unknown>).phonemes ?? s))
 const mandarin = (): string => gunzipSync(readFileSync('src/vendor/chimera/mandarin.txt.gz')).toString('utf8')
 const SONG = '长亭 - 外，古道边'
 
@@ -28,6 +28,24 @@ describe('reading language', () => {
     const line = 'Merhaba, ben havadan yapılmış bir sesim.'
     expect(lyricNoteCount(line, t => lyricsToSyllables(t, 'tr'))).toBe(13)
     expect(lyricNoteCount(line, t => lyricsToSyllables(t))).toBe(11)
+  })
+
+  it('reads a Finnish line as Finnish: 10 notes for the site\'s opening words, 9 as English', () => {
+    const line = 'Hei, olen ilmasta tehty ääni.'
+    expect(phonemes(line, 'fi')).not.toBe(phonemes(line))
+    expect(phonemes(line, 'fi')).not.toBe(phonemes(line, 'tr'))
+    expect(lyricNoteCount(line, t => lyricsToSyllables(t, 'fi'))).toBe(10)
+    expect(lyricNoteCount(line, t => lyricsToSyllables(t))).toBe(9)
+  })
+
+  it('a held Finnish diphthong keeps its off-glide share, as the engine\'s own "-" hold does', () => {
+    const [lau, engineHold] = lyricsToSyllables('lau - la', 'fi')
+    expect(lau.offglideShare).toBe(0.45)
+    expect(engineHold.melisma).toBe(true)
+    expect(hold(lau)).toEqual(engineHold)
+    // English sets no share, and its hold stays as it was
+    const [high] = lyricsToSyllables('high')
+    expect('offglideShare' in hold(high)).toBe(false)
   })
 
   it.each(['안녕하세요', 'さくら さくら', 'Но́чью ве́тер ти́хо поёт.', 'nǐ hǎo shì jiè'])('sings %s', text => {
@@ -89,9 +107,10 @@ describe('voice language in the project', () => {
     return migrateProject(raw).tracks.at(-1)!.voice!
   }
 
-  it('keeps tr and drops anything else', () => {
+  it('keeps tr and fi and drops anything else', () => {
     expect(withVoice({ lang: 'tr' }).lang).toBe('tr')
-    for (const bad of ['en', 'TR', 'fr', 1, null, true]) expect('lang' in withVoice({ lang: bad })).toBe(false)
+    expect(withVoice({ lang: 'fi' }).lang).toBe('fi')
+    for (const bad of ['en', 'TR', 'FI', 'fr', 1, null, true]) expect('lang' in withVoice({ lang: bad })).toBe(false)
   })
 
   it('writes no lang for a song without one', () => {

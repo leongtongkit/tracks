@@ -48,7 +48,8 @@ export function voiceNotes(clip: Clip, map: TempoMap): VoiceNote[] {
 
 /** A held vowel: the syllable before it carries on to this note (its coda waits for the last hold). */
 export function hold(prev: Syllable): Syllable {
-  return { text: '~', onset: [], nucleus: prev.nucleus, coda: [], melisma: true, wordEnd: prev.wordEnd, phraseEnd: false }
+  // a Finnish diphthong's off-glide share goes with it, as the engine's own "-" hold does
+  return { text: '~', onset: [], nucleus: prev.nucleus, coda: [], melisma: true, wordEnd: prev.wordEnd, phraseEnd: false, ...(prev.offglideShare !== undefined ? { offglideShare: prev.offglideShare } : {}) }
 }
 
 /**

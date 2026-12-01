@@ -90,7 +90,9 @@ export function fitLine(line: Syllable[], phrase: readonly [number, number][]): 
   const out = notes.map((note, j) => {
     const s = line[at(j)];
     const held = j > 0 && at(j - 1) === at(j);
-    const syl: Syllable = held ? { text: "~", onset: [], nucleus: s.nucleus, coda: [], melisma: true, wordEnd: s.wordEnd, phraseEnd: false } : { ...s, phraseEnd: false };
+    const syl: Syllable = held
+      ? { text: "~", onset: [], nucleus: s.nucleus, coda: [], melisma: true, wordEnd: s.wordEnd, phraseEnd: false, ...(s.offglideShare !== undefined ? { offglideShare: s.offglideShare } : {}) }
+      : { ...s, phraseEnd: false };
     if (j === m - 1) syl.phraseEnd = true;
     return { midi: note.midi, beats: note.beats, syl };
   });
