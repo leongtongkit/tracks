@@ -47,6 +47,12 @@ describe('Mandarin word list', () => {
     expect(needsMandarin(['hello', SONG])).toBe(true)
   })
 
+  it('Korean, Japanese kana and Cyrillic do not need it; every Han block does', () => {
+    expect(needsMandarin(['안녕하세요 반갑습니다', '한글', 'ㄱㅏ'])).toBe(false)
+    expect(needsMandarin(['さくら サクラ', 'Но́чью ве́тер'])).toBe(false)
+    for (const han of ['㐀', '一', '鿿', '豈', '﫿']) expect(needsMandarin([han]), han.codePointAt(0)!.toString(16)).toBe(true)
+  })
+
   it('gives one syllable per character once loaded', async () => {
     const read = syllableReader(async () => mandarin(), loadMandarin, lyricsToSyllables)
     const line = '长亭外，古道边，芳草碧连天'
