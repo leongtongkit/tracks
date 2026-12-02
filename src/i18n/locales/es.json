@@ -671,6 +671,7 @@
   "One-shot plays the whole sample; Gate stops when you release": "One-shot reproduce toda la muestra; Gate se detiene al soltar",
   "Empty this pad": "Vaciar este pad",
   "Swing: delay off-beats toward a triplet groove when you quantize": "Swing: retrasa los contratiempos hacia un ritmo de tresillos al cuantizar",
+  "Grid: where notes snap when you draw, move or resize them, and what Quantize snaps to": "Cuadrícula: dónde se ajustan las notas al dibujarlas, moverlas o cambiar su duración, y a qué ajusta Cuantizar",
   "Straight": "Recto",
   "Swing 25%": "Swing 25%",
   "Swing 50%": "Swing 50%",

@@ -13,7 +13,7 @@ import { featureUse, trackOnce } from '../analytics'
 
 const KEY_H = 13
 const PPB = 64 // pixels per beat
-const SNAP = 0.25
+const SNAP = 0.25 // the marquee selects in 1/16 cells; drawing, moving and resizing follow the Grid menu
 const PITCH_MAX = 107 // B7 at the top
 const PITCH_MIN = 24 // C1 at the bottom
 const KEYS_W = 46
@@ -192,7 +192,7 @@ export class PianoRoll {
     grid.className = 'proll-grid'
     grid.style.left = `${KEYS_W}px`
     grid.style.width = `${clip.length * PPB}px`
-    grid.style.backgroundSize = `${PPB}px ${KEY_H * 12}px, ${PPB / 4}px ${KEY_H}px, 100% ${KEY_H * 12}px`
+    this.gridLines(grid)
     this.bindGrid(grid)
     inner.appendChild(grid)
 
@@ -311,8 +311,11 @@ export class PianoRoll {
       if (Number(val) === this.gridBeats) o.selected = true
       grid.appendChild(o)
     }
+    grid.title = t('Grid: where notes snap when you draw, move or resize them, and what Quantize snaps to')
     grid.addEventListener('change', () => {
       this.gridBeats = Number(grid.value)
+      const lines = this.el.querySelector<HTMLElement>('.proll-grid')
+      if (lines) this.gridLines(lines)
     })
 
     const swing = document.createElement('select')
@@ -443,9 +446,15 @@ export class PianoRoll {
     this.velViewport.scrollLeft = 0
   }
 
-  private posOf(e: PointerEvent): { beat: number; pitch: number } {
+  /** Beat lines, a line at each Grid step, and octave bands. */
+  private gridLines(grid: HTMLElement): void {
+    grid.style.backgroundSize = `${PPB}px ${KEY_H * 12}px, ${PPB * this.gridBeats}px ${KEY_H}px, 100% ${KEY_H * 12}px`
+  }
+
+  /** The beat (floored to `snap`, by default the Grid menu's value) and the pitch under the pointer. */
+  private posOf(e: PointerEvent, snap = this.gridBeats): { beat: number; pitch: number } {
     const rect = this.notesLayer.getBoundingClientRect()
-    const beat = Math.max(0, Math.floor((e.clientX - rect.left) / PPB / SNAP) * SNAP)
+    const beat = Math.max(0, Math.floor((e.clientX - rect.left) / PPB / snap + 1e-9) * snap)
     const pitch = PITCH_MAX - Math.floor((e.clientY - rect.top) / KEY_H)
     return { beat, pitch: Math.min(PITCH_MAX, Math.max(PITCH_MIN, pitch)) }
   }
@@ -476,7 +485,7 @@ export class PianoRoll {
       }
       const { beat, pitch } = this.posOf(e)
       if (e.shiftKey) {
-        marqueeFrom = { beat, pitch }
+        marqueeFrom = this.posOf(e, SNAP)
         marqueeEl = document.createElement('div')
         marqueeEl.className = 'proll-marquee'
         this.notesLayer.appendChild(marqueeEl)
@@ -492,7 +501,7 @@ export class PianoRoll {
     })
     grid.addEventListener('pointermove', e => {
       if (marqueeFrom && marqueeEl) {
-        const to = this.posOf(e)
+        const to = this.posOf(e, SNAP)
         const b0 = Math.min(marqueeFrom.beat, to.beat)
         const b1 = Math.max(marqueeFrom.beat, to.beat) + SNAP
         const p0 = Math.min(marqueeFrom.pitch, to.pitch)
@@ -506,13 +515,13 @@ export class PianoRoll {
       if (!draft || !draftEl || !this.clip) return
       const { beat } = this.posOf(e)
       if (beat === draft.start) return
-      const dur = Math.max(SNAP, beat + SNAP - draft.start)
+      const dur = Math.max(this.gridBeats, beat + this.gridBeats - draft.start)
       draft.dur = Math.min(dur, this.clip.length - draft.start)
       draftEl.style.width = `${draft.dur * PPB - 1}px`
     })
     const up = (e: PointerEvent): void => {
       if (marqueeFrom && this.clip) {
-        const to = this.posOf(e)
+        const to = this.posOf(e, SNAP)
         const b0 = Math.min(marqueeFrom.beat, to.beat)
         const b1 = Math.max(marqueeFrom.beat, to.beat) + SNAP
         const p0 = Math.min(marqueeFrom.pitch, to.pitch)
@@ -750,7 +759,7 @@ export class PianoRoll {
           place()
         }
       } else {
-        note.dur = Math.min(this.clip.length - note.start, Math.max(SNAP, orig.dur + pos.beat - start.beat))
+        note.dur = Math.min(this.clip.length - note.start, Math.max(Math.min(this.gridBeats, orig.dur), orig.dur + pos.beat - start.beat))
         place()
       }
     })

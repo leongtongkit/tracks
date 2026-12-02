@@ -671,6 +671,7 @@
   "One-shot plays the whole sample; Gate stops when you release": "ワンショットはサンプル全体を再生し、ゲートは離すと停止します",
   "Empty this pad": "このパッドを空にする",
   "Swing: delay off-beats toward a triplet groove when you quantize": "スイング：クオンタイズ時に裏拍を遅らせ、3連符に近いグルーヴにする",
+  "Grid: where notes snap when you draw, move or resize them, and what Quantize snaps to": "グリッド：ノートを描く・動かす・長さを変えるときに吸着する位置と、クオンタイズの基準",
   "Straight": "ストレート",
   "Swing 25%": "スイング 25%",
   "Swing 50%": "スイング 50%",

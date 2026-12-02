@@ -54,8 +54,10 @@ async function centre(page: Page, pitch: number): Promise<void> {
   }, { timeout: 10_000 }).toBe(true)
 }
 
-/** The screen point of a beat (inside the clip) and a pitch. */
+/** The screen point of a beat (inside the clip) and a pitch. The roll is rebuilt after each edit and gets
+ *  its scroll back on the next frame, so this waits for two frames before it measures. */
 async function at(page: Page, beat: number, pitch: number): Promise<{ x: number; y: number }> {
+  await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))
   const g = await rollGeometry(page)
   return { x: g.x0 + beat * g.ppb, y: g.y0 + (g.topPitch - pitch) * g.keyH + g.keyH / 2 }
 }
@@ -156,4 +158,52 @@ test('Copy, paste and duplicate act on the selected notes when the piano roll ha
   await page.locator('.clip').first().click()
   await page.keyboard.press('ControlOrMeta+d')
   expect(await clipCount()).toBe(2)
+})
+
+test("The roll's Grid sets where notes land when you draw, move and resize them, down to 1/32", async ({ page }) => {
+  await keysClip(page)
+  await centre(page, 61)
+  const grid = page.locator('[data-track="clip.note_grid"]')
+  const step = 64 / 8 // one 1/32 step on screen
+
+  // 1/32: a click lands on the 1/32 step under the pointer
+  await grid.selectOption('0.125')
+  let p = await at(page, 0.15, 60)
+  await page.mouse.click(p.x, p.y)
+  expect(await keysNotes(page)).toEqual([{ start: 0.125, dur: 0.125, pitch: 60 }])
+
+  // made longer by two 1/32 steps from its right edge
+  await at(page, 0, 60)
+  const edge = (await page.locator('.proll-note .proll-note-grip').first().boundingBox())!
+  const ex = edge.x + edge.width / 2
+  const ey = edge.y + edge.height / 2
+  await page.mouse.move(ex, ey)
+  await page.mouse.down()
+  await page.mouse.move(ex + step, ey, { steps: 2 })
+  await page.mouse.move(ex + 2 * step, ey, { steps: 2 })
+  await page.mouse.up()
+  expect(await keysNotes(page)).toEqual([{ start: 0.125, dur: 0.375, pitch: 60 }])
+
+  // moved by two 1/32 steps (pressed near its left end, away from the edge that resizes)
+  p = await at(page, 0.125 + 0.08, 60)
+  await page.mouse.move(p.x, p.y)
+  await page.mouse.down()
+  await page.mouse.move(p.x + step, p.y, { steps: 2 })
+  await page.mouse.move(p.x + 2 * step, p.y, { steps: 2 })
+  await page.mouse.up()
+  expect(await keysNotes(page)).toEqual([{ start: 0.375, dur: 0.375, pitch: 60 }])
+
+  // 1/4: a click lands on the beat, and a drawn note grows a beat at a time
+  await grid.selectOption('1')
+  p = await at(page, 1.6, 62)
+  await page.mouse.click(p.x, p.y)
+  p = await at(page, 2.1, 64)
+  await page.mouse.move(p.x, p.y)
+  await page.mouse.down()
+  const end = await at(page, 3.6, 64)
+  await page.mouse.move(end.x, end.y, { steps: 6 })
+  await page.mouse.up()
+  expect(await keysNotes(page)).toEqual([
+    { start: 0.375, dur: 0.375, pitch: 60 }, { start: 1, dur: 1, pitch: 62 }, { start: 2, dur: 2, pitch: 64 },
+  ])
 })
