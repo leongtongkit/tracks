@@ -23,6 +23,7 @@
     "@fontsource/ibm-plex-mono": "^5.2.7",
     "@fontsource/ibm-plex-sans-condensed": "^5.2.8",
     "abcjs": "^6.7.3",
-    "onnxruntime-web": "1.31.1"
+    "onnxruntime-web": "1.31.1",
+    "realtime-bpm-analyzer": "6.3.1"
   }
 }

@@ -930,5 +930,21 @@
   "Finding notes went wrong. Try again.": "ノートの検出に失敗しました。もう一度お試しください。",
   "No notes found. It works best on one voice or instrument, clearly heard.": "ノートが見つかりませんでした。はっきり聞こえる1つの声か楽器で最もよく機能します。",
   "{base} notes": "{base} ノート",
-  "{count} notes found. They are on the new track “{name}”.": "{count}個のノートが見つかりました。新しいトラック「{name}」にあります。"
+  "{count} notes found. They are on the new track “{name}”.": "{count}個のノートが見つかりました。新しいトラック「{name}」にあります。",
+  "Tempo": "テンポ",
+  "Set the song to this clip’s tempo, so the grid and new parts line up with it.": "曲をこのクリップのテンポに合わせ、グリッドや新しいパートがそろうようにします。",
+  "Match tempo": "テンポを合わせる",
+  "Find the tempo of this clip and set the song to it": "このクリップのテンポを見つけて、曲をそのテンポにします",
+  "Half: {bpm} BPM": "半分：{bpm} BPM",
+  "Double: {bpm} BPM": "倍：{bpm} BPM",
+  "The tempo finder could not load. Check your connection and try again.": "テンポ検出を読み込めませんでした。接続を確認して、もう一度お試しください。",
+  "Too long: the tempo can be found in clips of up to {minutes} minutes. Trim this one first.": "長すぎます：テンポを見つけられるのは{minutes}分までのクリップです。先にこのクリップを短くしてください。",
+  "The song stays at {bpm} BPM.": "曲は{bpm} BPMのままです。",
+  "This clip is silent, so it has no tempo.": "このクリップは無音なので、テンポはありません。",
+  "Too short: the tempo needs at least a second of sound.": "短すぎます：テンポには少なくとも1秒の音が必要です。",
+  "Listening…": "聴いています…",
+  "Finding the tempo went wrong. Try again.": "テンポの検出に失敗しました。もう一度お試しください。",
+  "No steady beat found in this clip.": "このクリップには一定のビートが見つかりませんでした。",
+  "The clip is at about {bpm} BPM, so the song is now at {bpm} BPM.": "クリップは約{bpm} BPMなので、曲を{bpm} BPMにしました。",
+  "The song is now at {bpm} BPM.": "曲を{bpm} BPMにしました。"
 }

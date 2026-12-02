@@ -34,7 +34,7 @@ test('an audio clip turns into notes, and the note finder loads only when asked'
   await expect(button).toHaveText('Turn into notes')
   const tracksBefore = await page.evaluate(() => window.__tracksApp.project.tracks.length)
   await button.click()
-  await expect(page.locator('.audio-editor [role=status]')).toHaveText('This clip is silent, so it has no notes.')
+  await expect(page.locator('[data-track="clip.to_notes"] ~ [role=status]')).toHaveText('This clip is silent, so it has no notes.')
   expect(await page.evaluate(() => window.__tracksApp.project.tracks.length)).toBe(tracksBefore)
   expect(fetched.filter(u => !/to-notes/.test(u)), 'a silent clip loads neither the model, the runtime nor the worker').toEqual([])
 

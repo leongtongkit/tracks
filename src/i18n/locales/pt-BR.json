@@ -930,5 +930,21 @@
   "Finding notes went wrong. Try again.": "Algo deu errado ao encontrar as notas. Tente de novo.",
   "No notes found. It works best on one voice or instrument, clearly heard.": "Nenhuma nota encontrada. Funciona melhor com uma só voz ou instrumento, bem audível.",
   "{base} notes": "{base} notas",
-  "{count} notes found. They are on the new track “{name}”.": "{count} notas encontradas. Elas estão na nova faixa “{name}”."
+  "{count} notes found. They are on the new track “{name}”.": "{count} notas encontradas. Elas estão na nova faixa “{name}”.",
+  "Tempo": "Andamento",
+  "Set the song to this clip’s tempo, so the grid and new parts line up with it.": "Coloca a música no andamento deste clipe, para que a grade e as novas partes se alinhem a ele.",
+  "Match tempo": "Igualar andamento",
+  "Find the tempo of this clip and set the song to it": "Encontrar o andamento deste clipe e colocar a música nele",
+  "Half: {bpm} BPM": "Metade: {bpm} BPM",
+  "Double: {bpm} BPM": "Dobro: {bpm} BPM",
+  "The tempo finder could not load. Check your connection and try again.": "O detector de andamento não carregou. Verifique sua conexão e tente de novo.",
+  "Too long: the tempo can be found in clips of up to {minutes} minutes. Trim this one first.": "Longo demais: o andamento pode ser encontrado em clipes de até {minutes} minutos. Corte este antes.",
+  "The song stays at {bpm} BPM.": "A música continua a {bpm} BPM.",
+  "This clip is silent, so it has no tempo.": "Este clipe está em silêncio, então não tem andamento.",
+  "Too short: the tempo needs at least a second of sound.": "Curto demais: o andamento precisa de pelo menos um segundo de som.",
+  "Listening…": "Ouvindo…",
+  "Finding the tempo went wrong. Try again.": "Algo deu errado ao encontrar o andamento. Tente de novo.",
+  "No steady beat found in this clip.": "Nenhuma batida constante encontrada neste clipe.",
+  "The clip is at about {bpm} BPM, so the song is now at {bpm} BPM.": "O clipe está a cerca de {bpm} BPM, então a música agora está a {bpm} BPM.",
+  "The song is now at {bpm} BPM.": "A música agora está a {bpm} BPM."
 }

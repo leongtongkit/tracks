@@ -930,5 +930,21 @@
   "Finding notes went wrong. Try again.": "Bei der Notensuche ist etwas schiefgelaufen. Versuche es erneut.",
   "No notes found. It works best on one voice or instrument, clearly heard.": "Keine Noten gefunden. Am besten klappt es mit einer einzelnen, deutlich hörbaren Stimme oder einem Instrument.",
   "{base} notes": "{base} Noten",
-  "{count} notes found. They are on the new track “{name}”.": "{count} Noten gefunden. Sie liegen auf der neuen Spur „{name}“."
+  "{count} notes found. They are on the new track “{name}”.": "{count} Noten gefunden. Sie liegen auf der neuen Spur „{name}“.",
+  "Tempo": "Tempo",
+  "Set the song to this clip’s tempo, so the grid and new parts line up with it.": "Setzt den Song auf das Tempo dieses Clips, damit das Raster und neue Spuren dazu passen.",
+  "Match tempo": "Tempo angleichen",
+  "Find the tempo of this clip and set the song to it": "Das Tempo dieses Clips finden und den Song darauf setzen",
+  "Half: {bpm} BPM": "Halb: {bpm} BPM",
+  "Double: {bpm} BPM": "Doppelt: {bpm} BPM",
+  "The tempo finder could not load. Check your connection and try again.": "Die Tempoerkennung konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
+  "Too long: the tempo can be found in clips of up to {minutes} minutes. Trim this one first.": "Zu lang: Das Tempo lässt sich in Clips von bis zu {minutes} Minuten finden. Kürze diesen zuerst.",
+  "The song stays at {bpm} BPM.": "Der Song bleibt bei {bpm} BPM.",
+  "This clip is silent, so it has no tempo.": "Dieser Clip ist stumm, also hat er kein Tempo.",
+  "Too short: the tempo needs at least a second of sound.": "Zu kurz: Für das Tempo braucht es mindestens eine Sekunde Klang.",
+  "Listening…": "Hört zu…",
+  "Finding the tempo went wrong. Try again.": "Bei der Temposuche ist etwas schiefgelaufen. Versuche es erneut.",
+  "No steady beat found in this clip.": "In diesem Clip wurde kein gleichmäßiger Beat gefunden.",
+  "The clip is at about {bpm} BPM, so the song is now at {bpm} BPM.": "Der Clip hat etwa {bpm} BPM, also steht der Song jetzt auf {bpm} BPM.",
+  "The song is now at {bpm} BPM.": "Der Song steht jetzt auf {bpm} BPM."
 }

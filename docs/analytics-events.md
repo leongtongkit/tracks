@@ -164,6 +164,9 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `clip.slice_to_pads` | Audio clip editor: slice to pads |
 | `clip.stems_extract` | Audio clip editor: stems extract |
 | `clip.to_notes` | Audio clip editor: turn the clip into notes on a new instrument track (Basic Pitch) |
+| `clip.match_tempo` | Audio clip editor: Match tempo, find the clip's tempo and set the song to it |
+| `clip.tempo_half` | Audio clip editor: after Match tempo, set the song to half the tempo found |
+| `clip.tempo_double` | Audio clip editor: after Match tempo, set the song to double the tempo found |
 | `clip.step_audition` | Step grid: step audition |
 | `clip.step_bar` | Step grid: step bar |
 | `clip.step_toggle` | Step grid: step toggle |
@@ -498,4 +501,5 @@ Sent as `feature_use` with `feature`, `action` and `method`, plus `control` and 
 | `slider` | change | click, touch, key | Range sliders (singing voice vibrato and breathiness), once per change. `control` = the slider id |
 | `text` | edit | key | A text field was edited. `control` = the field id; the text itself is never sent |
 | `to_notes` | made, none, silent, too_long, load_failed, failed | click | Audio clip editor, "Turn into notes": the outcome once it finishes. `count` = notes made (on made and none) |
+| `tempo` | match, none, silent, too_short, too_long, load_failed, failed, half, double | click | Audio clip editor, "Match tempo": the outcome once it finishes (match = the song tempo was set); half and double = one of the two tempos it offers after a match was chosen |
 | `zoom` | in, out | click, key | Arrangement zoom buttons |

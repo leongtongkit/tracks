@@ -489,42 +489,66 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
 
   // ---------- turn into notes (the note finder loads only when pressed) ----------
 
-  const tn = document.createElement('div')
-  tn.className = 'autotune'
-  const tnTag = document.createElement('span')
-  tnTag.className = 'mix-tag'
-  tnTag.textContent = t('Notes')
-  const tnNote = document.createElement('span')
-  tnNote.className = 'audio-hint'
-  tnNote.textContent = t('Sing, hum or play one line: its notes land on a new instrument track, ready to edit.')
-  const tnRow = document.createElement('div')
-  tnRow.className = 'sampler-row'
-  const tnBtn = document.createElement('button')
-  tnBtn.dataset.track = 'clip.to_notes'
-  tnBtn.type = 'button'
-  tnBtn.className = 'seg-btn'
-  const tnLabel = t('Turn into notes')
-  tnBtn.textContent = tnLabel
-  tnBtn.title = t('Find the notes in this clip and put them on a new instrument track')
-  const tnStatus = document.createElement('span')
-  tnStatus.className = 'audio-hint'
-  tnStatus.setAttribute('role', 'status')
-  tnBtn.addEventListener('click', () => {
-    tnBtn.disabled = true
-    tnStatus.textContent = ''
+  const tn = finderSection(root, t('Notes'), t('Sing, hum or play one line: its notes land on a new instrument track, ready to edit.'),
+    'clip.to_notes', t('Turn into notes'), t('Find the notes in this clip and put them on a new instrument track'))
+  tn.button.addEventListener('click', () => {
+    tn.button.disabled = true
+    tn.status.textContent = ''
     void import('../pitch/to-notes')
-      .then(m => m.turnIntoNotes(app, clip, text => (tnBtn.textContent = text)))
+      .then(m => m.turnIntoNotes(app, clip, text => (tn.button.textContent = text)))
       .catch(() => t('The note finder could not load. Check your connection and try again.'))
       .then(text => {
         // a new note track takes over this panel, so its news goes to a toast
-        if (tnStatus.isConnected) tnStatus.textContent = text
+        if (tn.status.isConnected) tn.status.textContent = text
         else toast(text)
-        tnBtn.textContent = tnLabel
-        tnBtn.disabled = false
+        tn.button.textContent = tn.label
+        tn.button.disabled = false
       })
   })
-  tnRow.append(tnBtn, tnStatus)
-  tn.append(tnTag, tnNote, tnRow)
-  root.appendChild(tn)
+
+  // ---------- match tempo (its code and the tempo finder load only when pressed) ----------
+
+  const tm = finderSection(root, t('Tempo'), t('Set the song to this clip’s tempo, so the grid and new parts line up with it.'),
+    'clip.match_tempo', t('Match tempo'), t('Find the tempo of this clip and set the song to it'))
+  const tempo = () => import('../tempo/match-tempo').then(m => ((tempoLoaded = true), m.tempoSection(app, clip, tm)))
+  tm.button.addEventListener('click', () => {
+    void tempo().then(
+      s => s.match(),
+      () => (tm.status.textContent = t('The tempo finder could not load. Check your connection and try again.')),
+    )
+  })
+  // a redraw after a match shows its result again
+  if (tempoLoaded) void tempo()
   return root
+}
+
+let tempoLoaded = false
+
+/** A section of the panel with one button that loads its own code when pressed, and a status line. */
+export interface FinderSection { row: HTMLElement; button: HTMLButtonElement; status: HTMLElement; label: string }
+
+function finderSection(root: HTMLElement, tag: string, hint: string, track: string, label: string, title: string): FinderSection {
+  const box = document.createElement('div')
+  box.className = 'autotune'
+  const tagEl = document.createElement('span')
+  tagEl.className = 'mix-tag'
+  tagEl.textContent = tag
+  const note = document.createElement('span')
+  note.className = 'audio-hint'
+  note.textContent = hint
+  const row = document.createElement('div')
+  row.className = 'sampler-row'
+  const button = document.createElement('button')
+  button.dataset.track = track
+  button.type = 'button'
+  button.className = 'seg-btn'
+  button.textContent = label
+  button.title = title
+  const status = document.createElement('span')
+  status.className = 'audio-hint'
+  status.setAttribute('role', 'status')
+  row.append(button, status)
+  box.append(tagEl, note, row)
+  root.appendChild(box)
+  return { row, button, status, label }
 }
