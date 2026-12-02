@@ -152,6 +152,9 @@ test('a sharp sung note moves back onto its pitch; undo, redo, Reset and a saved
   await page.keyboard.press('ControlOrMeta+z')
   await expect.poll(async () => (await region(page)).sampleId).toBe(b.sampleId)
 
+  // finding, moving, undoing and resetting notes sent nothing anywhere: the only requests were for the view's own code
+  expect(requests.slice(sent).filter(u => !new URL(u).pathname.startsWith('/assets/')), 'the audio never leaves the page').toEqual([])
+
   // the counts: a click on Show notes, the notes found, a move by key and one by drag; no new event name
   const calls = await page.evaluate(() => (window as unknown as W).__calls)
   expect(calls.filter(c => c.name === 'ui_click').map(c => c.props.control)).toEqual(expect.arrayContaining(['clip.notes_show', 'clip.notes_reset']))
