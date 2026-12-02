@@ -92,7 +92,7 @@
             <ol class="help-steps">
               <li><strong>Öffne das Studio.</strong> Gehe zu <a href="/studio">freetracks.app/studio</a> und klicke einmal (oder drücke eine beliebige Taste), um den Ton zu starten — Browser geben erst nach einem Klick Ton wieder.</li>
               <li><strong>Wähle die aktive Spur.</strong> Ein neues Projekt startet mit ein paar Spuren und einem kurzen Demo. Klicke links auf den Namen einer Spur, um die <em>Aufnahme zu aktivieren</em> — deine Computertastatur spielt dann diese Spur.</li>
-              <li><strong>Erstelle einen Clip.</strong> Doppelklicke auf eine freie Stelle in der Bahn einer Spur, um einen Clip zu erstellen, und doppelklicke dann auf den Clip, um ihn unten in der Pianorolle zu öffnen. Klicke ins Raster, um Noten zu zeichnen.</li>
+              <li><strong>Erstelle einen Clip.</strong> Doppelklicke auf eine freie Stelle in der Bahn einer Spur, um einen Clip zu erstellen; er öffnet sich unten in der Pianorolle. Klicke ins Raster, um Noten zu zeichnen.</li>
               <li><strong>Spiele ihn ab.</strong> Drücke <strong>Space</strong> zum Abspielen und Stoppen. Drücke <strong>Enter</strong>, um zum Anfang zurückzuspringen. Ziehe über das Lineal oben, um einen Loop-Bereich festzulegen.</li>
               <li><strong>Exportiere ihn.</strong> Wenn es gut klingt, klicke in der oberen Leiste auf <strong>WAV exportieren</strong> (oder <strong>MP3</strong>), um deinen Track herunterzuladen. Das war's — die Datei wird direkt auf deinem Gerät gespeichert.</li>
             </ol>
@@ -146,7 +146,7 @@
             <dl class="kv">
               <dt>Abspielen / Stopp</dt><dd>Startet und stoppt die Wiedergabe. Tastatur: <strong>Space</strong>.</dd>
               <dt>Zurück zum Anfang</dt><dd>Setzt die Abspielposition an den Anfang zurück. Tastatur: <strong>Enter</strong>.</dd>
-              <dt>Loop</dt><dd>Wenn aktiv, wiederholt die Wiedergabe den Loop-Bereich. Lege den Bereich fest, indem du über das Lineal ziehst; ziehe an seinen Rändern, um ihn zu ändern.</dd>
+              <dt>Loop</dt><dd>Wenn aktiv, wiederholt die Wiedergabe den Loop-Bereich. Lege den Bereich fest, indem du über das Lineal ziehst; zum Ändern ziehst du erneut über das Lineal.</dd>
               <dt>Metronom (Klick)</dt><dd>Schaltet den Klick ein oder aus. Er betont den ersten Schlag jedes Takts. Der Klick dient nur zum Mithören und ist nie im Export enthalten. Seine Lautstärke stellst du in den Einstellungen ein.</dd>
               <dt>BPM</dt><dd>Das Tempo in Schlägen pro Minute — ziehe den Wert oder tippe ihn ein. Du kannst auch Tempowechsel im Song anlegen (siehe Tempospur unter dem Lineal).</dd>
               <dt>Tonart</dt><dd>Die Tonart und Tonleiter des Projekts (zum Beispiel a-Moll). Sie bestimmt das Einrasten der Noten in der Pianorolle und das Ziel für Autotune.</dd>
@@ -205,10 +205,10 @@
 
           <section id="piano-roll">
             <h2>Die Pianorolle</h2>
-            <p>Doppelklicke auf einen Clip, um ihn zu bearbeiten. In der Pianorolle zeichnest und bearbeitest du Noten.</p>
+            <p>Klicke auf einen Clip, um ihn zu bearbeiten. In der Pianorolle zeichnest und bearbeitest du Noten.</p>
             <dl class="kv">
-              <dt>Note hinzufügen</dt><dd>Klicke ins Raster. Ziehe den rechten Rand, um die Länge zu ändern.</dd>
-              <dt>Verschieben / löschen</dt><dd>Ziehe eine Note, um sie zu verschieben; ausgewählte Noten löschst du mit <strong>Delete</strong>.</dd>
+              <dt>Note hinzufügen</dt><dd>Klicke ins Raster, oder drücke und ziehe nach rechts, um eine längere Note zu zeichnen. Ziehe den rechten Rand einer Note, um ihre Länge zu ändern.</dd>
+              <dt>Verschieben / löschen</dt><dd>Ziehe eine Note, um sie zu verschieben. Doppelklicke auf eine Note, um sie zu entfernen, oder wähle Noten aus und drücke <strong>Delete</strong>.</dd>
               <dt>Mehrere auswählen</dt><dd>Shift + einen Rahmen um Noten ziehen. Shift + Klick auf eine Note fügt sie der Auswahl hinzu oder entfernt sie daraus.</dd>
               <dt>Anschlagstärke (VEL)</dt><dd>Die Spur darunter legt fest, wie hart jede Note angeschlagen wird. Variiere sie, damit Parts menschlich klingen.</dd>
               <dt>Quantisieren</dt><dd>Richtet Noten am Raster aus. Wähle den Rasterwert in der Werkzeugleiste.</dd>
@@ -246,7 +246,7 @@
             <p>Ziehe eine Audiodatei auf eine Spur (oder nutze <strong>Audio importieren</strong>), um sie hinzuzufügen. Clips zeigen eine Wellenform. Öffne einen Audio-Clip, um die Bearbeitungswerkzeuge zu nutzen.</p>
             <dl class="kv">
               <dt>Fades</dt><dd>Lege die Länge von Ein- und Ausblendung fest; sich überlappende Clips mit Fades werden automatisch übergeblendet.</dd>
-              <dt>Kürzen</dt><dd>Ziehe den linken Rand eines Clips, um seinen Anfang zu kürzen.</dd>
+              <dt>Kürzen</dt><dd>Ziehe den linken Rand eines Audio-Clips, um seinen Anfang zu kürzen.</dd>
               <dt>Warp</dt><dd>Passe einen Clip ans Songtempo an — per <em>Repitch</em> (die Geschwindigkeit ändert die Tonhöhe, wie bei Vinyl) oder per <em>Stretch</em> (das Tempo ändert sich, die Tonhöhe bleibt).</dd>
               <dt>Autotune</dt><dd>Rastet Gesang in der Tonart des Projekts ein. Stelle <strong>Tempo</strong> und <strong>Stärke</strong> ein und wähle dann <strong>Autotune anwenden</strong>. Langsamer/niedriger = natürlich; schnell/voll = der harte „Autotune“-Effekt.</dd>
               <dt>Normalisieren / Umkehren</dt><dd>Den Pegel maximieren oder das Audio rückwärts abspielen.</dd>

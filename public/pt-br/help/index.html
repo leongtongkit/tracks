@@ -92,7 +92,7 @@
             <ol class="help-steps">
               <li><strong>Abra o estúdio.</strong> Acesse <a href="/studio">freetracks.app/studio</a> e clique uma vez (ou aperte qualquer tecla) para ativar o áudio — os navegadores exigem um clique antes de tocar som.</li>
               <li><strong>Escolha a faixa armada.</strong> Um projeto novo abre com algumas faixas e uma demonstração curta. Clique no nome de uma faixa, à esquerda, para <em>armá-la</em> — o teclado do computador passa a tocar essa faixa.</li>
-              <li><strong>Crie um clipe.</strong> Clique duas vezes em um espaço vazio na área da faixa para criar um clipe e depois clique duas vezes no clipe para abri-lo no piano roll, logo abaixo. Clique na grade para desenhar notas.</li>
+              <li><strong>Crie um clipe.</strong> Clique duas vezes em um espaço vazio na área da faixa para criar um clipe; ele abre no piano roll, logo abaixo. Clique na grade para desenhar notas.</li>
               <li><strong>Reproduza.</strong> Aperte <strong>Space</strong> para reproduzir e parar. Aperte <strong>Enter</strong> para voltar ao início. Arraste pela régua, no alto, para definir uma região de loop.</li>
               <li><strong>Exporte.</strong> Quando estiver soando bem, clique em <strong>Exportar WAV</strong> (ou <strong>MP3</strong>) na barra superior para baixar a sua música. Pronto — o arquivo é salvo direto no seu dispositivo.</li>
             </ol>
@@ -146,7 +146,7 @@
             <dl class="kv">
               <dt>Reproduzir / Parar</dt><dd>Inicia e para a reprodução. Teclado: <strong>Space</strong>.</dd>
               <dt>Voltar ao início</dt><dd>Leva o cursor de reprodução de volta ao começo. Teclado: <strong>Enter</strong>.</dd>
-              <dt>Loop</dt><dd>Quando ligado, a reprodução repete a região de loop. Defina a região arrastando pela régua; arraste as bordas para redimensionar.</dd>
+              <dt>Loop</dt><dd>Quando ligado, a reprodução repete a região de loop. Defina a região arrastando pela régua; para mudá-la, arraste pela régua de novo.</dd>
               <dt>Metrônomo (clique)</dt><dd>Liga e desliga o clique. Ele acentua o primeiro tempo de cada compasso. O clique serve só para monitorar e nunca entra nas exportações. Ajuste o volume dele em Configurações.</dd>
               <dt>BPM</dt><dd>O andamento em batidas por minuto — arraste o valor ou digite. Você também pode criar mudanças de andamento ao longo da música (veja o mapa de andamento sob a régua).</dd>
               <dt>Tonalidade</dt><dd>A tonalidade e a escala do projeto (por exemplo, Lá menor). Ela orienta o encaixe das notas no piano roll e é o alvo do autotune.</dd>
@@ -205,10 +205,10 @@
 
           <section id="piano-roll">
             <h2>O piano roll</h2>
-            <p>Clique duas vezes em um clipe para editá-lo. O piano roll é onde você desenha e edita notas.</p>
+            <p>Clique em um clipe para editá-lo. O piano roll é onde você desenha e edita notas.</p>
             <dl class="kv">
-              <dt>Adicionar uma nota</dt><dd>Clique na grade. Arraste a borda direita para mudar a duração.</dd>
-              <dt>Mover / excluir</dt><dd>Arraste uma nota para movê-la; exclua as notas selecionadas com <strong>Delete</strong>.</dd>
+              <dt>Adicionar uma nota</dt><dd>Clique na grade, ou pressione e arraste para a direita para desenhar uma nota mais longa. Arraste a borda direita de uma nota para mudar a duração dela.</dd>
+              <dt>Mover / excluir</dt><dd>Arraste uma nota para movê-la. Clique duas vezes em uma nota para removê-la, ou selecione notas e pressione <strong>Delete</strong>.</dd>
               <dt>Selecionar várias</dt><dd>Shift + arraste para desenhar uma caixa em volta das notas (seleção por área). Shift + clique em uma nota a adiciona à seleção ou a remove.</dd>
               <dt>Velocidade (VEL)</dt><dd>A área de velocidade, abaixo, define a força com que cada nota soa. Varie-a para as partes soarem humanas.</dd>
               <dt>Quantizar</dt><dd>Encaixa as notas na grade. Escolha o valor da grade na barra de ferramentas.</dd>
@@ -246,7 +246,7 @@
             <p>Arraste um arquivo de áudio para uma faixa (ou use <strong>Importar áudio</strong>) para adicioná-lo. Os clipes mostram a forma de onda. Abra um clipe de áudio para acessar as ferramentas de edição.</p>
             <dl class="kv">
               <dt>Fades</dt><dd>Defina a duração do fade de entrada e do fade de saída; clipes sobrepostos com fade fazem crossfade automaticamente.</dd>
-              <dt>Cortar</dt><dd>Arraste a borda esquerda de um clipe para cortar o início dele.</dd>
+              <dt>Cortar</dt><dd>Arraste a borda esquerda de um clipe de áudio para cortar o início dele.</dd>
               <dt>Warp</dt><dd>Ajusta um clipe ao andamento da música — <em>repitch</em> (a velocidade muda a afinação, como no vinil) ou <em>stretch</em> (o andamento muda, a afinação continua).</dd>
               <dt>Autotune</dt><dd>Ajusta um vocal à tonalidade do projeto. Defina a <strong>velocidade</strong> e a <strong>intensidade</strong> e depois <strong>Aplicar Autotune</strong>. Mais lento/menor = natural; rápido/total = o efeito "afinado" marcante.</dd>
               <dt>Normalizar / Inverter</dt><dd>Maximiza o nível ou toca o áudio de trás para a frente.</dd>

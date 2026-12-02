@@ -92,7 +92,7 @@
             <ol class="help-steps">
               <li><strong>Open the studio.</strong> Go to <a href="/studio">freetracks.app/studio</a> and click once (or press any key) to start audio — browsers require one click before they play sound.</li>
               <li><strong>Pick the armed track.</strong> A new project opens with a few tracks and a short demo. Click a track's name on the left to <em>arm</em> it — your computer keyboard now plays that track.</li>
-              <li><strong>Make a clip.</strong> Double-click an empty spot on a track's lane to create a clip, then double-click the clip to open it in the piano roll below. Click in the grid to draw notes.</li>
+              <li><strong>Make a clip.</strong> Double-click an empty spot on a track's lane to create a clip; it opens in the piano roll below. Click in the grid to draw notes.</li>
               <li><strong>Play it.</strong> Press <strong>Space</strong> to play and stop. Press <strong>Enter</strong> to jump back to the start. Drag across the ruler at the top to set a loop region.</li>
               <li><strong>Export it.</strong> When it sounds good, click <strong>Export WAV</strong> (or <strong>MP3</strong>) in the top bar to download your track. That's it — the file saves straight to your device.</li>
             </ol>
@@ -146,7 +146,7 @@
             <dl class="kv">
               <dt>Play / Stop</dt><dd>Starts and stops playback. Keyboard: <strong>Space</strong>.</dd>
               <dt>Back to start</dt><dd>Returns the playhead to the beginning. Keyboard: <strong>Enter</strong>.</dd>
-              <dt>Loop</dt><dd>When on, playback repeats the loop region. Set the region by dragging across the ruler; drag its edges to resize.</dd>
+              <dt>Loop</dt><dd>When on, playback repeats the loop region. Set the region by dragging across the ruler; to change it, drag across the ruler again.</dd>
               <dt>Metronome (click)</dt><dd>Toggles the click track. It accents the first beat of each bar. The click is for monitoring only and is never included in exports. Set its volume in Settings.</dd>
               <dt>BPM</dt><dd>The tempo in beats per minute — drag the value or type it. You can also create tempo changes across the song (see Tempo map under the ruler).</dd>
               <dt>Key</dt><dd>The project key and scale (for example A minor). It drives note snapping in the piano roll and the target for autotune.</dd>
@@ -205,10 +205,10 @@
 
           <section id="piano-roll">
             <h2>The piano roll</h2>
-            <p>Double-click a clip to edit it. The piano roll is where you draw and edit notes.</p>
+            <p>Click a clip to edit it. The piano roll is where you draw and edit notes.</p>
             <dl class="kv">
-              <dt>Add a note</dt><dd>Click in the grid. Drag the right edge to change length.</dd>
-              <dt>Move / delete</dt><dd>Drag a note to move it; delete selected notes with <strong>Delete</strong>.</dd>
+              <dt>Add a note</dt><dd>Click in the grid, or press and drag to the right to draw a longer note. Drag a note's right edge to change its length.</dd>
+              <dt>Move / delete</dt><dd>Drag a note to move it. Double-click a note to remove it, or select notes and press <strong>Delete</strong>.</dd>
               <dt>Select multiple</dt><dd>Shift + drag a box around notes (marquee). Shift + click a note adds or removes it from the selection.</dd>
               <dt>Velocity (VEL)</dt><dd>The velocity lane below sets how hard each note hits. Vary it so parts sound human.</dd>
               <dt>Quantize</dt><dd>Snaps notes to the grid. Choose the grid value in the toolbar.</dd>
@@ -246,7 +246,7 @@
             <p>Drag an audio file onto a track (or use <strong>Import audio</strong>) to add it. Clips show a waveform. Open an audio clip to access editing tools.</p>
             <dl class="kv">
               <dt>Fades</dt><dd>Set fade-in and fade-out lengths; overlapping faded clips crossfade automatically.</dd>
-              <dt>Trim</dt><dd>Drag a clip's left edge to trim its start.</dd>
+              <dt>Trim</dt><dd>Drag an audio clip's left edge to trim its start.</dd>
               <dt>Warp</dt><dd>Match a clip to the song tempo — <em>repitch</em> (speed changes pitch, like vinyl) or <em>stretch</em> (tempo changes, pitch stays).</dd>
               <dt>Autotune</dt><dd>Snaps a vocal to the project key. Set <strong>speed</strong> and <strong>amount</strong>, then <strong>Apply Autotune</strong>. Slower/lower = natural; fast/full = the hard "tuned" effect.</dd>
               <dt>Normalize / Reverse</dt><dd>Maximize the level, or play the audio backwards.</dd>

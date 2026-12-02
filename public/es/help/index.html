@@ -92,7 +92,7 @@
             <ol class="help-steps">
               <li><strong>Abre el estudio.</strong> Ve a <a href="/studio">freetracks.app/studio</a> y haz clic una vez (o pulsa cualquier tecla) para iniciar el audio: los navegadores exigen un clic antes de reproducir sonido.</li>
               <li><strong>Elige la pista armada.</strong> Un proyecto nuevo se abre con algunas pistas y una breve demo. Haz clic en el nombre de una pista a la izquierda para <em>armarla</em>: el teclado de tu ordenador tocará esa pista.</li>
-              <li><strong>Crea un clip.</strong> Haz doble clic en un hueco vacío del carril de una pista para crear un clip y luego haz doble clic en el clip para abrirlo en el piano roll de abajo. Haz clic en la cuadrícula para dibujar notas.</li>
+              <li><strong>Crea un clip.</strong> Haz doble clic en un hueco vacío del carril de una pista para crear un clip; se abre en el piano roll de abajo. Haz clic en la cuadrícula para dibujar notas.</li>
               <li><strong>Reprodúcelo.</strong> Pulsa <strong>Space</strong> para reproducir y detener. Pulsa <strong>Enter</strong> para volver al inicio. Arrastra por la regla de arriba para fijar una región de bucle.</li>
               <li><strong>Expórtalo.</strong> Cuando suene bien, haz clic en <strong>Exportar WAV</strong> (o en <strong>MP3</strong>) en la barra superior para descargar tu canción. Eso es todo: el archivo se guarda directamente en tu dispositivo.</li>
             </ol>
@@ -146,7 +146,7 @@
             <dl class="kv">
               <dt>Reproducir / Detener</dt><dd>Inicia y detiene la reproducción. Teclado: <strong>Space</strong>.</dd>
               <dt>Volver al inicio</dt><dd>Devuelve el cabezal de reproducción al principio. Teclado: <strong>Enter</strong>.</dd>
-              <dt>Bucle</dt><dd>Si está activado, la reproducción repite la región de bucle. Fija la región arrastrando por la regla; arrastra sus bordes para cambiar el tamaño.</dd>
+              <dt>Bucle</dt><dd>Si está activado, la reproducción repite la región de bucle. Fija la región arrastrando por la regla; para cambiarla, vuelve a arrastrar por la regla.</dd>
               <dt>Metrónomo (clic)</dt><dd>Activa o desactiva el clic. Acentúa el primer pulso de cada compás. El clic es solo para escuchar y nunca se incluye en las exportaciones. Ajusta su volumen en Ajustes.</dd>
               <dt>BPM</dt><dd>El tempo en pulsos por minuto: arrastra el valor o escríbelo. También puedes crear cambios de tempo a lo largo de la canción (consulta el mapa de tempo bajo la regla).</dd>
               <dt>Tonalidad</dt><dd>La tonalidad y la escala del proyecto (por ejemplo, la menor). Determina el ajuste de notas en el piano roll y el objetivo del autotune.</dd>
@@ -205,10 +205,10 @@
 
           <section id="piano-roll">
             <h2>El piano roll</h2>
-            <p>Haz doble clic en un clip para editarlo. En el piano roll se dibujan y editan las notas.</p>
+            <p>Haz clic en un clip para editarlo. En el piano roll se dibujan y editan las notas.</p>
             <dl class="kv">
-              <dt>Añadir una nota</dt><dd>Haz clic en la cuadrícula. Arrastra el borde derecho para cambiar la duración.</dd>
-              <dt>Mover / eliminar</dt><dd>Arrastra una nota para moverla; elimina las notas seleccionadas con <strong>Delete</strong>.</dd>
+              <dt>Añadir una nota</dt><dd>Haz clic en la cuadrícula, o pulsa y arrastra hacia la derecha para dibujar una nota más larga. Arrastra el borde derecho de una nota para cambiar su duración.</dd>
+              <dt>Mover / eliminar</dt><dd>Arrastra una nota para moverla. Haz doble clic en una nota para quitarla, o selecciona notas y pulsa <strong>Delete</strong>.</dd>
               <dt>Seleccionar varias</dt><dd>Shift + arrastrar para dibujar un recuadro alrededor de las notas. Shift + clic en una nota la añade a la selección o la quita.</dd>
               <dt>Velocidad (VEL)</dt><dd>El carril de velocidad de abajo define con qué fuerza suena cada nota. Varíala para que las partes suenen humanas.</dd>
               <dt>Cuantizar</dt><dd>Ajusta las notas a la cuadrícula. Elige el valor de la cuadrícula en la barra de herramientas.</dd>
@@ -246,7 +246,7 @@
             <p>Arrastra un archivo de audio a una pista (o usa <strong>Importar audio</strong>) para añadirlo. Los clips muestran su forma de onda. Abre un clip de audio para acceder a las herramientas de edición.</p>
             <dl class="kv">
               <dt>Fundidos</dt><dd>Define la duración de los fundidos de entrada y de salida; los clips con fundido que se solapan hacen un fundido cruzado automáticamente.</dd>
-              <dt>Recortar</dt><dd>Arrastra el borde izquierdo de un clip para recortar su inicio.</dd>
+              <dt>Recortar</dt><dd>Arrastra el borde izquierdo de un clip de audio para recortar su inicio.</dd>
               <dt>Ajuste</dt><dd>Adapta un clip al tempo de la canción: <em>cambiar altura</em> (la velocidad cambia la altura, como en un vinilo) o <em>estirar</em> (cambia el tempo y la altura se mantiene).</dd>
               <dt>Autotune</dt><dd>Ajusta una voz a la tonalidad del proyecto. Define la <strong>velocidad</strong> y la <strong>cantidad</strong> y luego pulsa <strong>Aplicar Autotune</strong>. Más lento o menos cantidad = natural; rápido y al máximo = el efecto «autotune» marcado.</dd>
               <dt>Normalizar / Invertir</dt><dd>Maximiza el nivel o reproduce el audio al revés.</dd>

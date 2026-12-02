@@ -92,7 +92,7 @@
             <ol class="help-steps">
               <li><strong>Ouvrez le studio.</strong> Rendez-vous sur <a href="/studio">freetracks.app/studio</a> et cliquez une fois (ou appuyez sur une touche) pour activer l’audio : les navigateurs exigent un clic avant de jouer du son.</li>
               <li><strong>Choisissez la piste armée.</strong> Un nouveau projet s’ouvre avec quelques pistes et une courte démo. Cliquez sur le nom d’une piste à gauche pour l’<em>armer</em> : le clavier de votre ordinateur joue désormais cette piste.</li>
-              <li><strong>Créez un clip.</strong> Double-cliquez sur un emplacement vide de la ligne d’une piste pour créer un clip, puis double-cliquez sur le clip pour l’ouvrir dans le piano roll en dessous. Cliquez dans la grille pour dessiner des notes.</li>
+              <li><strong>Créez un clip.</strong> Double-cliquez sur un emplacement vide de la ligne d’une piste pour créer un clip ; il s’ouvre dans le piano roll en dessous. Cliquez dans la grille pour dessiner des notes.</li>
               <li><strong>Lancez la lecture.</strong> Appuyez sur <strong>Space</strong> pour lancer et arrêter la lecture. Appuyez sur <strong>Enter</strong> pour revenir au début. Faites glisser le curseur sur la règle en haut pour définir une zone de boucle.</li>
               <li><strong>Exportez.</strong> Quand le résultat vous plaît, cliquez sur <strong>Exporter en WAV</strong> (ou sur <strong>MP3</strong>) dans la barre du haut pour télécharger votre morceau. Et voilà : le fichier est enregistré directement sur votre appareil.</li>
             </ol>
@@ -146,7 +146,7 @@
             <dl class="kv">
               <dt>Lecture / Arrêt</dt><dd>Lance et arrête la lecture. Clavier : <strong>Space</strong>.</dd>
               <dt>Retour au début</dt><dd>Ramène la tête de lecture au début. Clavier : <strong>Enter</strong>.</dd>
-              <dt>Boucle</dt><dd>Lorsqu’elle est activée, la lecture répète la zone de boucle. Définissez la zone en faisant glisser le curseur sur la règle ; faites glisser ses bords pour la redimensionner.</dd>
+              <dt>Boucle</dt><dd>Lorsqu’elle est activée, la lecture répète la zone de boucle. Définissez la zone en faisant glisser le curseur sur la règle ; pour la changer, faites-le glisser à nouveau sur la règle.</dd>
               <dt>Métronome (clic)</dt><dd>Active ou désactive le clic. Il accentue le premier temps de chaque mesure. Le clic sert uniquement à l’écoute et n’est jamais inclus dans les exports. Réglez son volume dans les Réglages.</dd>
               <dt>BPM</dt><dd>Le tempo en battements par minute — faites glisser la valeur ou saisissez-la. Vous pouvez aussi créer des changements de tempo au fil du morceau (voir Carte des tempos sous la règle).</dd>
               <dt>Tonalité</dt><dd>La tonalité et la gamme du projet (par exemple la mineur). Elles servent à aligner les notes dans le piano roll et de cible pour l’autotune.</dd>
@@ -205,10 +205,10 @@
 
           <section id="piano-roll">
             <h2>Le piano roll</h2>
-            <p>Double-cliquez sur un clip pour le modifier. Le piano roll est l’endroit où vous dessinez et éditez les notes.</p>
+            <p>Cliquez sur un clip pour le modifier. Le piano roll est l’endroit où vous dessinez et éditez les notes.</p>
             <dl class="kv">
-              <dt>Ajouter une note</dt><dd>Cliquez dans la grille. Faites glisser le bord droit pour changer la longueur.</dd>
-              <dt>Déplacer / supprimer</dt><dd>Faites glisser une note pour la déplacer ; supprimez les notes sélectionnées avec <strong>Delete</strong>.</dd>
+              <dt>Ajouter une note</dt><dd>Cliquez dans la grille, ou appuyez et faites glisser vers la droite pour dessiner une note plus longue. Faites glisser le bord droit d’une note pour changer sa longueur.</dd>
+              <dt>Déplacer / supprimer</dt><dd>Faites glisser une note pour la déplacer. Double-cliquez sur une note pour la retirer, ou sélectionnez des notes et appuyez sur <strong>Delete</strong>.</dd>
               <dt>Sélectionner plusieurs notes</dt><dd>Shift + glisser pour tracer un cadre autour des notes. Shift + clic sur une note l’ajoute à la sélection ou l’en retire.</dd>
               <dt>Vélocité (VÉL)</dt><dd>La ligne de vélocité en dessous règle la force de chaque note. Variez-la pour que les parties sonnent de façon humaine.</dd>
               <dt>Quantifier</dt><dd>Aligne les notes sur la grille. Choisissez la valeur de la grille dans la barre d’outils.</dd>
@@ -246,7 +246,7 @@
             <p>Faites glisser un fichier audio sur une piste (ou utilisez <strong>Importer de l’audio</strong>) pour l’ajouter. Les clips affichent une forme d’onde. Ouvrez un clip audio pour accéder aux outils d’édition.</p>
             <dl class="kv">
               <dt>Fondus</dt><dd>Réglez la durée des fondus d’entrée et de sortie ; les clips qui se chevauchent avec des fondus s’enchaînent automatiquement en fondu enchaîné.</dd>
-              <dt>Rogner</dt><dd>Faites glisser le bord gauche d’un clip pour rogner son début.</dd>
+              <dt>Rogner</dt><dd>Faites glisser le bord gauche d’un clip audio pour rogner son début.</dd>
               <dt>Warp</dt><dd>Adapte un clip au tempo du morceau — <em>repitch</em> (la vitesse change la hauteur, comme un vinyle) ou <em>stretch</em> (le tempo change, la hauteur reste la même).</dd>
               <dt>Autotune</dt><dd>Cale une voix sur la tonalité du projet. Réglez la <strong>vitesse</strong> et l’<strong>intensité</strong>, puis <strong>Appliquer l’autotune</strong>. Plus lent / plus faible = naturel ; rapide / maximal = l’effet « autotune » marqué.</dd>
               <dt>Normaliser / Inverser</dt><dd>Amène le niveau au maximum, ou lit l’audio à l’envers.</dd>

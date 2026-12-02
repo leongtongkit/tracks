@@ -14,6 +14,7 @@ const SHORTCUTS: [string, string][] = [
   ['Delete', t('Delete selected clip (or selected notes in the roll)')],
   [t('Shift drag (piano roll)'), t('Select multiple notes')],
   [t('Shift click (note)'), t('Add / remove a note from the selection')],
+  [t('Double-click (note)'), t('Delete the note')],
   [t('Double-click (lane)'), t('New clip')],
   [t('Double-click (dial)'), t('Reset to default')],
   [t('Drag ruler'), t('Set the loop region')],
