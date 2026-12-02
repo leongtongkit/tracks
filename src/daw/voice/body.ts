@@ -1,4 +1,4 @@
-import type { VoiceBody } from '../project'
+import type { VoiceBody, VoicePatch } from '../project'
 
 export interface BodyMix { female: number; child: number }
 export const quantise = (n: number): number => Number.isFinite(n) ? Math.round(Math.min(1, Math.max(0, n)) * 20) / 20 : 0
@@ -26,4 +26,9 @@ export function normaliseMix(mix: BodyMix): { body: VoiceBody; mix?: BodyMix } {
   const value = { female: quantise(mix.female), child: quantise(mix.child) }
   const preset = presetOf(value)
   return preset ? { body: preset } : { body: nearestPreset(value), mix: value }
+}
+
+/** The voice's body as a mix, from its preset when it has no mix of its own. */
+export function bodyMix(voice: VoicePatch): { female: number; child: number } {
+  return voice.mix ?? { female: voice.body === 'female' ? 1 : 0, child: voice.body === 'child' ? 1 : 0 }
 }

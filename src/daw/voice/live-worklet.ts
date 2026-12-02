@@ -5,9 +5,14 @@ declare const sampleRate: number
 declare class AudioWorkletProcessor { readonly port: MessagePort; constructor(options?: unknown) }
 declare function registerProcessor(name: string, processor: typeof AudioWorkletProcessor): void
 type Fn = (...args: number[]) => number
-interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_set_artic: Fn; engine_records: Fn; engine_schedule: Fn; engine_release: Fn; engine_render: Fn }
-interface Voice { h: number; gain: number; releasing: boolean }
-type Settings = { pitch: number; female: number; child: number; breathiness: number; vibratoRate?: number; epilarynx?: number; brightness?: number }
+interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_set_artic: Fn; engine_records: Fn; engine_schedule: Fn; engine_release: Fn; engine_render: Fn; engine_set_gate: Fn; engine_stop_speech: Fn }
+// a sung voice follows `Settings`; a Play or speech voice holds a whole `State`, as the site's engine does
+interface Voice { h: number; gain: number; releasing: boolean; state?: State }
+type Play = { source?: Record<string, number>; artic?: Record<string, number> }
+type Settings = { pitch: number; female: number; child: number; breathiness: number; vibratoRate?: number; epilarynx?: number; brightness?: number; play?: Play }
+type State = { female: number; child: number; source: number[]; artic: number[] }
+const SOURCE_SLOTS = ['f0', 'glide', 'pressure', 'breathiness', 'tension', 'fry', 'roughness', 'vibratoDepth', 'vibratoRate', 'drift', 'voiced', 'brightness']
+const ARTIC_SLOTS = ['jaw', 'tbX', 'tbY', 'ttX', 'ttY', 'ttCurl', 'root', 'lipAp', 'lipProt', 'lipWidth', 'labiodental', 'velum', 'larynx', 'epilarynx', 'ventricular', 'lateral', 'dorsum']
 class LiveVoice extends AudioWorkletProcessor {
   private e: Exports
   private voice: Voice | null = null
@@ -23,9 +28,37 @@ class LiveVoice extends AudioWorkletProcessor {
         // the sung gestures carry each note's pitch and breath: a running engine only follows changes to the voice itself
         const before = this.settings
         const changed = !before || (['female', 'child', 'breathiness', 'vibratoRate', 'epilarynx', 'brightness'] as const).some(k => before[k] !== m[k])
+        // other Play controls start a fresh voice, so it holds exactly what a render of the clip holds
+        if (this.voice?.state || (before && JSON.stringify(before.play) !== JSON.stringify(m.play))) this.fade()
         this.settings = m
         if (!this.voice) this.create()
         else if (changed) this.apply(this.voice.h, m)
+        return
+      }
+      if (m.type === 'state') {
+        // a new body builds a new voice; otherwise the running one takes the new values and glides to them
+        const s = m as State & { type: 'state' }
+        const v = this.voice
+        if (v?.state && v.state.female === s.female && v.state.child === s.child) {
+          this.setState(v.h, s, v.state)
+          v.state = s
+        } else {
+          this.fade()
+          this.settings = null
+          const h = this.e.engine_new(sampleRate)
+          this.e.engine_set_body(h, s.female, s.child)
+          this.setState(h, s)
+          this.e.engine_set_gate(h, 0)
+          this.voice = { h, gain: 1, releasing: false, state: s }
+        }
+        return
+      }
+      if (m.type === 'gate') { if (this.voice?.state) this.e.engine_set_gate(this.voice.h, m.level); return }
+      if (m.type === 'pitch') {
+        if (!this.voice?.state) return
+        const values = new Float64Array(this.e.memory.buffer, this.e.engine_values(this.voice.h), 32).fill(NaN)
+        values[0] = m.hz
+        this.e.engine_set_source(this.voice.h)
         return
       }
       if (m.type === 'schedule') {
@@ -35,9 +68,10 @@ class LiveVoice extends AudioWorkletProcessor {
         const h = this.voice.h
         for (let i = 0; i < m.gestures.length; i += 4000) {
           const n = writeGestures(this.e.memory.buffer, this.e.engine_records(h), (m.gestures as Gesture[]).slice(i, i + 4000), 4000)
-          this.e.engine_schedule(h, n, m.lead ?? 0.006, 0)
+          this.e.engine_schedule(h, n, m.lead ?? 0.006, m.replace && i === 0 ? 1 : 0)
         }
       } else if (m.type === 'release') { if (this.voice) this.e.engine_release(this.voice.h, m.tag) }
+      else if (m.type === 'stopSpeech') { if (this.voice?.state) this.e.engine_stop_speech(this.voice.h) }
       else if (m.type === 'rest') this.restFrames = Math.ceil(sampleRate * 2)
       else if (m.type === 'off') this.fade()
     }
@@ -50,7 +84,25 @@ class LiveVoice extends AudioWorkletProcessor {
     if (!fresh || (s.vibratoRate !== undefined && s.vibratoRate !== 6)) values[8] = s.vibratoRate ?? 6
     if (!fresh || (s.brightness !== undefined && s.brightness !== 0.25)) values[11] = s.brightness ?? 0.25
     this.e.engine_set_source(h)
-    if (!fresh || (s.epilarynx !== undefined && s.epilarynx !== 0)) { values.fill(NaN); values[13] = s.epilarynx ?? 0; this.e.engine_set_artic(h, 2) }
+    if (fresh) for (const [key, value] of Object.entries(s.play?.source ?? {})) if (key !== 'f0') values[SOURCE_SLOTS.indexOf(key)] = value
+    this.e.engine_set_source(h)
+    const artic: Record<string, number> = fresh ? { ...s.play?.artic } : {}
+    if (!fresh || (s.epilarynx !== undefined && s.epilarynx !== 0)) artic.epilarynx = s.epilarynx ?? 0
+    if (Object.keys(artic).length) {
+      values.fill(NaN)
+      for (const [key, value] of Object.entries(artic)) values[ARTIC_SLOTS.indexOf(key)] = value
+      this.e.engine_set_artic(h, 2)
+    }
+  }
+  /** The whole state, or only what differs from `before` (a control moved while a key is down). */
+  private setState(h: number, s: State, before?: State): void {
+    const values = new Float64Array(this.e.memory.buffer, this.e.engine_values(h), 32).fill(NaN)
+    s.source.forEach((v, i) => { if (!before || before.source[i] !== v) values[i] = v })
+    if (before) values[0] = NaN // the keys own the pitch
+    this.e.engine_set_source(h)
+    values.fill(NaN)
+    s.artic.forEach((v, i) => { if (!before || before.artic[i] !== v) values[i] = v })
+    this.e.engine_set_artic(h, before ? 2 : 1)
   }
   private create(): void {
     if (!this.settings) return

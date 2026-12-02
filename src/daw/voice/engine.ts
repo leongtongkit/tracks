@@ -6,13 +6,16 @@ import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
 import type { DemoSong, Gesture, Syllable } from '../../vendor/chimera/types'
 import { writeGestures } from '../../vendor/chimera/wire'
 import type { VoiceLang } from '../project'
-import { VOICE_RATE, type VoiceJob } from './plan'
+import { ARTIC_SLOTS, SOURCE_SLOTS, fillSlots } from './voice-state'
+import { VOICE_RATE, type AnyVoiceJob, type PlayJob, type SpeechJob, type VoiceJob } from './plan'
 import { bestLiveBenchmark } from './live-logic'
+import { keyBend, textLines, transcribe, type SpeechPhrase } from './speech'
 
 const TAIL_SEC = 0.4 // the last breath after the plan ends
 const BLOCK = 4096 // largest render request the engine takes
 const MAX_RECORDS = 4000 // gestures per schedule call
 const BOOK_AHEAD_SEC = 1 // each phrase is booked this long before it starts
+const PLAY_TAIL_SEC = 0.6 // the breath dying away after a Play clip's last note
 
 type Fn = (...a: number[]) => number
 interface VoiceExports {
@@ -26,6 +29,7 @@ interface VoiceExports {
   engine_records: Fn
   engine_schedule: Fn
   engine_render: Fn
+  engine_set_gate: Fn
 }
 
 let voice: VoiceExports | null = null
@@ -56,8 +60,13 @@ export function demoSongs(): DemoSong[] {
   return call<{ demoSongs: DemoSong[] }>('catalog', {}).demoSongs.filter(d => ['Made of air', 'Twinkle, twinkle', 'Daisy Bell', 'Ночной ветер', 'さくら さくら', '送别'].includes(d.name))
 }
 
-/** Render one clip's singing, mono, at VOICE_RATE. */
-export function renderJob(job: VoiceJob): Float32Array<ArrayBuffer> {
+/** Render one voice clip (sung, spoken or played), mono, at VOICE_RATE. */
+export function renderJob(job: AnyVoiceJob): Float32Array<ArrayBuffer> {
+  if ('kind' in job) return job.kind === 'speech' ? renderSpeech(job) : renderPlay(job)
+  return renderSung(job)
+}
+
+function renderSung(job: VoiceJob): Float32Array<ArrayBuffer> {
   const body = { female: job.female, child: job.child }
   const plans = job.phrases.map(p => ({
     t0: p.t0,
@@ -81,9 +90,13 @@ export function renderJob(job: VoiceJob): Float32Array<ArrayBuffer> {
     values[10] = 1
     if (job.vibratoRate !== undefined && job.vibratoRate !== 6) values[8] = job.vibratoRate
     if (job.brightness !== undefined && job.brightness !== 0.25) values[11] = job.brightness
+    // the Play controls, where set (a pitch among them is the notes' to set)
+    for (const [key, value] of Object.entries(job.play?.source ?? {})) if (key !== 'f0' && value !== undefined) values[SOURCE_SLOTS.indexOf(key as never)] = value
     v.engine_set_source(h)
-    if (job.epilarynx !== undefined && job.epilarynx !== 0) {
-      values.fill(NaN); values[13] = job.epilarynx
+    const artic: Partial<Record<string, number>> = { ...job.play?.artic }
+    if (job.epilarynx !== undefined && job.epilarynx !== 0) artic.epilarynx = job.epilarynx
+    if (Object.keys(artic).length) {
+      fillSlots(values, ARTIC_SLOTS, artic)
       v.engine_set_artic(h, 2)
     }
     let pos = 0
@@ -108,6 +121,129 @@ export function renderJob(job: VoiceJob): Float32Array<ArrayBuffer> {
     if (voice) v.engine_free(h)
   }
   return out
+}
+
+const instance = (): VoiceExports => (voice ??= new WebAssembly.Instance(chimeraModule(), {}).exports as unknown as VoiceExports)
+
+/** A new engine holding the voice's whole state, as the site's does (the tip of the tongue at rest, free to follow the body). */
+function stateEngine(v: VoiceExports, job: { female: number; child: number; source: number[]; artic: number[] }): { h: number; values: Float64Array } {
+  const h = v.engine_new(VOICE_RATE)
+  v.engine_set_body(h, job.female, job.child)
+  const values = new Float64Array(v.memory.buffer, v.engine_values(h), 32)
+  values.fill(NaN); values.set(job.source)
+  v.engine_set_source(h)
+  values.fill(NaN); values.set(job.artic)
+  v.engine_set_artic(h, 1)
+  v.engine_set_gate(h, 0)
+  return { h, values }
+}
+
+/** Render `total` frames, calling `at(now)` at each of `times` (seconds, ascending) on the way. */
+function renderWith(v: VoiceExports, h: number, total: number, times: number[], at: (i: number, now: number) => void): Float32Array<ArrayBuffer> {
+  const out = new Float32Array(total)
+  let pos = 0
+  let next = 0
+  while (pos < total) {
+    while (next < times.length && Math.round(times[next] * VOICE_RATE) <= pos) at(next, pos / VOICE_RATE), next++
+    const until = next < times.length ? Math.max(pos + 1, Math.round(times[next] * VOICE_RATE)) : total
+    const k = Math.min(BLOCK, total - pos, until - pos)
+    out.set(new Float32Array(v.memory.buffer, v.engine_render(h, k), k), pos)
+    pos += k
+  }
+  return out
+}
+
+export interface SpokenPlan { phrases: SpeechPhrase[]; plan: { gestures: Gesture[]; segments: unknown[]; end: number }; transcription: string }
+
+/** The site's `speakText`: Turkish or Finnish spelling rules, or the English dictionary (with its letter-to-sound rules for unknown words), then the planner. Null when there is nothing to say. */
+export function planSpeech(text: string, o: { lang?: VoiceLang; female: number; child: number; rate: number; f0: number }): SpokenPlan | null {
+  if (!text.trim()) return null
+  const lang = o.lang ?? 'en'
+  const phrases = call<SpeechPhrase[]>(lang === 'tr' ? 'trPhrases' : lang === 'fi' ? 'fiPhrases' : 'g2pPhrases', { text })
+  if (!phrases.length) return null
+  const plan = call<SpokenPlan['plan']>('planPhrases', {
+    phrases: phrases.map(p => ({ segments: p.segments, intonation: p.intonation, pause: p.pause })),
+    options: { ipa: false, lang, body: { female: o.female, child: o.child }, rate: o.rate, f0: o.f0, englishSpeech: lang === 'en', t0: 0 },
+  })
+  return { phrases, plan, transcription: transcribe(phrases) }
+}
+
+/** The lines a note can say (the plugin's: lines with something to say), and what the clip says first. */
+export function speechLines(job: Pick<SpeechJob, 'text' | 'lang' | 'female' | 'child' | 'rate' | 'f0'>): { lines: string[]; plans: SpokenPlan[] } {
+  const lines: string[] = []
+  const plans: SpokenPlan[] = []
+  for (const line of textLines(job.text)) {
+    const p = planSpeech(line, job)
+    if (p) { lines.push(line); plans.push(p) }
+  }
+  return { lines, plans }
+}
+
+/** What a speech clip says: its text from line `from` at its start, or a line per note. */
+export function speechUtterances(job: SpeechJob): { t: number; semis: number; plan: SpokenPlan }[] {
+  if (!job.notes) {
+    const text = job.from > 0 ? speechLines(job).lines.slice(job.from).join('\n') : job.text
+    const plan = planSpeech(text, job)
+    return plan ? [{ t: 0.5, semis: 0, plan }] : []
+  }
+  const { plans } = speechLines(job)
+  if (!plans.length) return []
+  let cursor = Math.min(job.from, plans.length - 1)
+  return job.notes.map(n => {
+    const plan = plans[cursor]
+    cursor = (cursor + 1) % plans.length
+    return { t: n.t, semis: n.semis, plan }
+  })
+}
+
+/** The plugin's key bend, offline: the line's pitch targets and the voice's own pitch, moved together. */
+export function bentGestures(gestures: Gesture[], bend: number): Gesture[] {
+  return bend === 1 ? gestures : gestures.map(g => ('f0' in g.targets ? { ...g, targets: { ...g.targets, f0: (g.targets as Record<string, number>).f0 * bend } } : g))
+}
+
+function renderSpeech(job: SpeechJob): Float32Array<ArrayBuffer> {
+  const says = speechUtterances(job)
+  if (!says.length) return new Float32Array(0)
+  const end = says.reduce((e, s, i) => Math.max(e, i + 1 < says.length ? 0 : s.t + s.plan.plan.end), 0) + TAIL_SEC
+  const v = instance()
+  const { h, values } = stateEngine(v, job)
+  try {
+    return renderWith(v, h, Math.ceil(end * VOICE_RATE), says.map(s => s.t), i => {
+      const s = says[i]
+      const bend = keyBend(60 + s.semis)
+      values.fill(NaN); values[0] = job.f0 * bend
+      v.engine_set_source(h)
+      const gestures = bentGestures(s.plan.plan.gestures, bend)
+      for (let k = 0; k < gestures.length; k += MAX_RECORDS) {
+        const n = writeGestures(v.memory.buffer, v.engine_records(h), gestures.slice(k, k + MAX_RECORDS), MAX_RECORDS)
+        v.engine_schedule(h, n, 0, k === 0 ? 1 : 0) // a new line cuts the one sounding
+      }
+    })
+  } catch (e) {
+    voice = null
+    throw e
+  } finally {
+    if (voice) v.engine_free(h)
+  }
+}
+
+function renderPlay(job: PlayJob): Float32Array<ArrayBuffer> {
+  if (!job.events.length) return new Float32Array(0)
+  const end = job.events[job.events.length - 1].t + PLAY_TAIL_SEC
+  const v = instance()
+  const { h, values } = stateEngine(v, job)
+  try {
+    return renderWith(v, h, Math.ceil(end * VOICE_RATE), job.events.map(e => e.t), i => {
+      const e = job.events[i]
+      if (e.f0 !== undefined) { values.fill(NaN); values[0] = e.f0; v.engine_set_source(h) }
+      v.engine_set_gate(h, e.gate)
+    })
+  } catch (e) {
+    voice = null
+    throw e
+  } finally {
+    if (voice) v.engine_free(h)
+  }
 }
 
 /** Estimate one second of sounding audio from the fastest of three renders. */

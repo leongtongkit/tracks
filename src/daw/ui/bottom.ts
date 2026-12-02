@@ -7,7 +7,7 @@ import { buildAudioClipEditor } from './audio-editor'
 import { MixerView } from './mixer'
 import { PianoRoll } from './piano-roll'
 import { StepGrid } from './step-grid'
-import { buildLyricsBar } from './voice-editor'
+import { buildVoiceClipBar } from './voice-editor'
 
 type Tab = 'clip' | 'instrument' | 'mixer'
 
@@ -156,7 +156,7 @@ export class BottomPanel {
         this.roll.show(sel.trackId, clip)
         if (this.app.track(sel.trackId)?.kind === 'voice') {
           this.body.classList.add('bottom-body-voice')
-          this.body.appendChild(buildLyricsBar(this.app, sel.trackId, clip.id))
+          this.body.appendChild(buildVoiceClipBar(this.app, sel.trackId, clip.id))
         }
         this.body.appendChild(this.roll.el)
       } else {

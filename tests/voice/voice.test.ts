@@ -197,7 +197,7 @@ describe('singing voice: notes to phrases', () => {
     }
     for (let t = LEAD_SEC; t < LEAD_SEC + 4; t += 0.5) expect(rms(t, t + 0.5), `sound at ${t}s`).toBeGreaterThan(0.01)
     expect(samples.reduce((m, v) => Math.max(m, Math.abs(v)), 0)).toBeLessThan(1)
-  }, 120_000) // a full voice render: room for a busy build machine
+  }, 60_000)
 })
 
 describe('singing voice: saving and sharing', () => {

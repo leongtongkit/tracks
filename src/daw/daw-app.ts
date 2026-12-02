@@ -1,6 +1,7 @@
 import { t } from '../i18n/i18n'
-import { normaliseVoiceControls, VOICE_LANGS, type VoiceLang } from './project'
+import { normaliseSpeech, normaliseVoiceControls, TempoMap, VOICE_LANGS, type Speech, type VoiceLang } from './project'
 import { normaliseMix } from './voice/body'
+import { normalisePlay } from './voice/controls'
 import { liveVoiceInfo, voiceSources } from './voice/voice-clips'
 // Central DAW state: the project document, the audio graph, the transport,
 // selection/arm state, undo history, and a coarse change bus the UI
@@ -37,7 +38,7 @@ import { trackOnce } from './analytics'
 import { PerfMonitor } from './perf-monitor'
 import { isLight } from './light-mode'
 import { ensureVoices, syncVoices } from './voice/voice-clips'
-import { fitMatches, hasVoice } from './voice/plan'
+import { fitMatches, hasVoice } from './voice/clip-checks'
 import { voiceMelody } from './voice/melody'
 
 export type DawEvent = 'project' | 'tracks' | 'clips' | 'selection' | 'transport' | 'mixer' | 'arm'
@@ -108,8 +109,11 @@ export class DawApp {
       syncVoices(this.project)
       const live = this.liveVoice
       if (live) for (const clip of this.track(live.trackId)?.clips ?? []) {
+        if (clip.speech || clip.play) continue
         void live.instance.refreshWords(clip.id, clip.lyrics ?? '', this.track(live.trackId)?.voice?.lyricRules ?? 1, this.track(live.trackId)?.voice?.lang).catch(e => console.error('Could not read live lyrics', e))
       }
+      const liveVoice = live && this.track(live.trackId)?.voice
+      if (live && liveVoice) live.instance.update(liveVoice)
     }
     for (const ev of events) {
       for (const fn of this.listeners.get(ev) ?? []) fn()
@@ -489,9 +493,15 @@ export class DawApp {
     const track = this.track(id)
     if (!track?.voice) return
     this.checkpoint(`voice ${id} ${Object.keys(patch).join(',')}`)
+    const before = JSON.stringify([track.voice.body, track.voice.mix])
     Object.assign(track.voice, patch)
     if (patch.mix) { delete track.voice.mix; Object.assign(track.voice, normaliseMix(patch.mix)) }
     if (track.voice.mix === undefined) delete track.voice.mix
+    // a new body speaks at its own pitch, as the site's does
+    if (JSON.stringify([track.voice.body, track.voice.mix]) !== before && track.voice.play?.source) delete track.voice.play.source.f0
+    const play = normalisePlay(track.voice.play)
+    if (play) track.voice.play = play
+    else delete track.voice.play
     if (!VOICE_LANGS.includes(track.voice.lang as VoiceLang)) delete track.voice.lang
     const controls = normaliseVoiceControls(track.voice)
     delete track.voice.vibratoRate; delete track.voice.epilarynx; delete track.voice.brightness
@@ -509,6 +519,70 @@ export class DawApp {
     if (next.trim()) clip.lyrics = next
     else delete clip.lyrics
     this.emit('clips')
+  }
+
+  /** What a voice clip does: sing its words, speak a text, or play (its notes hold the voice's mouth shape). */
+  setVoiceClipKind(trackId: string, clipId: string, kind: 'sing' | 'speak' | 'play', speech?: Speech): void {
+    const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
+    if (!clip || clip.audio) return
+    const now = clip.speech ? 'speak' : clip.play ? 'play' : 'sing'
+    if (now === kind) return
+    this.checkpoint('voice clip kind', false)
+    delete clip.play
+    delete clip.speech
+    if (kind === 'play') clip.play = true
+    if (kind === 'speak') {
+      // as the site's Speak: the words, said where the clip starts (notes drawn later say a line each; Undo brings the tune back)
+      clip.speech = normaliseSpeech(speech ?? { text: '', rate: 1 })
+      clip.notes = []
+    }
+    this.emit('clips')
+  }
+
+  setClipSpeech(trackId: string, clipId: string, patch: Partial<Speech>, coalesce = true): void {
+    const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
+    if (!clip?.speech) return
+    const next = normaliseSpeech({ ...clip.speech, ...patch, ...('lang' in patch && !patch.lang ? { lang: undefined } : {}) })
+    if (!next || JSON.stringify(next) === JSON.stringify(clip.speech)) return
+    this.checkpoint(`speech ${Object.keys(patch).join(',')}`, coalesce)
+    clip.speech = next
+    this.emit('clips')
+  }
+
+  /** A speech clip with no notes covers what it says (`sec` seconds). */
+  fitSpeechClip(trackId: string, clipId: string, sec: number): boolean {
+    const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
+    if (!clip?.speech || clip.notes.length || !(sec > 0)) return false
+    const map = new TempoMap(this.project.bpm, this.project.tempoMap)
+    const start = map.secAtBeat(clip.start)
+    const length = Math.max(1, Math.ceil((map.beatAtSec(start + sec) - clip.start) * 4) / 4)
+    if (Math.abs(length - clip.length) < 1e-6) return false
+    clip.length = length
+    this.emit('clips')
+    return true
+  }
+
+  /** A line chip (or From the start) on a speech clip: the clip starts there, and so does the next live key. */
+  seekSpeechLine(trackId: string, clipId: string, line: number): void {
+    this.setClipSpeech(trackId, clipId, { from: line }, false)
+    if (this.liveVoice?.trackId === trackId) this.liveVoice.instance.seekLine(clipId, line)
+  }
+
+  /** The live voice of this track, made if need be (the speech panel's Say plays through it). */
+  async liveVoiceFor(trackId: string): Promise<import('./voice/live').LiveSinging | null> {
+    const track = this.track(trackId)
+    const song = this.ensureAudio()
+    const input = song.channel(trackId)?.input
+    const ctx = this.ctx
+    if (track?.kind !== 'voice' || !input || !ctx) return null
+    const { LiveSinging } = this.liveVoiceModule ??= await import('./voice/live')
+    if (this.liveVoice?.trackId !== trackId) this.liveVoice = { trackId, instance: new LiveSinging(ctx, input) }
+    return this.liveVoice.instance
+  }
+
+  /** A voice control on the move: a Play or speech voice sounding live follows it before it is kept. */
+  previewVoice(trackId: string, voice: import('./project').VoicePatch): void {
+    if (this.liveVoice?.trackId === trackId) this.liveVoice.instance.update(voice)
   }
 
   makeVoiceNotes(trackId: string, clipId: string, count: number): void {
@@ -754,7 +828,7 @@ export class DawApp {
       if (input && ctx) {
         const start = ({ LiveSinging }: typeof import('./voice/live')) => {
           if (this.liveVoice?.trackId !== track.id) this.liveVoice = { trackId: track.id, instance: new LiveSinging(ctx, input) }
-          void this.liveVoice.instance.on(pitch, vel === undefined ? 96 : Math.round(vel * 127), clip?.id ?? track.id, clip?.lyrics ?? '', track.voice!)
+          void this.liveVoice.instance.press(pitch, vel === undefined ? 96 : Math.round(vel * 127), clip || undefined, track.id, track.voice!)
         }
         if (this.liveVoiceModule && !this.liveVoiceQueue) start(this.liveVoiceModule)
         else {
@@ -773,10 +847,10 @@ export class DawApp {
     if (!this.armedTrackId) return
     if (this.track(this.armedTrackId)?.kind === 'voice') {
       if (this.liveVoiceQueue) {
-        const pending = this.liveVoiceQueue.then(() => this.liveVoice?.instance.off(pitch))
+        const pending = this.liveVoiceQueue.then(() => this.liveVoice?.instance.release(pitch))
         this.liveVoiceQueue = pending
         void pending.finally(() => { if (this.liveVoiceQueue === pending) this.liveVoiceQueue = null })
-      } else this.liveVoice?.instance.off(pitch)
+      } else this.liveVoice?.instance.release(pitch)
     } else this.song?.noteOff(this.armedTrackId, pitch)
     const held = this.heldRec.get(pitch)
     if (held) {

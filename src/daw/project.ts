@@ -8,6 +8,7 @@
 // and is embedded only when exporting a project file.
 
 import { normaliseMix } from './voice/body'
+import { normalisePlay, type PlayControls } from './voice/controls'
 import { mayDifferUnderRules2 } from './voice/lyrics'
 import { buildPresetPatch, PRESETS } from '../patch/presets'
 import { defaultPatch, migrate, type Patch } from '../patch/schema'
@@ -69,6 +70,34 @@ export interface Clip {
   // voice tracks: the words this clip sings, one syllable per note
   lyrics?: string
   fit?: { lyrics: string; starts: number[]; from: number[]; ends: number[] }
+  // voice tracks: the clip speaks this text instead of singing (lines from `from` on), or
+  // `play`: its notes sound the voice's mouth shape without words
+  speech?: Speech
+  play?: true
+}
+
+export interface Speech {
+  text: string
+  lang?: VoiceLang // absent = English
+  rate: number // 0.5..1.8
+  from?: number // the line it starts on (0 = the first)
+}
+
+export const MAX_SPEECH = 500
+export const SPEECH_RATE: readonly [number, number] = [0.5, 1.8]
+
+export function normaliseSpeech(raw: unknown): Speech | undefined {
+  if (typeof raw !== 'object' || raw === null) return undefined
+  const s = raw as Record<string, unknown>
+  if (typeof s.text !== 'string') return undefined
+  const rate = typeof s.rate === 'number' && Number.isFinite(s.rate) ? Math.min(SPEECH_RATE[1], Math.max(SPEECH_RATE[0], s.rate)) : 1
+  const from = typeof s.from === 'number' && Number.isInteger(s.from) && s.from > 0 ? Math.min(s.from, 200) : 0
+  return {
+    text: s.text.slice(0, MAX_SPEECH),
+    ...(VOICE_LANGS.includes(s.lang as VoiceLang) ? { lang: s.lang as VoiceLang } : {}),
+    rate,
+    ...(from ? { from } : {}),
+  }
 }
 
 export type CurveShape = 'linear' | 'hold' | 'exp'
@@ -183,6 +212,7 @@ export interface VoicePatch {
   vibratoRate?: number
   epilarynx?: number
   brightness?: number
+  play?: PlayControls // the site's Play controls, once changed (see voice/controls.ts)
 }
 
 export const MAX_LYRICS = 500
@@ -465,6 +495,7 @@ function migrateVoice(raw: unknown): VoicePatch {
     vibrato: clamp(v.vibrato, 0, 100, d.vibrato),
     breathiness: clamp(v.breathiness, 0, 1, d.breathiness),
     ...normaliseVoiceControls(v),
+    ...(normalisePlay(v.play) ? { play: normalisePlay(v.play) } : {}),
   }
 }
 const SCALES: ScaleName[] = ['chromatic', 'major', 'minor']
@@ -800,5 +831,7 @@ function migrateClip(raw: unknown): Clip | null {
     ...(comp && comp.length ? { comp } : {}),
     ...(typeof c.lyrics === 'string' && c.lyrics.trim() ? { lyrics: c.lyrics.slice(0, MAX_LYRICS) } : {}),
     ...(validFit(c.fit) ? { fit: c.fit } : {}),
+    ...(normaliseSpeech(c.speech) ? { speech: normaliseSpeech(c.speech) } : {}),
+    ...(c.play === true && !normaliseSpeech(c.speech) ? { play: true as const } : {}),
   }
 }

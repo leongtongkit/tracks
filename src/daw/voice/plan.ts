@@ -6,9 +6,17 @@
 // nothing to sing sings "la".
 
 import type { Syllable, SungNote } from '../../vendor/chimera/types'
-import { normaliseVoiceControls, TempoMap, type Clip, type Project, type TrackData, type VoicePatch } from '../project'
+import { normaliseVoiceControls, TempoMap, type Clip, type TrackData, type VoiceLang, type VoicePatch } from '../project'
+import type { PlayControls } from './controls'
+import { ARTIC_SLOTS, SOURCE_SLOTS, voiceState } from './voice-state'
+import { bodyMix } from './body'
+import { fitMatches } from './clip-checks'
 import { tidySyllableLabels } from './syllable-labels'
 import { lyricSlots, type NoteSlot, type SlotSource } from './lyrics'
+
+// kept apart and small, so the studio's first load does not carry the planner
+export { bodyMix, fitMatches }
+export { hasVoice } from './clip-checks'
 
 /** sample rate of the rendered singing */
 export const VOICE_RATE = 44100
@@ -66,14 +74,6 @@ export interface AssignedNote {
   syllables: Syllable[]
   from?: { clip: number; src: SlotSource }
 }
-/** A fitted clip's record still holds while its words and its note starts are the ones it was fitted to. */
-export function fitMatches(clip: Clip): boolean {
-  const fit = clip.fit
-  if (!fit || clip.lyrics !== fit.lyrics) return false
-  const starts = clip.notes.map(n => n.start).sort((a, b) => a - b)
-  return starts.length === fit.starts.length && starts.every((n, j) => n === fit.starts[j])
-}
-
 /** The syllables a clip's words sing, one by one, as the tune fitter reads them: a hold repeats the vowel before it. */
 export function flatSyllables(slots: NoteSlot[]): { syl: Syllable; src: SlotSource }[] {
   const out: { syl: Syllable; src: SlotSource }[] = []
@@ -123,21 +123,46 @@ export interface VoiceJob {
   vibratoRate?: number
   epilarynx?: number
   brightness?: number
+  play?: PlayControls // the Play controls the voice was given (never its pitch: the notes set that)
   firstHz: number
   phrases: VoicePhrase[]
 }
 
+/** A speech clip: the engine holds the voice's whole state (`source`, `artic` in the engine's slot order) and says the text. */
+export interface SpeechJob {
+  kind: 'speech'
+  female: number
+  child: number
+  source: number[]
+  artic: number[]
+  lang?: VoiceLang
+  rate: number
+  f0: number // the voice's pitch: its Pitch control, or the body's own
+  text: string
+  from: number // the line it starts on
+  /** null: the clip says its text at its start; otherwise each note says the next line, transposed by `semis` */
+  notes: { t: number; semis: number }[] | null
+}
+
+/** A Play clip: the voice holds its mouth shape and its notes set the pitch and open the breath, as the site's keys do. */
+export interface PlayJob {
+  kind: 'play'
+  female: number
+  child: number
+  source: number[]
+  artic: number[]
+  events: { t: number; f0?: number; gate: number }[]
+}
+
+export type AnyVoiceJob = VoiceJob | SpeechJob | PlayJob
+
 export interface VoicePart {
   clipId: string
   startSec: number // where the sample's first frame sits on the song (may be before 0)
-  job: VoiceJob
+  job: AnyVoiceJob
   sung: string[] // what each note sings, for the clip panel
   intervals: { start: number; end: number }[]
   sources: ({ clipId: string; src: SlotSource } | null)[]
-}
-
-export function bodyMix(voice: VoicePatch): { female: number; child: number } {
-  return voice.mix ?? { female: voice.body === 'female' ? 1 : 0, child: voice.body === 'child' ? 1 : 0 }
 }
 
 const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12)
@@ -161,7 +186,7 @@ function phrases(notes: VoiceNote[], syllables: AssignedNote[], ends?: number[])
 }
 
 export function sungLines(track: TrackData, map: TempoMap, syllablesOf: (lyrics: string) => Syllable[], la: Syllable) {
-  const clips = [...track.clips].filter(c => !c.audio).sort((a, b) => a.start - b.start)
+  const clips = [...track.clips].filter(c => !c.audio && !c.speech && !c.play).sort((a, b) => a.start - b.start)
   const lines = clips.map(c => voiceNotes(c, map))
   const sung = assignSyllables(
     clips.map((c, i) => ({ notes: lines[i].length, slots: c.lyrics ? lyricSlots(c.lyrics, syllablesOf, track.voice?.lyricRules ?? 1) : [] })),
@@ -207,13 +232,74 @@ export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (ly
         firstHz: hz(lines[i][0].pitch),
         phrases: phrases(lines[i], sung[i], clip.fit && fitMatches(clip) ? clip.fit.ends : undefined),
         ...normaliseVoiceControls(voice),
+        ...sungPlay(voice.play),
       },
       sung: clipLabels,
       intervals: lines[i].map(n => ({ start: map.beatAtSec(map.secAtBeat(clip.start) + n.start) - clip.start, end: map.beatAtSec(map.secAtBeat(clip.start) + n.end) - clip.start })),
       sources: sung[i].map(n => n.from ? { clipId: clips[n.from.clip].id, src: n.from.src } : null),
     })
   })
+  for (const clip of track.clips) {
+    if (clip.audio) continue
+    const job = clip.speech ? speechJob(voice, clip, map) : clip.play ? playJob(voice, clip, map) : null
+    if (job) parts.push({ clipId: clip.id, startSec: map.secAtBeat(clip.start) - LEAD_SEC, job, sung: [], intervals: [], sources: [] })
+  }
   return parts
+}
+
+/** The Play controls a sung clip takes: all but the pitch, and only when there are some. */
+function sungPlay(play: PlayControls | undefined): { play?: PlayControls } {
+  if (!play) return {}
+  const { f0: _pitch, ...source } = play.source ?? {}
+  const kept: PlayControls = { ...(Object.keys(source).length ? { source } : {}), ...(play.artic ? { artic: play.artic } : {}) }
+  return kept.source || kept.artic ? { play: kept } : {}
+}
+
+/** The voice's whole state in the engine's slot order, and its pitch. */
+export function engineState(voice: VoicePatch) {
+  const state = voiceState({ ...bodyMix(voice), ...voice })
+  return { source: SOURCE_SLOTS.map(k => state.source[k]), artic: ARTIC_SLOTS.map(k => state.artic[k]), f0: state.source.f0 }
+}
+
+export function speechJob(voice: VoicePatch, clip: Clip, map: TempoMap): SpeechJob | null {
+  const speech = clip.speech
+  if (!speech || !speech.text.trim()) return null
+  const { source, artic, f0 } = engineState(voice)
+  const notes = voiceNotes(clip, map)
+  return {
+    kind: 'speech', ...bodyMix(voice), source, artic,
+    ...(speech.lang ? { lang: speech.lang } : {}),
+    rate: speech.rate, f0, text: speech.text, from: speech.from ?? 0,
+    notes: notes.length ? notes.map(n => ({ t: LEAD_SEC + n.start, semis: n.pitch - 60 })) : null,
+  }
+}
+
+/** The site's keys: a note sets the pitch and opens the breath; letting go falls back to the latest note still held, and the breath closes with the last. */
+export function playJob(voice: VoicePatch, clip: Clip, map: TempoMap): PlayJob | null {
+  const t0 = map.secAtBeat(clip.start)
+  const sec = (b: number): number => LEAD_SEC + map.secAtBeat(clip.start + b) - t0
+  const edges = clip.notes
+    .filter(n => n.start < clip.length - EPS && n.dur > 0)
+    .flatMap((n, i) => [{ t: sec(n.start), on: true, pitch: n.pitch, i }, { t: sec(Math.min(n.start + n.dur, clip.length)), on: false, pitch: n.pitch, i }])
+    .sort((a, b) => a.t - b.t || Number(a.on) - Number(b.on) || a.i - b.i)
+  if (!edges.length) return null
+  const held: number[] = []
+  const events: PlayJob['events'] = []
+  for (const e of edges) {
+    if (e.on) {
+      const at = held.indexOf(e.pitch)
+      if (at >= 0) held.splice(at, 1)
+      held.push(e.pitch)
+      events.push({ t: e.t, f0: hz(e.pitch), gate: 1 })
+    } else {
+      const at = held.lastIndexOf(e.pitch)
+      if (at < 0) continue
+      held.splice(at, 1)
+      events.push(held.length ? { t: e.t, f0: hz(held[held.length - 1]), gate: 1 } : { t: e.t, gate: 0 })
+    }
+  }
+  const { source, artic } = engineState(voice)
+  return { kind: 'play', ...bodyMix(voice), source, artic, events }
 }
 
 /** The audio clip that plays a rendered part on the song timeline. */
@@ -224,9 +310,4 @@ export function placedClip(part: VoicePart, sampleId: string, sampleSec: number,
   // warp 'off': the sample plays at its own speed; it was timed to the tempo when it was rendered
   const audio = { sampleId, offsetSec: from - part.startSec, gain: 1, warp: 'off' as const, origBpm: 120, fadeIn: 0, fadeOut: 0 }
   return { id: `voice-${part.clipId}`, start, length: Math.max(EPS, end - start), notes: [], audio }
-}
-
-/** Does this project need the voice engine at all? */
-export function hasVoice(project: Project): boolean {
-  return project.tracks.some(t => t.kind === 'voice' && t.clips.some(c => c.notes.length))
 }

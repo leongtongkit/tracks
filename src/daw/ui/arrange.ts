@@ -771,6 +771,8 @@ export class ArrangeView {
       el.appendChild(wave)
     }
     let preview: HTMLCanvasElement | null = null
+    // a voice clip shows the words it sings or says
+    const words = track.kind === 'voice' ? (clip.speech ? clip.speech.text.trim() : clip.lyrics) : undefined
     if (!clip.audio && clip.notes.length) {
       preview = document.createElement('canvas')
       preview.className = 'clip-notes'
@@ -778,18 +780,19 @@ export class ArrangeView {
       drawNotes(preview, clip, this.ppb)
       el.appendChild(preview)
       el.title = t('{n} notes', { n: clip.notes.length })
-      if (clip.lyrics && track.kind === 'voice') {
-        const words = document.createElement('span')
-        words.className = 'clip-label clip-lyrics'
-        words.textContent = clip.lyrics
-        el.appendChild(words)
-        el.title = t('{n} notes: {lyrics}', { n: clip.notes.length, lyrics: clip.lyrics })
+      if (words) {
+        const label = document.createElement('span')
+        label.className = 'clip-label clip-lyrics'
+        label.textContent = words
+        el.appendChild(label)
+        el.title = t('{n} notes: {lyrics}', { n: clip.notes.length, lyrics: words })
       }
     } else {
       const label = document.createElement('span')
-      label.className = 'clip-label'
-      label.textContent = clip.audio ? (sampleStore.name(clip.audio.sampleId) ?? t('audio')) : t('empty')
+      label.className = words && !clip.audio ? 'clip-label clip-lyrics' : 'clip-label'
+      label.textContent = clip.audio ? (sampleStore.name(clip.audio.sampleId) ?? t('audio')) : words || t('empty')
       el.appendChild(label)
+      if (words && !clip.audio) el.title = words
     }
 
     const grip = document.createElement('div')

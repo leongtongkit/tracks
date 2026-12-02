@@ -46,12 +46,12 @@ These count which controls and features are used, never what was typed or made.
 - The same event within 1 second is sent once. A visit sends at most 300 of these events, then one `ui_cap_reached`, then nothing more.
 - Only fixed words are sent. An id is never built from anything a visitor typed or named (song, track, file or preset names, lyrics, feedback), and any value that is not a fixed word is dropped before sending.
 - They go through the same consent check as every other event: nothing is sent unless analytics is allowed.
-- Ids made from a fixed list add the list key: `clip.panel.<tab>`, `track.add.<kind>`, `clip.drum_view.<view>`, `feedback.face_<rating>`, `feedback.topic_<topic>`, `menu.lyric_<action>`, `settings.<setting>`, and `instrument.<parameter>` for every knob (the parameter path, lowercase, with `_` between words).
+- Ids made from a fixed list add the list key: `clip.panel.<tab>`, `track.add.<kind>`, `clip.drum_view.<view>`, `feedback.face_<rating>`, `feedback.topic_<topic>`, `menu.lyric_<action>`, `settings.<setting>`, `voice.control_page.<page>`, `voice.control.<control>`, and `instrument.<parameter>` for every knob (the parameter path, lowercase, with `_` between words).
 - A new control needs an id: `npm test` fails while any button, link, field, menu item or slider in the studio, sheet editor or phone page has none, and the browser test in `e2e/ui-tracking.e2e.ts` checks the same on the running pages.
 
 ## Control ids
 
-396 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
+434 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
 Repeated controls share one id (every track's mute button is `track.mute`).
 
 | control | what it is |
@@ -356,6 +356,44 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `voice.syllable` | Piano roll: syllable |
 | `voice.video_close` | Voice editor: video close |
 | `voice.video_open` | Voice editor: video open |
+| `voice.more_controls` | Voice editor: show or hide the rest of the voice controls (the CHIMERA site's Play controls) |
+| `voice.control_page.voice` | Voice controls: the Voice page |
+| `voice.control_page.tone` | Voice controls: the Tone page |
+| `voice.control_page.pitch` | Voice controls: the Pitch page |
+| `voice.control_page.mouth` | Voice controls: the Mouth page |
+| `voice.control_page.tongue` | Voice controls: the Tongue page |
+| `voice.control_page.throat` | Voice controls: the Throat page |
+| `voice.control.pitch` | Voice controls: Pitch |
+| `voice.control.breath` | Voice controls: Breath (lung pressure) |
+| `voice.control.pressed` | Voice controls: Pressed |
+| `voice.control.vibrato` | Voice controls: Vibrato depth |
+| `voice.control.bright` | Voice controls: Bright |
+| `voice.control.breathy` | Voice controls: Breathy |
+| `voice.control.rough` | Voice controls: Rough |
+| `voice.control.fry` | Voice controls: Fry |
+| `voice.control.glide` | Voice controls: Glide |
+| `voice.control.rounding` | Voice controls: Lip rounding |
+| `voice.control.lips_open` | Voice controls: Lips open |
+| `voice.control.protrude` | Voice controls: Lip protrusion |
+| `voice.control.jaw` | Voice controls: Jaw |
+| `voice.control.root` | Voice controls: Tongue root |
+| `voice.control.tip_curl` | Voice controls: Tongue tip curl |
+| `voice.control.soft_palate` | Voice controls: Soft palate |
+| `voice.control.larynx` | Voice controls: Larynx height |
+| `voice.control.twang` | Voice controls: Twang |
+| `voice.control.false_folds` | Voice controls: False folds |
+| `voice.clip_sing` | Voice clip: sing the words |
+| `voice.clip_speak` | Voice clip: speak a text |
+| `voice.clip_play` | Voice clip: play (notes hold the voice at their pitch) |
+| `voice.speech_say` | Speech clip: say the words, or stop |
+| `voice.speech_example` | Speech clip: examples menu |
+| `voice.speech_rate` | Speech clip: rate |
+| `voice.speech_text` | Speech clip: the words |
+| `voice.speech_lang_en` | Speech clip: read as English |
+| `voice.speech_lang_tr` | Speech clip: read as Turkish |
+| `voice.speech_lang_fi` | Speech clip: read as Finnish |
+| `voice.speech_line` | Speech clip: start from this line |
+| `voice.speech_from_start` | Speech clip: start from the first line |
 | `scrim.start_beat` | Start screen: start with a beat |
 | `scrim.start_empty` | Start screen: start empty |
 | `sheet.abc_text` | abc text (sheet-music.html) |
@@ -498,7 +536,8 @@ Sent as `feature_use` with `feature`, `action` and `method`, plus `control` and 
 | `selection` | set, clear | drag, touch, key | Piano roll: a box dragged to select notes; Escape clears it |
 | `shortcut` | play_stop, rewind, undo, redo, copy, paste, duplicate, split, delete, help | key | Studio keyboard shortcuts |
 | `shortcut` | undo, redo, prev, next, step_up, step_down, sharp, flat, oct_up, oct_down, dot, rest, delete, insert, bar, set_length, focus_chord, set_chord | key | Sheet editor keyboard shortcuts |
-| `slider` | change | click, touch, key | Range sliders (singing voice vibrato and breathiness), once per change. `control` = the slider id |
+| `slider` | change | click, touch, key | Range sliders (singing voice vibrato and breathiness, the voice controls, speech rate), once per change. `control` = the slider id |
+| `speech` | say, stop, empty, unreadable | click, key | Speech clip panel: Say or Cmd/Ctrl+Enter says the words, Say again stops; empty = no words to say, unreadable = words the voice cannot read (a plain message shows) |
 | `text` | edit | key | A text field was edited. `control` = the field id; the text itself is never sent |
 | `to_notes` | made, none, silent, too_long, load_failed, failed | click | Audio clip editor, "Turn into notes": the outcome once it finishes. `count` = notes made (on made and none) |
 | `tempo` | match, none, silent, too_short, too_long, load_failed, failed, half, double | click | Audio clip editor, "Match tempo": the outcome once it finishes (match = the song tempo was set); half and double = one of the two tempos it offers after a match was chosen |

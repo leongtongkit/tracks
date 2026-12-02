@@ -2092,7 +2092,7 @@
 .voice-lyrics {
   /* row 1: label, words, tune and Make notes, Watch how, hint (shrinks first); then the guide line and the sung syllables */
   display: grid;
-  grid-template-columns: auto minmax(260px, 2fr) auto auto minmax(0, 1fr);
+  grid-template-columns: auto auto minmax(260px, 2fr) auto auto minmax(0, 1fr);
   align-items: center;
   gap: 4px 10px;
   min-width: 0;
@@ -2117,6 +2117,8 @@
   padding: 5px 8px;
 }
 .voice-lyrics button { flex: none; }
+.voice-kind { display: inline-flex; gap: 2px; }
+.voice-play-bar { display: flex; flex-wrap: wrap; }
 .voice-hint {
   flex: 0 1 auto;
   min-width: 0;

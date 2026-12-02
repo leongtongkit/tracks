@@ -5,7 +5,7 @@ import { t } from '../../i18n/i18n'
 // engine only once a song has a voice track with notes in it.
 
 import type { Clip, Project } from '../project'
-import { hasVoice } from './plan'
+import { hasVoice } from './clip-checks'
 import type { SlotSource } from './lyrics'
 import type { SungInterval } from './chips'
 
