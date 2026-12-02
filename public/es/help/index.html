@@ -65,6 +65,7 @@
             <a href="#controls">Controles básicos</a>
             <a href="#sheet-music">Partituras</a>
             <a href="#export-share">Exportar y compartir</a>
+            <a href="#clips">Editar clips</a>
             <a href="#singing">Haz cantar a Tracks</a>
             <a href="#transport">La barra de transporte</a>
             <a href="#tracks">Pistas</a>
@@ -181,6 +182,31 @@
                 <tr><td><strong>Copiar código de inserción</strong> en la ventana Compartir</td><td>Un pequeño reproductor para pegar en una página web</td></tr>
                 <tr><td>Pista de voz cantada: pestaña <strong>Instrumento</strong>, <strong>Para tu aplicación de música (plugin CHIMERA)</strong></td><td>Prepara la voz para el plugin gratuito CHIMERA en tu propia aplicación de música</td></tr>
                 <tr><td><strong>Descargar archivos</strong></td><td>Descarga el archivo MIDI de la voz, su letra, los ajustes del plugin y los pasos</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="clips">
+            <h2>Editar clips</h2>
+            <figure class="help-video">
+              <video data-track="help.video.clips" controls preload="none" playsinline poster="/media/clips-howto-poster.jpg" width="1280" height="720">
+                <source src="/media/clips-howto.mp4" type="video/mp4"><track kind="captions" src="/media/clips-howto.en.vtt" srclang="en" label="English" default>
+              </video>
+              <figcaption>Mover, dividir, copiar y repetir clips en bucle</figcaption>
+            </figure>
+            <p>Los clips son los bloques de las pistas. Haz clic en un clip para elegirlo y luego usa estos gestos y teclas. La regla de encima de las pistas mueve el cabezal de reproducción, fija el bucle y guarda los marcadores y los cambios de tempo. En Windows y Linux usa <kbd>Ctrl</kbd> y <kbd>Alt</kbd>; en Mac usa <kbd>⌘</kbd> y <kbd>⌥</kbd>.</p>
+            <table class="shortcut-table gesture-table">
+              <tbody>
+                <tr><td>Arrastrar un clip</td><td>Lo mueve a lo largo de su pista; se ajusta según el Ajuste de clips</td></tr>
+                <tr><td>Arrastrar el borde derecho de un clip</td><td>Lo alarga o lo acorta</td></tr>
+                <tr><td>Clic en la regla</td><td>Lleva el cabezal de reproducción ahí</td></tr>
+                <tr><td>Clic en un clip y luego <kbd>Ctrl E</kbd></td><td>Lo divide en el cabezal de reproducción</td></tr>
+                <tr><td><kbd>Ctrl C</kbd>, clic en la regla, <kbd>Ctrl V</kbd></td><td>Copia el clip elegido y lo pega en el cabezal de reproducción, en la misma pista</td></tr>
+                <tr><td>Clic en un clip y luego <kbd>Ctrl D</kbd></td><td>Pone una copia justo a continuación</td></tr>
+                <tr><td>Arrastrar por la regla</td><td>Fija la región de bucle; el Bucle se activa</td></tr>
+                <tr><td>Doble clic en la regla</td><td>Añade un marcador; escribe su nombre</td></tr>
+                <tr><td><kbd>Shift</kbd> + doble clic en la regla</td><td>Añade un cambio de tempo; escribe el nuevo BPM</td></tr>
+                <tr><td><kbd>Alt</kbd> + clic en la bandera de un marcador o de un tempo</td><td>Lo elimina</td></tr>
               </tbody>
             </table>
           </section>
