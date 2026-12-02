@@ -1,0 +1,45 @@
+WEBVTT
+
+00:00:00.874 --> 00:00:07.178
+<b>1/11 Pick a note</b>
+Click it in the sheet. The text on the right picks it too.
+
+00:00:07.178 --> 00:00:11.083
+<b>2/11 Move it a step</b>
+Press ↑ or ↓.
+
+00:00:11.083 --> 00:00:20.388
+<b>3/11 Sharp, flat or octave</b>
+Alt + ↑ or ↓ for a sharp or flat (⌥ on a Mac). Shift + ↑ or ↓ for an octave.
+
+00:00:20.388 --> 00:00:25.793
+<b>4/11 Next note</b>
+Press → or ← to pick the next or previous one.
+
+00:00:25.793 --> 00:00:33.300
+<b>5/11 Set its length</b>
+Press 1 to 5, from a sixteenth to a whole note. Press . for a dotted note.
+
+00:00:33.300 --> 00:00:39.017
+<b>6/11 Make a rest</b>
+Press R. The note becomes a rest of the same length.
+
+00:00:39.017 --> 00:00:43.823
+<b>7/11 Split a note</b>
+Press I to make two notes from one.
+
+00:00:43.823 --> 00:00:49.230
+<b>8/11 Add a bar</b>
+Press | to add an empty bar after this one.
+
+00:00:49.230 --> 00:00:54.036
+<b>9/11 Add a chord</b>
+Press C, type the chord, then press Enter.
+
+00:00:54.036 --> 00:00:58.844
+<b>10/11 Undo</b>
+Press Ctrl+Z (⌘Z on a Mac). Add Shift to redo.
+
+00:00:58.844 --> 00:01:08.886
+<b>11/11 Play it</b>
+Click Play. Click Stop to stop.
