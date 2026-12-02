@@ -72,10 +72,11 @@ test('every visible studio control has a usage id', async ({ page }) => {
       app.armTrack(id)
       if (clip) app.selectClip(id, clip)
     }, t)
-    for (const tab of ['clip', 'instrument', 'mixer']) {
+    for (const tab of ['clip', 'instrument', 'sounds', 'mixer']) {
       const button = page.locator(`[data-track="clip.panel.${tab}"]`)
       if (!(await button.isVisible())) continue
       await button.click()
+      if (tab === 'sounds') await page.locator('.sounds-panel').waitFor()
       await look(`${t.kind} ${tab}`)
     }
   }

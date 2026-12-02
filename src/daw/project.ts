@@ -249,6 +249,8 @@ export interface TrackData {
   // synth tracks named after their preset: picking another preset renames the
   // track until it is renamed by hand. Missing = false (keeps the saved name).
   nameFromPreset?: boolean
+  // the one-tap sound last picked for this track (see sounds.ts) and its knob positions, 0..1
+  sound?: { id: string; knobs: number[] }
   // voice tracks only
   voice?: VoicePatch
 }
@@ -629,6 +631,7 @@ function migrateTrack(raw: unknown, index: number): TrackData {
     },
     auto: migrateAuto(auto),
     ...(t.nameFromPreset === true ? { nameFromPreset: true } : {}),
+    ...migrateSound(t.sound),
     ...(kind === 'voice' ? { voice: (() => {
       const voice = migrateVoice(t.voice)
       const allClips = [...clips, ...(Array.isArray(t.session) ? t.session : [])]
@@ -695,6 +698,13 @@ const AUTO_TARGET_RANGES: { key: AutoTarget; min: number; max: number }[] = [
   { key: 'eqMid', min: -18, max: 18 },
   { key: 'eqHigh', min: -18, max: 18 },
 ]
+
+function migrateSound(raw: unknown): { sound?: { id: string; knobs: number[] } } {
+  const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
+  if (typeof o.id !== 'string' || !/^[a-z0-9_]{1,40}$/.test(o.id) || !Array.isArray(o.knobs) || o.knobs.length > 8) return {}
+  if (!o.knobs.every(v => typeof v === 'number' && Number.isFinite(v))) return {}
+  return { sound: { id: o.id, knobs: o.knobs.map(v => clamp(v, 0, 1, 0.5)) } }
+}
 
 function migrateDrums(raw: unknown): DrumPatch {
   const d = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>

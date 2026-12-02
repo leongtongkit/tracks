@@ -1,6 +1,6 @@
 import { t } from '../../i18n/i18n'
-// Bottom editor panel: Clip (piano roll) / Instrument / Mixer tabs for the
-// current selection.
+// Bottom editor panel: Clip (piano roll) / Instrument / Sounds / Mixer tabs for the
+// current selection. Sounds loads its code on first use.
 
 import type { DawApp } from '../daw-app'
 import { buildAudioClipEditor } from './audio-editor'
@@ -9,7 +9,7 @@ import { PianoRoll } from './piano-roll'
 import { StepGrid } from './step-grid'
 import { buildVoiceClipBar } from './voice-editor'
 
-type Tab = 'clip' | 'instrument' | 'mixer'
+type Tab = 'clip' | 'instrument' | 'sounds' | 'mixer'
 
 export class BottomPanel {
   readonly el: HTMLElement
@@ -22,6 +22,7 @@ export class BottomPanel {
   private readonly tabs: HTMLElement
   private readonly body: HTMLElement
   private mountInstrument: ((host: HTMLElement, trackId: string) => void) | null = null
+  private renders = 0
 
   constructor(app: DawApp) {
     this.app = app
@@ -77,7 +78,7 @@ export class BottomPanel {
     // arming a track (header click / arm dot) surfaces its instrument —
     // unless the user is working the mixer, which also arms via strip names
     app.on('arm', () => {
-      if (this.tab !== 'mixer') this.tab = 'instrument'
+      if (this.tab !== 'mixer' && this.tab !== 'sounds') this.tab = 'instrument'
       this.render()
     })
     this.render()
@@ -100,7 +101,8 @@ export class BottomPanel {
     const trackId = this.tab === 'clip' ? sel?.trackId : this.app.armedTrackId
 
     this.tabs.innerHTML = ''
-    for (const [tab, label] of [['clip', t('Clip')], ['instrument', t('Instrument')], ['mixer', t('Mixer')]] as const) {
+    const render = ++this.renders
+    for (const [tab, label] of [['clip', t('Clip')], ['instrument', t('Instrument')], ['sounds', t('Sounds')], ['mixer', t('Mixer')]] as const) {
       const b = document.createElement('button')
       b.dataset.track = 'clip.panel.' + tab
       b.type = 'button'
@@ -166,6 +168,11 @@ export class BottomPanel {
       } else {
         this.hint(t('Select a clip to edit notes. Double-click an empty lane to create one. Draw notes by dragging; double-click a note to delete it.'))
       }
+    } else if (this.tab === 'sounds' && trackId) {
+      const app = this.app
+      import('./sounds-panel')
+        .then(m => { if (render === this.renders) m.mountSounds(this.body, app, trackId) })
+        .catch(() => { if (render === this.renders) this.hint(t('Could not load the sounds. Check your connection and try again.')) })
     } else if (this.tab === 'mixer') {
       this.app.ensureAudio()
       this.body.appendChild(this.mixer.mount())

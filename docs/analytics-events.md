@@ -46,12 +46,12 @@ These count which controls and features are used, never what was typed or made.
 - The same event within 1 second is sent once. A visit sends at most 300 of these events, then one `ui_cap_reached`, then nothing more.
 - Only fixed words are sent. An id is never built from anything a visitor typed or named (song, track, file or preset names, lyrics, feedback), and any value that is not a fixed word is dropped before sending.
 - They go through the same consent check as every other event: nothing is sent unless analytics is allowed.
-- Ids made from a fixed list add the list key: `clip.panel.<tab>`, `track.add.<kind>`, `clip.drum_view.<view>`, `feedback.face_<rating>`, `feedback.topic_<topic>`, `menu.lyric_<action>`, `settings.<setting>`, `voice.control_page.<page>`, `voice.control.<control>`, and `instrument.<parameter>` for every knob (the parameter path, lowercase, with `_` between words).
+- Ids made from a fixed list add the list key: `clip.panel.<tab>`, `track.add.<kind>`, `clip.drum_view.<view>`, `feedback.face_<rating>`, `feedback.topic_<topic>`, `menu.lyric_<action>`, `settings.<setting>`, `voice.control_page.<page>`, `voice.control.<control>`, `instrument.sound.<sound>`, `instrument.sound_knob.<knob>`, and `instrument.<parameter>` for every knob (the parameter path, lowercase, with `_` between words).
 - A new control needs an id: `npm test` fails while any button, link, field, menu item or slider in the studio, sheet editor or phone page has none, and the browser test in `e2e/ui-tracking.e2e.ts` checks the same on the running pages.
 
 ## Control ids
 
-481 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
+517 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
 Repeated controls share one id (every track's mute button is `track.mute`).
 
 | control | what it is |
@@ -148,6 +148,7 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `clip.panel.clip` | Clip: panel clip |
 | `clip.panel.instrument` | Clip: panel instrument |
 | `clip.panel.mixer` | Clip: panel mixer |
+| `clip.panel.sounds` | Clip: panel sounds (the one-tap Sounds tab) |
 | `clip.quantize` | Piano roll: quantize |
 | `clip.quantize_swing` | Piano roll: quantize swing |
 | `clip.repeat` | Piano roll: repeat |
@@ -308,6 +309,41 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `instrument.piano_key` | piano key (src/ui/piano.ts) |
 | `instrument.preset_delete` | preset delete (src/ui/preset-browser.ts) |
 | `instrument.preset_load` | preset load (src/ui/preset-browser.ts) |
+| `instrument.sound.tight_808_kick` | Sounds tab: put the sound tight 808 kick on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.punchy_909` | Sounds tab: put the sound punchy 909 on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.dusty_lofi_beat` | Sounds tab: put the sound dusty lofi beat on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.deep_sub_bass` | Sounds tab: put the sound deep sub bass on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.gritty_saw_bass` | Sounds tab: put the sound gritty saw bass on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.acid_squelch` | Sounds tab: put the sound acid squelch on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.warm_electric_piano` | Sounds tab: put the sound warm electric piano on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.bright_house_keys` | Sounds tab: put the sound bright house keys on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.lush_pad` | Sounds tab: put the sound lush pad on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.dark_drift_pad` | Sounds tab: put the sound dark drift pad on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.bright_lead` | Sounds tab: put the sound bright lead on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.soft_pluck` | Sounds tab: put the sound soft pluck on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.warm_vocal` | Sounds tab: put the sound warm vocal on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.bright_pop_vocal` | Sounds tab: put the sound bright pop vocal on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound.telephone_voice` | Sounds tab: put the sound telephone voice on the track (src/daw/ui/sounds-panel.ts) |
+| `instrument.sound_knob.tone` | Sounds tab: the tone knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.bite` | Sounds tab: the bite knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.attack` | Sounds tab: the attack knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.release` | Sounds tab: the release knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.drive` | Sounds tab: the drive knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.width` | Sounds tab: the width knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.space` | Sounds tab: the space knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.echo` | Sounds tab: the echo knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.punch` | Sounds tab: the punch knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.low_end` | Sounds tab: the low end knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.kick_pitch` | Sounds tab: the kick pitch knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.kick_length` | Sounds tab: the kick length knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.snap` | Sounds tab: the snap knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.grit` | Sounds tab: the grit knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.room` | Sounds tab: the room knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.warmth` | Sounds tab: the warmth knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.clarity` | Sounds tab: the clarity knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.air` | Sounds tab: the air knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.squash` | Sounds tab: the squash knob of the sound on the track (a dial: `feature_use` dial change) |
+| `instrument.sound_knob.de_ess` | Sounds tab: the de ess knob of the sound on the track (a dial: `feature_use` dial change) |
 | `instrument.preset_menu` | preset menu (src/ui/preset-browser.ts) |
 | `instrument.preset_navigation` | preset navigation (src/ui/preset-browser.ts) |
 | `instrument.preset_next` | preset next (src/ui/preset-browser.ts) |
