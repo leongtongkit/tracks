@@ -7,7 +7,7 @@
 
 import type { Syllable, SungNote } from '../../vendor/chimera/types'
 import { normaliseVoiceControls, TempoMap, type Clip, type TrackData, type VoiceLang, type VoicePatch } from '../project'
-import type { PlayControls } from './controls'
+import { tipPlaced, type PlayControls } from './controls'
 import { ARTIC_SLOTS, SOURCE_SLOTS, voiceState } from './voice-state'
 import { bodyMix } from './body'
 import { fitMatches } from './clip-checks'
@@ -131,6 +131,7 @@ export interface VoiceJob {
 /** A speech clip: the engine holds the voice's whole state (`source`, `artic` in the engine's slot order) and says the text. */
 export interface SpeechJob {
   kind: 'speech'
+  placed?: true
   female: number
   child: number
   source: number[]
@@ -148,6 +149,7 @@ export interface SpeechJob {
 /** A Play clip: the voice holds its mouth shape and its notes set the pitch and open the breath, as the site's keys do. */
 export interface PlayJob {
   kind: 'play'
+  placed?: true
   female: number
   child: number
   source: number[]
@@ -270,7 +272,7 @@ export function speechJob(voice: VoicePatch, clip: Clip, map: TempoMap): SpeechJ
   const { source, artic, f0 } = engineState(voice)
   const notes = voiceNotes(clip, map)
   return {
-    kind: 'speech', ...bodyMix(voice), source, artic,
+    kind: 'speech', ...bodyMix(voice), source, artic, ...(tipPlaced(voice.play) ? { placed: true as const } : {}),
     ...(speech.lang ? { lang: speech.lang } : {}),
     ...(speech.ipa ? { ipa: true as const } : {}),
     rate: speech.rate, f0, text: speech.text, from: speech.from ?? 0,
@@ -303,7 +305,7 @@ export function playJob(voice: VoicePatch, clip: Clip, map: TempoMap): PlayJob |
     }
   }
   const { source, artic } = engineState(voice, true)
-  return { kind: 'play', ...bodyMix(voice), source, artic, events }
+  return { kind: 'play', ...bodyMix(voice), source, artic, ...(tipPlaced(voice.play) ? { placed: true as const } : {}), events }
 }
 
 /** The audio clip that plays a rendered part on the song timeline. */

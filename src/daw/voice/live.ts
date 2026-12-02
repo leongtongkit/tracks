@@ -1,6 +1,7 @@
+import { tipPlaced } from './controls'
 import { t } from '../../i18n/i18n'
 import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
-import type { Gesture, Syllable } from '../../vendor/chimera/types'
+import type { Gesture, Syllable, VoiceTelemetry } from '../../vendor/chimera/types'
 import workletUrl from './live-worklet.ts?worker&url'
 import type { Clip, VoiceLang, VoicePatch } from '../project'
 import { lyricSlots, lyricTexts, mayDifferUnderRules2, type SlotSource } from './lyrics'
@@ -13,10 +14,14 @@ import { setLiveBenchmarkMs, setLiveVoiceSlow, setVoiceStatus, voiceStatus } fro
 // where the live keys are in a clip's words: a change of words, rules or reading language starts over
 const cursorKey = (key: string, rules: 1 | 2, words: string, lang?: VoiceLang): string => key + '\0' + rules + '\0' + words + (lang ? '\0' + lang : '')
 
+export type LiveTelemetry = { t: VoiceTelemetry; nPh: number; nOr: number; female: number; child: number }
+
 export class LiveSinging {
   private readonly cursor = new SyllableCursor()
   private ready: Promise<AudioWorkletNode | null> | null = null
   private node: AudioWorkletNode | null = null
+  private meter: AnalyserNode | null = null
+  private readonly telemetryListeners = new Set<(m: LiveTelemetry) => void>()
   private readonly words = new Map<string, { text: string; rules: 1 | 2; lang?: VoiceLang; value?: Syllable[]; pending: Promise<Syllable[]> }>()
   private la: Syllable[] | null = null
   private laPending: Promise<Syllable[]> | null = null
@@ -37,6 +42,26 @@ export class LiveSinging {
   private lines: { key: string; reply: Promise<SpeechReply> } | null = null
   constructor(private ctx: AudioContext, private input: AudioNode) {}
 
+  onTelemetry(listener: (m: LiveTelemetry) => void): () => void {
+    const first = this.telemetryListeners.size === 0
+    this.telemetryListeners.add(listener)
+    if (first) this.node?.port.postMessage({ type: 'telemetry', on: true })
+    return () => {
+      if (this.telemetryListeners.delete(listener) && this.telemetryListeners.size === 0) this.node?.port.postMessage({ type: 'telemetry', on: false })
+    }
+  }
+
+  analyser(): AnalyserNode | null {
+    if (!this.node) return null
+    if (!this.meter) {
+      this.meter = this.ctx.createAnalyser()
+      this.meter.fftSize = 4096
+      this.meter.smoothingTimeConstant = 0.6
+      this.node.connect(this.meter)
+    }
+    return this.meter
+  }
+
   /** A key on a voice track: a Play clip holds the mouth shape at the key's pitch, a speech clip says its next line, any other clip sings. */
   press(pitch: number, velocity: number, clip: Clip | undefined, fallbackKey: string, voice: VoicePatch): void | Promise<void> {
     if (clip?.play) { this.pressedAs.set(pitch, 'play'); return this.playOn(pitch, voice) }
@@ -56,7 +81,7 @@ export class LiveSinging {
 
   private postState(node: AudioWorkletNode, voice: VoicePatch, play: boolean): void {
     const { source, artic } = engineState(voice, play)
-    node.port.postMessage({ type: 'state', ...bodyMix(voice), source, artic })
+    node.port.postMessage({ type: 'state', ...bodyMix(voice), source, artic, placed: tipPlaced(voice.play) })
     this.stateOn = true
     this.statePlay = play
   }
@@ -191,6 +216,10 @@ export class LiveSinging {
         const node = new AudioWorkletNode(this.ctx, 'live-voice', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { module: chimeraModule() } })
         node.connect(this.input)
         this.node = node
+        node.port.onmessage = (e: MessageEvent<LiveTelemetry & { type: string }>) => {
+          if (e.data.type === 'telemetry') for (const listener of this.telemetryListeners) listener(e.data)
+        }
+        if (this.telemetryListeners.size) node.port.postMessage({ type: 'telemetry', on: true })
         return node
       } finally {
         if (voiceStatus() === loading) setVoiceStatus({ state: 'ready', message: '' })

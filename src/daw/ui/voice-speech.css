@@ -71,3 +71,30 @@
   color: var(--ink);
 }
 .voice-control output { color: var(--ink-soft); white-space: nowrap; }
+
+.speech-score { flex: 1 1 100%; width: 100%; min-width: 0; height: auto; background: var(--panel-grey); }
+.speech-score-name, .speech-score-empty, .speech-score-gesture-label, .speech-score-segment { fill: var(--ink); font: 10px sans-serif; }
+.speech-score-name, .speech-score-empty { fill: var(--ink-soft); }
+.speech-score-rule { stroke: var(--edge); stroke-width: 1; }
+.speech-score-gesture { fill: var(--accent); fill-opacity: 0.22; stroke: var(--ink-soft); stroke-width: 1; }
+.speech-score-vowel { opacity: 0.55; }
+.speech-score-gesture.speech-score-active { opacity: 1; fill-opacity: 0.6; stroke: var(--ink); stroke-width: 1.5; }
+.speech-score-pitch { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+.speech-score-segment.speech-score-active { fill: var(--ink); font-weight: bold; }
+.speech-score-playhead { stroke: var(--ink); stroke-width: 1.2; }
+.head-cutaway { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; }
+.head-cutaway-pad { width: 300px; max-width: 100%; height: auto; background: var(--panel-grey); outline: 1px solid var(--edge); border-radius: 6px; cursor: crosshair; }
+.head-cutaway-pad:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.head-cutaway-pad path { fill: none; stroke: var(--ink-soft); stroke-width: 0.07; stroke-linejoin: round; stroke-linecap: round; }
+.head-cutaway-pad .head-skin, .head-cutaway-pad .head-moving { stroke: var(--ink); stroke-width: 0.12; }
+.head-handle { fill: var(--accent); stroke: var(--panel-grey); stroke-width: 0.1; }
+.head-handle-tongue { fill: #478b65; }
+.head-handle-jaw { fill: #bd625d; }
+.head-handle-lips { fill: #be6f88; }
+.head-handle-velum { fill: var(--ink); }
+.head-handle.head-active { stroke: var(--ink); stroke-width: 0.22; }
+.head-readouts { display: grid; grid-template-columns: repeat(2, minmax(80px, 1fr)); gap: 8px 16px; }
+.head-readouts div { display: flex; flex-direction: column; gap: 2px; }
+.head-readouts span { color: var(--ink-soft); }
+.head-readouts strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.head-hint { flex-basis: 100%; color: var(--ink-soft); margin: 0; }

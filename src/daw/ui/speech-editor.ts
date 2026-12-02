@@ -7,14 +7,17 @@ import { t } from '../../i18n/i18n'
 import type { DawApp } from '../daw-app'
 import { featureUse } from '../analytics'
 import { bodyMix, engineState } from '../voice/plan'
-import { speechPreview, type SpeechAsk, type SpeechReply } from '../voice/renderer'
+import { padPlanOf, speechPreview, type SpeechAsk, type SpeechPlan, type SpeechReply } from '../voice/renderer'
 import { EXAMPLES, skippedLines, textForLang, type SpeechLang } from '../voice/speech'
 import { SPEECH_RATE, type VoiceLang } from '../project'
+import { buildSpeechScore } from './speech-score'
 import './voice-speech.css'
 
 const replies = new Map<string, Promise<SpeechReply>>()
 // kept while the panel is rebuilt (every edit redraws the clip tab)
-let speaking: { clipId: string; until: number } | null = null
+let speaking: { clipId: string; until: number; start: number; plan: SpeechPlan } | null = null
+let speechRequest = 0
+let currentScore: { clipId: string; score: ReturnType<typeof buildSpeechScore> } | null = null
 let refocus: { clipId: string; start: number; end: number } | null = null
 let draft: { clipId: string; base: string; text: string } | null = null
 
@@ -43,7 +46,7 @@ const nothingToSay = (text: string, ipa = false): string => !text.trim()
   ? (ipa ? t('Nothing to say yet. Type IPA, for example ˈhɛloʊ') : t('Nothing to say yet. Type a sentence or pick an example.'))
   : ipa ? t('Nothing to say: the voice has no sound for these symbols.') : t('The voice cannot read these words. Type them in English, Turkish or Finnish.')
 
-export function buildSpeechEditor(app: DawApp, trackId: string, clipId: string): HTMLElement[] {
+export function buildSpeechEditor(app: DawApp, trackId: string, clipId: string): Element[] {
   const clip = app.clip({ trackId, clipId })
   const speech = clip?.speech
   if (!clip || !speech) return []
@@ -163,6 +166,8 @@ export function buildSpeechEditor(app: DawApp, trackId: string, clipId: string):
   const read = document.createElement('p')
   read.className = 'voice-speech-read'
   read.setAttribute('aria-live', 'polite')
+  const score = buildSpeechScore()
+  currentScore = { clipId, score }
   // reading IPA: the symbols in the box the voice will not say, a line per kind (the site's notice)
   const skipped = document.createElement('div')
   skipped.className = 'voice-speech-skipped'
@@ -180,6 +185,9 @@ export function buildSpeechEditor(app: DawApp, trackId: string, clipId: string):
 
   const show = (reply: SpeechReply | null, failed = false): void => {
     if (!read.isConnected && reply) return
+    const active = speaking?.clipId === clipId && performance.now() < speaking.until ? speaking : null
+    score.draw(active?.plan ?? reply?.plan ?? null)
+    if (active) score.play(active.start)
     const words = app.clip({ trackId, clipId })?.speech
     read.classList.toggle('voice-transcription', Boolean(reply?.transcription))
     read.textContent = failed ? t('Could not read the words. Please try again.') : reply ? (reply.transcription ? `/${reply.transcription}/` : nothingToSay(words?.text ?? '', words?.ipa)) : ''
@@ -226,6 +234,7 @@ export function buildSpeechEditor(app: DawApp, trackId: string, clipId: string):
   if (ask) preview(ask).then(show, () => show(null, true))
 
   async function speak(method: 'click' | 'key'): Promise<void> {
+    const request = ++speechRequest
     const a = askFor(app, trackId, clipId)
     if (!a) return
     // the edit just kept may have redrawn the panel: write into the one on the page
@@ -233,12 +242,19 @@ export function buildSpeechEditor(app: DawApp, trackId: string, clipId: string):
     if (!a.text.trim()) { tell(nothingToSay('', a.ipa)); featureUse('speech', 'empty', method); return }
     let reply: SpeechReply
     try { reply = await preview(a) } catch { tell(t('Could not read the words. Please try again.')); return }
+    if (request !== speechRequest) return
     if (!reply.plan) { tell(nothingToSay(a.text, a.ipa)); featureUse('speech', 'unreadable', method); return }
     const live = await app.liveVoiceFor(trackId)
     const voice = app.track(trackId)?.voice
-    if (!live || !voice) return
+    if (!live || !voice || request !== speechRequest) return
     await live.sayPlan(reply.plan, voice)
-    speaking = { clipId, until: performance.now() + reply.plan.end * 1000 + 300 }
+    if (request !== speechRequest) return
+    const start = performance.now()
+    speaking = { clipId, start, until: start + reply.plan.end * 1000 + 300, plan: reply.plan }
+    if (currentScore?.clipId === clipId && currentScore.score.el.isConnected) {
+      currentScore.score.draw(reply.plan)
+      currentScore.score.play(start)
+    }
     featureUse('speech', 'say', method)
     redrawSay()
     setTimeout(redrawSay, reply.plan.end * 1000 + 350)
@@ -251,7 +267,9 @@ export function buildSpeechEditor(app: DawApp, trackId: string, clipId: string):
   say.addEventListener('pointerdown', e => e.preventDefault()) // keeps the words box focused, so its edit is kept first
   say.addEventListener('click', () => {
     if (speaking?.clipId === clipId && performance.now() < speaking.until) {
+      ++speechRequest
       speaking = null
+      if (currentScore?.clipId === clipId) currentScore.score.play(null)
       void app.liveVoiceFor(trackId).then(live => live?.stopSpeech())
       featureUse('speech', 'stop', 'click')
       showSay()
@@ -261,8 +279,45 @@ export function buildSpeechEditor(app: DawApp, trackId: string, clipId: string):
     void speak('click')
   })
 
+  const chart = document.createElement('div')
+  chart.className = 'consonant-host'
+  void import('./consonant-chart').then(({ buildConsonantChart }) => {
+    chart.append(buildConsonantChart({
+      sounding: () => {
+        if (!speaking || speaking.clipId !== clipId) return null
+        const now = (performance.now() - speaking.start) / 1000
+        const segments = speaking.plan.segments as { ipa: string; t0: number; t1: number }[]
+        return segments.find(segment => segment.t0 <= now && now < segment.t1)?.ipa ?? null
+      },
+      onPad: (consonant, vowel) => {
+        const request = ++speechRequest
+        void (async () => {
+          const voice = app.track(trackId)?.voice
+          const speech = app.clip({ trackId, clipId })?.speech
+          if (!voice || !speech) return
+          const plan = await padPlanOf(consonant, vowel, { ...bodyMix(voice), rate: speech.rate, f0: engineState(voice).f0 })
+          if (request !== speechRequest) return
+          const live = await app.liveVoiceFor(trackId)
+          const currentVoice = app.track(trackId)?.voice
+          if (!live || !currentVoice || request !== speechRequest) return
+          await live.sayPlan(plan, currentVoice)
+          if (request !== speechRequest) return
+          const start = performance.now()
+          speaking = { clipId, start, until: start + plan.end * 1000 + 300, plan }
+          if (currentScore?.clipId === clipId && currentScore.score.el.isConnected) {
+            currentScore.score.draw(plan)
+            currentScore.score.play(start)
+          }
+          featureUse('speech', 'say', 'pad')
+          redrawSay()
+          setTimeout(redrawSay, plan.end * 1000 + 350)
+        })().catch(() => { read.textContent = t('Could not read the words. Please try again.') })
+      },
+    }))
+  })
+
   const controls = document.createElement('div')
   controls.className = 'voice-speech-controls'
   controls.append(say, examples, rate, langs, ipaButton, hint)
-  return [controls, text, skipped, read, lines]
+  return [controls, text, skipped, read, score.el, chart, lines]
 }
