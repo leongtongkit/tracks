@@ -93,6 +93,13 @@ test('drum and vocal tracks get their own sounds; other tracks say what sounds a
   await openSounds(page)
   const panel = page.locator('.sounds-panel')
   await expect(panel.locator('.sounds-cat')).toHaveText(['Drums'])
+  // the list sits right under the line above it, not pushed down the panel by empty space (a tall
+  // window gives the panel the most room to spread out in)
+  await page.setViewportSize({ width: 1280, height: 1000 })
+  await page.waitForTimeout(300)
+  const intro = (await panel.locator('.sounds-intro').boundingBox())!
+  const first = (await panel.locator('[data-track^="instrument.sound."]').first().boundingBox())!
+  expect(first.y - (intro.y + intro.height), 'gap between the intro line and the first sound').toBeLessThan(24)
   await panel.locator('[data-track="instrument.sound.tight_808_kick"]').click()
   const drums = JSON.parse(await state(page, 'drums'))
   expect(drums.drums.kit).toBe('808')

@@ -1,9 +1,9 @@
-.sounds-panel { display: grid; gap: 8px; padding: 10px 14px; color: var(--ink); }
+.sounds-panel { display: grid; align-content: start; gap: 8px; padding: 10px 14px; color: var(--ink); }
 .sounds-intro, .sounds-note { margin: 0; color: var(--ink-soft); font-size: 0.74rem; }
 .sounds-knobs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .sounds-knobs strong { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; }
 .sounds-msg { margin: 0; color: var(--accent-deep); font-size: 0.74rem; }
-.sounds-list { display: grid; gap: 6px; }
+.sounds-list { display: grid; align-content: start; gap: 6px; }
 .sounds-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .sounds-cat { min-width: 54px; color: var(--ink-soft); font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; }
 .sounds-group .seg-btn { font-size: 0.62rem; }
