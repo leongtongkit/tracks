@@ -1,6 +1,7 @@
 import { t } from '../i18n/i18n'
 import { normaliseSpeech, normaliseVoiceControls, TempoMap, VOICE_LANGS, type Speech, type VoiceLang } from './project'
 import { defaultBeat, normaliseBeat, type Beat, type BeatId } from './voice/beat-format'
+import { defaultCreature, normaliseCreature, type CreatureClip } from './voice/creature-format'
 import { normaliseMix } from './voice/body'
 import { normalisePlay } from './voice/controls'
 import { liveVoiceInfo, voiceSources } from './voice/voice-clips'
@@ -408,8 +409,9 @@ export class DawApp {
     return this.project.tracks.find(t => t.id === id)
   }
 
-  /** A new track; `beatbox` is a voice track whose clip beatboxes (CHIMERA's Beatbox). */
-  addTrack(kind: TrackKind | 'beatbox' = 'synth'): TrackData {
+  /** A new track; `beatbox` is a voice track whose clip beatboxes (CHIMERA's Beatbox), `creature` one whose clip
+   *  plays one of CHIMERA's four creatures (its Bestiary). */
+  addTrack(kind: TrackKind | 'beatbox' | 'creature' = 'synth'): TrackData {
     this.checkpoint('add track')
     let track: TrackData
     if (kind === 'beatbox') {
@@ -417,6 +419,13 @@ export class DawApp {
       track.voice!.body = 'male' // the site's Beatbox starts on its default body, male
       const bar = beatsPerBar(this.project.timeSig)
       const clip: Clip = { id: newId(), start: Math.max(0, Math.floor(this.transport.positionBeat() / bar) * bar), length: bar * 2, notes: [], beat: defaultBeat() }
+      track.clips.push(clip)
+      this.selectedClip = { trackId: track.id, clipId: clip.id }
+    } else if (kind === 'creature') {
+      // the site's Bestiary starts on the songbird, every control at its default, the keys playing its held voice
+      track = newTrack(t('Creature'), { kind: 'voice' })
+      const bar = beatsPerBar(this.project.timeSig)
+      const clip: Clip = { id: newId(), start: Math.max(0, Math.floor(this.transport.positionBeat() / bar) * bar), length: bar * 2, notes: voiceMelody(this.project.key, 4, bar / 2), creature: defaultCreature() }
       track.clips.push(clip)
       this.selectedClip = { trackId: track.id, clipId: clip.id }
     } else if (kind === 'synth') {
@@ -437,7 +446,7 @@ export class DawApp {
     this.armedTrackId = track.id // a new track is what you want to play next
     void this.song?.syncTracks(this.project)
     this.emit('tracks', 'arm')
-    if (kind === 'voice' || kind === 'beatbox') this.emit('selection')
+    if (kind === 'voice' || kind === 'beatbox' || kind === 'creature') this.emit('selection')
     return track
   }
 
@@ -536,17 +545,21 @@ export class DawApp {
     this.emit('clips')
   }
 
-  /** What a voice clip does: sing its words, speak a text, play (its notes hold the voice's mouth shape) or beatbox. */
-  setVoiceClipKind(trackId: string, clipId: string, kind: 'sing' | 'speak' | 'play' | 'beat', speech?: Speech): void {
+  /** What a voice clip does: sing its words, speak a text, play (its notes hold the voice's mouth shape), beatbox,
+   *  or play a creature (its notes play the creature's held voice or a call). */
+  setVoiceClipKind(trackId: string, clipId: string, kind: 'sing' | 'speak' | 'play' | 'beat' | 'creature', speech?: Speech): void {
     const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
     if (!clip || clip.audio) return
-    const now = clip.beat ? 'beat' : clip.speech ? 'speak' : clip.play ? 'play' : 'sing'
+    const now = clip.creature ? 'creature' : clip.beat ? 'beat' : clip.speech ? 'speak' : clip.play ? 'play' : 'sing'
     if (now === kind) return
     this.checkpoint('voice clip kind', false)
     delete clip.play
     delete clip.speech
     delete clip.beat
+    delete clip.creature
     if (kind === 'play') clip.play = true
+    // a creature plays the clip's notes as they are
+    if (kind === 'creature') clip.creature = defaultCreature()
     // a beat plays its pattern, not notes (Undo brings the tune back)
     if (kind === 'beat') { clip.beat = defaultBeat(); clip.notes = [] }
     if (kind === 'speak') {
@@ -567,6 +580,20 @@ export class DawApp {
     if (!next || JSON.stringify(next) === JSON.stringify(clip.beat)) return
     this.checkpoint(`beat ${what}`, coalesce)
     clip.beat = next
+    this.emit('clips')
+  }
+
+  /** A creature clip's creature, controls or what its keys play. A new creature starts on its own defaults (the site
+   *  resets the controls and the keys' call when another creature is chosen). Controls coalesce into one Undo per turn. */
+  setClipCreature(trackId: string, clipId: string, patch: Partial<CreatureClip>, what: string, coalesce = false): void {
+    const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
+    if (!clip?.creature) return
+    const merged: Partial<CreatureClip> = patch.id && patch.id !== clip.creature.id ? { id: patch.id, params: {}, ...patch } : { ...clip.creature, ...patch }
+    if ('call' in patch && !patch.call) delete merged.call
+    const next = normaliseCreature(merged)
+    if (!next || JSON.stringify(next) === JSON.stringify(clip.creature)) return
+    this.checkpoint(`creature ${what}`, coalesce)
+    clip.creature = next
     this.emit('clips')
   }
 

@@ -41,6 +41,7 @@ cp "$SRC/src/wasm/chimera.ts" "$OUT/"
 sed 's#from "./types.ts"#from "./types"#' "$SRC/src/wasm/wire.ts" > "$OUT/wire.ts"
 sed 's#import("../ui/creatureVisuals.ts").CreatureVisual#unknown#' "$SRC/src/wasm/types.ts" > "$OUT/types.ts"
 cp "$SRC/public/data/cmudict.txt.gz" "$OUT/cmudict.txt.gz"
+cp "$SRC/src/ui/creatureVisuals.ts" "$OUT/creature-visuals.ts"
 cp "$SRC/LICENSE" "$OUT/LICENSE"
 cp "$SRC/public/data/CMUDICT-LICENSE.txt" "$OUT/CMUDICT-LICENSE.txt"
 

@@ -12,6 +12,8 @@ built from a pinned commit so the site build needs no Rust toolchain.
 | `mandarin.txt.gz` | 207,607 bytes, sha256 `15529cebf851d13def12c14eb94bbc0f088f324c497a120db5cbe0dd0137853d` |
 
 Files: `chimera.wasm` (the engine), `chimera.ts`, `wire.ts` and `types.ts` (its JavaScript interface),
+`creature-visuals.ts` (how the site draws its four creatures in 2D: outlines, airways and sound sources, used by the
+creature panel, which loads only when a creature clip opens),
 `cmudict.txt.gz` (the CMU Pronouncing Dictionary), `mandarin.txt.gz` (the Mandarin pinyin word list,
 loaded only for Chinese lyrics), `LICENSE`, `CMUDICT-LICENSE.txt` and `MANDARIN-PINYIN-LICENSE.txt`.
 

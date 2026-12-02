@@ -4,12 +4,12 @@ import type { Branches } from './telemetry'
 // tests), never on the page's main thread.
 
 import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
-import type { DemoSong, Gesture, Syllable, HumanFrame, HumanBody } from '../../vendor/chimera/types'
+import type { CallDef, CreatureDef, DemoSong, Gesture, Syllable, HumanFrame, HumanBody } from '../../vendor/chimera/types'
 import { writeGestures, writeSteps } from '../../vendor/chimera/wire'
 import type { VoiceLang } from '../project'
 import { ARTIC_SLOTS, SOURCE_SLOTS, NEUTRAL_ARTIC, fillSlots, type ArticSlot } from './voice-state'
 import { articFlag, tipPlaced } from './controls'
-import { BEAT_LEAD_SEC, VOICE_RATE, type AnyVoiceJob, type BeatJob, type PlayJob, type SpeechJob, type VoiceJob } from './plan'
+import { BEAT_LEAD_SEC, VOICE_RATE, type AnyVoiceJob, type BeatJob, type CreatureJob, type PlayJob, type SpeechJob, type VoiceJob } from './plan'
 import { bestLiveBenchmark } from './live-logic'
 import type { VowelCatalog } from './vowel-space'
 import type { BeatStep } from './beat-format'
@@ -38,6 +38,14 @@ interface VoiceExports {
   engine_set_beat: Fn
   engine_beat_hit: Fn
   engine_beat_step: Fn
+  engine_set_creature: Fn
+  engine_creature_param: Fn
+  engine_play_call: Fn
+  engine_stop_call: Fn
+  chimera_alloc: Fn
+  chimera_free: Fn
+  chimera_result_ptr: Fn
+  chimera_result_len: Fn
 }
 
 let voice: VoiceExports | null = null
@@ -121,6 +129,15 @@ export function demoSongs(): DemoSong[] {
 
 /** Render one voice clip (sung, spoken or played), mono, at VOICE_RATE. */
 export function renderJob(job: AnyVoiceJob): Float32Array<ArrayBuffer> {
+  return renderJobWith(job).samples
+}
+
+/** The same, with a plain message when the clip asks for something the engine does not have (a creature call it lacks). */
+export function renderJobWith(job: AnyVoiceJob): { samples: Float32Array<ArrayBuffer>; message?: string } {
+  return 'kind' in job && job.kind === 'creature' ? renderCreature(job) : { samples: renderPlain(job) }
+}
+
+function renderPlain(job: Exclude<AnyVoiceJob, CreatureJob>): Float32Array<ArrayBuffer> {
   if ('kind' in job) return job.kind === 'speech' ? renderSpeech(job) : job.kind === 'beat' ? renderBeat(job) : renderPlay(job)
   return renderSung(job)
 }
@@ -421,4 +438,55 @@ export function benchmarkLive(): number {
     } finally { v.engine_free(h) }
   }
   return bestLiveBenchmark(elapsed)
+}
+
+/** The bestiary's creatures from the engine's catalog, without their drawing data. */
+export type CreatureInfo = Omit<CreatureDef, 'visual' | 'calls'> & { calls: CallDef[] }
+export function creatureCatalog(): CreatureInfo[] {
+  const list = call<{ creatures: (CreatureDef & Record<string, unknown>)[] }>('catalog', {}).creatures
+  return list.map(c => ({
+    id: c.id, name: c.name, latin: c.latin, group: c.group, blurb: c.blurb, role: c.role, oversample: c.oversample,
+    ...(c.gateTimes ? { gateTimes: c.gateTimes } : {}),
+    params: c.params.map(p => ({ key: p.key, label: p.label, min: p.min, max: p.max, default: p.default, unit: p.unit, log: p.log, digits: p.digits, role: p.role })),
+    calls: c.calls.map(k => ({ id: k.id, name: k.name, hint: k.hint, keys: k.keys, ...(k.pitchRef !== undefined ? { pitchRef: k.pitchRef } : {}) })),
+  }))
+}
+
+const CALL_TAIL_SEC = 4.3 // the longest call (the seal's trill, 3.9 s) and its release
+const CREATURE_TAIL_SEC = 0.8 // the held voice dying away
+
+/** The creature's own engine, played as the site's keys play it. A call this creature does not have plays its notes as the held voice. */
+function renderCreature(job: CreatureJob): { samples: Float32Array<ArrayBuffer>; message?: string } {
+  const v = instance()
+  const h = v.engine_new(VOICE_RATE)
+  try {
+    // the saved controls go in with the creature, as the site's worklet sends them (unknown keys are ignored by the engine)
+    const json = new TextEncoder().encode(JSON.stringify({ id: job.creature, params: job.params }))
+    const p = v.chimera_alloc(json.length)
+    new Uint8Array(v.memory.buffer, p, json.length).set(json)
+    const status = v.engine_set_creature(h, p, json.length)
+    v.chimera_free(p, json.length)
+    const info = JSON.parse(new TextDecoder().decode(new Uint8Array(v.memory.buffer, v.chimera_result_ptr(), v.chimera_result_len()))) as { error?: string; params: string[]; calls: string[] }
+    if (status !== 0) throw new Error(info.error ?? `no creature ${job.creature}`)
+    const callIndex = job.call === undefined ? -1 : info.calls.indexOf(job.call)
+    let message: string | undefined
+    if (job.call !== undefined && callIndex < 0) {
+      const name = creatureCatalog().find(c => c.id === job.creature)?.name ?? job.creature
+      message = `\u201c${job.call}\u201d is not one of the ${name}'s calls. Its notes play the held voice.`
+    }
+    const pitchIdx = info.params.indexOf('pitch')
+    v.engine_set_gate(h, 0)
+    const edits = callIndex >= 0
+      ? job.starts.map(s => ({ t: s.t, run: () => void v.engine_play_call(h, callIndex, s.hz, NaN) }))
+      : job.held.map(e => ({ t: e.t, run: () => { if (e.hz !== undefined && pitchIdx >= 0) v.engine_creature_param(h, pitchIdx, e.hz); v.engine_set_gate(h, e.gate) } }))
+    if (!edits.length) return { samples: new Float32Array(0), ...(message ? { message } : {}) }
+    const end = edits[edits.length - 1].t + (callIndex >= 0 ? CALL_TAIL_SEC : CREATURE_TAIL_SEC)
+    const samples = renderWith(v, h, Math.ceil(end * VOICE_RATE), edits.map(e => e.t), i => edits[i].run())
+    return { samples, ...(message ? { message } : {}) }
+  } catch (e) {
+    voice = null
+    throw e
+  } finally {
+    if (voice) v.engine_free(h)
+  }
 }

@@ -1,8 +1,10 @@
 import { tipPlaced } from './controls'
 import { t } from '../../i18n/i18n'
 import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
-import type { Gesture, Syllable, VoiceTelemetry } from '../../vendor/chimera/types'
+import type { CreatureDef, CreatureTelemetry, Gesture, Syllable, VoiceTelemetry } from '../../vendor/chimera/types'
 import workletUrl from './live-worklet.ts?worker&url'
+import { creatureKeyDown, creatureKeyUp, creatureGate, type CreatureInfo, type KeyContext } from './creature-keys'
+import type { CreatureClip } from './creature-format'
 import type { Clip, VoiceLang, VoicePatch } from '../project'
 import { lyricSlots, lyricTexts, mayDifferUnderRules2, type SlotSource } from './lyrics'
 import { assignSyllables, bodyMix, engineState, lyricNoteCount } from './plan'
@@ -25,6 +27,16 @@ export class LiveSinging {
   private node: AudioWorkletNode | null = null
   private meter: AnalyserNode | null = null
   private readonly telemetryListeners = new Set<(m: LiveTelemetry) => void>()
+  // a creature on this voice: what the worklet says it is, its latest telemetry, the last error, the keys held
+  private creatureInfoValue: CreatureInfo | null = null
+  private creatureTele: CreatureTelemetry | null = null
+  private creatureErr: string | null = null
+  private creatureHeld: number[] = []
+  // the creature last sent to the worklet (null: none, or a human voice since)
+  private creatureSent: string | null = null
+  private creatureKeys: { id: string; call?: string } | null = null
+  private fast: AnalyserNode | null = null
+  private readonly creatureListeners = new Set<() => void>()
   private readonly words = new Map<string, { text: string; rules: 1 | 2; lang?: VoiceLang; value?: Syllable[]; pending: Promise<Syllable[]> }>()
   private la: Syllable[] | null = null
   private laPending: Promise<Syllable[]> | null = null
@@ -34,7 +46,7 @@ export class LiveSinging {
   private logic: LiveLegato | null = null
   private current: { key: string; syllables: Syllable[]; body: ReturnType<typeof bodyMix> } | null = null
   // Play and speech keys (the site's Play keys, the plugin's Speak): which way each held key went
-  private readonly pressedAs = new Map<number, 'sung' | 'play' | 'speech' | 'beat'>()
+  private readonly pressedAs = new Map<number, 'sung' | 'play' | 'speech' | 'beat' | 'creature'>()
   private playHeld: number[] = []
   // a beat clip: its keys hum the bass (the site's Beatbox bass keys), held in this order
   private humHeld: number[] = []
@@ -60,6 +72,88 @@ export class LiveSinging {
     }
   }
 
+  /** The site's analyserFast: fftSize 2048, no smoothing, off the live output (the creature panel's 2-second spectrogram). */
+  fastAnalyser(): AnalyserNode | null {
+    if (!this.node) return null
+    if (!this.fast) {
+      this.fast = this.ctx.createAnalyser()
+      this.fast.fftSize = 2048
+      this.fast.smoothingTimeConstant = 0
+      this.node.connect(this.fast)
+    }
+    return this.fast
+  }
+
+  /** The creature the worklet holds: param keys, call ids, tubes and sources in the engine's order (null until set). */
+  get creatureInfo(): CreatureInfo | null { return this.creatureInfoValue }
+  /** The latest decoded telemetry (null before the first block or with no creature). */
+  get creatureTelemetry(): CreatureTelemetry | null { return this.creatureTele }
+  /** The last thing the creature path refused (an unknown creature or call id), for the panel to say. */
+  get creatureError(): string | null { return this.creatureErr }
+  /** Hear when the info, the error or the telemetry changes. */
+  onCreature(listener: () => void): () => void {
+    this.creatureListeners.add(listener)
+    const off = this.onTelemetry(() => {}) // the worklet posts telemetry only while someone listens
+    return () => { this.creatureListeners.delete(listener); off() }
+  }
+  private creatureChanged(): void { for (const l of this.creatureListeners) l() }
+
+  private creatureDef(id: string): CreatureDef | undefined {
+    return call<{ creatures: CreatureDef[] }>('catalog', {}).creatures?.find(c => c.id === id)
+  }
+  private creatureCtx(c: { id: string; call?: string }): KeyContext {
+    const pp = this.creatureDef(c.id)?.params.find(p => p.role === 'pitch')
+    return { ...(c.call ? { call: c.call } : {}), ...(pp ? { pitch: { key: pp.key, min: pp.min, max: pp.max } } : {}), hold: this.hold }
+  }
+  private send(msg: Record<string, unknown>): Promise<void> {
+    const ready = this.prepare()
+    return this.enqueue(async () => { (await ready)?.port.postMessage(msg) })
+  }
+
+  /** Put this clip's creature on the voice (a new engine; the keys' call and held keys start over when the creature changes). */
+  setCreature(clip: CreatureClip): Promise<void> {
+    if (this.creatureKeys?.id !== clip.id) this.creatureHeld = []
+    this.creatureKeys = { id: clip.id, ...(clip.call ? { call: clip.call } : {}) }
+    this.creatureSent = clip.id
+    this.creatureErr = null
+    return this.send({ type: 'creature', id: clip.id, params: clip.params }).then(() => this.send({ type: 'gate', level: this.creatureGateLevel() }))
+  }
+  /** Controls moved (by param key). */
+  creatureParams(values: Record<string, number>): Promise<void> { return this.send({ type: 'cparams', values }) }
+  /** Play a call by id (at Hz when given); an id the creature lacks plays nothing and sets creatureError. */
+  playCall(callId: string, hz?: number): Promise<void> { return this.send({ type: 'call', id: callId, ...(hz ? { pitch: hz } : {}) }) }
+  stopCall(): Promise<void> { return this.send({ type: 'stopCall' }) }
+  /** The site's Breathe for a creature: the breath stays on with no key down. */
+  breatheCreature(on: boolean): Promise<void> {
+    this.setHold(on)
+    return this.send({ type: 'gate', level: this.creatureGateLevel() })
+  }
+  private creatureGateLevel(): number { return creatureGate(this.creatureHeld, { call: this.creatureKeys?.call, hold: this.hold }) }
+
+  /** A key on a creature track (the site's noteOn bestiary branch): with a key call it plays that call at the key's Hz, else it sets the pitch and opens the gate. */
+  creatureKeyOn(midi: number, creature: CreatureClip): Promise<void> {
+    // the first key on this creature puts it on the voice first, with the clip's controls (the messages keep their order)
+    if (this.creatureSent !== creature.id) void this.setCreature(creature)
+    this.creatureKeys = { id: creature.id, ...(creature.call ? { call: creature.call } : {}) }
+    const r = creatureKeyDown(this.creatureHeld, midi, this.creatureCtx(this.creatureKeys))
+    this.creatureHeld = r.held
+    return this.creatureOut(r, creature)
+  }
+  creatureKeyOff(midi: number, creature: CreatureClip): Promise<void> {
+    this.creatureKeys = { id: creature.id, ...(creature.call ? { call: creature.call } : {}) }
+    const r = creatureKeyUp(this.creatureHeld, midi, this.creatureCtx(this.creatureKeys))
+    this.creatureHeld = r.held
+    return this.creatureOut(r, creature)
+  }
+  private creatureOut(r: ReturnType<typeof creatureKeyDown>, creature: CreatureClip): Promise<void> {
+    const pp = this.creatureDef(creature.id)?.params.find(p => p.role === 'pitch')
+    const out: Promise<void>[] = []
+    if (r.playCall) out.push(this.playCall(r.playCall.id, r.playCall.hz))
+    else if (r.pitchHz && pp) out.push(this.creatureParams({ [pp.key]: r.pitchHz }))
+    out.push(this.send({ type: 'gate', level: r.gate }))
+    return Promise.all(out).then(() => undefined)
+  }
+
   analyser(): AnalyserNode | null {
     if (!this.node) return null
     if (!this.meter) {
@@ -73,6 +167,9 @@ export class LiveSinging {
 
   /** A key on a voice track: a Play clip holds the mouth shape at the key's pitch, a speech clip says its next line, any other clip sings. */
   press(pitch: number, velocity: number, clip: Clip | undefined, fallbackKey: string, voice: VoicePatch): void | Promise<void> {
+    if (clip?.creature) { this.pressedAs.set(pitch, 'creature'); return this.creatureKeyOn(pitch, clip.creature) }
+    // any other clip puts a human voice on the worklet, so the next creature key sets its creature again
+    this.creatureSent = null
     if (clip?.beat) { this.pressedAs.set(pitch, 'beat'); return this.humOn(pitch, voice, clip.beat.mic) }
     if (this.node) this.route(this.node, false)
     if (clip?.play) { this.pressedAs.set(pitch, 'play'); return this.playOn(pitch, voice) }
@@ -86,12 +183,14 @@ export class LiveSinging {
   release(pitch: number): void {
     const as = this.pressedAs.get(pitch)
     this.pressedAs.delete(pitch)
-    if (as === 'play') this.playOff(pitch)
+    if (as === 'creature') { if (this.creatureKeys) void this.creatureKeyOff(pitch, { ...this.creatureKeys, params: {} } as CreatureClip) }
+    else if (as === 'play') this.playOff(pitch)
     else if (as === 'beat') this.humOff(pitch)
     else if (as !== 'speech') this.off(pitch) // a spoken line is a one-shot: its key's release does nothing
   }
 
   private postState(node: AudioWorkletNode, voice: VoicePatch, play: boolean): void {
+    this.creatureSent = null // a human voice replaces the creature
     const { source, artic } = engineState(voice, play)
     node.port.postMessage({ type: 'state', ...bodyMix(voice), source, artic, placed: tipPlaced(voice.play) })
     this.stateOn = true
@@ -305,6 +404,10 @@ export class LiveSinging {
         node.connect(this.input)
         this.node = node
         node.port.onmessage = (e: MessageEvent<LiveTelemetry & { type: string }>) => {
+          const d = e.data as unknown as { type: string; t?: CreatureTelemetry; info?: CreatureInfo; message?: string }
+          if (d.type === 'ctelemetry') { this.creatureTele = d.t!; this.creatureChanged() }
+          else if (d.type === 'creatureInfo') { this.creatureInfoValue = d.info!; this.creatureChanged() }
+          else if (d.type === 'creatureError') { this.creatureErr = d.message!; this.creatureChanged() }
           if (e.data.type === 'telemetry') for (const listener of this.telemetryListeners) listener(e.data)
         }
         if (this.telemetryListeners.size) node.port.postMessage({ type: 'telemetry', on: true })

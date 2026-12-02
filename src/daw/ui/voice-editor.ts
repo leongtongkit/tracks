@@ -217,7 +217,7 @@ let controlsOpen = false
 /** Sing, Speak or Play: what a voice clip does with its notes. */
 function clipKind(app: DawApp, trackId: string, clipId: string): HTMLElement {
   const clip = app.clip({ trackId, clipId })
-  const now = clip?.beat ? 'beat' : clip?.speech ? 'speak' : clip?.play ? 'play' : 'sing'
+  const now = clip?.creature ? 'creature' : clip?.beat ? 'beat' : clip?.speech ? 'speak' : clip?.play ? 'play' : 'sing'
   const group = document.createElement('div')
   group.className = 'voice-kind'
   group.setAttribute('role', 'group')
@@ -228,6 +228,7 @@ function clipKind(app: DawApp, trackId: string, clipId: string): HTMLElement {
     ['speak', t('Speak'), t('Say a text where the clip starts. Notes you draw then say a line each.')],
     ['play', t('Play notes'), t('Hold the voice at each note’s pitch, with its mouth shape')],
     ['beat', t('Beatbox'), t('Beatbox a pattern with the voice’s mouth, in time with the song')],
+    ['creature', t('Creature'), t('Play the notes with a songbird, seal, alligator or elephant')],
   ] as const) {
     const b = document.createElement('button')
     b.type = 'button'; b.className = 'seg-btn'; b.dataset.track = `voice.clip_${kind}`; b.textContent = label; b.title = title
@@ -245,9 +246,17 @@ function clipKind(app: DawApp, trackId: string, clipId: string): HTMLElement {
   return group
 }
 
-/** The bar above a voice clip's piano roll: the lyrics, the speech panel, or a Play clip's line; a beat clip's whole panel. */
+/** The bar above a voice clip's piano roll: the lyrics, the speech panel, or a Play clip's line; a beat clip's whole panel;
+ *  a creature clip's panel (loaded when it opens). */
 export function buildVoiceClipBar(app: DawApp, trackId: string, clipId: string): HTMLElement {
   const clip = app.clip({ trackId, clipId })
+  if (clip?.creature) {
+    const bar = document.createElement('div')
+    bar.className = 'creature-panel'
+    bar.append(clipKind(app, trackId, clipId))
+    void import('./creature-panel').then(m => { if (bar.isConnected) bar.append(...m.buildCreaturePanel(app, trackId, clipId)) })
+    return bar
+  }
   if (clip?.beat) {
     const bar = document.createElement('div')
     bar.className = 'beat-panel'
