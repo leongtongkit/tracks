@@ -66,6 +66,7 @@
             <a href="#sheet-music">楽譜</a>
             <a href="#export-share">書き出しと共有</a>
             <a href="#clips">クリップの編集</a>
+            <a href="#saving-backups">保存とバックアップ</a>
             <a href="#singing">Tracks に歌わせる</a>
             <a href="#transport">トランスポートバー</a>
             <a href="#tracks">トラック</a>
@@ -207,6 +208,31 @@
                 <tr><td>ルーラーをダブルクリック</td><td>マーカーを置く。名前を入力する</td></tr>
                 <tr><td><kbd>Shift</kbd> を押しながらルーラーをダブルクリック</td><td>テンポ変更を置く。新しい BPM を入力する</td></tr>
                 <tr><td><kbd>Alt</kbd> を押しながらマーカーかテンポのフラグをクリック</td><td>それを削除する</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="saving-backups">
+            <h2>保存とバックアップ</h2>
+            <figure class="help-video">
+              <video data-track="help.video.saving" controls preload="none" playsinline poster="/media/saving-howto-poster.jpg" width="1280" height="720">
+                <source src="/media/saving-howto.mp4" type="video/mp4"><track kind="captions" src="/media/saving-howto.en.vtt" srclang="en" label="English" default>
+              </video>
+              <figcaption>曲はこのブラウザに自動で保存されます。曲名の変更、新規作成、曲を開く・削除する方法と、バックアップファイルの保存</figcaption>
+            </figure>
+            <p>Tracks は曲をこのデバイスのこのブラウザに保存します。どこにもアップロードされません。サイトのデータを消したり、ブラウザやデバイスを変えたりすると曲は引き継がれないので、大切な曲はバックアップをダウンロードしておきましょう。</p>
+            <table class="shortcut-table gesture-table">
+              <tbody>
+                <tr><td>右下の <strong>このブラウザに保存されました。</strong></td><td>設定の <strong>自動保存</strong> がオンの間（初期設定はオン）、作業中の曲はこのブラウザに保存される</td></tr>
+                <tr><td>ロゴの横の曲名、または <strong>曲</strong></td><td>「曲」ウィンドウを開く。<strong>Esc</strong> か <strong>閉じる</strong> で閉じる</td></tr>
+                <tr><td><strong>曲名</strong></td><td>新しい名前を入力する。ロゴの横に表示され、ファイル名にも使われる</td></tr>
+                <tr><td><strong>空の新規曲</strong> またはスターター曲</td><td>新しい曲を始める。作業した曲は <strong>このブラウザのマイソング</strong> に残る</td></tr>
+                <tr><td>リストの曲の横の <strong>開く</strong></td><td>その曲に切り替える。それまでの曲はリストに残る</td></tr>
+                <tr><td>リストの曲の横の <strong>削除</strong></td><td>確認のあと、このブラウザから削除する。元に戻せない</td></tr>
+                <tr><td><strong>バックアップをダウンロード。</strong> または <strong>保存</strong></td><td>曲を <code>.tracks.json</code> ファイルとしてダウンロードする。自分のサンプルも入る</td></tr>
+                <tr><td>ツールバーの <strong>開く</strong></td><td><code>.tracks.json</code> のバックアップを選ぶと、どのブラウザでも曲が戻る。MIDI ファイルも開ける</td></tr>
+                <tr><td><strong>コピーを保存：バックアップをダウンロード。</strong></td><td>バックアップなしで約 20 分作業すると、曲ごとに一度だけ表示される。× で閉じる</td></tr>
+                <tr><td><strong>ブラウザの保存容量がいっぱいです。</strong></td><td>ブラウザに曲を保存する空きがない。<strong>保存</strong> からバックアップをダウンロードする</td></tr>
               </tbody>
             </table>
           </section>
