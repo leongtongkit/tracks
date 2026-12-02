@@ -574,7 +574,7 @@
   "Arm or select a track to edit its instrument.": "Armez ou sélectionnez une piste pour modifier son instrument.",
   "Deep, boomy kit": "Kit profond et puissant",
   "Punchy, bright kit": "Kit percutant et brillant",
-  "Tap a pad to hear it. Drums live on the labeled piano-roll rows, so draw beats in a clip.": "Touchez un pad pour l’écouter. La batterie utilise les lignes indiquées du piano roll : dessinez donc les rythmes dans un clip.",
+  "Tap a pad or press its key to hear it. To write a beat, make a drum clip and click squares in its grid.": "Touchez un pad ou appuyez sur sa touche pour l’écouter. Pour écrire un rythme, créez un clip de batterie et cliquez sur les cases de sa grille.",
   "Tune": "Accordage",
   "Tap or press \"{key}\" to play; select to edit": "Touchez ou appuyez sur « {key} » pour jouer ; sélectionnez pour modifier",
   "Low shelf": "Plateau bas",
