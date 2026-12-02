@@ -1,5 +1,19 @@
 [
   {
+    "slug": "make-blues-browser",
+    "title": "How to make blues music in your browser",
+    "dek": "Build a 12-bar blues in your browser: the I-IV-V seventh chords, a shuffle drum feel, a walking bass and a turnaround, all free with no install.",
+    "date": "2026-12-02",
+    "tags": [
+      "blues",
+      "genre",
+      "chord-progressions",
+      "shuffle",
+      "bass"
+    ],
+    "readingTime": 6
+  },
+  {
     "slug": "make-rock-music-browser",
     "title": "How to make rock music in your browser",
     "dek": "Build a rock track in a free browser studio: a driving backbeat, power chords with distortion, a bass locked to the kick and a louder chorus.",
