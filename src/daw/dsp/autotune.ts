@@ -13,11 +13,11 @@ export interface AutotuneOpts {
   amount: number // 0..1, how far toward the snapped pitch
 }
 
-const DECIM = 4
-const HOP = 512 // analysis hop in input samples
-const FRAME = 1024 // analysis window in input samples
-const GRAIN = 2048
-const GHOP = GRAIN / 2
+export const DECIM = 4
+export const HOP = 512 // analysis hop in input samples
+export const FRAME = 1024 // analysis window in input samples
+export const GRAIN = 2048
+export const GHOP = GRAIN / 2
 
 const SCALES: Record<AutotuneOpts['scale'], number[]> = {
   chromatic: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
@@ -85,11 +85,10 @@ export function detectPitch(data: Float32Array, start: number, len: number, rate
   return rate / bestLag
 }
 
-const midiOf = (f: number): number => 69 + 12 * Math.log2(f / 440)
+export const midiOf = (f: number): number => 69 + 12 * Math.log2(f / 440)
 
-// Per-HOP pitch-shift ratios for the whole signal.
-function trackRatios(input: Float32Array, rate: number, opts: AutotuneOpts): Float32Array {
-  // decimate for cheap detection (vocals sit far below the decimated Nyquist)
+// A DECIM-times shorter copy for cheap pitch detection (vocals sit far below the decimated Nyquist).
+export function decimate(input: Float32Array): Float32Array {
   const dLen = Math.floor(input.length / DECIM)
   const dec = new Float32Array(dLen)
   for (let i = 0; i < dLen; i++) {
@@ -97,6 +96,12 @@ function trackRatios(input: Float32Array, rate: number, opts: AutotuneOpts): Flo
     const j = i * DECIM
     dec[i] = (input[j] + input[j + 1] + input[j + 2] + input[j + 3]) * 0.25
   }
+  return dec
+}
+
+// Per-HOP pitch-shift ratios for the whole signal.
+function trackRatios(input: Float32Array, rate: number, opts: AutotuneOpts): Float32Array {
+  const dec = decimate(input)
   const dRate = rate / DECIM
   const dHop = HOP / DECIM
   const dFrame = FRAME / DECIM
@@ -131,8 +136,8 @@ function trackRatios(input: Float32Array, rate: number, opts: AutotuneOpts): Flo
 }
 
 const MAX_DRIFT = 1024 // samples the read head may stray from the timeline
-const SEARCH_W = 700 // re-anchor search radius (covers > 1 period of 70 Hz)
-const CORR_N = 280
+export const SEARCH_W = 700 // re-anchor search radius (covers > 1 period of 70 Hz)
+export const CORR_N = 280
 
 // Phase-continuous granular pitch shifter (WSOLA-flavored). Each grain reads
 // where the previous grain's resampled trajectory left off, so overlapping
@@ -143,21 +148,46 @@ const CORR_N = 280
 export function autotuneChannel(input: Float32Array, rate: number, opts: AutotuneOpts): Float32Array {
   if (input.length < FRAME * 2) return input.slice()
   const ratios = trackRatios(input, rate, opts)
-  const out = new Float32Array(input.length)
+  return renderGrains(input, grainPlan(input, pos => ratios[Math.min(ratios.length - 1, Math.floor(pos / HOP))]))
+}
 
+/** Where each grain (one every GHOP output samples) reads from, and its ratio. */
+export interface GrainPlan { src: Float64Array; ratio: Float32Array }
+
+// The read head's path for a pitch-shift ratio per grain, found on `input` (pass a mono mix so every
+// channel of a stereo take follows the same path and stays in phase).
+export function grainPlan(input: Float32Array, ratioAt: (pos: number) => number): GrainPlan {
+  const grains = Math.ceil(input.length / GHOP)
+  const src = new Float64Array(grains)
+  const ratio = new Float32Array(grains)
   let srcPrev = 0
   let ratioPrev = 1
-  for (let pos = 0; pos < input.length; pos += GHOP) {
-    const ratio = ratios[Math.min(ratios.length - 1, Math.floor(pos / HOP))]
-    let src: number
+  for (let g = 0, pos = 0; pos < input.length; g++, pos += GHOP) {
+    const r = ratioAt(pos)
+    let s: number
     if (pos === 0) {
-      src = 0
+      s = 0
     } else {
-      src = srcPrev + GHOP * ratioPrev
-      if (Math.abs(src - pos) > MAX_DRIFT) {
-        src = bestMatch(input, Math.floor(src), pos)
+      s = srcPrev + GHOP * ratioPrev
+      if (Math.abs(s - pos) > MAX_DRIFT) {
+        s = bestMatch(input, Math.floor(s), pos)
       }
     }
+    src[g] = s
+    ratio[g] = r
+    srcPrev = s
+    ratioPrev = r
+  }
+  return { src, ratio }
+}
+
+// Overlap-adds Hann-windowed, resampled grains along a plan. With ratio 1 and no re-anchor a grain reads
+// the input as it is, so the output equals the input there.
+export function renderGrains(input: Float32Array, plan: GrainPlan): Float32Array {
+  const out = new Float32Array(input.length)
+  for (let g = 0, pos = 0; g < plan.src.length; g++, pos += GHOP) {
+    const src = plan.src[g]
+    const ratio = plan.ratio[g]
     for (let i = 0; i < GRAIN; i++) {
       const oi = pos + i
       if (oi >= out.length) break
@@ -169,8 +199,6 @@ export function autotuneChannel(input: Float32Array, rate: number, opts: Autotun
       const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / GRAIN)
       out[oi] += w * v
     }
-    srcPrev = src
-    ratioPrev = ratio
   }
   return out
 }

@@ -1,0 +1,57 @@
+/* the clip editor's pitch view (loads with it): semitone rows, the sung notes as blocks */
+.note-grid {
+  justify-self: stretch;
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--panel-grey);
+  touch-action: none;
+}
+.note-grid-keys { position: relative; border-right: 1px solid var(--edge); }
+.note-key {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--row);
+  font: 9px/1 var(--font-mono);
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  padding-left: 3px;
+  box-sizing: border-box;
+}
+.note-key-black { background: rgba(0, 0, 0, 0.08); }
+.note-grid-lane {
+  position: relative;
+  /* one line per semitone */
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--row) - 1px), rgba(0, 0, 0, 0.07) calc(var(--row) - 1px) var(--row));
+}
+.note-block,
+.note-ghost {
+  position: absolute;
+  height: var(--row);
+  box-sizing: border-box;
+  border-radius: 2px;
+}
+.note-block {
+  margin: 0;
+  padding: 0 2px;
+  border: 1px solid var(--accent-deep);
+  background: var(--accent);
+  color: #fff;
+  font: 500 9px/1 var(--font-mono);
+  text-align: left;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: ns-resize;
+  touch-action: none;
+  z-index: 1;
+}
+.note-block:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 2; }
+.note-moved { background: var(--accent-deep); }
+.note-ghost { border: 1px dashed var(--ink-soft); opacity: 0.55; pointer-events: none; }

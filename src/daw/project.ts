@@ -41,7 +41,12 @@ export interface AudioRegion {
   origBpm: number // the tempo this audio "is in"
   fadeIn: number // beats; gain ramps up over the clip's first fadeIn beats
   fadeOut: number // beats; gain ramps down over the clip's last fadeOut beats
+  // single sung notes moved up or down: the take as recorded and each move, in samples of that take;
+  // sampleId then holds the take with the moves applied
+  noteEdit?: NoteEdit
 }
+
+export interface NoteEdit { from: string; moves: { start: number; end: number; cents: number }[] }
 
 // source-seconds per wall-clock-second when following tempo (same magnitude for
 // repitch and stretch; the difference is whether pitch moves).
@@ -463,6 +468,7 @@ export function pruneSamples(project: Project): void {
     }
     for (const clip of track.clips) {
       if (clip.audio) used.add(clip.audio.sampleId)
+      for (const region of [clip.audio, ...(clip.takes ?? [])]) if (region?.noteEdit) used.add(region.noteEdit.from)
     }
   }
   for (const id of Object.keys(project.samples)) {
@@ -799,7 +805,21 @@ function migrateRegion(raw: unknown): AudioRegion | null {
     origBpm: clamp(r.origBpm, 40, 240, 120),
     fadeIn: clamp(r.fadeIn, 0, 1024, 0),
     fadeOut: clamp(r.fadeOut, 0, 1024, 0),
+    ...migrateNoteEdit(r.noteEdit),
   }
+}
+
+function migrateNoteEdit(raw: unknown): { noteEdit?: NoteEdit } {
+  const e = (typeof raw === 'object' && raw !== null ? raw : null) as Record<string, unknown> | null
+  if (!e || typeof e.from !== 'string' || !e.from || !Array.isArray(e.moves)) return {}
+  const moves = e.moves.slice(0, 1024).flatMap(m => {
+    const o = (typeof m === 'object' && m !== null ? m : {}) as Record<string, unknown>
+    const start = Math.round(clamp(o.start, 0, 1e9, -1))
+    const end = Math.round(clamp(o.end, 0, 1e9, -1))
+    const cents = Math.round(clamp(o.cents, -2400, 2400, 0))
+    return end > start && start >= 0 && cents !== 0 ? [{ start, end, cents }] : []
+  })
+  return moves.length ? { noteEdit: { from: e.from, moves } } : {}
 }
 
 function migrateClip(raw: unknown): Clip | null {

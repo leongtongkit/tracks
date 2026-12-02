@@ -170,6 +170,9 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `clip.stems_extract` | Audio clip editor: stems extract |
 | `clip.to_notes` | Audio clip editor: turn the clip into notes on a new instrument track (Basic Pitch) |
 | `clip.match_tempo` | Audio clip editor: Match tempo, find the clip's tempo and set the song to it |
+| `clip.notes_show` | Audio clip editor, Pitch: Show notes, the clip's sung notes as blocks on a pitch grid |
+| `clip.note_move` | Audio clip editor, Pitch: a note block dragged up or down, or moved with the arrow keys (sent as `feature_use` `note_pitch`, never as a click) |
+| `clip.notes_reset` | Audio clip editor, Pitch: Reset notes, every note back where it was sung |
 | `clip.tempo_half` | Audio clip editor: after Match tempo, set the song to half the tempo found |
 | `clip.tempo_double` | Audio clip editor: after Match tempo, set the song to double the tempo found |
 | `clip.line_up_bars` | Audio clip editor: after Match tempo, Line up bars: find the clip's downbeats (Beat This!) and move the clip so the first sits on a bar line |
@@ -615,6 +618,7 @@ Sent as `feature_use` with `feature`, `action` and `method`, plus `control` and 
 | `speech` | say, stop, empty, unreadable | click, key | Speech clip panel: Say or Cmd/Ctrl+Enter says the words, Say again stops; empty = no words to say, unreadable = words the voice cannot read (a plain message shows) |
 | `text` | edit | key | A text field was edited. `control` = the field id; the text itself is never sent |
 | `to_notes` | made, none, silent, too_long, load_failed, failed | click | Audio clip editor, "Turn into notes": the outcome once it finishes. `count` = notes made (on made and none) |
+| `note_pitch` | shown, none, change | click, drag, touch, key | Audio clip editor, Pitch. shown and none: Show notes found the take's notes, or none (`count` = notes found), once per take. change: a note block dragged up or down, or moved with the arrow keys (`control` = `clip.note_move`) |
 | `tempo` | match, none, silent, too_short, too_long, load_failed, failed, half, double | click | Audio clip editor, "Match tempo": the outcome once it finishes (match = the song tempo was set); half and double = one of the two tempos it offers after a match was chosen |
 | `bars` | lined_up, none, off_tempo, silent, load_failed, failed | click | Audio clip editor, "Line up bars": the outcome once it finishes (lined_up = the clip moved onto the bar lines, and the time signature changed if its bars hold another number of beats; off_tempo = its bars are not a whole number of the song's beats) |
 | `zoom` | in, out | click, key | Arrangement zoom buttons |

@@ -80,6 +80,8 @@ function replaceSample(
   sampleStore.put(id, name, out)
   app.project.samples[id] = { name, duration: out.duration }
   region.sampleId = id
+  // the processing is in the new take now, so it becomes the take that note moves start from
+  delete region.noteEdit
   app.emit('clips')
 }
 
@@ -359,6 +361,18 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   tune.appendChild(tuneRow)
   root.appendChild(tune)
 
+  // ---------- single notes: the take's notes on a pitch grid, each dragged to its pitch (loads when pressed) ----------
+
+  const np = finderSection(root, t('Pitch'), t('Fix single notes: drag a sung note up or down onto the right pitch. The take as sung is kept.'),
+    'clip.notes_show', t('Show notes'), t('Find the sung notes in this clip and show them on a pitch grid'))
+  const notes = (): Promise<void> =>
+    import('../pitch/note-pitch').then(m => ((notePitch = m), (notesShownFor = clip.id), m.showNotes(app, clip, np, localSpb)))
+  np.button.addEventListener('click', () => {
+    void notes().catch(() => (np.status.textContent = t('The note view could not load. Check your connection and try again.')))
+  })
+  // a redraw after a move shows the notes again, at once, so the moved note keeps the keys
+  if (notesShownFor === clip.id) void (notePitch ? notePitch.showNotes(app, clip, np, localSpb) : notes())
+
   // ---------- stem extraction ----------
 
   const ext = document.createElement('div')
@@ -523,6 +537,8 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
 }
 
 let tempoLoaded = false
+let notesShownFor = '' // the clip whose notes are on show
+let notePitch: typeof import('../pitch/note-pitch') | undefined
 
 /** A section of the panel with one button that loads its own code when pressed, and a status line. */
 export interface FinderSection { row: HTMLElement; button: HTMLButtonElement; status: HTMLElement; label: string }
