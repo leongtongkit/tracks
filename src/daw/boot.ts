@@ -226,7 +226,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // musical keyboard (same two-manual layout as the synth) plays the armed track
 // and lights the matching keys on the instrument-section piano
-new KeyboardInput({
+const keys = new KeyboardInput({
   noteOn: n => {
     app.liveNoteOn(n)
     playPiano.highlight(n, true)
@@ -243,6 +243,8 @@ new KeyboardInput({
   },
   octaveChanged: o => playPiano.setOctave(o),
   bend: s => app.liveBend(s),
+  // over the piano roll, Shift selects notes (box or shift-click), so it does not bend what is playing
+  shiftSelects: () => document.querySelector('.proll-scroll:hover') !== null,
   // drum/pad tracks remap keys to specific voices instead of chromatic notes
   noteForCode: (() => {
     const voiceKeys = new VoiceKeys()
@@ -260,6 +262,11 @@ new KeyboardInput({
     }
   })(),
 })
+
+// a Shift held from elsewhere that then presses in the roll is selecting: its bend lets go
+document.addEventListener('pointerdown', e => {
+  if (e.shiftKey && (e.target as Element | null)?.closest?.('.proll-scroll')) keys.releaseShiftBend()
+}, true)
 
 // hardware MIDI keyboard plays + records into the armed track (velocity +
 // pitch-bend + sustain pedal). Requested once, on the first user gesture.

@@ -30,6 +30,8 @@ export interface KeyboardHandlers {
   // specific voices). Return a MIDI note to play it; null = silence this key in
   // the current mode; undefined = use the default chromatic mapping.
   noteForCode?(code: string): number | null | undefined
+  // true when Left Shift means "select" where the pointer is (over a piano roll): it does not bend then
+  shiftSelects?(): boolean
 }
 
 export class KeyboardInput {
@@ -70,6 +72,7 @@ export class KeyboardInput {
       return
     }
     if (e.code === 'ShiftLeft') {
+      if (this.handlers.shiftSelects?.()) return
       this.bendDown = true
       this.applyBend()
       return
@@ -98,6 +101,7 @@ export class KeyboardInput {
       return
     }
     if (e.code === 'ShiftLeft') {
+      if (!this.bendDown) return // it was selecting, not bending
       this.bendDown = false
       this.applyBend()
       return
@@ -106,6 +110,13 @@ export class KeyboardInput {
     if (note === undefined) return
     this.down.delete(e.code)
     this.handlers.noteOff(note)
+  }
+
+  /** Shift went to a selection after all (a shift-press in the piano roll): let go of its bend. */
+  releaseShiftBend(): void {
+    if (!this.bendDown) return
+    this.bendDown = false
+    this.applyBend()
   }
 
   private applyBend(): void {
