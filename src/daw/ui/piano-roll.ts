@@ -54,8 +54,21 @@ export class PianoRoll {
   private swing = 0 // 0..1 swing applied on quantize
   private readonly selection = new Set<Note>()
   private readonly noteEls = new Map<Note, HTMLElement>()
+  private hintEl: HTMLElement | null = null
   private clickTimer: ReturnType<typeof setTimeout> | undefined
   private menu: HTMLElement | null = null
+
+  /** Show the selection on the notes and in the bar without rebuilding the roll (a press must keep its note). */
+  private markSelection(): void {
+    for (const [n, el] of this.noteEls) el.classList.toggle('proll-note-sel', this.selection.has(n))
+    if (this.hintEl) this.hintEl.textContent = this.hintText()
+  }
+
+  private hintText(): string {
+    return this.selection.size > 0
+      ? t('{selected} of {total} notes selected — click or shift-drag to select, Delete removes', { selected: this.selection.size, total: this.clip?.notes.length ?? 0 })
+      : t('{count} notes — click or shift-drag selects', { count: this.clip?.notes.length ?? 0 })
+  }
 
   // reposition the selection's elements from note data (group drag)
   private placeAll(): void {
@@ -363,9 +376,8 @@ export class PianoRoll {
     }
     const hint = document.createElement('span')
     hint.className = 'proll-bar-hint'
-    hint.textContent = this.selection.size > 0
-      ? t('{selected} of {total} notes selected — shift-drag to select, Delete removes', { selected: this.selection.size, total: this.clip?.notes.length ?? 0 })
-      : t('{count} notes — shift-drag selects', { count: this.clip?.notes.length ?? 0 })
+    hint.textContent = this.hintText()
+    this.hintEl = hint
     bar.appendChild(hint)
     return bar
   }
@@ -496,6 +508,7 @@ export class PianoRoll {
         return
       }
       this.selection.clear()
+      this.markSelection()
       if (beat >= clip.length) return
       drawStartX = e.clientX
       drawStartY = e.clientY
@@ -727,6 +740,14 @@ export class PianoRoll {
         this.render()
         return
       }
+      // a plain press picks just this note, so Delete, Cmd/Ctrl C and D act on it; a press on one of
+      // several picked notes keeps them all, so a drag moves them together (a click without moving picks it alone)
+      if (!this.selection.has(note)) {
+        this.selection.clear()
+        this.selection.add(note)
+        this.markSelection()
+        featureUse('selection', 'set', e.pointerType === 'touch' ? 'touch' : 'click')
+      }
       mode = e.target === grip ? 'size' : 'move'
       downOnLabel = (e.target as HTMLElement).classList.contains('proll-syllable')
       touched = false
@@ -775,6 +796,11 @@ export class PianoRoll {
       const wasGroup = group !== null
       mode = null
       group = null
+      if (wasGroup && !touched && e.type === 'pointerup') {
+        this.selection.clear()
+        this.selection.add(note)
+        this.markSelection()
+      }
       if (pitchChanged && !wasGroup) this.audition(note.pitch)
       if (touched) this.app.emit('clips')
       if (wasGroup && touched) this.render()
@@ -802,6 +828,7 @@ export class PianoRoll {
       this.app.checkpoint('delete note', false)
       const i = this.clip.notes.indexOf(note)
       if (i !== -1) this.clip.notes.splice(i, 1)
+      this.selection.delete(note)
       this.app.emit('clips')
       this.render()
     })

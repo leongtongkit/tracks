@@ -551,7 +551,7 @@ Sent as `feature_use` with `feature`, `action` and `method`, plus `control` and 
 | `note` | draw, move, resize, velocity, delete, copy, paste, duplicate | click, drag, touch, key | Piano roll note edits, once at the end of each gesture; copy, paste and duplicate are Cmd/Ctrl+C, V and D with the roll focused |
 | `pane` | resize | drag, key | The splitter between the track list and the arrangement |
 | `sample_loop` | toggle | click, key | Sampler editor: the sample loop on or off |
-| `selection` | set, clear | drag, touch, key | Piano roll: a box dragged to select notes; Escape clears it |
+| `selection` | set, clear | drag, click, touch, key | Piano roll: a box dragged to select notes, or a plain click that picks one note; Escape clears it |
 | `shortcut` | play_stop, rewind, undo, redo, copy, paste, duplicate, split, delete, help | key | Studio keyboard shortcuts |
 | `shortcut` | undo, redo, prev, next, step_up, step_down, sharp, flat, oct_up, oct_down, dot, rest, delete, insert, bar, set_length, focus_chord, set_chord | key | Sheet editor keyboard shortcuts |
 | `slider` | change | click, touch, key | Range sliders (singing voice vibrato and breathiness, the voice controls, speech rate), once per change. `control` = the slider id |
