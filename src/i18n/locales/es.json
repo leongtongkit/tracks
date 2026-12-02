@@ -1084,5 +1084,7 @@
   "Approximant": "Aproximante",
   "Lateral": "Lateral",
   "Lat fric": "Fric. lat.",
-  "Approx": "Aprox."
+  "Approx": "Aprox.",
+  "No Opus in Safari": "Sin Opus en Safari",
+  "Opus isn't offered in Safari: its encoder cuts the bass. M4A plays everywhere.": "Opus no está disponible en Safari: su codificador recorta los graves. M4A se reproduce en todas partes."
 }

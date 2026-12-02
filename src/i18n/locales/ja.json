@@ -1084,5 +1084,7 @@
   "Approximant": "接近音",
   "Lateral": "側面接近音",
   "Lat fric": "側面摩擦",
-  "Approx": "接近"
+  "Approx": "接近",
+  "No Opus in Safari": "Safari では Opus なし",
+  "Opus isn't offered in Safari: its encoder cuts the bass. M4A plays everywhere.": "Safari では Opus を選べません。Safari のエンコーダーは低音を削ってしまうためです。M4A はどこでも再生できます。"
 }

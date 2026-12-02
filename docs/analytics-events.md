@@ -51,7 +51,7 @@ These count which controls and features are used, never what was typed or made.
 
 ## Control ids
 
-481 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
+482 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
 Repeated controls share one id (every track's mute button is `track.mute`).
 
 | control | what it is |
@@ -63,6 +63,7 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `toolbar.export_midi` | Toolbar: export midi |
 | `toolbar.export_mp3` | Toolbar: export mp3 |
 | `toolbar.export_opus` | Toolbar: export opus (the browser's own Opus encoder; shown only where it exists) |
+| `toolbar.opus_note` | Toolbar: the note shown in Opus's place on Apple browsers (Opus withheld there); a click shows why |
 | `toolbar.export_stems` | Toolbar: export stems |
 | `toolbar.export_wav` | Toolbar: export wav |
 | `toolbar.feedback` | Toolbar: feedback |
