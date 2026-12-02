@@ -1,6 +1,8 @@
 // In-app question before a song is swapped for another one. Used when the
 // current song is safely kept in "My songs in this browser".
 
+import { t } from '../../i18n/i18n'
+
 export function confirmStart(message: string, startLabel: string, start: () => void): void {
   const overlay = document.createElement('div')
   overlay.className = 'help-overlay'
@@ -17,7 +19,7 @@ export function confirmStart(message: string, startLabel: string, start: () => v
   card.appendChild(text)
   for (const [label, action] of [
     [startLabel, start],
-    ['Cancel', () => {}],
+    [t('Cancel'), () => {}],
   ] as const) {
     const button = document.createElement('button')
     button.dataset.track = 'menu.confirm_action'

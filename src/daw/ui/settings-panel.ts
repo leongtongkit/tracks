@@ -8,7 +8,7 @@ import { saveSettings, settings, type AppSettings } from '../settings'
 import { isLight, onLightChange, setLightMode } from '../light-mode'
 import { miniDial } from './mini-dial'
 
-export function buildSettingsPanel(app: DawApp): { toggle(): void } {
+export function buildSettingsPanel(app: DawApp, onChange: () => void = () => {}): { toggle(): void } {
   const overlay = document.createElement('div')
   overlay.className = 'help-overlay hidden'
   const card = document.createElement('div')
@@ -41,6 +41,7 @@ export function buildSettingsPanel(app: DawApp): { toggle(): void } {
   const changed = (): void => {
     saveSettings()
     app.applyAudioSettings()
+    onChange()
   }
 
   const section = (name: string): HTMLElement => {

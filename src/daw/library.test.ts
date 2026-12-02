@@ -121,10 +121,13 @@ describe('song library', () => {
     const { lib: l } = lib()
     l.update(song('A'), 1000)
     const id = l.currentId()!
+    expect(l.isDetached()).toBe(false)
     expect(l.remove(id)).toBe('ok')
     expect(l.list()).toHaveLength(0)
+    expect(l.isDetached()).toBe(true) // the open song is not kept now, and the studio says so
     expect(l.update(song('A', 61))).toBe('skipped')
     l.setCurrent(null)
+    expect(l.isDetached()).toBe(false)
     expect(l.update(song('C'))).toBe('ok')
   })
 

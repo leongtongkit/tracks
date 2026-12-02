@@ -1,37 +1,37 @@
 WEBVTT
 
-00:00:00.617 --> 00:00:07.520
+00:00:00.658 --> 00:00:07.561
 <b>1/9 Your song saves itself</b>
 Every change is kept in this browser as you work. This line says so.
 
-00:00:07.520 --> 00:00:14.728
+00:00:07.561 --> 00:00:14.768
 <b>2/9 Name your song</b>
 Click the song name next to the logo. In the Songs window, type a new name.
 
-00:00:14.728 --> 00:00:22.533
+00:00:14.768 --> 00:00:22.573
 <b>3/9 My songs in this browser</b>
 Every song you work on is listed here, with its last change. Esc closes the window.
 
-00:00:22.533 --> 00:00:29.438
+00:00:22.573 --> 00:00:29.478
 <b>4/9 Download a backup</b>
 Click Download a backup. The song is saved to your device as a .tracks.json file.
 
-00:00:29.438 --> 00:00:35.447
+00:00:29.478 --> 00:00:35.482
 <b>5/9 Save does the same</b>
 The Save button downloads the same file. Keep it somewhere safe.
 
-00:00:35.447 --> 00:00:45.169
+00:00:35.482 --> 00:00:44.150
 <b>6/9 Start a new song</b>
 Click Songs, then New empty song. Your song stays in the list.
 
-00:00:45.169 --> 00:00:54.124
+00:00:44.150 --> 00:00:54.071
 <b>7/9 Delete a song</b>
 Click Songs, then Delete beside a song. It is gone from this browser for good.
 
-00:00:54.124 --> 00:01:01.096
+00:00:54.071 --> 00:01:00.679
 <b>8/9 Open a backup</b>
-Click Open, pick the backup file, then Replace. The song is back, in any browser.
+Click Open and pick the backup file. The song is back, in any browser.
 
-00:01:01.096 --> 00:01:11.124
+00:01:00.679 --> 00:01:10.895
 <b>9/9 Switch songs</b>
 In Songs, click Open beside a song. The one you had stays in the list.

@@ -96,7 +96,7 @@ const bottom = new BottomPanel(app)
 daw.appendChild(bottom.el)
 
 const help = buildHelpOverlay()
-const settingsPanel = buildSettingsPanel(app)
+const settingsPanel = buildSettingsPanel(app, () => autosaveChanged())
 
 // synth editors are cached: knob subscriptions live on the track's store, so
 // rebuilding each render would leak listeners. Drum/sampler editors hold no
@@ -306,7 +306,9 @@ for (const ev of ['project', 'tracks', 'clips', 'mixer'] as const) {
   app.on(ev, () => {
     clearTimeout(saveTimer)
     saveTimer = setTimeout(() => {
-      if (settings.autosave) showStorageFull(saveSession(app) === 'full')
+      if (!settings.autosave) return
+      showStorageFull(saveSession(app) === 'full')
+      songsPanel.refresh() // a song kept for the first time joins the open list
     }, 900)
   })
 }
@@ -406,6 +408,7 @@ const songsPanel = buildSongsPanel({
   startEmpty,
   startTemplate: id => startTemplate(id, 'studio'),
   openSong: openKeptSong,
+  deleted: () => showNotice(),
 })
 
 // the song name sits next to the logo and opens the panel
@@ -719,9 +722,8 @@ fileInput.addEventListener('change', () => {
         loadSong(project, null)
         track('project_open', { file: /\.midi?$/i.test(f.name) ? 'midi' : 'project' })
       }
-      const hasContent = app.project.tracks.length > 0 || app.project.scenes.length > 0 ||
-        app.project.markers.length > 0 || Object.keys(app.project.samples).length > 0
-      if (hasContent) confirmReplace(saveProject, replace)
+      // the same check as the Songs window: a new, empty song opens the file without a question
+      if (hasContent(app.project)) confirmReplace(saveProject, replace)
       else replace()
     })
     .catch(() => alert(t('That file is not a Tracks project or readable MIDI file.')))
@@ -752,8 +754,7 @@ async function importSheet(file: File, from: 'file' | 'sheet-music' = 'file', ly
       switchSong({ message: openMessage, startLabel: t('Open score'), go: replace })
       return
     }
-    const occupied = app.project.tracks.length > 0 || app.project.scenes.length > 0 || app.project.markers.length > 0 || Object.keys(app.project.samples).length > 0
-    if (occupied) confirmReplace(saveProject, replace); else replace()
+    if (hasContent(app.project)) confirmReplace(saveProject, replace); else replace()
   } catch { if (sheetStatus) sheetStatus.textContent = t('Could not open that file.'); else toast(t('Could not open that file.')) }
 }
 const sheetBtn = document.createElement('button')
@@ -844,18 +845,41 @@ for (const ev of ['tracks', 'clips', 'mixer', 'transport'] as const) {
 const backupNotice = document.createElement('div')
 backupNotice.className = 'backup-notice'
 const noticeText = document.createElement('span')
-noticeText.textContent = t('Saved in this browser. ')
 const backup = document.createElement('button')
 backup.dataset.track = 'toolbar.backup'
 backup.type = 'button'
-backup.textContent = t('Download a backup.')
 backup.addEventListener('click', saveProject)
 backupNotice.append(noticeText, backup)
-function showStorageFull(full: boolean): void {
+let storageFull = false // the last save was refused
+// The line says only what is true now: autosave off, storage full, the open song deleted from My songs, or saved.
+function showNotice(): void {
+  const full = settings.autosave && storageFull
   backupNotice.classList.toggle('backup-warn', full)
-  noticeText.textContent = full ? t('Browser storage is full. ') : t('Saved in this browser. ')
+  noticeText.textContent = !settings.autosave
+    ? t('Autosave is off. ')
+    : full
+      ? t('Browser storage is full. ')
+      : library.isDetached()
+        ? t('Not kept in this browser. ')
+        : t('Saved in this browser. ')
   backup.textContent = full ? t('Download a backup with Save.') : t('Download a backup.')
 }
+function showStorageFull(full: boolean): void {
+  storageFull = full
+  showNotice()
+}
+// Autosave turned on keeps the song at once, so "Saved in this browser." is true as soon as it shows.
+let autosaveWas = settings.autosave
+function autosaveChanged(): void {
+  if (settings.autosave === autosaveWas) return
+  autosaveWas = settings.autosave
+  if (settings.autosave) {
+    showStorageFull(saveSession(app) === 'full')
+    songsPanel.refresh()
+  } else showNotice()
+}
+showNotice()
+app.on('project', showNotice) // another song opened or started: it is kept again
 bottom.el.appendChild(backupNotice) // sits in the empty right end of the tab row
 
 // ---------- global keys ----------
