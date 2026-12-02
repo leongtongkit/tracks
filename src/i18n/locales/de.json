@@ -1024,5 +1024,8 @@
   "Vowel map: drag to move the voice between vowels": "Vokalkarte: ziehen, um die Stimme zwischen Vokalen zu bewegen",
   "Drag between the vowels. Hold a Play key or press Breathe to hear it.": "Zwischen den Vokalen ziehen. Halte eine Taste oder drücke Atmen, um es zu hören.",
   "Nearest vowel {ipa}": "Nächster Vokal {ipa}",
-  "The vowel map could not load. Please try again.": "Die Vokalkarte konnte nicht geladen werden. Bitte versuche es noch einmal."
+  "The vowel map could not load. Please try again.": "Die Vokalkarte konnte nicht geladen werden. Bitte versuche es noch einmal.",
+  "Render the song to a small M4A file that plays on iPhone": "Den Song als kleine M4A-Datei rendern (läuft auf dem iPhone)",
+  "Render the song to an Opus file: smaller than MP3, same sound": "Den Song als Opus-Datei rendern: kleiner als MP3, gleicher Klang",
+  "This browser could not make the {format} file. Try WAV or MP3.": "Dieser Browser konnte die {format}-Datei nicht erstellen. Versuche WAV oder MP3."
 }

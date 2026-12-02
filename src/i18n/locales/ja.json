@@ -1024,5 +1024,8 @@
   "Vowel map: drag to move the voice between vowels": "母音マップ: ドラッグして母音の間で声を動かします",
   "Drag between the vowels. Hold a Play key or press Breathe to hear it.": "母音の間をドラッグします。鍵盤を押さえるか「息」を押すと聞こえます。",
   "Nearest vowel {ipa}": "最も近い母音 {ipa}",
-  "The vowel map could not load. Please try again.": "母音マップを読み込めませんでした。もう一度お試しください。"
+  "The vowel map could not load. Please try again.": "母音マップを読み込めませんでした。もう一度お試しください。",
+  "Render the song to a small M4A file that plays on iPhone": "曲を小さな M4A ファイルにレンダリング（iPhone で再生できます）",
+  "Render the song to an Opus file: smaller than MP3, same sound": "曲を Opus ファイルにレンダリング：MP3 より小さく、音質は同じ",
+  "This browser could not make the {format} file. Try WAV or MP3.": "このブラウザでは {format} ファイルを作れませんでした。WAV か MP3 をお試しください。"
 }

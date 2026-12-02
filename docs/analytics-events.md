@@ -7,7 +7,7 @@
 | backup_nudge_shown | Studio backup reminder | — |
 | begin_checkout **NEW** | Coffee link clicked in studio, sheet editor, site or feedback thanks | value, currency, where, products |
 | embed_play | Embedded player plays | — |
-| export_audio | Studio audio, MIDI, stems or CHIMERA export | format |
+| export_audio | Studio audio, MIDI, stems or CHIMERA export | format (wav, mp3, m4a, opus, midi, stems, chimera) |
 | feature_use **NEW** | A feature is used in the studio or sheet editor (see below) | feature, action, method, control (some), count (live_keys) |
 | feedback_opened | Feedback form opens | where |
 | feedback_sent | Feedback form or leaving card submitted | source, where, rating, topic, comment (leaving card) |
@@ -59,8 +59,10 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `toolbar.automation_write` | Arrangement or transport: automation write |
 | `toolbar.backup` | Toolbar: backup |
 | `toolbar.backup_reminder_close` | Toolbar: backup reminder close |
+| `toolbar.export_m4a` | Toolbar: export m4a (the browser's own AAC encoder; shown only where it exists) |
 | `toolbar.export_midi` | Toolbar: export midi |
 | `toolbar.export_mp3` | Toolbar: export mp3 |
+| `toolbar.export_opus` | Toolbar: export opus (the browser's own Opus encoder; shown only where it exists) |
 | `toolbar.export_stems` | Toolbar: export stems |
 | `toolbar.export_wav` | Toolbar: export wav |
 | `toolbar.feedback` | Toolbar: feedback |

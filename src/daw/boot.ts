@@ -20,6 +20,7 @@ import { PresetBrowser } from '../ui/preset-browser'
 import { DawApp } from './daw-app'
 import { exportMidi, importMidi } from './midi'
 import { encodeMp3 } from './mp3'
+import type { CompressedFormat } from './compressed-export'
 import {
   demoSong,
   downloadBlob,
@@ -477,6 +478,54 @@ mp3Btn.addEventListener('click', () => {
     }
   })()
 })
+// M4A and Opus come from the browser's own encoder (WebCodecs), so each button shows only where this
+// browser can make that file. M4A renders at the export rate, as WAV and MP3 do. Opus only runs at
+// 48 kHz, so its song renders at 48 kHz: an encoder's own rate conversion starts the sound late.
+const canEncodeAudio = async (codec: string, sampleRate: number, bitrate: number): Promise<boolean> => {
+  if (typeof AudioEncoder === 'undefined') return false
+  try {
+    return (await AudioEncoder.isConfigSupported({ codec, sampleRate, numberOfChannels: 2, bitrate })).supported === true
+  } catch {
+    return false
+  }
+}
+const compressedBtn = (format: CompressedFormat, codec: string, bitrate: number, label: string, title: string): HTMLButtonElement => {
+  const btn = document.createElement('button')
+  btn.dataset.track = `toolbar.export_${format}`
+  btn.type = 'button'
+  btn.className = 'seg-btn'
+  btn.textContent = label
+  btn.title = title
+  btn.hidden = true
+  const rate = (): number => (format === 'opus' ? 48000 : settings.exportRate)
+  // WebKit's Opus encoder cuts the bass (5 dB at 40-80 Hz) and starts the sound early, whatever it is
+  // asked, so Safari and every iPhone browser offer M4A only
+  const keepsSound = format !== 'opus' || !navigator.vendor.startsWith('Apple')
+  if (keepsSound) void canEncodeAudio(codec, rate(), bitrate).then(ok => { btn.hidden = !ok })
+  btn.addEventListener('click', () => {
+    void (async () => {
+      btn.disabled = true
+      btn.textContent = t('Rendering...')
+      try {
+        app.song?.collectPatches(app.project)
+        const [buf, { encodeCompressed }] = await Promise.all([renderProject(app.project, rate()), import('./compressed-export')])
+        btn.textContent = t('Encoding...')
+        const blob = await encodeCompressed(buf, format, bitrate)
+        downloadBlob(blob, `${fileBase(app.project.name)}.${format}`)
+        track('export_audio', { format })
+        showOffer()
+      } catch {
+        toast(t('This browser could not make the {format} file. Try WAV or MP3.', { format: label }))
+      } finally {
+        btn.disabled = false
+        btn.textContent = label
+      }
+    })()
+  })
+  return btn
+}
+const m4aBtn = compressedBtn('m4a', 'mp4a.40.2', 192_000, 'M4A', t('Render the song to a small M4A file that plays on iPhone'))
+const opusBtn = compressedBtn('opus', 'opus', 160_000, 'Opus', t('Render the song to an Opus file: smaller than MP3, same sound'))
 const midiBtn = document.createElement('button')
 midiBtn.dataset.track = 'toolbar.export_midi'
 midiBtn.type = 'button'
@@ -725,6 +774,8 @@ settingsBtn.addEventListener('click', () => settingsPanel.toggle())
 fileBar.appendChild(settingsBtn)
 fileBar.appendChild(wavBtn)
 fileBar.appendChild(mp3Btn)
+fileBar.appendChild(m4aBtn)
+fileBar.appendChild(opusBtn)
 fileBar.appendChild(stemsBtn)
 fileBar.appendChild(midiBtn)
 const songsBtn = document.createElement('button')

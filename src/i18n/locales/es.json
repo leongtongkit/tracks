@@ -1024,5 +1024,8 @@
   "Vowel map: drag to move the voice between vowels": "Mapa de vocales: arrastra para mover la voz entre vocales",
   "Drag between the vowels. Hold a Play key or press Breathe to hear it.": "Arrastra entre las vocales. Mantén una tecla o pulsa Respirar para oírlo.",
   "Nearest vowel {ipa}": "Vocal más cercana: {ipa}",
-  "The vowel map could not load. Please try again.": "No se pudo cargar el mapa de vocales. Inténtalo de nuevo."
+  "The vowel map could not load. Please try again.": "No se pudo cargar el mapa de vocales. Inténtalo de nuevo.",
+  "Render the song to a small M4A file that plays on iPhone": "Renderizar la canción en un M4A ligero (se reproduce en iPhone)",
+  "Render the song to an Opus file: smaller than MP3, same sound": "Renderizar la canción en un archivo Opus: más ligero que MP3, mismo sonido",
+  "This browser could not make the {format} file. Try WAV or MP3.": "Este navegador no pudo crear el archivo {format}. Prueba con WAV o MP3."
 }

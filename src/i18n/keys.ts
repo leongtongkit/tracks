@@ -7,7 +7,7 @@ export interface Found { key: string; line: number }
 export interface Issue { line: number; text: string }
 
 /** Labels that stay as they are in every language. */
-const KEEP = /^(BPM|MIDI|WAV|MP3|ABC|EQ|LFO|ADSR|FX|SF2|HPF|LPF|dB|Hz|kHz|ms|TRACKS|CHIMERA|Stripe|GitHub|Tracks|Ctrl|Cmd|Shift|Alt|Esc|Tab|Space|Enter)$/
+const KEEP = /^(BPM|MIDI|WAV|MP3|M4A|Opus|ABC|EQ|LFO|ADSR|FX|SF2|HPF|LPF|dB|Hz|kHz|ms|TRACKS|CHIMERA|Stripe|GitHub|Tracks|Ctrl|Cmd|Shift|Alt|Esc|Tab|Space|Enter)$/
 const TEXT_PROPS = new Set(['textContent', 'innerText', 'title', 'placeholder', 'ariaLabel', 'alt'])
 const TEXT_ATTRS = new Set(['aria-label', 'title', 'placeholder', 'alt'])
 
