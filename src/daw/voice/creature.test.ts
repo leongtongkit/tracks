@@ -54,7 +54,9 @@ describe('creature clips in a song', () => {
 })
 
 describe('creature rendering', () => {
-  it('renders every one of the 15 calls audibly and identically twice', { timeout: 180000 }, () => {
+  // The renders are synchronous and take minutes on a slow runner, so the test yields between calls: a worker that
+  // never yields for a minute misses the test runner's own messages and the whole run fails with an RPC timeout.
+  it('renders every one of the 15 calls audibly and identically twice', { timeout: 180000 }, async () => {
     const cat = creatureCatalog()
     expect(cat.map(c => c.calls.length)).toEqual([4, 4, 4, 3])
     for (const c of cat) for (const k of c.calls) {
@@ -63,6 +65,7 @@ describe('creature rendering', () => {
       expect(a.message, `${c.id}/${k.id}`).toBeUndefined()
       expect(peak(a.samples), `${c.id}/${k.id}`).toBeGreaterThan(0.01)
       expect(Array.from(a.samples)).toEqual(Array.from(b.samples))
+      await new Promise(r => setTimeout(r, 0))
     }
   })
   it('a held note sounds for its length and is quiet after release', () => {
