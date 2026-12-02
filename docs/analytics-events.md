@@ -364,6 +364,10 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `voice.control_page.mouth` | Voice controls: the Mouth page |
 | `voice.control_page.tongue` | Voice controls: the Tongue page |
 | `voice.control_page.throat` | Voice controls: the Throat page |
+| `voice.control_page.vowels` | Voice controls: the Vowels page (the vowel map) |
+| `voice.breathe` | Voice controls: Breathe, or Stop breathing (the voice sounds with no key down) |
+| `voice.whisper` | Voice controls: Whisper on or off (Play keys and Breathe go voiceless) |
+| `voice.vowel_map` | Vowel map: a press or drag on the map moves the voice between vowels |
 | `voice.control.pitch` | Voice controls: Pitch |
 | `voice.control.breath` | Voice controls: Breath (lung pressure) |
 | `voice.control.pressed` | Voice controls: Pressed |
@@ -393,6 +397,7 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `voice.speech_lang_en` | Speech clip: read as English |
 | `voice.speech_lang_tr` | Speech clip: read as Turkish |
 | `voice.speech_lang_fi` | Speech clip: read as Finnish |
+| `voice.speech_ipa` | Speech clip: Text is IPA on or off |
 | `voice.speech_line` | Speech clip: start from this line |
 | `voice.speech_from_start` | Speech clip: start from the first line |
 | `scrim.start_beat` | Start screen: start with a beat |

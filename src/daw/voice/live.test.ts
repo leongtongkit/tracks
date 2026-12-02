@@ -135,3 +135,65 @@ describe('seeking live singing from a chip', () => {
     expect(vi.mocked(call).mock.lastCall?.[1]).toMatchObject({ syl: { text: 'ben' } })
   })
 })
+
+describe('Breathe and Whisper on the live voice (the site\'s gate and source)', () => {
+  const setup = () => {
+    const postMessage = vi.fn()
+    const live = new LiveSinging({} as AudioContext, {} as AudioNode)
+    const node = { port: { postMessage } } as unknown as AudioWorkletNode
+    const state = live as any
+    state.node = node
+    state.ready = Promise.resolve(node)
+    return { live, postMessage, sent: (type: string) => postMessage.mock.calls.map(([m]) => m).filter(m => m.type === type) }
+  }
+  const voiced = (m: { source: number[] }) => m.source[10]
+  const playClip = { id: 'p', start: 0, length: 4, notes: [], play: true as const }
+
+  it('Breathe opens the gate with no key down, and again closes it', async () => {
+    const { live, sent } = setup()
+    const voice = newTrack('Voice', { kind: 'voice' }).voice!
+    await live.breathe(true, voice)
+    expect(live.breathing).toBe(true)
+    expect(sent('state')).toHaveLength(1)
+    expect(voiced(sent('state')[0])).toBe(1)
+    expect(sent('gate').map(m => m.level)).toEqual([1])
+    await live.breathe(false, voice)
+    expect(live.breathing).toBe(false)
+    expect(sent('gate').map(m => m.level)).toEqual([1, 0])
+  })
+  it('while breathing, letting go of a Play key leaves the breath on (gate = held || keys)', async () => {
+    const { live, sent } = setup()
+    const voice = newTrack('Voice', { kind: 'voice' }).voice!
+    await live.breathe(true, voice)
+    await live.press(57, 96, playClip, 'k', voice)
+    live.release(57)
+    expect(sent('gate').map(m => m.level)).toEqual([1, 1, 1])
+    await live.breathe(false, voice)
+    expect(sent('gate').at(-1)!.level).toBe(0)
+    // without Breathe, the last key's release closes it
+    await live.press(57, 96, playClip, 'k', voice)
+    live.release(57)
+    expect(sent('gate').at(-1)!.level).toBe(0)
+  })
+  it('Whisper sends a voiceless source for Play keys and Breathe, and the voiced one when it goes off', async () => {
+    const { live, sent } = setup()
+    const voice = { ...newTrack('Voice', { kind: 'voice' }).voice!, whisper: true as const }
+    await live.breathe(true, voice)
+    expect(voiced(sent('state').at(-1)!)).toBe(0)
+    await live.press(60, 96, playClip, 'k', voice)
+    expect(voiced(sent('state').at(-1)!)).toBe(0)
+    const { whisper: _off, ...plain } = voice
+    live.update(plain)
+    expect(voiced(sent('state').at(-1)!)).toBe(1)
+  })
+  it('a sung key or Stop ends the breath, and listeners hear it', async () => {
+    const { live } = setup()
+    const voice = newTrack('Voice', { kind: 'voice' }).voice!
+    const heard: boolean[] = []
+    live.onBreath(on => heard.push(on))
+    await live.breathe(true, voice)
+    live.stop()
+    expect(live.breathing).toBe(false)
+    expect(heard).toEqual([true, false])
+  })
+})

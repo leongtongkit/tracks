@@ -136,6 +136,7 @@ export interface SpeechJob {
   source: number[]
   artic: number[]
   lang?: VoiceLang
+  ipa?: true // the text is IPA
   rate: number
   f0: number // the voice's pitch: its Pitch control, or the body's own
   text: string
@@ -255,9 +256,11 @@ function sungPlay(play: PlayControls | undefined): { play?: PlayControls } {
   return kept.source || kept.artic ? { play: kept } : {}
 }
 
-/** The voice's whole state in the engine's slot order, and its pitch. */
-export function engineState(voice: VoicePatch) {
+/** The voice's whole state in the engine's slot order, and its pitch. `whisper`: the voice's Whisper
+ *  applies (Play notes and Breathe; the site's Whisper is Play's alone, so speech stays voiced). */
+export function engineState(voice: VoicePatch, whisper = false) {
   const state = voiceState({ ...bodyMix(voice), ...voice })
+  if (whisper && voice.whisper) state.source.voiced = 0
   return { source: SOURCE_SLOTS.map(k => state.source[k]), artic: ARTIC_SLOTS.map(k => state.artic[k]), f0: state.source.f0 }
 }
 
@@ -269,6 +272,7 @@ export function speechJob(voice: VoicePatch, clip: Clip, map: TempoMap): SpeechJ
   return {
     kind: 'speech', ...bodyMix(voice), source, artic,
     ...(speech.lang ? { lang: speech.lang } : {}),
+    ...(speech.ipa ? { ipa: true as const } : {}),
     rate: speech.rate, f0, text: speech.text, from: speech.from ?? 0,
     notes: notes.length ? notes.map(n => ({ t: LEAD_SEC + n.start, semis: n.pitch - 60 })) : null,
   }
@@ -298,7 +302,7 @@ export function playJob(voice: VoicePatch, clip: Clip, map: TempoMap): PlayJob |
       events.push(held.length ? { t: e.t, f0: hz(held[held.length - 1]), gate: 1 } : { t: e.t, gate: 0 })
     }
   }
-  const { source, artic } = engineState(voice)
+  const { source, artic } = engineState(voice, true)
   return { kind: 'play', ...bodyMix(voice), source, artic, events }
 }
 

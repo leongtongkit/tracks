@@ -12,6 +12,8 @@ import { track as analyticsTrack } from '../analytics'
 import { MAX_LYRICS, type VoiceBody } from '../project'
 import { onVoiceChange, sungSyllables, sungIntervals, currentVoiceSnapshot, voiceStatus, liveVoiceSlow } from '../voice/voice-clips'
 
+let voiceControls: typeof import('./voice-controls') | null = null
+
 // The tune chosen for each clip this session. The lyrics bar is rebuilt whenever its clip changes, and the
 // site keeps its tune selected after singing, so a fitted clip still shows the tune, key and tempo box it used.
 const tuneChoices = new Map<string, { tune: string, key: string, tempo: boolean }>()
@@ -158,7 +160,9 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
     more.textContent = controlsOpen ? t('Fewer voice controls') : t('More voice controls')
     more.setAttribute('aria-expanded', String(controlsOpen))
     if (!controlsOpen) { morePanel.replaceChildren(); return }
-    void import('./voice-controls').then(m => { if (controlsOpen && morePanel.isConnected) morePanel.replaceChildren(m.buildVoiceControls(app, trackId)) })
+    // once loaded, a redraw mounts the pages at once, so a control keeps its focus
+    if (voiceControls) return morePanel.replaceChildren(voiceControls.buildVoiceControls(app, trackId))
+    void import('./voice-controls').then(m => { voiceControls = m; if (controlsOpen && morePanel.isConnected) morePanel.replaceChildren(m.buildVoiceControls(app, trackId)) })
   }
   more.addEventListener('click', () => { controlsOpen = !controlsOpen; showMore() })
   queueMicrotask(showMore)

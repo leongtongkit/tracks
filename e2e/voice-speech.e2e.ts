@@ -113,7 +113,7 @@ test('a speech clip says its words, shows how it reads them, and lists its lines
   expect(track.clips[0].speech).toBeUndefined()
 })
 
-test('the voice controls: six pages, the site ranges, kept with the song', async ({ page, context }) => {
+test('the voice controls: seven pages, the site ranges, kept with the song', async ({ page, context }) => {
   test.setTimeout(120_000)
   const lazy: string[] = []
   context.on('request', r => { if (LAZY.test(r.url())) lazy.push(r.url()) })
@@ -128,7 +128,7 @@ test('the voice controls: six pages, the site ranges, kept with the song', async
   await more.click()
   await expect(more).toHaveAttribute('aria-expanded', 'true')
   const pages = page.getByRole('group', { name: 'Voice control pages' })
-  await expect(pages.getByRole('button')).toHaveText(['Voice', 'Tone', 'Pitch', 'Mouth', 'Tongue', 'Throat'])
+  await expect(pages.getByRole('button')).toHaveText(['Voice', 'Tone', 'Pitch', 'Mouth', 'Tongue', 'Throat', 'Vowels'])
   expect(lazy.some(u => u.includes('voice-controls'))).toBe(true)
 
   // a new voice is the female body: its own pitch, as the site shows it

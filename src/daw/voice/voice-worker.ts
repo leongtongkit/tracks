@@ -4,7 +4,7 @@
 import wasmUrl from '../../vendor/chimera/chimera.wasm?url'
 import dictionaryUrl from '../../vendor/chimera/cmudict.txt.gz?url'
 import mandarinUrl from '../../vendor/chimera/mandarin.txt.gz?url'
-import { benchmarkLive, demoSongs, loadEngine, loadMandarin, lyricsToSyllables, planSpeech, renderJob, speechLines } from './engine'
+import { benchmarkLive, demoSongs, formants, loadEngine, loadMandarin, lyricsToSyllables, planSpeech, renderJob, skippedIpa, speechLines, vowelTable } from './engine'
 import { syllableReader } from './mandarin'
 import type { VoiceRequest, VoiceResponse } from './renderer'
 
@@ -45,12 +45,16 @@ self.onmessage = (e: MessageEvent<VoiceRequest>) => {
         reply({ id: req.id, ok: true, syllables: await readSyllables(req.texts, req.lang) })
       } else if (req.type === 'catalog') {
         reply({ id: req.id, ok: true, demos: demoSongs() })
+      } else if (req.type === 'vowels') {
+        reply({ id: req.id, ok: true, vowels: vowelTable() })
+      } else if (req.type === 'formants') {
+        reply({ id: req.id, ok: true, formants: formants(req, req.artic) })
       } else if (req.type === 'benchmark') {
         reply({ id: req.id, ok: true, elapsed: benchmarkLive() })
       } else if (req.type === 'speech') {
         const { lines, plans } = speechLines(req)
         const plan = planSpeech(req.from > 0 ? lines.slice(req.from).join('\n') : req.text, req)
-        reply({ id: req.id, ok: true, speech: { lines, linePlans: plans.map(p => p.plan), transcription: plan?.transcription ?? '', plan: plan?.plan ?? null } })
+        reply({ id: req.id, ok: true, speech: { lines, linePlans: plans.map(p => p.plan), transcription: plan?.transcription ?? '', plan: plan?.plan ?? null, ...(req.ipa ? { skipped: skippedIpa(req.text) } : {}) } })
       } else {
         const samples = renderJob(req.job)
         reply({ id: req.id, ok: true, samples }, [samples.buffer])

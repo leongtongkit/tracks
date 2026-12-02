@@ -9,16 +9,19 @@ import { TempoMap, type Clip, type Project, type VoiceLang } from '../project'
 import { sampleStore } from '../samples'
 import { lyricNoteCount, placedClip, planVoiceTrack, VOICE_RATE, type AnyVoiceJob } from './plan'
 import { lyricTexts, type SlotSource } from './lyrics'
+import type { SkippedIpa } from './speech'
+import type { VowelCatalog } from './vowel-space'
 import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
 
 /** What a speech clip's panel asks: its lines, and what it says from line `from` (the plan and the transcription). */
-export interface SpeechAsk { text: string; lang?: VoiceLang; female: number; child: number; rate: number; f0: number; from: number }
+export interface SpeechAsk { text: string; lang?: VoiceLang; ipa?: true; female: number; child: number; rate: number; f0: number; from: number }
 export type SpeechPlan = { gestures: Gesture[]; segments: unknown[]; end: number }
-export interface SpeechReply { lines: string[]; linePlans: SpeechPlan[]; transcription: string; plan: SpeechPlan | null }
+export interface SpeechReply { lines: string[]; linePlans: SpeechPlan[]; transcription: string; plan: SpeechPlan | null; skipped?: SkippedIpa }
 type Ask = { type: 'syllables'; texts: string[]; lang?: VoiceLang } | { type: 'render'; job: AnyVoiceJob } | { type: 'benchmark' } | { type: 'catalog' } | ({ type: 'speech' } & SpeechAsk)
+  | { type: 'vowels' } | { type: 'formants'; female: number; child: number; artic: Record<string, number> }
 export type VoiceRequest = Ask & { id: number }
 export type VoiceResponse =
-  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number; demos?: DemoSong[]; speech?: SpeechReply }
+  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number; demos?: DemoSong[]; speech?: SpeechReply; vowels?: VowelCatalog; formants?: number[] }
   | { id: number; ok: false; error: string }
 
 const ENGINE_BUILD = 'chimera-9ce77714' // part of every render's key: a new engine renders afresh
@@ -63,6 +66,20 @@ export function voiceCatalog(): Promise<DemoSong[]> {
     if (!res.ok || !res.demos) throw new Error('Could not read tunes')
     return res.demos
   })
+}
+
+/** The vowel map's calibrated vowels (all three presets) and the engine's neutral mouth. */
+export async function vowelCatalog(): Promise<VowelCatalog> {
+  const res = await ask({ type: 'vowels' })
+  if (!res.ok || !res.vowels) throw new Error(res.ok ? t('the voice engine stopped') : res.error)
+  return res.vowels
+}
+
+/** The formants (Hz) a mouth shape gives in this body: where the vowel map shows the voice. */
+export async function formantsOf(female: number, child: number, artic: Record<string, number>): Promise<number[]> {
+  const res = await ask({ type: 'formants', female, child, artic })
+  if (!res.ok || !res.formants) throw new Error(res.ok ? t('the voice engine stopped') : res.error)
+  return res.formants
 }
 
 export async function liveBenchmark(): Promise<number> {

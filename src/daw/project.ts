@@ -81,6 +81,7 @@ export interface Speech {
   lang?: VoiceLang // absent = English
   rate: number // 0.5..1.8
   from?: number // the line it starts on (0 = the first)
+  ipa?: true // the text is IPA (the site's "Text is IPA"): read as written, in no language
 }
 
 export const MAX_SPEECH = 500
@@ -97,6 +98,7 @@ export function normaliseSpeech(raw: unknown): Speech | undefined {
     ...(VOICE_LANGS.includes(s.lang as VoiceLang) ? { lang: s.lang as VoiceLang } : {}),
     rate,
     ...(from ? { from } : {}),
+    ...(s.ipa === true ? { ipa: true as const } : {}),
   }
 }
 
@@ -213,6 +215,7 @@ export interface VoicePatch {
   epilarynx?: number
   brightness?: number
   play?: PlayControls // the site's Play controls, once changed (see voice/controls.ts)
+  whisper?: true // the site's Whisper: Play notes and Breathe go voiceless (sung and spoken clips stay voiced)
 }
 
 export const MAX_LYRICS = 500
@@ -496,6 +499,7 @@ function migrateVoice(raw: unknown): VoicePatch {
     breathiness: clamp(v.breathiness, 0, 1, d.breathiness),
     ...normaliseVoiceControls(v),
     ...(normalisePlay(v.play) ? { play: normalisePlay(v.play) } : {}),
+    ...(v.whisper === true ? { whisper: true as const } : {}),
   }
 }
 const SCALES: ScaleName[] = ['chromatic', 'major', 'minor']

@@ -1,11 +1,13 @@
 // The voice's controls as CHIMERA's site has them on Play (VoiceControls.tsx at 9ce7771): each one
 // drives one engine value, with the site's range. Breathy, Bright and Twang are the voice's
-// breathiness, brightness and epilarynx (Ring), which the site shares with Sing; the rest are kept
+// breathiness, brightness and epilarynx (Ring), which the site shares with Sing; the rest (and the
+// tongue body the vowel map moves) are kept
 // in `VoicePatch.play`, and only once changed, so a song saved before them renders as it did.
 // The engine's own defaults, and the state they make, are in voice-state.ts (loaded with the voice).
 
 export type PlaySourceKey = 'f0' | 'pressure' | 'tension' | 'vibratoDepth' | 'roughness' | 'fry' | 'glide'
-export type PlayArticKey = 'lipWidth' | 'lipAp' | 'lipProt' | 'jaw' | 'root' | 'ttCurl' | 'velum' | 'larynx' | 'ventricular'
+// tbX and tbY (the tongue body) are set by the vowel map only, within the engine's own ranges
+export type PlayArticKey = 'lipWidth' | 'lipAp' | 'lipProt' | 'jaw' | 'root' | 'ttCurl' | 'velum' | 'larynx' | 'ventricular' | 'tbX' | 'tbY'
 export interface PlayControls {
   source?: Partial<Record<PlaySourceKey, number>>
   artic?: Partial<Record<PlayArticKey, number>>
@@ -16,6 +18,7 @@ export const PLAY_SOURCE_RANGE: Record<PlaySourceKey, readonly [number, number]>
 }
 export const PLAY_ARTIC_RANGE: Record<PlayArticKey, readonly [number, number]> = {
   lipWidth: [0, 1], lipAp: [-0.3, 2.2], lipProt: [-0.1, 1.4], jaw: [0, 2.4], root: [-0.9, 0.9], ttCurl: [0, 1], velum: [-0.25, 1.2], larynx: [-1.5, 1.5], ventricular: [0, 1],
+  tbX: [1, 4.8], tbY: [4.8, 9.2],
 }
 
 const inRange = (v: unknown, [min, max]: readonly [number, number]): number | undefined =>

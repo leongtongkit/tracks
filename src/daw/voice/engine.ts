@@ -9,7 +9,8 @@ import type { VoiceLang } from '../project'
 import { ARTIC_SLOTS, SOURCE_SLOTS, fillSlots } from './voice-state'
 import { VOICE_RATE, type AnyVoiceJob, type PlayJob, type SpeechJob, type VoiceJob } from './plan'
 import { bestLiveBenchmark } from './live-logic'
-import { keyBend, textLines, transcribe, type SpeechPhrase } from './speech'
+import type { VowelCatalog } from './vowel-space'
+import { ipaPhraseTexts, keyBend, textLines, transcribe, type SkippedIpa, type SpeechPhrase, type SpeechSegment } from './speech'
 
 const TAIL_SEC = 0.4 // the last breath after the plan ends
 const BLOCK = 4096 // largest render request the engine takes
@@ -33,6 +34,30 @@ interface VoiceExports {
 }
 
 let voice: VoiceExports | null = null
+
+// the airway models of recent bodies, most recent last, for the vowel map's formants (the site keeps 8)
+const models = new Map<string, number>()
+
+/** The vowel map's catalog: each preset's calibrated vowels and the engine's neutral mouth. */
+export function vowelTable(): VowelCatalog {
+  const c = call('catalog') as VowelCatalog
+  return { vowels: c.vowels, vowelTargets: c.vowelTargets, neutral: c.neutral }
+}
+
+/** The formants of a mouth shape in this body (the site's VoiceModel.transfer, at 48 kHz). */
+export function formants(body: { female: number; child: number }, artic: Record<string, number>): number[] {
+  const key = `${body.female},${body.child}`
+  let model = models.get(key)
+  if (model === undefined) model = (call('model', { body: { female: body.female, child: body.child }, sampleRate: 48000 }) as { model: number }).model
+  models.delete(key)
+  models.set(key, model)
+  if (models.size > 8) {
+    const [oldest, old] = models.entries().next().value!
+    models.delete(oldest)
+    call('dropModel', { model: old })
+  }
+  return (call('transfer', { model, artic }) as { formants: number[] }).formants
+}
 
 /** Load the engine and, when given, the pronouncing dictionary (without it, words are read letter by letter). */
 export async function loadEngine(wasm: BufferSource, dictionary: string | null): Promise<void> {
@@ -156,20 +181,32 @@ function renderWith(v: VoiceExports, h: number, total: number, times: number[], 
 export interface SpokenPlan { phrases: SpeechPhrase[]; plan: { gestures: Gesture[]; segments: unknown[]; end: number }; transcription: string }
 
 /** The site's `speakText`: Turkish or Finnish spelling rules, or the English dictionary (with its letter-to-sound rules for unknown words), then the planner. Null when there is nothing to say. */
-export function planSpeech(text: string, o: { lang?: VoiceLang; female: number; child: number; rate: number; f0: number }): SpokenPlan | null {
+export function planSpeech(text: string, o: { lang?: VoiceLang; ipa?: true; female: number; child: number; rate: number; f0: number }): SpokenPlan | null {
   if (!text.trim()) return null
   const lang = o.lang ?? 'en'
-  const phrases = call<SpeechPhrase[]>(lang === 'tr' ? 'trPhrases' : lang === 'fi' ? 'fiPhrases' : 'g2pPhrases', { text })
-  if (!phrases.length) return null
+  let phrases: SpeechPhrase[]
+  if (o.ipa) {
+    // the site's ipaToPhrases: each phrase as written, a statement, 0.3 s apart; nothing it can say, nothing to plan
+    phrases = ipaPhraseTexts(text).map(p => ({ segments: call<SpeechSegment[]>('tokenizeIpa', { text: p }), intonation: 'statement', pause: 0.3, words: [] }))
+    if (!phrases.some(p => p.segments.length)) return null
+  } else {
+    phrases = call<SpeechPhrase[]>(lang === 'tr' ? 'trPhrases' : lang === 'fi' ? 'fiPhrases' : 'g2pPhrases', { text })
+    if (!phrases.length) return null
+  }
   const plan = call<SpokenPlan['plan']>('planPhrases', {
     phrases: phrases.map(p => ({ segments: p.segments, intonation: p.intonation, pause: p.pause })),
-    options: { ipa: false, lang, body: { female: o.female, child: o.child }, rate: o.rate, f0: o.f0, englishSpeech: lang === 'en', t0: 0 },
+    options: { ipa: !!o.ipa, lang, body: { female: o.female, child: o.child }, rate: o.rate, f0: o.f0, englishSpeech: !!o.ipa || lang === 'en', t0: 0 },
   })
   return { phrases, plan, transcription: transcribe(phrases) }
 }
 
+/** What the engine leaves out of IPA text, read as the site's Speak box reads it (its phrases joined by " | "). */
+export function skippedIpa(text: string): SkippedIpa {
+  return call<SkippedIpa>('skippedIpa', { text: ipaPhraseTexts(text).join(' | ') })
+}
+
 /** The lines a note can say (the plugin's: lines with something to say), and what the clip says first. */
-export function speechLines(job: Pick<SpeechJob, 'text' | 'lang' | 'female' | 'child' | 'rate' | 'f0'>): { lines: string[]; plans: SpokenPlan[] } {
+export function speechLines(job: Pick<SpeechJob, 'text' | 'lang' | 'ipa' | 'female' | 'child' | 'rate' | 'f0'>): { lines: string[]; plans: SpokenPlan[] } {
   const lines: string[] = []
   const plans: SpokenPlan[] = []
   for (const line of textLines(job.text)) {

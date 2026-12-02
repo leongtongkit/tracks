@@ -503,6 +503,7 @@ export class DawApp {
     if (play) track.voice.play = play
     else delete track.voice.play
     if (!VOICE_LANGS.includes(track.voice.lang as VoiceLang)) delete track.voice.lang
+    if (track.voice.whisper !== true) delete track.voice.whisper
     const controls = normaliseVoiceControls(track.voice)
     delete track.voice.vibratoRate; delete track.voice.epilarynx; delete track.voice.brightness
     Object.assign(track.voice, controls)
@@ -576,8 +577,37 @@ export class DawApp {
     const ctx = this.ctx
     if (track?.kind !== 'voice' || !input || !ctx) return null
     const { LiveSinging } = this.liveVoiceModule ??= await import('./voice/live')
-    if (this.liveVoice?.trackId !== trackId) this.liveVoice = { trackId, instance: new LiveSinging(ctx, input) }
-    return this.liveVoice.instance
+    if (this.liveVoice?.trackId !== trackId) this.useLiveVoice(trackId, new LiveSinging(ctx, input))
+    return this.liveVoice!.instance
+  }
+
+  // the live voice moves to another track: a held breath on the old one stops, and Breathe buttons hear the new one
+  private readonly breathListeners = new Set<() => void>()
+  private useLiveVoice(trackId: string, instance: import('./voice/live').LiveSinging): void {
+    if (this.liveVoice?.instance.breathing) this.liveVoice.instance.stop()
+    this.liveVoice = { trackId, instance }
+    instance.onBreath(() => { for (const fn of this.breathListeners) fn() })
+    for (const fn of this.breathListeners) fn()
+  }
+
+  /** The site's Breathe on a voice track: the voice sounds with no key down (keys still set its pitch)
+   *  until Breathe again, a sung key, or Stop. */
+  async breathe(trackId: string, on: boolean): Promise<void> {
+    const voice = this.track(trackId)?.voice
+    if (!voice) return
+    if (!on) {
+      if (this.liveVoice?.trackId === trackId) await this.liveVoice.instance.breathe(false, voice)
+      return
+    }
+    const live = await this.liveVoiceFor(trackId)
+    await live?.breathe(true, this.track(trackId)?.voice ?? voice)
+  }
+
+  /** Whether this track's voice is breathing, and a way to hear when any Breathe changes. */
+  breathing(trackId: string): boolean { return this.liveVoice?.trackId === trackId && this.liveVoice.instance.breathing }
+  onBreathChange(fn: () => void): () => void {
+    this.breathListeners.add(fn)
+    return () => this.breathListeners.delete(fn)
   }
 
   /** A voice control on the move: a Play or speech voice sounding live follows it before it is kept. */
@@ -827,8 +857,8 @@ export class DawApp {
       const ctx = this.ctx
       if (input && ctx) {
         const start = ({ LiveSinging }: typeof import('./voice/live')) => {
-          if (this.liveVoice?.trackId !== track.id) this.liveVoice = { trackId: track.id, instance: new LiveSinging(ctx, input) }
-          void this.liveVoice.instance.press(pitch, vel === undefined ? 96 : Math.round(vel * 127), clip || undefined, track.id, track.voice!)
+          if (this.liveVoice?.trackId !== track.id) this.useLiveVoice(track.id, new LiveSinging(ctx, input))
+          void this.liveVoice!.instance.press(pitch, vel === undefined ? 96 : Math.round(vel * 127), clip || undefined, track.id, track.voice!)
         }
         if (this.liveVoiceModule && !this.liveVoiceQueue) start(this.liveVoiceModule)
         else {

@@ -1,15 +1,19 @@
 import { t } from '../../i18n/i18n'
 // Every control the CHIMERA site has on its Play page (VoiceControls.tsx at 9ce7771), in pages:
 // Voice, Tone, Pitch, Mouth, Tongue, Throat. Each one drives the same engine value with the same range
-// and the same 0 to 1000 travel (Pitch and Glide on a log scale), shown the same way. Loaded only when
-// "More voice controls" is opened.
+// and the same 0 to 1000 travel (Pitch and Glide on a log scale), shown the same way. Above them, the
+// site's Breathe and Whisper; a last page, Vowels, holds the vowel map (loaded when opened). Loaded
+// only when "More voice controls" is opened.
 
 import type { DawApp } from '../daw-app'
 import type { VoicePatch } from '../project'
 import { bodyMix } from '../voice/plan'
 import type { PlayArticKey, PlaySourceKey } from '../voice/controls'
 import { voiceState } from '../voice/voice-state'
+
 import './voice-speech.css'
+
+let vowelMap: typeof import('./vowel-map') | null = null
 
 type Shown = { value: string; unit: string }
 type Field = { source: PlaySourceKey } | { artic: PlayArticKey } | { voice: 'brightness' | 'breathiness' | 'epilarynx' } | { rounding: true }
@@ -54,6 +58,8 @@ function pages(): { id: string; name: string; controls: Control[] }[] {
       { id: 'twang', label: t('Twang'), field: { voice: 'epilarynx' }, min: 0, max: 1, format: pct },
       { id: 'false_folds', label: t('False folds'), field: { artic: 'ventricular' }, min: 0, max: 1, format: pct },
     ] },
+    // the vowel map, drawn by vowel-map.ts
+    { id: 'vowels', name: t('Vowels'), controls: [] },
   ]
 }
 
@@ -102,7 +108,12 @@ export function buildVoiceControls(app: DawApp, trackId: string): HTMLElement {
     const p = all[Math.min(page, all.length - 1)]
     tabs.querySelectorAll<HTMLButtonElement>('button').forEach((b, i) => { b.setAttribute('aria-pressed', String(i === page)); b.classList.toggle('seg-on', i === page) })
     row.setAttribute('aria-label', p.name)
-    row.replaceChildren(...p.controls.map(c => control(app, trackId, voice, c)))
+    row.classList.toggle('voice-control-map', p.id === 'vowels')
+    if (p.id !== 'vowels') return row.replaceChildren(...p.controls.map(c => control(app, trackId, voice, c)))
+    // once loaded, a redraw mounts the map at once (no blank frame, and the keys keep their focus)
+    if (vowelMap) return row.replaceChildren(vowelMap.buildVowelMap(app, trackId))
+    row.replaceChildren()
+    void import('./vowel-map').then(m => { vowelMap = m; if (all[page]?.id === 'vowels' && row.isConnected) row.replaceChildren(m.buildVowelMap(app, trackId)) })
   }
   all.forEach((p, i) => {
     const b = document.createElement('button')
@@ -111,8 +122,39 @@ export function buildVoiceControls(app: DawApp, trackId: string): HTMLElement {
     tabs.append(b)
   })
   show()
-  root.append(tabs, row)
+  root.append(actions(app, trackId), tabs, row)
   return root
+}
+
+/** Breathe (the voice sounds with no key down) and Whisper (Play keys and Breathe go voiceless). */
+function actions(app: DawApp, trackId: string): HTMLElement {
+  const box = document.createElement('div')
+  box.className = 'voice-control-tabs'
+  const breathe = document.createElement('button')
+  breathe.type = 'button'; breathe.className = 'seg-btn'; breathe.dataset.track = 'voice.breathe'
+  breathe.title = t('The voice sounds with no key down; keys still set its pitch')
+  let shown = false
+  const showBreath = (): void => {
+    shown ||= breathe.isConnected
+    const on = app.breathing(trackId)
+    breathe.textContent = on ? t('Stop breathing') : t('Breathe')
+    breathe.setAttribute('aria-pressed', String(on)); breathe.classList.toggle('seg-on', on)
+  }
+  showBreath()
+  const off = app.onBreathChange(() => { if (breathe.isConnected) showBreath(); else if (shown) off() })
+  breathe.addEventListener('click', () => { void app.breathe(trackId, !app.breathing(trackId)).finally(showBreath) })
+  const whisper = document.createElement('button')
+  const whispering = app.track(trackId)?.voice?.whisper === true
+  whisper.type = 'button'; whisper.className = 'seg-btn'; whisper.dataset.track = 'voice.whisper'
+  whisper.textContent = t('Whisper')
+  whisper.title = t('Play keys and Breathe come out whispered (sung and spoken clips stay voiced)')
+  whisper.setAttribute('aria-pressed', String(whispering)); whisper.classList.toggle('seg-on', whispering)
+  whisper.addEventListener('click', () => {
+    app.setVoice(trackId, { whisper: whispering ? undefined : true })
+    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.voice-controls [data-track="voice.whisper"]')?.focus({ preventScroll: true }))
+  })
+  box.append(breathe, whisper)
+  return box
 }
 
 function control(app: DawApp, trackId: string, voice: VoicePatch, c: Control): HTMLElement {

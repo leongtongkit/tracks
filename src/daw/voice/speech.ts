@@ -32,5 +32,19 @@ export function textForLang(text: string, from: SpeechLang, to: SpeechLang): str
   return from !== to && EXAMPLES[from].includes(text) ? EXAMPLES[to][0] : text
 }
 
+/** IPA text's phrases, as the site's `ipaPhraseTexts` (`.`, `|`, `?` and `!` end one); a line break
+ *  ends one too, since each line of a speech clip is a line a note says. */
+export function ipaPhraseTexts(text: string): string[] {
+  return textLines(text).flatMap(l => l.split(/[|.?!]+/).map(p => p.trim()).filter(Boolean))
+}
+
+/** What the engine leaves out of IPA text (its `skippedIpa`). */
+export interface SkippedIpa { unknown: string[]; noSound: string[]; ignoredMarks: string[] }
+
+/** The site's notice under the IPA box (skipped.ts): a line per kind that is not empty. */
+export function skippedLines(r: SkippedIpa): { what: 'unknown' | 'noSound' | 'ignoredMarks'; symbols: string[] }[] {
+  return (['unknown', 'noSound', 'ignoredMarks'] as const).filter(k => r[k].length).map(k => ({ what: k, symbols: r[k] }))
+}
+
 /** The key's pitch ratio: C4 says the line at the voice's own pitch. */
 export const keyBend = (midi: number): number => 2 ** ((midi - 60) / 12)

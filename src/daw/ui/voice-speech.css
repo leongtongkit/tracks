@@ -25,6 +25,9 @@
   padding: 5px 8px;
   resize: vertical;
 }
+.voice-speech-skipped { flex: 1 1 100%; font-size: 0.75rem; color: var(--ink); border-left: 3px solid var(--accent); padding-left: 6px; }
+.voice-speech-skipped p { margin: 0; }
+.voice-speech-skipped-sym { font-family: var(--font-mono); }
 .voice-speech-read { flex: 1 1 100%; margin: 0; min-height: 1.2em; font-size: 0.75rem; color: var(--ink-soft); }
 .voice-speech-read.voice-transcription { font-family: var(--font-mono); color: var(--ink); }
 .voice-speech-lines { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; min-width: 0; }
@@ -47,6 +50,16 @@
 
 .voice-controls { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
 .voice-control-tabs { display: flex; flex-wrap: wrap; gap: 2px; }
+.voice-control-row.voice-control-map { display: block; }
+.vowel-map { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; }
+.vowel-map-pad { width: 320px; max-width: 100%; height: auto; aspect-ratio: 320 / 220; border: 1px solid var(--edge); border-radius: 6px; background: var(--panel-grey); cursor: crosshair; }
+.vowel-map-pad:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vowel-map-guide { fill: none; stroke: var(--ink-soft); stroke-dasharray: 3 3; stroke-width: 1; }
+.vowel-map-vowel { fill: var(--ink-soft); font-size: 15px; }
+.vowel-map-ring { fill: none; stroke: var(--accent); stroke-width: 2; }
+.vowel-map-near { fill: var(--ink); font-size: 17px; font-weight: 600; }
+.vowel-map-axis { fill: var(--ink-soft); font-family: var(--font-mono); font-size: 9px; }
+.vowel-map g line { stroke: var(--accent); stroke-width: 1.2; }
 .voice-control-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 16px; }
 .voice-control {
   display: grid;
