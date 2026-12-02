@@ -807,11 +807,15 @@ window.addEventListener('keydown', e => {
     app.redo()
     featureUse('shortcut', 'redo', 'key'); featureUse('history', 'redo', 'key')
   } else if (cmd && e.code === 'KeyC') {
-    if (app.copyClip()) { e.preventDefault(); featureUse('shortcut', 'copy', 'key') }
+    // selected notes in the roll first, else the clip
+    if (bottom.roll.copySelection() || app.copyClip()) { e.preventDefault(); featureUse('shortcut', 'copy', 'key') }
   } else if (cmd && e.code === 'KeyV') {
-    if (app.pasteClip()) { e.preventDefault(); featureUse('shortcut', 'paste', 'key') }
+    if (bottom.roll.pasteNotes() || app.pasteClip()) { e.preventDefault(); featureUse('shortcut', 'paste', 'key') }
   } else if (cmd && e.code === 'KeyD') {
-    if (app.selectedClip) {
+    if (bottom.roll.duplicateSelection()) {
+      e.preventDefault()
+      featureUse('shortcut', 'duplicate', 'key')
+    } else if (app.selectedClip) {
       e.preventDefault()
       app.duplicateClip(app.selectedClip.trackId, app.selectedClip.clipId)
       featureUse('shortcut', 'duplicate', 'key')

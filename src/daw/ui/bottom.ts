@@ -14,7 +14,7 @@ type Tab = 'clip' | 'instrument' | 'mixer'
 export class BottomPanel {
   readonly el: HTMLElement
   private readonly app: DawApp
-  private readonly roll: PianoRoll
+  readonly roll: PianoRoll
   private readonly steps: StepGrid
   private drumView: 'grid' | 'roll' = 'grid'
   private readonly mixer: MixerView
@@ -71,7 +71,7 @@ export class BottomPanel {
       this.render()
     })
     app.on('clips', () => {
-      if (this.tab === 'clip') this.render()
+      if (this.tab === 'clip') this.render(true)
     })
     app.on('tracks', () => this.render())
     // arming a track (header click / arm dot) surfaces its instrument —
@@ -94,7 +94,7 @@ export class BottomPanel {
     this.render()
   }
 
-  private render(): void {
+  private render(keepRollFocus = false): void {
     const sel = this.app.selectedClip
     const clip = this.app.clip(sel)
     const trackId = this.tab === 'clip' ? sel?.trackId : this.app.armedTrackId
@@ -143,6 +143,9 @@ export class BottomPanel {
     }
 
     this.mixer.unmount()
+    // the roll is rebuilt after every edit: if it had the keys, it keeps them (Delete, Cmd+C/V/D act on its notes);
+    // picking a clip or a tab moves them away
+    const rollHadFocus = keepRollFocus && this.roll.el.contains(document.activeElement)
     this.body.innerHTML = ''
     this.body.classList.toggle('bottom-body-scroll', this.tab === 'instrument')
     this.body.classList.remove('bottom-body-voice')
@@ -159,6 +162,7 @@ export class BottomPanel {
           this.body.appendChild(buildVoiceClipBar(this.app, sel.trackId, clip.id))
         }
         this.body.appendChild(this.roll.el)
+        if (rollHadFocus) this.roll.el.focus({ preventScroll: true })
       } else {
         this.hint(t('Select a clip to edit notes. Double-click an empty lane to create one. Draw notes by dragging; double-click a note to delete it.'))
       }

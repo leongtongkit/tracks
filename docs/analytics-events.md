@@ -536,7 +536,7 @@ Sent as `feature_use` with `feature`, `action` and `method`, plus `control` and 
 | `live_keys` | play | key, midi | Playing the armed instrument from the computer keys or a MIDI keyboard: one event after 20 s without a note, or when the page is closed or hidden. `count` = notes played |
 | `loop` | toggle, set | click, key, drag, touch | Loop button on or off; a loop range dragged on the ruler |
 | `midi` | connect | midi | A MIDI keyboard is available when the studio opens, or is plugged in |
-| `note` | draw, move, resize, velocity, delete | click, drag, touch, key | Piano roll note edits, once at the end of each gesture |
+| `note` | draw, move, resize, velocity, delete, copy, paste, duplicate | click, drag, touch, key | Piano roll note edits, once at the end of each gesture; copy, paste and duplicate are Cmd/Ctrl+C, V and D with the roll focused |
 | `pane` | resize | drag, key | The splitter between the track list and the arrangement |
 | `sample_loop` | toggle | click, key | Sampler editor: the sample loop on or off |
 | `selection` | set, clear | drag, touch, key | Piano roll: a box dragged to select notes; Escape clears it |

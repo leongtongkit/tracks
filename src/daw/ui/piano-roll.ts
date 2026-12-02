@@ -89,6 +89,66 @@ export class PianoRoll {
     })
   }
 
+  /** The keys go to the roll: it has the focus and shows a clip. */
+  private focused(): boolean {
+    return !!this.clip && this.el.isConnected && this.el.contains(document.activeElement)
+  }
+
+  /** How far after its first note a copy of these notes goes: their length, rounded up to the grid. */
+  private span(notes: Note[]): number {
+    const from = Math.min(...notes.map(n => n.start))
+    const to = Math.max(...notes.map(n => n.start + n.dur))
+    return Math.max(1, Math.ceil((to - from) / this.gridBeats - 1e-6)) * this.gridBeats
+  }
+
+  /** Add copies of these notes moved by `shift` (those that start past the clip's end are left out); they become the selection. */
+  private addCopies(notes: Note[], shift: number, label: string): boolean {
+    const clip = this.clip
+    if (!clip) return false
+    const copies = notes.map(n => ({ ...n, start: n.start + shift })).filter(n => n.start >= 0 && n.start < clip.length - 1e-6)
+    if (!copies.length) return false
+    this.app.checkpoint(label, false)
+    for (const n of copies) n.dur = Math.min(n.dur, clip.length - n.start)
+    clip.notes.push(...copies)
+    this.selection.clear()
+    for (const n of copies) this.selection.add(n)
+    this.app.emit('clips')
+    this.render()
+    return true
+  }
+
+  /** Cmd/Ctrl+C with notes selected in the roll: copy those notes, not the clip. */
+  copySelection(): boolean {
+    if (!this.focused() || this.selection.size === 0) return false
+    this.app.copyNotes([...this.selection])
+    featureUse('note', 'copy', 'key')
+    return true
+  }
+
+  /** Cmd/Ctrl+V in the roll after notes were copied: they land at the playhead when it is inside this clip,
+   *  else straight after where they were copied from, else at the clip's start; they come in selected. */
+  pasteNotes(): boolean {
+    const copied = this.app.copiedNotes
+    const clip = this.clip
+    if (!this.focused() || !copied?.length || !clip) return false
+    const from = Math.min(...copied.map(n => n.start))
+    const head = this.app.transport.positionBeat() - clip.start
+    const spots = [head >= 0 && head < clip.length ? Math.floor(head / this.gridBeats + 1e-6) * this.gridBeats : null, from + this.span(copied), 0]
+    for (const at of spots) {
+      if (at !== null && this.addCopies(copied, at - from, 'paste notes')) break
+    }
+    featureUse('note', 'paste', 'key')
+    return true
+  }
+
+  /** Cmd/Ctrl+D with notes selected in the roll: a copy of them straight after themselves. */
+  duplicateSelection(): boolean {
+    if (!this.focused() || this.selection.size === 0) return false
+    const notes = [...this.selection]
+    if (this.addCopies(notes, this.span(notes), 'duplicate notes')) featureUse('note', 'duplicate', 'key')
+    return true
+  }
+
   show(trackId: string, clip: Clip): void {
     const fresh = this.clip?.id !== clip.id || this.trackId !== trackId
     if (fresh || this.clip !== clip) this.selection.clear()

@@ -9,6 +9,7 @@ interface Note { start: number; dur: number; pitch: number }
 interface App {
   project: { bpm: number; tracks: { id: string; name: string; mixer: { volume: number; pan: number }; clips: { id: string; start: number; length: number; notes: Note[] }[] }[] }
   liveBend(s: number): void
+  transport: { setPosition(beat: number): void }
 }
 type Win = Window & { __tracksApp: App; __bends: number[] }
 
@@ -101,4 +102,58 @@ test('Shift over the piano roll selects notes and leaves the pitch alone', async
   await page.keyboard.up('Shift')
   await expect(page.locator('.proll-note-sel')).toHaveCount(1)
   expect(await bends()).toEqual([-2, 0])
+})
+
+test('Copy, paste and duplicate act on the selected notes when the piano roll has them', async ({ page }) => {
+  await keysClip(page)
+  await centre(page, 61)
+  for (const [beat, pitch] of [[0, 60], [1, 62]] as const) {
+    const p = await at(page, beat + 0.1, pitch)
+    await page.mouse.click(p.x, p.y)
+  }
+  expect(await keysNotes(page)).toEqual([{ start: 0, dur: 0.25, pitch: 60 }, { start: 1, dur: 0.25, pitch: 62 }])
+  const clipCount = (): Promise<number> => page.evaluate(() => (window as unknown as Win).__tracksApp.project.tracks.reduce((n, t) => n + t.clips.length, 0))
+
+  // both selected: Cmd/Ctrl+D puts a copy of them straight after themselves, in the same clip
+  const from = await at(page, -0.0, 63)
+  const to = await at(page, 1.6, 59)
+  await page.mouse.move(from.x + 2, from.y)
+  await page.keyboard.down('Shift')
+  await page.mouse.down()
+  await page.mouse.move(to.x, to.y, { steps: 5 })
+  await page.mouse.up()
+  await page.keyboard.up('Shift')
+  await expect(page.locator('.proll-note-sel')).toHaveCount(2)
+  await page.keyboard.press('ControlOrMeta+d')
+  expect(await clipCount()).toBe(1)
+  expect(await keysNotes(page)).toEqual([
+    { start: 0, dur: 0.25, pitch: 60 }, { start: 1, dur: 0.25, pitch: 62 },
+    { start: 1.25, dur: 0.25, pitch: 60 }, { start: 2.25, dur: 0.25, pitch: 62 },
+  ])
+  // the copies are the selection now
+  await expect(page.locator('.proll-note-sel')).toHaveCount(2)
+
+  // one note copied, pasted at the playhead (inside the clip) on the grid
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.proll-note-sel')).toHaveCount(0)
+  const first = await at(page, 0.1, 60)
+  await page.keyboard.down('Shift')
+  await page.mouse.click(first.x, first.y)
+  await page.keyboard.up('Shift')
+  await expect(page.locator('.proll-note-sel')).toHaveCount(1)
+  await page.keyboard.press('ControlOrMeta+c')
+  await page.evaluate(() => {
+    const app = (window as unknown as Win).__tracksApp
+    const clip = app.project.tracks.find(t => t.name === 'Keys')!.clips[0]
+    app.transport.setPosition(clip.start + 3.1)
+  })
+  await page.keyboard.press('ControlOrMeta+v')
+  expect(await clipCount()).toBe(1)
+  expect((await keysNotes(page)).filter(n => n.start === 3)).toEqual([{ start: 3, dur: 0.25, pitch: 60 }])
+  expect(await keysNotes(page)).toHaveLength(5)
+
+  // with no notes selected the keys still copy the clip
+  await page.locator('.clip').first().click()
+  await page.keyboard.press('ControlOrMeta+d')
+  expect(await clipCount()).toBe(2)
 })

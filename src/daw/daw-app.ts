@@ -23,6 +23,7 @@ import {
   type AutoTarget,
   type Clip,
   type KeySig,
+  type Note,
   type Project,
   type TrackData,
   type TrackKind,
@@ -59,6 +60,8 @@ export class DawApp {
   private ctx: AudioContext | null = null
   private clickGain: GainNode | null = null
   private clipboard: Clip | null = null
+  // notes copied in the piano roll (Cmd/Ctrl+C with notes selected); a clip copied after them takes over
+  copiedNotes: Note[] | null = null
   private readonly listeners = new Map<DawEvent, Set<() => void>>()
 
   constructor() {
@@ -723,7 +726,12 @@ export class DawApp {
     const clip = this.clip(this.selectedClip)
     if (!clip) return false
     this.clipboard = structuredClone(clip)
+    this.copiedNotes = null
     return true
+  }
+
+  copyNotes(notes: Note[]): void {
+    this.copiedNotes = notes.map(n => ({ ...n }))
   }
 
   // paste at the playhead (floored to the beat) on the source/armed track
