@@ -1,5 +1,6 @@
 import { t } from '../i18n/i18n'
 import { normaliseSpeech, normaliseVoiceControls, TempoMap, VOICE_LANGS, type Speech, type VoiceLang } from './project'
+import { defaultBeat, normaliseBeat, type Beat, type BeatId } from './voice/beat-format'
 import { normaliseMix } from './voice/body'
 import { normalisePlay } from './voice/controls'
 import { liveVoiceInfo, voiceSources } from './voice/voice-clips'
@@ -114,7 +115,7 @@ export class DawApp {
       syncVoices(this.project)
       const live = this.liveVoice
       if (live) for (const clip of this.track(live.trackId)?.clips ?? []) {
-        if (clip.speech || clip.play) continue
+        if (clip.speech || clip.play || clip.beat) continue
         void live.instance.refreshWords(clip.id, clip.lyrics ?? '', this.track(live.trackId)?.voice?.lyricRules ?? 1, this.track(live.trackId)?.voice?.lang).catch(e => console.error('Could not read live lyrics', e))
       }
       const liveVoice = live && this.track(live.trackId)?.voice
@@ -407,10 +408,18 @@ export class DawApp {
     return this.project.tracks.find(t => t.id === id)
   }
 
-  addTrack(kind: TrackKind = 'synth'): TrackData {
+  /** A new track; `beatbox` is a voice track whose clip beatboxes (CHIMERA's Beatbox). */
+  addTrack(kind: TrackKind | 'beatbox' = 'synth'): TrackData {
     this.checkpoint('add track')
     let track: TrackData
-    if (kind === 'synth') {
+    if (kind === 'beatbox') {
+      track = newTrack(t('Beatbox'), { kind: 'voice' })
+      track.voice!.body = 'male' // the site's Beatbox starts on its default body, male
+      const bar = beatsPerBar(this.project.timeSig)
+      const clip: Clip = { id: newId(), start: Math.max(0, Math.floor(this.transport.positionBeat() / bar) * bar), length: bar * 2, notes: [], beat: defaultBeat() }
+      track.clips.push(clip)
+      this.selectedClip = { trackId: track.id, clipId: clip.id }
+    } else if (kind === 'synth') {
       const preset = TRACK_PRESETS[this.project.tracks.length % TRACK_PRESETS.length]
       track = newTrack(preset, { preset })
       track.nameFromPreset = true
@@ -428,7 +437,7 @@ export class DawApp {
     this.armedTrackId = track.id // a new track is what you want to play next
     void this.song?.syncTracks(this.project)
     this.emit('tracks', 'arm')
-    if (kind === 'voice') this.emit('selection')
+    if (kind === 'voice' || kind === 'beatbox') this.emit('selection')
     return track
   }
 
@@ -527,22 +536,61 @@ export class DawApp {
     this.emit('clips')
   }
 
-  /** What a voice clip does: sing its words, speak a text, or play (its notes hold the voice's mouth shape). */
-  setVoiceClipKind(trackId: string, clipId: string, kind: 'sing' | 'speak' | 'play', speech?: Speech): void {
+  /** What a voice clip does: sing its words, speak a text, play (its notes hold the voice's mouth shape) or beatbox. */
+  setVoiceClipKind(trackId: string, clipId: string, kind: 'sing' | 'speak' | 'play' | 'beat', speech?: Speech): void {
     const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
     if (!clip || clip.audio) return
-    const now = clip.speech ? 'speak' : clip.play ? 'play' : 'sing'
+    const now = clip.beat ? 'beat' : clip.speech ? 'speak' : clip.play ? 'play' : 'sing'
     if (now === kind) return
     this.checkpoint('voice clip kind', false)
     delete clip.play
     delete clip.speech
+    delete clip.beat
     if (kind === 'play') clip.play = true
+    // a beat plays its pattern, not notes (Undo brings the tune back)
+    if (kind === 'beat') { clip.beat = defaultBeat(); clip.notes = [] }
     if (kind === 'speak') {
       // as the site's Speak: the words, said where the clip starts (notes drawn later say a line each; Undo brings the tune back)
       clip.speech = normaliseSpeech(speech ?? { text: '', rate: 1 })
       clip.notes = []
     }
     this.emit('clips')
+  }
+
+  /** A beat clip's pattern, swing or Mic FX; an edited pattern no longer is the preset it came from. */
+  setClipBeat(trackId: string, clipId: string, patch: Partial<Beat>, what: string, coalesce = false): void {
+    const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
+    if (!clip?.beat) return
+    const merged = { ...clip.beat, ...patch }
+    if (patch.steps && !('preset' in patch)) delete merged.preset
+    const next = normaliseBeat(merged)
+    if (!next || JSON.stringify(next) === JSON.stringify(clip.beat)) return
+    this.checkpoint(`beat ${what}`, coalesce)
+    clip.beat = next
+    this.emit('clips')
+  }
+
+  /** A beatbox preset: its pattern and swing in the clip, its tempo as the song's (one Undo). */
+  loadBeatPreset(trackId: string, clipId: string, preset: { name: string; bpm: number; swing: number; steps: Beat['steps'] }): void {
+    const clip = this.track(trackId)?.clips.find(c => c.id === clipId)
+    if (!clip?.beat) return
+    this.checkpoint('beat preset', false)
+    clip.beat = normaliseBeat({ ...clip.beat, steps: preset.steps, swing: preset.swing, preset: preset.name })!
+    this.project.bpm = Math.min(240, Math.max(40, Math.round(preset.bpm)))
+    this.transport.reanchor()
+    this.emit('clips', 'project')
+  }
+
+  /** The bass note a new hum step takes: the last key played on a beat clip (the site's bassNote). */
+  bassNote = 40
+
+  /** A beatbox pad on a voice track's beat clip: its sound now, through the track's live voice. */
+  beatPad(trackId: string, id: BeatId): void {
+    const track = this.track(trackId)
+    const clip = track && this.liveClip(track)
+    if (!track?.voice || !clip?.beat) return
+    const beat = clip.beat
+    this.onLiveVoice(track, live => live.beatHit(id === 'm' ? { id, note: this.bassNote } : { id }, track.voice!, beat.mic))
   }
 
   setClipSpeech(trackId: string, clipId: string, patch: Partial<Speech>, coalesce = true): void {
@@ -863,24 +911,34 @@ export class DawApp {
     const track = this.track(this.armedTrackId)
     const song = this.ensureAudio()
     if (track?.kind === 'voice' && track.voice) {
-      const clip = (this.selectedClip?.trackId === track.id && track.clips.find(c => c.id === this.selectedClip?.clipId)) || track.clips[0]
-      const input = song.channel(track.id)?.input
-      const ctx = this.ctx
-      if (input && ctx) {
-        const start = ({ LiveSinging }: typeof import('./voice/live')) => {
-          if (this.liveVoice?.trackId !== track.id) this.useLiveVoice(track.id, new LiveSinging(ctx, input))
-          void this.liveVoice!.instance.press(pitch, vel === undefined ? 96 : Math.round(vel * 127), clip || undefined, track.id, track.voice!)
-        }
-        if (this.liveVoiceModule && !this.liveVoiceQueue) start(this.liveVoiceModule)
-        else {
-          const pending = (this.liveVoiceQueue ?? import('./voice/live').then(module => { this.liveVoiceModule = module })).then(() => start(this.liveVoiceModule!))
-          this.liveVoiceQueue = pending
-          void pending.finally(() => { if (this.liveVoiceQueue === pending) this.liveVoiceQueue = null })
-        }
-      }
+      const clip = this.liveClip(track)
+      if (clip?.beat) this.bassNote = pitch
+      this.onLiveVoice(track, live => void live.press(pitch, vel === undefined ? 96 : Math.round(vel * 127), clip || undefined, track.id, track.voice!))
     } else song.noteOn(this.armedTrackId, pitch, vel ?? 1)
     if (this.recording && this.transport.playing) {
       this.heldRec.set(pitch, { startBeat: this.transport.positionBeat(), vel: vel ?? 1 })
+    }
+  }
+
+  /** The clip a voice track's keys play: the selected one on that track, else its first. */
+  liveClip(track: TrackData): Clip | undefined {
+    return (this.selectedClip?.trackId === track.id && track.clips.find(c => c.id === this.selectedClip?.clipId)) || track.clips[0]
+  }
+
+  // the track's live voice, made if need be; calls run in the order made, also while the voice loads
+  private onLiveVoice(track: TrackData, fn: (live: import('./voice/live').LiveSinging) => void): void {
+    const input = this.ensureAudio().channel(track.id)?.input
+    const ctx = this.ctx
+    if (!input || !ctx) return
+    const start = ({ LiveSinging }: typeof import('./voice/live')) => {
+      if (this.liveVoice?.trackId !== track.id) this.useLiveVoice(track.id, new LiveSinging(ctx, input))
+      fn(this.liveVoice!.instance)
+    }
+    if (this.liveVoiceModule && !this.liveVoiceQueue) start(this.liveVoiceModule)
+    else {
+      const pending = (this.liveVoiceQueue ?? import('./voice/live').then(module => { this.liveVoiceModule = module })).then(() => start(this.liveVoiceModule!))
+      this.liveVoiceQueue = pending
+      void pending.finally(() => { if (this.liveVoiceQueue === pending) this.liveVoiceQueue = null })
     }
   }
 

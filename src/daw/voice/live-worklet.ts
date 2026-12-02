@@ -1,13 +1,13 @@
 import { articFlag, tipPlaced } from './controls'
 import { decodeTelemetry, telemetryLength, TELE_HEADER, TELE_LABELS } from './telemetry'
-import { writeGestures } from '../../vendor/chimera/wire'
+import { writeGestures, writeSteps } from '../../vendor/chimera/wire'
 import type { Gesture } from '../../vendor/chimera/types'
 
 declare const sampleRate: number
 declare class AudioWorkletProcessor { readonly port: MessagePort; constructor(options?: unknown) }
 declare function registerProcessor(name: string, processor: typeof AudioWorkletProcessor): void
 type Fn = (...args: number[]) => number
-interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_set_artic: Fn; engine_records: Fn; engine_schedule: Fn; engine_release: Fn; engine_render: Fn; engine_set_gate: Fn; engine_stop_speech: Fn; engine_telemetry: Fn; engine_tele_labels: Fn }
+interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_set_artic: Fn; engine_records: Fn; engine_schedule: Fn; engine_release: Fn; engine_render: Fn; engine_set_gate: Fn; engine_stop_speech: Fn; engine_telemetry: Fn; engine_tele_labels: Fn; engine_beat_hit: Fn }
 // a sung voice follows `Settings`; a Play or speech voice holds a whole `State`, as the site's engine does
 interface Voice { h: number; gain: number; releasing: boolean; state?: State }
 type Play = { source?: Record<string, number>; artic?: Record<string, number> }
@@ -59,6 +59,13 @@ class LiveVoice extends AudioWorkletProcessor {
         return
       }
       if (m.type === 'gate') { if (this.voice?.state) this.e.engine_set_gate(this.voice.h, m.level); return }
+      if (m.type === 'beatHit') {
+        // a beatbox pad: the sound as soon as the mouth can make it, from the state the voice holds
+        if (!this.voice?.state) return
+        writeSteps(this.e.memory.buffer, this.e.engine_records(this.voice.h), [m.step])
+        this.e.engine_beat_hit(this.voice.h)
+        return
+      }
       if (m.type === 'pitch') {
         if (!this.voice?.state) return
         const values = new Float64Array(this.e.memory.buffer, this.e.engine_values(this.voice.h), 32).fill(NaN)

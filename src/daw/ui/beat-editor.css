@@ -1,0 +1,57 @@
+/* a beat clip's panel (loads when one is opened); the grid reuses the drum step grid's look */
+.beat-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100vw;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  overflow-y: auto;
+}
+/* the parts keep their height; the panel scrolls */
+.beat-panel > * { flex: 0 0 auto; }
+.beat-panel > .voice-kind { align-self: flex-start; }
+.beat-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; min-width: 0; }
+.beat-controls select { font: inherit; font-size: 0.75rem; padding: 1px 2px; max-width: 16em; }
+.beat-preset, .beat-length { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--ink-soft); }
+.beat-range input { width: 110px; }
+.beat-range output { min-width: 4.5em; }
+.beat-pads { display: grid; grid-template-columns: repeat(10, minmax(64px, 1fr)); gap: 4px; }
+.beat-pad {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0 6px;
+  padding: 5px 6px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: var(--panel-grey);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  touch-action: manipulation;
+  min-width: 0;
+}
+.beat-pad:hover { border-color: var(--accent); }
+.beat-pad:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.beat-pad-key { grid-row: span 2; font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-soft); border: 1px solid var(--edge); border-radius: 3px; padding: 0 4px; }
+.beat-pad-name { font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.beat-pad-sym { font-family: var(--font-mono); font-size: 0.65rem; color: var(--ink-soft); }
+.beat-pad-hit { animation: beat-pad-hit 0.18s ease-out; }
+@keyframes beat-pad-hit { from { background: var(--accent); } to { background: var(--panel-grey); } }
+.beat-keys-hint, .beat-grammar { margin: 0; }
+.beat-grid { grid-template-rows: 30px auto; border: 1px solid var(--edge); border-radius: var(--radius-sm); }
+.beat-grid .sgrid-scroll { overflow-x: auto; overflow-y: visible; }
+.beat-cell { height: 22px; font-family: var(--font-mono); font-size: 0.6rem; color: var(--panel-grey); }
+.beat-text { display: flex; flex-direction: column; gap: 2px; font-size: 0.75rem; color: var(--ink-soft); }
+.beat-text-box { min-width: 0; box-sizing: border-box; font-family: var(--font-mono); font-size: 0.8rem; padding: 5px 8px; resize: vertical; }
+.beat-text-status { margin: 0; min-height: 1.1em; font-size: 0.75rem; color: var(--ink-soft); }
+.beat-text-status.beat-text-error { color: var(--accent-deep); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .beat-pad-hit { animation: none; } }
+.bottom-body-voice > .beat-panel:only-child { grid-row: 1 / -1; }

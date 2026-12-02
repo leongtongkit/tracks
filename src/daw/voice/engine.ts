@@ -5,13 +5,14 @@ import type { Branches } from './telemetry'
 
 import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
 import type { DemoSong, Gesture, Syllable, HumanFrame, HumanBody } from '../../vendor/chimera/types'
-import { writeGestures } from '../../vendor/chimera/wire'
+import { writeGestures, writeSteps } from '../../vendor/chimera/wire'
 import type { VoiceLang } from '../project'
 import { ARTIC_SLOTS, SOURCE_SLOTS, NEUTRAL_ARTIC, fillSlots, type ArticSlot } from './voice-state'
 import { articFlag, tipPlaced } from './controls'
-import { VOICE_RATE, type AnyVoiceJob, type PlayJob, type SpeechJob, type VoiceJob } from './plan'
+import { BEAT_LEAD_SEC, VOICE_RATE, type AnyVoiceJob, type BeatJob, type PlayJob, type SpeechJob, type VoiceJob } from './plan'
 import { bestLiveBenchmark } from './live-logic'
 import type { VowelCatalog } from './vowel-space'
+import type { BeatStep } from './beat-format'
 import { ipaPhraseTexts, keyBend, textLines, transcribe, type SkippedIpa, type SpeechPhrase, type SpeechSegment } from './speech'
 
 const TAIL_SEC = 0.4 // the last breath after the plan ends
@@ -19,6 +20,7 @@ const BLOCK = 4096 // largest render request the engine takes
 const MAX_RECORDS = 4000 // gestures per schedule call
 const BOOK_AHEAD_SEC = 1 // each phrase is booked this long before it starts
 const PLAY_TAIL_SEC = 0.6 // the breath dying away after a Play clip's last note
+const BEAT_TAIL_SEC = 0.8 // the last beatbox sound dying away (the crash's hiss is the longest)
 
 type Fn = (...a: number[]) => number
 interface VoiceExports {
@@ -33,6 +35,9 @@ interface VoiceExports {
   engine_schedule: Fn
   engine_render: Fn
   engine_set_gate: Fn
+  engine_set_beat: Fn
+  engine_beat_hit: Fn
+  engine_beat_step: Fn
 }
 
 let voice: VoiceExports | null = null
@@ -116,7 +121,7 @@ export function demoSongs(): DemoSong[] {
 
 /** Render one voice clip (sung, spoken or played), mono, at VOICE_RATE. */
 export function renderJob(job: AnyVoiceJob): Float32Array<ArrayBuffer> {
-  if ('kind' in job) return job.kind === 'speech' ? renderSpeech(job) : renderPlay(job)
+  if ('kind' in job) return job.kind === 'speech' ? renderSpeech(job) : job.kind === 'beat' ? renderBeat(job) : renderPlay(job)
   return renderSung(job)
 }
 
@@ -311,6 +316,71 @@ function renderPlay(job: PlayJob): Float32Array<ArrayBuffer> {
       if (e.f0 !== undefined) { values.fill(NaN); values[0] = e.f0; v.engine_set_source(h) }
       v.engine_set_gate(h, e.gate)
     })
+  } catch (e) {
+    voice = null
+    throw e
+  } finally {
+    if (voice) v.engine_free(h)
+  }
+}
+
+/** The beat player's clock (BeatPlayer at 9ce7771): step 0 at its horizon, each tempo from its step
+ *  on (40 to 240 bpm), sixteenths, an odd step `swing` × half a step late. */
+export function beatClock(job: Pick<BeatJob, 'tempo' | 'swing'>) {
+  const segs: { step: number; d: number; t: number }[] = []
+  for (const p of job.tempo) {
+    const prev = segs[segs.length - 1]
+    segs.push({ step: p.step, d: 60 / Math.min(240, Math.max(40, p.bpm)) / 4, t: prev ? prev.t + (p.step - prev.step) * prev.d : BEAT_LEAD_SEC })
+  }
+  const seg = (s: number) => segs.reduce((g, x) => (x.step <= s ? x : g), segs[0])
+  const base = (s: number): number => { const g = seg(s); return g.t + (s - g.step) * g.d }
+  return { seg, base, at: (s: number): number => base(s) + (s % 2 === 1 ? job.swing * 0.5 * seg(s).d : 0) }
+}
+
+/** The beatbox's ready pose (`beatReady`) on the voice's mouth, as the site's Beatbox mode sets it. */
+export function beatArtic(job: Pick<BeatJob, 'female' | 'child' | 'artic'>): number[] {
+  const ready = call<Partial<Record<string, number>>>('beatReady', { body: { female: job.female, child: job.child } })
+  return ARTIC_SLOTS.map((k, i) => ready[k] ?? job.artic[i])
+}
+
+function renderBeat(job: BeatJob): Float32Array<ArrayBuffer> {
+  const n = job.steps.length
+  let last = job.count - 1 // the last step that sounds
+  while (last >= 0 && !job.steps[last % n]) last--
+  if (last < 0) return new Float32Array(0)
+  const clock = beatClock(job)
+  // it lasts until the next sound, round the loop, as the player gives it
+  let rests = 0
+  while (rests < n - 1 && !job.steps[(last + 1 + rests) % n]) rests++
+  const end = Math.max(clock.base(job.count), clock.at(last) + (1 + rests) * clock.seg(last).d) + BEAT_TAIL_SEC
+  // the player books each step BEAT_LEAD_SEC before it sounds: a change made between two bookings starts at the second
+  const between = (s: number): number => clock.base(s) - BEAT_LEAD_SEC - 0.35 * clock.seg(s - 1).d
+  const v = instance()
+  const { h } = stateEngine(v, { ...job, artic: beatArtic(job) })
+  try {
+    v.engine_set_beat(h, 1, writeSteps(v.memory.buffer, v.engine_records(h), job.steps), job.tempo[0].bpm, job.swing, 1)
+    const changes = [
+      ...job.tempo.slice(1).map(p => ({ t: between(p.step), run: () => v.engine_set_beat(h, 0, 0, p.bpm, NaN, 2) })),
+      // the clip ends: the pattern goes quiet, and what already sounds dies away
+      { t: between(job.count), run: () => v.engine_set_beat(h, 1, writeSteps(v.memory.buffer, v.engine_records(h), job.steps.map(() => null)), NaN, NaN, 2) },
+    ]
+    return renderWith(v, h, Math.ceil(end * VOICE_RATE), changes.map(c => c.t), i => changes[i].run())
+  } catch (e) {
+    voice = null
+    throw e
+  } finally {
+    if (voice) v.engine_free(h)
+  }
+}
+
+/** One pad: the sound as soon as the mouth can make it (`engine_beat_hit`), from the voice's state. */
+export function renderBeatHit(job: Pick<BeatJob, 'female' | 'child' | 'source' | 'artic' | 'placed'>, step: BeatStep, seconds = 1): Float32Array<ArrayBuffer> {
+  const v = instance()
+  const { h } = stateEngine(v, { ...job, artic: beatArtic(job) })
+  try {
+    writeSteps(v.memory.buffer, v.engine_records(h), [step])
+    v.engine_beat_hit(h)
+    return renderWith(v, h, Math.ceil(seconds * VOICE_RATE), [], () => {})
   } catch (e) {
     voice = null
     throw e
