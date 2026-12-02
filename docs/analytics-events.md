@@ -51,7 +51,7 @@ These count which controls and features are used, never what was typed or made.
 
 ## Control ids
 
-539 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
+547 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
 Repeated controls share one id (every track's mute button is `track.mute`).
 
 | control | what it is |
