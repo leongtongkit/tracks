@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { expect, openSongsPanel, openStudio, test } from './fixtures'
 
 // The add-track buttons stay under the pointer when a track is added (the list scrolls by the new row),
@@ -12,10 +12,25 @@ test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => localStorage.setItem('tracks.welcome.v1', '9'))
 })
 
+// On a real network the web fonts arrive up to a second after the studio opens and the toolbar and
+// track heads grow a few pixels when they do. Read the button only once the fonts are in and it holds
+// still, so the test measures what the click does and not the page settling.
+async function steadyBox(page: Page, button: Locator): Promise<{ x: number; y: number }> {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  let last = (await button.boundingBox())!
+  for (let i = 0; i < 30; i++) {
+    await page.waitForTimeout(100)
+    const now = (await button.boundingBox())!
+    if (now.x === last.x && now.y === last.y) return now
+    last = now
+  }
+  return last
+}
+
 async function clickTwiceInPlace(page: Page, kind: string): Promise<void> {
   const button = page.locator(`.track-headers [data-track="track.add.${kind}"]`)
   await button.scrollIntoViewIfNeeded()
-  const box = (await button.boundingBox())!
+  const box = await steadyBox(page, button)
   const x = box.x + box.width / 2
   const y = box.y + box.height / 2
   const before = await kinds(page)
