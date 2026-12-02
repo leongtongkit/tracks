@@ -2,11 +2,12 @@ import { t } from '../../i18n/i18n'
 import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
 import type { Gesture, Syllable } from '../../vendor/chimera/types'
 import workletUrl from './live-worklet.ts?worker&url'
-import type { VoiceLang, VoicePatch } from '../project'
+import type { Clip, VoiceLang, VoicePatch } from '../project'
 import { lyricSlots, lyricTexts, mayDifferUnderRules2, type SlotSource } from './lyrics'
-import { assignSyllables, bodyMix, lyricNoteCount } from './plan'
+import { assignSyllables, bodyMix, engineState, lyricNoteCount } from './plan'
 import { fastEnough, LiveLegato, SyllableCursor } from './live-logic'
-import { liveBenchmark, syllablesForWords } from './renderer'
+import { liveBenchmark, speechPreview, syllablesForWords, type SpeechPlan, type SpeechReply } from './renderer'
+import { keyBend } from './speech'
 import { setLiveBenchmarkMs, setLiveVoiceSlow, setVoiceStatus, voiceStatus } from './voice-clips'
 
 // where the live keys are in a clip's words: a change of words, rules or reading language starts over
@@ -24,7 +25,122 @@ export class LiveSinging {
   private queue: Promise<void> | null = null
   private logic: LiveLegato | null = null
   private current: { key: string; syllables: Syllable[]; body: ReturnType<typeof bodyMix> } | null = null
+  // Play and speech keys (the site's Play keys, the plugin's Speak): which way each held key went
+  private readonly pressedAs = new Map<number, 'sung' | 'play' | 'speech'>()
+  private playHeld: number[] = []
+  private stateOn = false
+  private readonly lineCursor = new Map<string, number>()
+  private lines: { key: string; reply: Promise<SpeechReply> } | null = null
   constructor(private ctx: AudioContext, private input: AudioNode) {}
+
+  /** A key on a voice track: a Play clip holds the mouth shape at the key's pitch, a speech clip says its next line, any other clip sings. */
+  press(pitch: number, velocity: number, clip: Clip | undefined, fallbackKey: string, voice: VoicePatch): void | Promise<void> {
+    if (clip?.play) { this.pressedAs.set(pitch, 'play'); return this.playOn(pitch, voice) }
+    if (clip?.speech) { this.pressedAs.set(pitch, 'speech'); return this.sayLine(pitch, clip, voice) }
+    this.pressedAs.set(pitch, 'sung')
+    if (this.stateOn) { this.stateOn = false; this.playHeld = [] }
+    return this.on(pitch, velocity, clip?.id ?? fallbackKey, clip?.lyrics ?? '', voice)
+  }
+
+  release(pitch: number): void {
+    const as = this.pressedAs.get(pitch)
+    this.pressedAs.delete(pitch)
+    if (as === 'play') this.playOff(pitch)
+    else if (as !== 'speech') this.off(pitch) // a spoken line is a one-shot: its key's release does nothing
+  }
+
+  private postState(node: AudioWorkletNode, voice: VoicePatch): void {
+    const { source, artic } = engineState(voice)
+    node.port.postMessage({ type: 'state', ...bodyMix(voice), source, artic })
+    this.stateOn = true
+  }
+
+  /** The voice's controls moved: a Play or speech voice takes them at once (a held key keeps sounding). */
+  update(voice: VoicePatch): void {
+    if (this.stateOn && this.node) this.postState(this.node, voice)
+  }
+
+  private playOn(pitch: number, voice: VoicePatch): Promise<void> {
+    const serial = ++this.serial
+    this.held.set(pitch, serial)
+    const ready = this.prepare()
+    return this.enqueue(async () => {
+      const node = await ready
+      if (!node || this.held.get(pitch) !== serial) return
+      if (!this.stateOn) { this.logic?.stop(); this.current = null }
+      this.postState(node, voice)
+      this.playHeld = this.playHeld.filter(p => p !== pitch).concat(pitch)
+      node.port.postMessage({ type: 'pitch', hz: 440 * 2 ** ((pitch - 69) / 12) })
+      node.port.postMessage({ type: 'gate', level: 1 })
+    })
+  }
+
+  private playOff(pitch: number): void {
+    this.held.delete(pitch)
+    const off = () => {
+      if (!this.node || !this.stateOn) return
+      this.playHeld = this.playHeld.filter(p => p !== pitch)
+      const last = this.playHeld[this.playHeld.length - 1]
+      if (last !== undefined) this.node.port.postMessage({ type: 'pitch', hz: 440 * 2 ** ((last - 69) / 12) })
+      this.node.port.postMessage({ type: 'gate', level: this.playHeld.length ? 1 : 0 })
+    }
+    if (this.queue) void this.enqueue(off); else off()
+  }
+
+  /** The lines a speech clip's keys say, planned in the voice worker (kept while the words and the voice stay the same). */
+  speechLines(clip: Clip, voice: VoicePatch): Promise<SpeechReply> {
+    const speech = clip.speech!
+    const { f0 } = engineState(voice)
+    const ask = { text: speech.text, ...(speech.lang ? { lang: speech.lang } : {}), ...bodyMix(voice), rate: speech.rate, f0, from: 0 }
+    const key = JSON.stringify(ask)
+    if (this.lines?.key !== key) {
+      const reply = speechPreview(ask)
+      reply.catch(() => { if (this.lines?.reply === reply) this.lines = null })
+      this.lines = { key, reply }
+    }
+    return this.lines.reply
+  }
+
+  /** The next key on this speech clip says this line (a line chip, or From the start). */
+  seekLine(clipId: string, line: number): void {
+    this.lineCursor.set(clipId, line)
+  }
+
+  private sayLine(pitch: number, clip: Clip, voice: VoicePatch): Promise<void> {
+    const ready = Promise.all([this.prepare(), this.speechLines(clip, voice)])
+    return this.enqueue(async () => {
+      const [node, reply] = await ready
+      if (!node || !reply.linePlans.length) return
+      const n = reply.linePlans.length
+      const at = Math.min(this.lineCursor.get(clip.id) ?? clip.speech?.from ?? 0, n - 1)
+      this.lineCursor.set(clip.id, (at + 1) % n)
+      this.say(node, reply.linePlans[at], voice, keyBend(pitch))
+    })
+  }
+
+  private say(node: AudioWorkletNode, plan: SpeechPlan, voice: VoicePatch, bend: number): void {
+    if (!this.stateOn) { this.logic?.stop(); this.current = null }
+    this.postState(node, voice)
+    this.playHeld = []
+    node.port.postMessage({ type: 'gate', level: 0 })
+    node.port.postMessage({ type: 'pitch', hz: engineState(voice).f0 * bend })
+    const gestures = bend === 1 ? plan.gestures : plan.gestures.map(g => ('f0' in g.targets ? { ...g, targets: { ...g.targets, f0: (g.targets as Record<string, number>).f0 * bend } } : g))
+    node.port.postMessage({ type: 'schedule', gestures, lead: 0.03, replace: true })
+  }
+
+  /** The speech panel's Say: this plan at the voice's own pitch, cutting whatever is being said. */
+  sayPlan(plan: SpeechPlan, voice: VoicePatch): Promise<void> {
+    const ready = this.prepare()
+    return this.enqueue(async () => {
+      const node = await ready
+      if (node) this.say(node, plan, voice, 1)
+    })
+  }
+
+  stopSpeech(): void {
+    const stop = () => this.node?.port.postMessage({ type: 'stopSpeech' })
+    if (this.queue) void this.enqueue(stop); else stop()
+  }
 
   private prepare(): Promise<AudioWorkletNode | null> {
     return this.ready ??= (async () => {
@@ -122,7 +238,7 @@ export class LiveSinging {
     const item = this.cursor.take(at, syllables, la[0])
     const body = bodyMix(voice)
     this.current = { key: at, syllables: item.syllables, body }
-    this.logic.press(pitch, velocity, item.syllables, item.index, body, voice.vibrato, { type: 'voice', pitch, ...body, breathiness: voice.breathiness, vibratoRate: voice.vibratoRate, epilarynx: voice.epilarynx, brightness: voice.brightness }, la[0])
+    this.logic.press(pitch, velocity, item.syllables, item.index, body, voice.vibrato, { type: 'voice', pitch, ...body, breathiness: voice.breathiness, vibratoRate: voice.vibratoRate, epilarynx: voice.epilarynx, brightness: voice.brightness, ...sungPlay(voice) }, la[0])
   }
   off(pitch: number): void {
     this.held.delete(pitch)
@@ -133,7 +249,18 @@ export class LiveSinging {
   }
   stop(): void {
     this.held.clear()
-    const stop = () => { this.logic?.stop(); this.current = null }
+    this.pressedAs.clear()
+    const stop = () => {
+      this.logic?.stop(); this.current = null
+      if (this.stateOn) { this.playHeld = []; this.node?.port.postMessage({ type: 'gate', level: 0 }); this.node?.port.postMessage({ type: 'stopSpeech' }) }
+    }
     if (this.queue) void this.enqueue(stop); else stop()
   }
+}
+
+/** The Play controls a sung live voice takes (as a sung render: all but the pitch). */
+function sungPlay(voice: VoicePatch): { play?: { source?: Record<string, number>; artic?: Record<string, number> } } {
+  const { f0: _pitch, ...source } = voice.play?.source ?? {}
+  const play = { ...(Object.keys(source).length ? { source } : {}), ...(voice.play?.artic ? { artic: voice.play.artic } : {}) }
+  return Object.keys(play).length ? { play } : {}
 }

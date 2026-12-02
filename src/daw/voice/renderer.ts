@@ -4,17 +4,21 @@ import { t } from '../../i18n/i18n'
 // results as audio clips. Renders are kept by their content while something plays them, so an
 // unchanged clip is not rendered again.
 
-import type { DemoSong, Syllable } from '../../vendor/chimera/types'
+import type { DemoSong, Gesture, Syllable } from '../../vendor/chimera/types'
 import { TempoMap, type Clip, type Project, type VoiceLang } from '../project'
 import { sampleStore } from '../samples'
-import { lyricNoteCount, placedClip, planVoiceTrack, VOICE_RATE, type VoiceJob } from './plan'
+import { lyricNoteCount, placedClip, planVoiceTrack, VOICE_RATE, type AnyVoiceJob } from './plan'
 import { lyricTexts, type SlotSource } from './lyrics'
 import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
 
-type Ask = { type: 'syllables'; texts: string[]; lang?: VoiceLang } | { type: 'render'; job: VoiceJob } | { type: 'benchmark' } | { type: 'catalog' }
+/** What a speech clip's panel asks: its lines, and what it says from line `from` (the plan and the transcription). */
+export interface SpeechAsk { text: string; lang?: VoiceLang; female: number; child: number; rate: number; f0: number; from: number }
+export type SpeechPlan = { gestures: Gesture[]; segments: unknown[]; end: number }
+export interface SpeechReply { lines: string[]; linePlans: SpeechPlan[]; transcription: string; plan: SpeechPlan | null }
+type Ask = { type: 'syllables'; texts: string[]; lang?: VoiceLang } | { type: 'render'; job: AnyVoiceJob } | { type: 'benchmark' } | { type: 'catalog' } | ({ type: 'speech' } & SpeechAsk)
 export type VoiceRequest = Ask & { id: number }
 export type VoiceResponse =
-  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number; demos?: DemoSong[] }
+  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number; demos?: DemoSong[]; speech?: SpeechReply }
   | { id: number; ok: false; error: string }
 
 const ENGINE_BUILD = 'chimera-9ce77714' // part of every render's key: a new engine renders afresh
@@ -44,6 +48,13 @@ function ask(req: Ask): Promise<VoiceResponse> {
     pending.set(id, { resolve, reject })
     worker!.postMessage({ ...req, id })
   })
+}
+
+/** A speech clip's lines and what it would say, planned in the voice worker. */
+export async function speechPreview(req: SpeechAsk): Promise<SpeechReply> {
+  const res = await ask({ type: 'speech', ...req })
+  if (!res.ok || !res.speech) throw new Error(res.ok ? t('the voice engine stopped') : res.error)
+  return res.speech
 }
 
 let catalogPromise: Promise<DemoSong[]> | undefined
@@ -171,7 +182,7 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
   setVoiceStatus(errors.length ? { state: 'error', message: t('Some notes could not be sung ({error}).', { error: errors[0] }) } : { state: 'ready', message: '' })
 }
 
-export function sampleIdOf(job: VoiceJob): string {
+export function sampleIdOf(job: AnyVoiceJob): string {
   return `voice-${hash(ENGINE_BUILD + JSON.stringify(job))}`
 }
 

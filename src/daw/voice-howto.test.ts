@@ -77,7 +77,7 @@ describe('voice transport and recording', () => {
     const app = new DawApp()
     const track = app.addTrack('voice')
     const off = vi.fn()
-    ;(app as any).liveVoice = { trackId: track.id, instance: { off } }
+    ;(app as any).liveVoice = { trackId: track.id, instance: { release: off } }
     vi.spyOn(app, 'ensureAudio').mockReturnValue({ channel: () => undefined } as never)
     app.liveNoteOn(60)
     app.liveNoteOn(62)

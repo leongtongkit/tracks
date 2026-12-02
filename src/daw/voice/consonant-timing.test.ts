@@ -8,7 +8,7 @@ import { call } from '../../vendor/chimera/chimera'
 import type { Syllable } from '../../vendor/chimera/types'
 import { newTrack, TempoMap } from '../project'
 import { loadEngine, lyricsToSyllables } from './engine'
-import { planVoiceTrack } from './plan'
+import { planVoiceTrack, type VoiceJob } from './plan'
 
 // Sung consonants come before the beat, so the vowel lands on it (CHIMERA's sing.rs). Tracks' clips must time them
 // exactly as the CHIMERA site's own tunes do: the site plans a tune with planSong at t0 0.35 s (singing.ts:438).
@@ -51,8 +51,9 @@ function tracks(syls: Syllable[]): Onsets[] {
   const map = new TempoMap(120, [])
   const la = lyricsToSyllables('la')[0]
   const [part] = planVoiceTrack(track, map, text => lyricsToSyllables(text), la)
-  expect(part.job.phrases).toHaveLength(1)
-  const phrase = part.job.phrases[0]
+  const job = part.job as VoiceJob
+  expect(job.phrases).toHaveLength(1)
+  const phrase = job.phrases[0]
   // as renderJob: 60 bpm (beats are seconds), times in the sample, which starts at part.startSec on the song
   const segments = planSong(phrase.notes, 60, phrase.t0).map(s => ({ ...s, t0: s.t0 + part.startSec, t1: s.t1 + part.startSec }))
   return onsets(segments, syls, syls.map((_, k) => map.secAtBeat(4 + k)))

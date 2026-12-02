@@ -4,7 +4,7 @@ import { t } from '../../i18n/i18n'
 // a voice track with notes (see voice/voice-clips.ts).
 
 import { bodyLabel, quantise } from '../voice/body'
-import { bodyMix } from '../voice/plan'
+import { bodyMix } from '../voice/body'
 import { sungNoteAt } from '../voice/chips'
 import type { DawApp } from '../daw-app'
 import { downloadBlob } from '../persist'
@@ -150,6 +150,20 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
     slider(t('Bright'), Math.round((voice.brightness ?? 0.25) * 100), 100, v => `${v}%`, v => app.setVoice(trackId, { brightness: v / 100 }), 'voice.bright'),
   )
 
+  // the rest of the site's Play controls, in pages: loaded when opened
+  const more = document.createElement('button')
+  more.type = 'button'; more.className = 'seg-btn'; more.dataset.track = 'voice.more_controls'
+  const morePanel = document.createElement('div')
+  const showMore = (): void => {
+    more.textContent = controlsOpen ? t('Fewer voice controls') : t('More voice controls')
+    more.setAttribute('aria-expanded', String(controlsOpen))
+    if (!controlsOpen) { morePanel.replaceChildren(); return }
+    void import('./voice-controls').then(m => { if (controlsOpen && morePanel.isConnected) morePanel.replaceChildren(m.buildVoiceControls(app, trackId)) })
+  }
+  more.addEventListener('click', () => { controlsOpen = !controlsOpen; showMore() })
+  queueMicrotask(showMore)
+  more.textContent = controlsOpen ? t('Fewer voice controls') : t('More voice controls')
+
   const status = document.createElement('p')
   status.className = 'sampler-info voice-status'
   status.setAttribute('aria-live', 'polite')
@@ -189,8 +203,65 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
       exportButton.textContent = t('For your music app (CHIMERA plugin)')
     }
   })
-  root.append(intro, bodies, blend, controls, exportButton, status, credit)
+  root.append(intro, bodies, blend, controls, more, morePanel, exportButton, status, credit)
   return root
+}
+
+// open or closed, kept while the instrument panel is rebuilt
+let controlsOpen = false
+
+/** Sing, Speak or Play: what a voice clip does with its notes. */
+function clipKind(app: DawApp, trackId: string, clipId: string): HTMLElement {
+  const clip = app.clip({ trackId, clipId })
+  const now = clip?.speech ? 'speak' : clip?.play ? 'play' : 'sing'
+  const group = document.createElement('div')
+  group.className = 'voice-kind'
+  group.setAttribute('role', 'group')
+  group.setAttribute('aria-label', t('What this clip does'))
+  // "Play notes", not "Play": the transport's Play starts the song
+  for (const [kind, label, title] of [
+    ['sing', t('Sing'), t('Sing the words, one syllable per note')],
+    ['speak', t('Speak'), t('Say a text where the clip starts. Notes you draw then say a line each.')],
+    ['play', t('Play notes'), t('Hold the voice at each note’s pitch, with its mouth shape')],
+  ] as const) {
+    const b = document.createElement('button')
+    b.type = 'button'; b.className = 'seg-btn'; b.dataset.track = `voice.clip_${kind}`; b.textContent = label; b.title = title
+    b.setAttribute('aria-pressed', String(kind === now)); b.classList.toggle('seg-on', kind === now)
+    b.addEventListener('click', () => {
+      if (kind !== 'speak') { app.setVoiceClipKind(trackId, clipId, kind); return }
+      const lang = app.track(trackId)?.voice?.lang
+      const own = clip?.lyrics?.trim() && clip.lyrics !== t('Type your own words here') ? clip.lyrics : ''
+      // a new speech clip starts on its words, or on the language's first example, at rate 1
+      void import('../voice/speech').then(({ EXAMPLES }) =>
+        app.setVoiceClipKind(trackId, clipId, 'speak', { text: own || EXAMPLES[lang ?? 'en'][0], ...(lang ? { lang } : {}), rate: 1 }))
+    })
+    group.append(b)
+  }
+  return group
+}
+
+/** The bar above a voice clip's piano roll: the lyrics, the speech panel, or a Play clip's line. */
+export function buildVoiceClipBar(app: DawApp, trackId: string, clipId: string): HTMLElement {
+  const clip = app.clip({ trackId, clipId })
+  if (clip?.speech) {
+    const bar = document.createElement('div')
+    bar.className = 'voice-speech'
+    bar.append(clipKind(app, trackId, clipId))
+    void import('./speech-editor').then(m => { if (bar.isConnected) bar.append(...m.buildSpeechEditor(app, trackId, clipId)) })
+    return bar
+  }
+  if (clip?.play) {
+    const bar = document.createElement('div')
+    bar.className = 'voice-lyrics voice-play-bar'
+    const hint = document.createElement('p')
+    hint.className = 'voice-hint'
+    hint.textContent = t('Each note holds the voice at its pitch. Shape it with More voice controls on the Instrument tab.')
+    bar.append(clipKind(app, trackId, clipId), hint)
+    return bar
+  }
+  const bar = buildLyricsBar(app, trackId, clipId)
+  bar.prepend(clipKind(app, trackId, clipId))
+  return bar
 }
 
 function openPluginDialog(opener: HTMLButtonElement, result: Awaited<ReturnType<typeof import('../voice/renderer').pluginExportFor>>): void {

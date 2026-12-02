@@ -1,0 +1,60 @@
+/* the speech panel above a speech clip, and the voice's control pages (both load when opened) */
+.voice-speech {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+  max-width: 100vw;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--edge);
+}
+.voice-speech-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; flex: 1 1 auto; }
+.voice-speech select { font: inherit; font-size: 0.75rem; padding: 1px 2px; max-width: 16em; }
+.voice-speech-langs { display: inline-flex; gap: 2px; }
+.voice-speech .voice-rate input { width: 110px; }
+.voice-speech .voice-rate output { min-width: 3.5em; }
+.voice-speech-hint { flex: 1 1 200px; }
+.voice-speech-text {
+  flex: 1 1 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 5px 8px;
+  resize: vertical;
+}
+.voice-speech-read { flex: 1 1 100%; margin: 0; min-height: 1.2em; font-size: 0.75rem; color: var(--ink-soft); }
+.voice-speech-read.voice-transcription { font-family: var(--font-mono); color: var(--ink); }
+.voice-speech-lines { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; min-width: 0; }
+.voice-speech-line {
+  font: inherit;
+  line-height: 16px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 0 5px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.voice-speech-line.next { background: var(--accent); }
+.voice-speech-line:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.voice-speech .voice-from-start { padding-top: 1px; padding-bottom: 1px; }
+
+.voice-controls { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
+.voice-control-tabs { display: flex; flex-wrap: wrap; gap: 2px; }
+.voice-control-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 16px; }
+.voice-control {
+  display: grid;
+  grid-template-columns: 6.5em minmax(80px, 1fr) 7.5em;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink);
+}
+.voice-control output { color: var(--ink-soft); white-space: nowrap; }
