@@ -246,7 +246,11 @@ describe('voice control render compatibility', () => {
     const track = p.tracks.find(t => t.kind === 'voice')!
     const make = (t: TrackData) => planVoiceTrack(t, new TempoMap(p.bpm, p.tempoMap), lyricsToSyllables, la)[0].job
     const job = make(track)
+    // each render is synchronous and slow on a build machine: yield between them, or the worker misses the test runner's
+    // messages for minutes and the run fails with an RPC timeout although every test passed
+    const pause = () => new Promise(r => setTimeout(r, 0))
     const baseline = renderJob(job)
+    await pause()
     const bytes = (a: Float32Array) => Buffer.from(a.buffer, a.byteOffset, a.byteLength)
     for (const defaults of [{ vibratoRate: 6 }, { epilarynx: 0 }, { brightness: 0.25 }, { vibratoRate: 6, epilarynx: 0, brightness: 0.25 }]) {
       const explicit = renderJob({ ...job, ...defaults })
@@ -254,11 +258,13 @@ describe('voice control render compatibility', () => {
       const t = structuredClone(track); Object.assign(t.voice!, defaults)
       expect(JSON.stringify(make(t))).toBe(JSON.stringify(job))
       expect(sampleIdOf(make(t))).toBe(sampleIdOf(job))
+      await pause()
     }
     const migrated = migrateProject(JSON.parse(JSON.stringify(p)))
     const oldJob = make(migrated.tracks.find(t => t.kind === 'voice')!)
     expect(bytes(renderJob(oldJob)).equals(bytes(baseline))).toBe(true)
     expect(JSON.stringify(oldJob)).toBe(JSON.stringify(job))
+    await pause()
     for (const defaults of [{ vibratoRate: 6 }, { epilarynx: 0 }, { brightness: 0.25 }, { vibratoRate: 6, epilarynx: 0, brightness: 0.25 }]) {
       const oldTrack = structuredClone(migrated.tracks.find(t => t.kind === 'voice')!)
       Object.assign(oldTrack.voice!, defaults)
@@ -266,6 +272,7 @@ describe('voice control render compatibility', () => {
       expect(JSON.stringify(defaultJob)).toBe(JSON.stringify(oldJob))
       expect(sampleIdOf(defaultJob)).toBe(sampleIdOf(oldJob))
       expect(bytes(renderJob(defaultJob)).equals(bytes(baseline))).toBe(true)
+      await pause()
     }
     for (const change of [{ vibratoRate: 4 }, { epilarynx: 0.7 }, { brightness: 0.8 }]) {
       const t = structuredClone(track); Object.assign(t.voice!, change)
@@ -274,9 +281,12 @@ describe('voice control render compatibility', () => {
       console.log('voice control measurement', JSON.stringify(change), 'samples', samples.length, 'different', changed)
       expect(changed).toBeGreaterThan(0)
       expect(sampleIdOf(altered)).not.toBe(sampleIdOf(job))
+      await pause()
     }
     const noVibrato = { ...job, vibrato: 0 }
-    const plain = renderJob(noVibrato); const rate = renderJob({ ...noVibrato, vibratoRate: 4 })
+    const plain = renderJob(noVibrato)
+    await pause()
+    const rate = renderJob({ ...noVibrato, vibratoRate: 4 })
     const different = rate.reduce((n, value, i) => n + Number(value !== plain[i]), 0)
     let maxDifference = 0
     rate.forEach((v, i) => { maxDifference = Math.max(maxDifference, Math.abs(v - plain[i])) })
