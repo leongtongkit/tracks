@@ -410,7 +410,8 @@ body {
   transition: transform 0.05s var(--ease-snap);
 }
 
-.seg-btn:hover {
+/* a pressed button keeps its own colours under the pointer (:where adds no weight, so the rest hover as before) */
+.seg-btn:hover:where(:not(.seg-on)) {
   color: var(--ink);
 }
 

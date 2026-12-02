@@ -40,6 +40,12 @@ test('Breathe, Whisper and the vowel map on the voice instrument', async ({ page
   await whisper.click()
   await expect(page.locator('[data-track="voice.whisper"]')).toHaveAttribute('aria-pressed', 'true')
   expect((await voiceTrack(page)).voice?.whisper).toBe(true)
+  // the pointer is still on it: a pressed button keeps its light text on its dark fill
+  const colours = (): Promise<string[]> => page.locator('[data-track="voice.whisper"]').evaluate(el => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor])
+  await page.locator('[data-track="voice.whisper"]').hover()
+  const hovered = await colours()
+  await page.mouse.move(2, 2)
+  expect(hovered).toEqual(await colours())
   await page.locator('[data-track="voice.whisper"]').click()
   await expect(page.locator('[data-track="voice.whisper"]')).toHaveAttribute('aria-pressed', 'false')
   expect((await voiceTrack(page)).voice && 'whisper' in (await voiceTrack(page)).voice!).toBe(false)
