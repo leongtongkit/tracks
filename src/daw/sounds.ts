@@ -87,6 +87,7 @@ export interface SoundDef {
   category: SoundCategory
   note: string // what the sound is for
   synth?: string // the factory synth preset a synth sound starts from
+  gain?: number // the synth's own Volume (0..1), so the sounds come out at a like level (factory presets: 0.8)
   kit?: DrumPatch['kit']
   drums?: DrumPatch['drums']
   fx?: FxPart
@@ -103,16 +104,16 @@ export const SOUNDS: SoundDef[] = [
   {
     id: 'tight_808_kick', name: tk('Tight 808 kick'), category: 'drums',
     note: tk("A short, deep 808 kick that leaves room for the bass, held firm by a quick compressor. For trap and hip-hop beats."),
-    kit: '808', drums: { kick: { tune: -2, decay: 0.55, level: 1.1 }, snare: { decay: 0.9 } },
-    eq: [band('lowshelf', 80, 3), band('peaking', 400, -2, 1), band('highshelf', 8000, 2)],
-    comp: { on, threshold: -16, ratio: 4, attack: 0.012, release: 0.12, makeup: 1.25 },
+    kit: '808', drums: { kick: { tune: -2, decay: 0.55, level: 0.75 }, snare: { decay: 0.9 } },
+    eq: [band('lowshelf', 80, 1), band('peaking', 400, -2, 1), band('highshelf', 8000, 2)],
+    comp: { on, threshold: -16, ratio: 4, attack: 0.012, release: 0.12, makeup: 0.58 },
   },
   {
     id: 'punchy_909', name: tk('Punchy 909'), category: 'drums',
     note: tk('Bright 909 drums with extra snap and a touch of grit. For house and techno.'),
     kit: '909', drums: { kick: { tune: 0, decay: 0.8 }, snare: { decay: 0.8 } },
-    eq: [band('lowshelf', 100, 2), band('peaking', 1000, 0, 0.9), band('highshelf', 7000, 3)],
-    comp: { on, threshold: -14, ratio: 3.5, attack: 0.02, release: 0.15, makeup: 1.2 },
+    eq: [band('lowshelf', 100, 1), band('peaking', 1000, 0, 0.9), band('highshelf', 7000, 3)],
+    comp: { on, threshold: -14, ratio: 3.5, attack: 0.02, release: 0.15, makeup: 0.55 },
     fx: { distortion: { on, drive: 0.2, tone: 0.55, mix: 0.2 } },
   },
   {
@@ -120,24 +121,24 @@ export const SOUNDS: SoundDef[] = [
     note: tk('Soft, crunchy drums with the top rolled off and a small room. For lo-fi and chill beats.'),
     kit: '808', drums: { kick: { tune: 1, decay: 0.7 }, snare: { decay: 1.1 }, hatc: { level: 0.7 } },
     eq: [band('lowshelf', 120, 2), band('peaking', 900, 0, 0.9), band('highshelf', 6000, -6)],
-    comp: { on, threshold: -18, ratio: 3, attack: 0.015, release: 0.2, makeup: 1.15 },
+    comp: { on, threshold: -18, ratio: 3, attack: 0.015, release: 0.2, makeup: 0.85 },
     fx: { bitcrusher: { on, bits: 10, downsample: 3, mix: 0.5 }, reverb: { on, size: 0.8, decay: 0.4, mix: 0.12 } },
   },
   // ---------- bass ----------
   {
-    id: 'deep_sub_bass', name: tk('Deep sub bass'), category: 'bass', synth: 'Sub Sine',
+    id: 'deep_sub_bass', name: tk('Deep sub bass'), category: 'bass', synth: 'Sub Sine', gain: 0.4,
     note: tk('A clean, round sub that sits under the kick; a little drive lets phone speakers hear it.'),
     fx: { distortion: { on, drive: 0.15, tone: 0.4, mix: 0.15 } },
     comp: { on, threshold: -14, ratio: 3, attack: 0.02, release: 0.2, makeup: 1.1 },
   },
   {
-    id: 'gritty_saw_bass', name: tk('Gritty saw bass'), category: 'bass', synth: 'Fat Saw',
+    id: 'gritty_saw_bass', name: tk('Gritty saw bass'), category: 'bass', synth: 'Fat Saw', gain: 0.3,
     note: tk('A thick, growling bass for EDM and rock-leaning songs.'),
     eq: [band('lowshelf', 100, 2), band('peaking', 800, -2, 0.9), band('highshelf', 6000, 0)],
     comp: { on, threshold: -16, ratio: 3, attack: 0.01, release: 0.15, makeup: 1.1 },
   },
   {
-    id: 'acid_squelch', name: tk('Acid squelch'), category: 'bass', synth: 'Acid Line',
+    id: 'acid_squelch', name: tk('Acid squelch'), category: 'bass', synth: 'Acid Line', gain: 0.55,
     note: tk('The squelchy 303-style line of acid house; turn Bite up for more squelch.'),
   },
   // ---------- keys ----------
@@ -155,25 +156,28 @@ export const SOUNDS: SoundDef[] = [
   },
   // ---------- pads ----------
   {
-    id: 'lush_pad', name: tk('Lush pad'), category: 'pad', synth: 'Warm Pad',
+    id: 'lush_pad', name: tk('Lush pad'), category: 'pad', synth: 'Warm Pad', gain: 1,
     note: tk('A wide, soft bed of sound to hold chords under a song.'),
     fx: { chorus: { on, rate: 0.5, depth: 0.6, mix: 0.4 }, reverb: { on, size: 2.8, decay: 0.6, mix: 0.35 } },
-    eq: [band('lowshelf', 200, -3), band('peaking', 1000, 0, 0.9), band('highshelf', 6000, 0)],
+    eq: [band('lowshelf', 200, -2), band('peaking', 1000, 0, 0.9), band('highshelf', 6000, 0)],
+    comp: { on, threshold: -30, ratio: 2, attack: 0.03, release: 0.3, makeup: 1.25 },
   },
   {
-    id: 'dark_drift_pad', name: tk('Dark drift pad'), category: 'pad', synth: 'Dark Drift',
+    id: 'dark_drift_pad', name: tk('Dark drift pad'), category: 'pad', synth: 'Dark Drift', gain: 1,
     note: tk('A slow, dark, moving pad for intros and ambient, film-like parts.'),
     fx: { reverb: { on, size: 3, decay: 0.6, mix: 0.3 }, delay: { on, time: 0.5, feedback: 0.35, mix: 0.15 } },
+    comp: { on, threshold: -30, ratio: 2, attack: 0.03, release: 0.3, makeup: 0.95 },
   },
   // ---------- leads ----------
   {
-    id: 'bright_lead', name: tk('Bright lead'), category: 'lead', synth: 'Retro Solo',
+    id: 'bright_lead', name: tk('Bright lead'), category: 'lead', synth: 'Retro Solo', gain: 1,
     note: tk('A clear synth lead that carries a melody, with a short echo.'),
     fx: { delay: { on, time: 0.375, feedback: 0.3, mix: 0.2 }, reverb: { on, size: 1.4, decay: 0.45, mix: 0.12 } },
   },
   {
-    id: 'soft_pluck', name: tk('Soft pluck'), category: 'lead', synth: 'Pop Pluck',
+    id: 'soft_pluck', name: tk('Soft pluck'), category: 'lead', synth: 'Pop Pluck', gain: 1,
     note: tk('Short, bright plucks for catchy riffs and arpeggios.'),
+    comp: { on, threshold: -26, ratio: 3, attack: 0.004, release: 0.12, makeup: 2.5 },
     fx: { delay: { on, time: 0.25, feedback: 0.25, mix: 0.15 }, reverb: { on, size: 1.5, decay: 0.5, mix: 0.2 } },
   },
   // ---------- vocals: recorded audio and the singing voice ----------
@@ -233,8 +237,12 @@ function base(track: TrackData, def: SoundDef): Parts | string {
     const from = PRESETS.find(p => p.name === def.synth)
     if (!from) return `no synth preset ${String(def.synth)}`
     patch = buildPresetPatch(from)
+    if (def.gain !== undefined) {
+      if (!(def.gain >= 0 && def.gain <= 1)) return 'no setting master.gain'
+      patch.master.gain = def.gain
+    }
   } else {
-    if (def.synth) return 'a synth sound on another kind of track'
+    if (def.synth || def.gain !== undefined) return 'a synth sound on another kind of track'
     patch = structuredClone(track.patch)
     patch.fx = defaultPatch().fx
   }

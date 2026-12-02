@@ -96,7 +96,7 @@ test('drum and vocal tracks get their own sounds; other tracks say what sounds a
   await panel.locator('[data-track="instrument.sound.tight_808_kick"]').click()
   const drums = JSON.parse(await state(page, 'drums'))
   expect(drums.drums.kit).toBe('808')
-  expect(drums.drums.drums.kick).toEqual({ tune: -2, decay: 0.55, level: 1.1 })
+  expect(drums.drums.drums.kick).toEqual({ tune: -2, decay: 0.55, level: 0.75 })
   expect(drums.mixer.comp.on).toBe(true)
   await expect(panel.locator('[data-track^="instrument.sound_knob."]')).toHaveCount(7)
 

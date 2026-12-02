@@ -94,10 +94,14 @@ describe('one-tap sounds', () => {
     expect(track.mixer.comp.on).toBe(false)
   })
 
-  it('a synth sound starts from its factory preset and takes the sound name', () => {
+  it('a synth sound starts from its factory preset, takes the sound name and its own volume', () => {
     const b = built(newTrack('Keys', { kind: 'synth' }), soundById('warm_electric_piano'))
     expect(b.patch.name).toBe('Warm electric piano')
     expect(b.patch.fx.chorus.on).toBe(true)
+    expect(b.patch.master.gain).toBe(0.8) // the factory level
+    expect(built(newTrack('Bass', { kind: 'synth' }), soundById('deep_sub_bass')).patch.master.gain).toBe(0.4)
+    expect(buildSound(newTrack('Bass', { kind: 'synth' }), { ...soundById('deep_sub_bass')!, gain: 3 })).toBe('no setting master.gain')
+    expect(buildSound(newTrack('Drums', { kind: 'drums' }), { ...soundById('punchy_909')!, gain: 0.5 })).toBe('a synth sound on another kind of track')
   })
 
   it('refuses a missing or broken sound, or one for another kind of track, with a plain reason', () => {
