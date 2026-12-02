@@ -529,7 +529,7 @@ Sent as `feature_use` with `feature`, `action` and `method`, plus `control` and 
 | feature | actions | methods | where it fires |
 | --- | --- | --- | --- |
 | `clip` | draw, move, resize, copy, delete | click, key, drag, touch | Arrangement: double-click a lane to draw a clip, drag to move or resize it. Session grid: draw, copy or clear a slot |
-| `dial` | change | drag, touch, key, wheel | Small dials (pan, EQ, sends, settings volumes), once at the end of each turn. `control` = the dial id |
+| `dial` | change | drag, touch, key, wheel | Small dials (pan, EQ, sends, settings volumes), once at the end of each turn. `control` = the dial id. `key` also counts a BPM typed into its chip |
 | `fader` | change | drag, touch, key, wheel | Mixer volume faders, once at the end of each move. `control` = the fader id |
 | `history` | undo, redo | key | Studio undo and redo from the keyboard |
 | `knob` | change | drag, touch, key, wheel | Instrument and effect knobs, once at the end of each turn, never per step. `control` = the knob id |

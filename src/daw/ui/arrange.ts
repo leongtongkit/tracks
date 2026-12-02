@@ -127,6 +127,7 @@ export class ArrangeView {
       max: 240,
       reset: 120,
       fmt: v => String(Math.round(v)),
+      typed: true,
     })
 
     // song key (drives autotune)

@@ -207,3 +207,91 @@ test("The roll's Grid sets where notes land when you draw, move and resize them,
     { start: 0.375, dur: 0.375, pitch: 60 }, { start: 1, dur: 1, pitch: 62 }, { start: 2, dur: 2, pitch: 64 },
   ])
 })
+
+test('Small dials take the wheel, a Shift fine drag and the arrow keys, and the BPM takes a typed number', async ({ page }) => {
+  await openStudio(page)
+  const songs = await openSongsPanel(page)
+  await songs.getByRole('button', { name: 'New empty song', exact: true }).click()
+  await expect(songs).toBeHidden()
+  const bpm = (): Promise<number> => page.evaluate(() => (window as unknown as Win).__tracksApp.project.bpm)
+  const volume = (): Promise<number> => page.evaluate(() => (window as unknown as Win).__tracksApp.project.tracks[0].mixer.volume)
+  // keys the dials keep never reach the page's own shortcuts (notes, octave); those skip typing boxes
+  await page.evaluate(() => {
+    const w = window as unknown as { __keys: string[] }
+    w.__keys = []
+    window.addEventListener('keydown', e => {
+      if (e.key !== 'Shift' && (e.target as Element).tagName !== 'INPUT') w.__keys.push(e.key)
+    })
+  })
+  const pageKeys = (): Promise<string[]> => page.evaluate(() => (window as unknown as { __keys: string[] }).__keys)
+
+  const chip = page.locator('[data-track="toolbar.tempo"]')
+  await expect(chip).toHaveAttribute('role', 'slider')
+  const start = await bpm()
+
+  // the wheel: 3% of 40-240 a notch, Shift for 0.5%
+  await chip.hover()
+  await page.mouse.wheel(0, -100)
+  await expect.poll(bpm).toBe(start + 6)
+  await page.keyboard.down('Shift')
+  await page.mouse.wheel(0, -100)
+  await page.keyboard.up('Shift')
+  await expect.poll(bpm).toBe(start + 7)
+
+  // a Shift drag is six times finer than a plain one
+  const box = (await chip.boundingBox())!
+  const cx = box.x + box.width / 2
+  const cy = box.y + box.height / 2
+  await page.mouse.move(cx, cy)
+  await page.keyboard.down('Shift')
+  await page.mouse.down()
+  await page.mouse.move(cx, cy - 30, { steps: 10 })
+  await page.mouse.up()
+  await page.keyboard.up('Shift')
+  const fine = await bpm() - (start + 7)
+  expect(fine).toBeGreaterThanOrEqual(5)
+  expect(fine).toBeLessThanOrEqual(8)
+
+  // arrow keys on the focused chip: 2% a press, Shift for 0.5%, Home resets
+  await expect(chip).toBeFocused()
+  const before = await bpm()
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(bpm).toBe(before + 4)
+  await page.keyboard.press('Shift+ArrowDown')
+  await expect.poll(bpm).toBe(before + 3)
+  await page.keyboard.press('Home')
+  await expect.poll(bpm).toBe(120)
+
+  // typed: a digit opens a box, Enter sets it; out of range is held to the range; Escape keeps the old value
+  await page.keyboard.press('9')
+  const box2 = page.locator('.mini-dial-input')
+  await expect(box2).toBeFocused()
+  await page.keyboard.type('5')
+  await page.keyboard.press('Enter')
+  await expect(box2).toHaveCount(0)
+  await expect.poll(bpm).toBe(95)
+  await expect(chip).toBeFocused()
+  await expect(chip).toHaveText('95')
+  await page.keyboard.press('Enter')
+  await expect(box2).toHaveValue('95')
+  await page.keyboard.type('300')
+  await page.keyboard.press('Enter')
+  await expect.poll(bpm).toBe(240)
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('70')
+  await page.keyboard.press('Escape')
+  await expect(box2).toHaveCount(0)
+  expect(await bpm()).toBe(240)
+  expect(await pageKeys()).toEqual([])
+
+  // a track's Vol dial: the wheel and the keys too
+  const vol = page.locator('[data-track="track.volume"]').first()
+  const v0 = await volume()
+  await vol.hover()
+  await page.mouse.wheel(0, 100)
+  await expect.poll(volume).toBeCloseTo(v0 - 0.03, 5)
+  await vol.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(volume).toBeCloseTo(v0 - 0.01, 5)
+  expect(await pageKeys()).toEqual([])
+})

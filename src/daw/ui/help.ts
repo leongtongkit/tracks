@@ -17,6 +17,7 @@ const SHORTCUTS: [string, string][] = [
   [t('Double-click (note)'), t('Delete the note')],
   [t('Double-click (lane)'), t('New clip')],
   [t('Double-click (dial)'), t('Reset to default')],
+  [t('Scroll or arrow keys (dial)'), t('Change the value; hold Shift for fine steps')],
   [t('Drag ruler'), t('Set the loop region')],
   ['?', t('Toggle this sheet')],
 ]

@@ -90,7 +90,8 @@
   color: var(--ink-soft);
 }
 
-.mini-dial-chip {
+.mini-dial-chip,
+.mini-dial-input {
   font-family: var(--font-mono);
   font-size: 0.66rem;
   color: var(--led);
@@ -101,6 +102,20 @@
   min-width: 34px;
   text-align: center;
   user-select: none;
+}
+.mini-dial-chip:focus-visible,
+.mini-dial-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* a typed BPM: as wide as the chip it covers */
+.mini-dial-input {
+  width: 34px;
+  box-sizing: content-box;
+  user-select: text;
+}
+.mini-dial-chip[hidden] {
+  display: none;
 }
 
 /* ---------- arrange ---------- */
