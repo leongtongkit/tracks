@@ -96,4 +96,5 @@
 .head-readouts { display: grid; grid-template-columns: repeat(2, minmax(80px, 1fr)); gap: 8px 16px; }
 .head-readouts div { display: flex; flex-direction: column; gap: 2px; }
 .head-readouts span { color: var(--ink-soft); }
+.head-readouts strong { color: var(--ink); font-variant-numeric: tabular-nums; }
 .head-hint { flex-basis: 100%; color: var(--ink-soft); margin: 0; }

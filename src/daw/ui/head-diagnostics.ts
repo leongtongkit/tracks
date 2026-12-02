@@ -127,7 +127,7 @@ export function createDiagnostics(root: HTMLElement, pad: HTMLElement, mix: { fe
   }
   function spectrumDraw(m: LiveTelemetry | null) {
     const v = context(spectrum); if (!v) return
-    const { c, w, h } = v, col = colors(root), left = 36, right = w - 14, top = 22, bottom = h - 22, fx = (f: number) => spectrumX(f, left, right), fy = (db: number) => spectrumY(db, top, bottom)
+    const { c, w, h } = v, col = colors(root), left = 36, right = w - 14, top = 22, bottom = h - 36, fx = (f: number) => spectrumX(f, left, right), fy = (db: number) => spectrumY(db, top, bottom)
     c.strokeStyle = col.edge; c.fillStyle = col.soft; c.textAlign = 'center'; for (const f of [100, 200, 500, 1000, 2000, 5000]) { line(c, fx(f), top, fx(f), bottom); c.fillText(f >= 1000 ? `${f / 1000}k` : String(f), fx(f), h - 6) }
     for (const db of [-20, -40]) { line(c, left, fy(db), right, fy(db)); c.textAlign = 'right'; c.fillText(String(db), left - 6, fy(db) + 3) }
     const an = live?.analyser(); if (an) { const bins = new Float32Array(an.frequencyBinCount); an.getFloatFrequencyData(bins); const bin = (f: number) => Math.max(0, Math.min(bins.length - 1, Math.round(f / an.context.sampleRate * 2 * bins.length))); const stems = m ? harmonicFrequencies(m.t.f0, m.t.voicing) : [], points: [number, number][] = []
