@@ -6,7 +6,7 @@ import { t } from '../../i18n/i18n'
 
 import type { DawApp } from '../daw-app'
 import { DRUM_ORDER } from '../instruments/drums'
-import { DRUM_KEY_LABEL } from '../percussion-keys'
+import { drumKeyLabel, loadKeyLayout } from '../percussion-keys'
 import { miniDial } from './mini-dial'
 
 export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
@@ -51,7 +51,7 @@ export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
   )
   const hint = document.createElement('span')
   hint.className = 'audio-hint'
-  hint.textContent = t('Tap a pad to hear it. Drums live on the labeled piano-roll rows, so draw beats in a clip.')
+  hint.textContent = t('Tap a pad or press its key to hear it. To write a beat, make a drum clip and click squares in its grid.')
   top.appendChild(hint)
   root.appendChild(top)
 
@@ -92,6 +92,14 @@ export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
     }
   }
 
+  // the key's letter on the pad and in its tooltip
+  const labelPad = (cell: HTMLElement, i: number): void => {
+    const letter = drumKeyLabel(i)
+    const key = cell.querySelector('.pad-key')
+    if (key) key.textContent = letter
+    cell.title = t('Tap or press "{key}" to play; select to edit', { key: letter })
+  }
+
   DRUM_ORDER.forEach(({ pitch, label }, i) => {
     const cell = document.createElement('button')
     cell.dataset.track = 'instrument.drum_audition'
@@ -104,9 +112,8 @@ export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
     cell.appendChild(name)
     const key = document.createElement('span')
     key.className = 'pad-key'
-    key.textContent = DRUM_KEY_LABEL[i] ?? ''
     cell.appendChild(key)
-    cell.title = t('Tap or press "{key}" to play; select to edit', { key: DRUM_KEY_LABEL[i] ?? '' })
+    labelPad(cell, i)
     cell.addEventListener('pointerdown', () => {
       selected = i
       renderParams()
@@ -117,6 +124,10 @@ export function buildDrumEditor(app: DawApp, trackId: string): HTMLElement {
       setTimeout(() => cell.classList.remove('pad-cell-hit'), 130)
     })
     grid.appendChild(cell)
+  })
+
+  void loadKeyLayout().then(changed => {
+    if (changed) [...grid.children].forEach((cell, i) => labelPad(cell as HTMLElement, i))
   })
 
   renderParams()

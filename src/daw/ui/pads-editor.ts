@@ -5,7 +5,7 @@ import { t } from '../../i18n/i18n'
 
 import type { DawApp } from '../daw-app'
 import { PAD_BASE_PITCH, PAD_COUNT } from '../project'
-import { PAD_KEY_LABEL } from '../percussion-keys'
+import { loadKeyLayout, padKeyLabel } from '../percussion-keys'
 import { sampleStore } from '../samples'
 import { miniDial } from './mini-dial'
 
@@ -69,7 +69,7 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
       name.textContent = pad.sampleId ? (sampleStore.name(pad.sampleId) ?? t('sample')) : t('drop audio')
       const key = document.createElement('span')
       key.className = 'pad-key'
-      key.textContent = PAD_KEY_LABEL[i] ?? ''
+      key.textContent = padKeyLabel(i)
       cell.appendChild(num)
       cell.appendChild(name)
       cell.appendChild(key)
@@ -186,6 +186,9 @@ export function buildPadsEditor(app: DawApp, trackId: string): HTMLElement {
   }
 
   renderGrid()
+  void loadKeyLayout().then(changed => {
+    if (changed) renderGrid()
+  })
   renderParams()
   root.appendChild(hint)
   root.appendChild(grid)

@@ -585,7 +585,7 @@
   "Arm or select a track to edit its instrument.": "音源を編集するには、トラックを録音待機にするか選択してください。",
   "Deep, boomy kit": "深く響くキット",
   "Punchy, bright kit": "歯切れのよい明るいキット",
-  "Tap a pad to hear it. Drums live on the labeled piano-roll rows, so draw beats in a clip.": "パッドをタップすると音が鳴ります。ドラムはピアノロールの名前付きの行に対応しているので、クリップにビートを入力してください。",
+  "Tap a pad or press its key to hear it. To write a beat, make a drum clip and click squares in its grid.": "パッドをタップするか、表示されたキーを押すと音が鳴ります。ビートを作るには、ドラムクリップを作ってグリッドのマスをクリックします。",
   "Tune": "チューニング",
   "Tap or press \"{key}\" to play; select to edit": "タップまたは「{key}」を押して再生、選択して編集",
   "Low shelf": "ローシェルフ",
