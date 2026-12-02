@@ -337,3 +337,100 @@ test('Delete removes whatever was picked last: the notes picked in the roll, or 
   await page.keyboard.press('Delete')
   expect(await clips()).toBe(0)
 })
+
+test('A plain click on a note selects just that note: Delete, copy and paste act on it', async ({ page }) => {
+  await keysClip(page)
+  await centre(page, 61)
+  for (const [beat, pitch] of [[0, 60], [1, 62], [2, 64]] as const) {
+    const p = await at(page, beat + 0.1, pitch)
+    await page.mouse.click(p.x, p.y)
+  }
+  const clips = (): Promise<number> => page.evaluate(() => (window as unknown as Win).__tracksApp.project.tracks.reduce((n, t) => n + t.clips.length, 0))
+  const click = async (beat: number, pitch: number): Promise<void> => {
+    const p = await at(page, beat, pitch)
+    await page.mouse.click(p.x, p.y)
+  }
+  await expect(page.locator('.proll-note-sel')).toHaveCount(0)
+
+  // click a note, Delete: only that note goes, the clip stays
+  await click(1.1, 62)
+  await expect(page.locator('.proll-note-sel')).toHaveCount(1)
+  await expect(page.locator('.proll-bar-hint')).toHaveText('1 of 3 notes selected — click or shift-drag to select, Delete removes')
+  await page.keyboard.press('Delete')
+  expect(await clips()).toBe(1)
+  expect((await keysNotes(page)).map(n => n.pitch)).toEqual([60, 64])
+
+  // click a note, Cmd/Ctrl+C, then V: one note pasted at the playhead
+  await click(0.1, 60)
+  await expect(page.locator('.proll-note-sel')).toHaveCount(1)
+  await page.keyboard.press('ControlOrMeta+c')
+  await page.evaluate(() => {
+    const app = (window as unknown as Win).__tracksApp
+    const clip = app.project.tracks.find(t => t.name === 'Keys')!.clips[0]
+    app.transport.setPosition(clip.start + 3.1)
+  })
+  await page.keyboard.press('ControlOrMeta+v')
+  expect(await clips()).toBe(1)
+  expect(await keysNotes(page)).toEqual([{ start: 0, dur: 0.25, pitch: 60 }, { start: 2, dur: 0.25, pitch: 64 }, { start: 3, dur: 0.25, pitch: 60 }])
+
+  // a click on another note picks it instead
+  await click(2.1, 64)
+  await expect(page.locator('.proll-note-sel')).toHaveCount(1)
+  expect(await page.locator('.proll-note-sel').evaluate(el => (el as HTMLElement).style.left)).toBe(`${2 * 64}px`)
+
+  // a click on empty space clears the selection (and draws a note there, as before): Delete leaves the notes
+  await click(1.1, 66)
+  await expect(page.locator('.proll-note-sel')).toHaveCount(0)
+  const drawn = await keysNotes(page)
+  expect(drawn).toHaveLength(4)
+  await page.keyboard.press('Delete')
+  expect(await clips()).toBe(1)
+  expect(await keysNotes(page)).toEqual(drawn)
+})
+
+test('A double-click still removes a note, and a drag still moves it (picked) or the picked group', async ({ page }) => {
+  await keysClip(page)
+  await centre(page, 61)
+  for (const [beat, pitch] of [[0, 60], [1, 62]] as const) {
+    const p = await at(page, beat + 0.1, pitch)
+    await page.mouse.click(p.x, p.y)
+  }
+  // double-click removes it, and leaves nothing picked: Delete then removes nothing
+  const first = await at(page, 0.1, 60)
+  await page.mouse.dblclick(first.x, first.y)
+  expect(await keysNotes(page)).toEqual([{ start: 1, dur: 0.25, pitch: 62 }])
+  await expect(page.locator('.proll-note-sel')).toHaveCount(0)
+  await page.keyboard.press('Delete')
+  expect(await keysNotes(page)).toEqual([{ start: 1, dur: 0.25, pitch: 62 }])
+
+  // a drag moves the note and picks it
+  const from = await at(page, 1.1, 62)
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(from.x + 64, from.y, { steps: 4 })
+  await page.mouse.up()
+  expect(await keysNotes(page)).toEqual([{ start: 2, dur: 0.25, pitch: 62 }])
+  await expect(page.locator('.proll-note-sel')).toHaveCount(1)
+
+  // two notes picked with a Shift box: dragging one moves both; a click without moving picks that one alone
+  const again = await at(page, 0.1, 60)
+  await page.mouse.click(again.x, again.y)
+  const a = await at(page, 0, 63)
+  const b = await at(page, 2.6, 59)
+  await page.mouse.move(a.x + 2, a.y)
+  await page.keyboard.down('Shift')
+  await page.mouse.down()
+  await page.mouse.move(b.x, b.y, { steps: 5 })
+  await page.mouse.up()
+  await page.keyboard.up('Shift')
+  await expect(page.locator('.proll-note-sel')).toHaveCount(2)
+  const grab = await at(page, 0.1, 60)
+  await page.mouse.move(grab.x, grab.y)
+  await page.mouse.down()
+  await page.mouse.move(grab.x + 64, grab.y, { steps: 4 })
+  await page.mouse.up()
+  expect(await keysNotes(page)).toEqual([{ start: 1, dur: 0.25, pitch: 60 }, { start: 3, dur: 0.25, pitch: 62 }])
+  await expect(page.locator('.proll-note-sel')).toHaveCount(2)
+  await page.mouse.click(grab.x + 64, grab.y)
+  await expect(page.locator('.proll-note-sel')).toHaveCount(1)
+})
