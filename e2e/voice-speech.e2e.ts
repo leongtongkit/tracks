@@ -51,8 +51,9 @@ test('a speech clip says its words, shows how it reads them, and lists its lines
   let track = await voiceTrack(page)
   expect(track.clips[0].notes).toEqual([])
   expect(track.clips[0].speech).toEqual({ text: 'Hello. Can you hear me?', rate: 1 })
-  // the clip covers what it says
+  // the clip covers what it says, and shows the words on its lane
   await expect.poll(async () => (await voiceTrack(page)).clips[0].length).toBeLessThan(8)
+  await expect(page.locator('.lane .clip .clip-label').last()).toHaveText('Hello. Can you hear me?')
   await expect(page.locator('.voice-rate output')).toHaveText('1.00×')
 
   // Cmd/Ctrl+Enter keeps the words and says them
