@@ -73,13 +73,13 @@ test('a viewing of the sheet music video counts once as help.video.sheet', async
   expect(await plays()).toEqual(['help.video.sheet'])
 })
 
-test('the studio shortcut sheet links to both how-to videos, then the full guide', async ({ page }) => {
+test('the studio shortcut sheet links to the how-to videos, then the full guide', async ({ page }) => {
   await openStudio(page)
   await page.locator('[data-track="toolbar.help"]').click()
   const links = page.locator('.help-card a.help-tutorial')
-  await expect(links).toHaveCount(3)
+  await expect(links).toHaveCount(4)
   expect(await links.evaluateAll(as => as.map(a => [a.getAttribute('href'), a.getAttribute('data-track'), a.getAttribute('target')])))
-    .toEqual([['/help/#controls', 'help.open_controls', '_blank'], ['/help/#sheet-music', 'help.open_sheet', '_blank'], ['/help/', 'help.open_guide', '_blank']])
+    .toEqual([['/help/#controls', 'help.open_controls', '_blank'], ['/help/#sheet-music', 'help.open_sheet', '_blank'], ['/help/#export-share', 'help.open_export', '_blank'], ['/help/', 'help.open_guide', '_blank']])
   await expect(page.locator('.help-card a[href="/help/#sheet-music"]')).toBeVisible()
 })
 

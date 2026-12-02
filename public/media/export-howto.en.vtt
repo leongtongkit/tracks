@@ -1,0 +1,41 @@
+WEBVTT
+
+00:00:00.619 --> 00:00:07.948
+<b>1/10 Export a WAV file</b>
+Click Export WAV. The whole song is rendered to a WAV file and downloaded.
+
+00:00:07.948 --> 00:00:15.152
+<b>2/10 Share right after</b>
+After an export, this line offers a link to the song. Click × to hide it.
+
+00:00:15.152 --> 00:00:21.204
+<b>3/10 Export an MP3 file</b>
+Click MP3 for a smaller file. Set its quality in Settings.
+
+00:00:21.204 --> 00:00:29.066
+<b>4/10 Export M4A or Opus</b>
+Your browser’s own encoder makes these. Each button shows only where your browser can make that file.
+
+00:00:29.066 --> 00:00:34.849
+<b>5/10 Export stems</b>
+Click Stems. Each track that has clips becomes its own WAV file.
+
+00:00:34.849 --> 00:00:40.553
+<b>6/10 Export MIDI</b>
+Click MIDI. The notes of every note track, for other music apps.
+
+00:00:40.553 --> 00:00:47.757
+<b>7/10 Share a link</b>
+Click Share. The link is copied, and a window shows the Link and the Embed code.
+
+00:00:47.757 --> 00:00:57.180
+<b>8/10 Copy the embed code</b>
+Click Copy embed code, then paste it into a web page to show a small player.
+
+00:00:57.180 --> 00:01:05.116
+<b>9/10 Sing in your music app</b>
+Click + Singing voice, open the Instrument tab, then press For your music app (CHIMERA plugin).
+
+00:01:05.116 --> 00:01:12.822
+<b>10/10 Download the files</b>
+Press Download files. You get a MIDI file and text files with the lyrics and settings.
