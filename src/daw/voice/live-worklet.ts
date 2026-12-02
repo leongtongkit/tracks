@@ -1,6 +1,6 @@
 import { articFlag, tipPlaced } from './controls'
 import { decodeTelemetry, telemetryLength, TELE_HEADER, TELE_LABELS } from './telemetry'
-import { writeGestures, writeSteps } from '../../vendor/chimera/wire'
+import { fromUtf8, utf8, writeGestures, writeSteps } from '../../vendor/chimera/wire'
 import type { Gesture } from '../../vendor/chimera/types'
 import { callIndex, creatureTelemetryLength, decodeCreatureTelemetry, type CreatureInfo } from './creature-keys'
 
@@ -112,12 +112,12 @@ class LiveVoice extends AudioWorkletProcessor {
   private setCreature(id: string, params: Record<string, number>): void {
     const h = this.e.engine_new(sampleRate)
     try {
-      const bytes = new TextEncoder().encode(JSON.stringify({ id, params }))
+      const bytes = utf8(JSON.stringify({ id, params })) // no TextEncoder on the audio thread
       const p = this.e.chimera_alloc(bytes.length)
       new Uint8Array(this.e.memory.buffer, p, bytes.length).set(bytes)
       const status = this.e.engine_set_creature(h, p, bytes.length)
       this.e.chimera_free(p, bytes.length)
-      const v = JSON.parse(new TextDecoder().decode(new Uint8Array(this.e.memory.buffer, this.e.chimera_result_ptr(), this.e.chimera_result_len())))
+      const v = JSON.parse(fromUtf8(new Uint8Array(this.e.memory.buffer, this.e.chimera_result_ptr(), this.e.chimera_result_len())))
       if (status !== 0) throw new Error(v.error)
       this.e.engine_set_gate(h, 0)
       this.fade()

@@ -207,7 +207,15 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
       exportButton.textContent = t('For your music app (CHIMERA plugin)')
     }
   })
-  root.append(intro, bodies, blend, controls, more, morePanel, exportButton, status, credit)
+  root.append(intro)
+  // a creature clip is played by its creature: its controls are in the Clip tab, not here
+  if (app.track(trackId)?.clips.some(c => c.creature)) {
+    const creature = document.createElement('p')
+    creature.className = 'sampler-info'
+    creature.textContent = t('A creature clip uses its own controls in the Clip tab. The voice settings below still apply to this track’s sung clips.')
+    root.append(creature)
+  }
+  root.append(bodies, blend, controls, more, morePanel, exportButton, status, credit)
   return root
 }
 

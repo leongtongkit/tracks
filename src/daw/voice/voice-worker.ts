@@ -5,6 +5,8 @@ import wasmUrl from '../../vendor/chimera/chimera.wasm?url'
 import dictionaryUrl from '../../vendor/chimera/cmudict.txt.gz?url'
 import mandarinUrl from '../../vendor/chimera/mandarin.txt.gz?url'
 import { areasOf, transferOf, benchmarkLive, creatureCatalog, demoSongs, formants, headFrame, loadEngine, loadMandarin, lyricsToSyllables, padPlan, planSpeech, renderJobWith, skippedIpa, speechLines, vowelTable } from './engine'
+import { call } from '../../vendor/chimera/chimera'
+import type { CreatureTelemetry } from '../../vendor/chimera/types'
 import { syllableReader } from './mandarin'
 import type { VoiceRequest, VoiceResponse } from './renderer'
 
@@ -47,6 +49,8 @@ self.onmessage = (e: MessageEvent<VoiceRequest>) => {
         reply({ id: req.id, ok: true, demos: demoSongs() })
       } else if (req.type === 'creatures') {
         reply({ id: req.id, ok: true, creatures: creatureCatalog() })
+      } else if (req.type === 'creaturePreview') {
+        reply({ id: req.id, ok: true, preview: call<CreatureTelemetry>('creaturePreview', { id: req.creature, params: req.params }) })
       } else if (req.type === 'vowels') {
         reply({ id: req.id, ok: true, vowels: vowelTable() })
       } else if (req.type === 'formants') {

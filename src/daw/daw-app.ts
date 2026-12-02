@@ -424,6 +424,8 @@ export class DawApp {
     } else if (kind === 'creature') {
       // the site's Bestiary starts on the songbird, every control at its default, the keys playing its held voice
       track = newTrack(t('Creature'), { kind: 'voice' })
+      // the site's keys start from its default body, male: the A key is C3, which the songbird folds to 1046.5 Hz
+      track.voice!.body = 'male'
       const bar = beatsPerBar(this.project.timeSig)
       const clip: Clip = { id: newId(), start: Math.max(0, Math.floor(this.transport.positionBeat() / bar) * bar), length: bar * 2, notes: voiceMelody(this.project.key, 4, bar / 2), creature: defaultCreature() }
       track.clips.push(clip)
