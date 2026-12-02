@@ -1,12 +1,14 @@
+import type { Branches } from './telemetry'
 // The singing voice engine (CHIMERA by Jameson Hodge, MIT; vendored in src/vendor/chimera):
 // lyrics to syllables, and one clip's notes to samples. It runs in the voice worker (and in the
 // tests), never on the page's main thread.
 
 import { call, chimeraModule, initChimera } from '../../vendor/chimera/chimera'
-import type { DemoSong, Gesture, Syllable } from '../../vendor/chimera/types'
+import type { DemoSong, Gesture, Syllable, HumanFrame, HumanBody } from '../../vendor/chimera/types'
 import { writeGestures } from '../../vendor/chimera/wire'
 import type { VoiceLang } from '../project'
-import { ARTIC_SLOTS, SOURCE_SLOTS, fillSlots } from './voice-state'
+import { ARTIC_SLOTS, SOURCE_SLOTS, NEUTRAL_ARTIC, fillSlots, type ArticSlot } from './voice-state'
+import { articFlag, tipPlaced } from './controls'
 import { VOICE_RATE, type AnyVoiceJob, type PlayJob, type SpeechJob, type VoiceJob } from './plan'
 import { bestLiveBenchmark } from './live-logic'
 import type { VowelCatalog } from './vowel-space'
@@ -36,7 +38,8 @@ interface VoiceExports {
 let voice: VoiceExports | null = null
 
 // the airway models of recent bodies, most recent last, for the vowel map's formants (the site keeps 8)
-const models = new Map<string, number>()
+type Model = { model: number; body: HumanBody; nPh: number; nOr: number } & Branches
+const models = new Map<string, Model>()
 
 /** The vowel map's catalog: each preset's calibrated vowels and the engine's neutral mouth. */
 export function vowelTable(): VowelCatalog {
@@ -44,19 +47,45 @@ export function vowelTable(): VowelCatalog {
   return { vowels: c.vowels, vowelTargets: c.vowelTargets, neutral: c.neutral }
 }
 
-/** The formants of a mouth shape in this body (the site's VoiceModel.transfer, at 48 kHz). */
-export function formants(body: { female: number; child: number }, artic: Record<string, number>): number[] {
+function modelFor(body: { female: number; child: number }): Model {
   const key = `${body.female},${body.child}`
   let model = models.get(key)
-  if (model === undefined) model = (call('model', { body: { female: body.female, child: body.child }, sampleRate: 48000 }) as { model: number }).model
+  if (model === undefined) model = call<Model>('model', { body: { female: body.female, child: body.child }, sampleRate: 48000 })
   models.delete(key)
   models.set(key, model)
   if (models.size > 8) {
     const [oldest, old] = models.entries().next().value!
     models.delete(oldest)
-    call('dropModel', { model: old })
+    call('dropModel', { model: old.model })
   }
-  return (call('transfer', { model, artic }) as { formants: number[] }).formants
+  return model
+}
+
+export type Transfer = { freqs: number[]; db: number[]; formants: number[] }
+export type Areas = { phAreas: number[]; orAreas: number[]; phLen: number; orLen: number }
+
+export function transferOf(body: { female: number; child: number }, artic: Record<string, number>): Transfer {
+  return call<Transfer>('transfer', { model: modelFor(body).model, artic })
+}
+
+export function areasOf(body: { female: number; child: number }, artic: Record<string, number>): Areas {
+  return call<Areas>('apply', { model: modelFor(body).model, artic })
+}
+
+/** The formants of a mouth shape in this body (the site's VoiceModel.transfer, at 48 kHz). */
+export function formants(body: { female: number; child: number }, artic: Record<string, number>): number[] {
+  return transferOf(body, artic).formants
+}
+
+/** The body's head geometry for a mouth shape. */
+export function headFrame(body: { female: number; child: number }, artic: Partial<Record<ArticSlot, number>>, placed: boolean): { frame: HumanFrame; body: HumanBody; artic: Record<ArticSlot, number>; nPh: number; nOr: number; branches: Branches } {
+  const full = { ...NEUTRAL_ARTIC, ...artic }
+  if (!placed) {
+    const tip = call<{ x: number; y: number }>('restTip', { jaw: full.jaw, tbX: full.tbX, tbY: full.tbY })
+    full.ttX = tip.x; full.ttY = tip.y
+  }
+  const model = modelFor(body)
+  return { frame: call<HumanFrame>('frame', { model: model.model, artic: full }), body: model.body, artic: full, nPh: model.nPh, nOr: model.nOr, branches: { pharynxBranches: model.pharynxBranches, oralBranches: model.oralBranches, glottisPort: model.glottisPort } }
 }
 
 /** Load the engine and, when given, the pronouncing dictionary (without it, words are read letter by letter). */
@@ -122,7 +151,7 @@ function renderSung(job: VoiceJob): Float32Array<ArrayBuffer> {
     if (job.epilarynx !== undefined && job.epilarynx !== 0) artic.epilarynx = job.epilarynx
     if (Object.keys(artic).length) {
       fillSlots(values, ARTIC_SLOTS, artic)
-      v.engine_set_artic(h, 2)
+      v.engine_set_artic(h, tipPlaced(job.play) ? 0 : 2)
     }
     let pos = 0
     let next = 0
@@ -151,14 +180,14 @@ function renderSung(job: VoiceJob): Float32Array<ArrayBuffer> {
 const instance = (): VoiceExports => (voice ??= new WebAssembly.Instance(chimeraModule(), {}).exports as unknown as VoiceExports)
 
 /** A new engine holding the voice's whole state, as the site's does (the tip of the tongue at rest, free to follow the body). */
-function stateEngine(v: VoiceExports, job: { female: number; child: number; source: number[]; artic: number[] }): { h: number; values: Float64Array } {
+function stateEngine(v: VoiceExports, job: { female: number; child: number; source: number[]; artic: number[]; placed?: true }): { h: number; values: Float64Array } {
   const h = v.engine_new(VOICE_RATE)
   v.engine_set_body(h, job.female, job.child)
   const values = new Float64Array(v.memory.buffer, v.engine_values(h), 32)
   values.fill(NaN); values.set(job.source)
   v.engine_set_source(h)
   values.fill(NaN); values.set(job.artic)
-  v.engine_set_artic(h, 1)
+  v.engine_set_artic(h, articFlag(job.placed === true))
   v.engine_set_gate(h, 0)
   return { h, values }
 }
@@ -179,6 +208,13 @@ function renderWith(v: VoiceExports, h: number, total: number, times: number[], 
 }
 
 export interface SpokenPlan { phrases: SpeechPhrase[]; plan: { gestures: Gesture[]; segments: unknown[]; end: number }; transcription: string }
+
+export function padPlan(consonant: string, vowel: string, o: { female: number; child: number; rate: number; f0: number }): SpokenPlan['plan'] {
+  return call<SpokenPlan['plan']>('planPhrases', {
+    phrases: [{ segments: call('tokenizeIpa', { text: `ˈ${vowel}${consonant}${vowel}` }), intonation: 'flat' }],
+    options: { body: { female: o.female, child: o.child }, rate: o.rate, f0: o.f0, t0: 0 },
+  })
+}
 
 /** The site's `speakText`: Turkish or Finnish spelling rules, or the English dictionary (with its letter-to-sound rules for unknown words), then the planner. Null when there is nothing to say. */
 export function planSpeech(text: string, o: { lang?: VoiceLang; ipa?: true; female: number; child: number; rate: number; f0: number }): SpokenPlan | null {

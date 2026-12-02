@@ -1,3 +1,5 @@
+import { articFlag, tipPlaced } from './controls'
+import { decodeTelemetry, telemetryLength, TELE_HEADER, TELE_LABELS } from './telemetry'
 import { writeGestures } from '../../vendor/chimera/wire'
 import type { Gesture } from '../../vendor/chimera/types'
 
@@ -5,12 +7,12 @@ declare const sampleRate: number
 declare class AudioWorkletProcessor { readonly port: MessagePort; constructor(options?: unknown) }
 declare function registerProcessor(name: string, processor: typeof AudioWorkletProcessor): void
 type Fn = (...args: number[]) => number
-interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_set_artic: Fn; engine_records: Fn; engine_schedule: Fn; engine_release: Fn; engine_render: Fn; engine_set_gate: Fn; engine_stop_speech: Fn }
+interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_set_artic: Fn; engine_records: Fn; engine_schedule: Fn; engine_release: Fn; engine_render: Fn; engine_set_gate: Fn; engine_stop_speech: Fn; engine_telemetry: Fn; engine_tele_labels: Fn }
 // a sung voice follows `Settings`; a Play or speech voice holds a whole `State`, as the site's engine does
 interface Voice { h: number; gain: number; releasing: boolean; state?: State }
 type Play = { source?: Record<string, number>; artic?: Record<string, number> }
 type Settings = { pitch: number; female: number; child: number; breathiness: number; vibratoRate?: number; epilarynx?: number; brightness?: number; play?: Play }
-type State = { female: number; child: number; source: number[]; artic: number[] }
+type State = { female: number; child: number; source: number[]; artic: number[]; placed: boolean }
 const SOURCE_SLOTS = ['f0', 'glide', 'pressure', 'breathiness', 'tension', 'fry', 'roughness', 'vibratoDepth', 'vibratoRate', 'drift', 'voiced', 'brightness']
 const ARTIC_SLOTS = ['jaw', 'tbX', 'tbY', 'ttX', 'ttY', 'ttCurl', 'root', 'lipAp', 'lipProt', 'lipWidth', 'labiodental', 'velum', 'larynx', 'epilarynx', 'ventricular', 'lateral', 'dorsum']
 class LiveVoice extends AudioWorkletProcessor {
@@ -18,12 +20,15 @@ class LiveVoice extends AudioWorkletProcessor {
   private voice: Voice | null = null
   private fading: Voice[] = []
   private settings: Settings | null = null
+  private telemetryOn = false
+  private telemetryBlocks = 0
   private restFrames = -1
   constructor(options: { processorOptions: { module: WebAssembly.Module } }) {
     super()
     this.e = new WebAssembly.Instance(options.processorOptions.module, {}).exports as unknown as Exports
     this.port.onmessage = e => {
       const m = e.data
+      if (m.type === 'telemetry') { this.telemetryOn = m.on; return }
       if (m.type === 'voice') {
         // the sung gestures carry each note's pitch and breath: a running engine only follows changes to the voice itself
         const before = this.settings
@@ -91,7 +96,7 @@ class LiveVoice extends AudioWorkletProcessor {
     if (Object.keys(artic).length) {
       values.fill(NaN)
       for (const [key, value] of Object.entries(artic)) values[ARTIC_SLOTS.indexOf(key)] = value
-      this.e.engine_set_artic(h, 2)
+      this.e.engine_set_artic(h, fresh && tipPlaced(s.play) ? 0 : 2)
     }
   }
   /** The whole state, or only what differs from `before` (a control moved while a key is down). */
@@ -102,7 +107,7 @@ class LiveVoice extends AudioWorkletProcessor {
     this.e.engine_set_source(h)
     values.fill(NaN)
     s.artic.forEach((v, i) => { if (!before || before.artic[i] !== v) values[i] = v })
-    this.e.engine_set_artic(h, before ? 2 : 1)
+    this.e.engine_set_artic(h, articFlag(s.placed, before?.placed))
   }
   private create(): void {
     if (!this.settings) return
@@ -127,6 +132,18 @@ class LiveVoice extends AudioWorkletProcessor {
         out[i] += samples[i] * voice.gain
       }
       if (voice.releasing && voice.gain <= 0) { this.e.engine_free(voice.h); this.fading = this.fading.filter(v => v !== voice) }
+    }
+    if (this.telemetryOn && this.voice && ++this.telemetryBlocks >= 6) {
+      this.telemetryBlocks = 0
+      try {
+        const h = this.voice.h
+        const p = this.e.engine_telemetry(h)
+        const memory = this.e.memory.buffer
+        const block = new Float64Array(memory, p, telemetryLength(new Float64Array(memory, p, TELE_HEADER)))
+        const decoded = decodeTelemetry(block, new Uint8Array(memory, this.e.engine_tele_labels(h), TELE_LABELS))
+        const body = this.voice.state ?? this.settings!
+        this.port.postMessage({ type: 'telemetry', ...decoded, female: body.female, child: body.child })
+      } catch { this.telemetryOn = false }
     }
     return true
   }

@@ -2,7 +2,7 @@ import { t } from '../../i18n/i18n'
 // Every control the CHIMERA site has on its Play page (VoiceControls.tsx at 9ce7771), in pages:
 // Voice, Tone, Pitch, Mouth, Tongue, Throat. Each one drives the same engine value with the same range
 // and the same 0 to 1000 travel (Pitch and Glide on a log scale), shown the same way. Above them, the
-// site's Breathe and Whisper; a last page, Vowels, holds the vowel map (loaded when opened). Loaded
+// site's Breathe and Whisper; the Vowels and Head pages load their views when opened. Loaded
 // only when "More voice controls" is opened.
 
 import type { DawApp } from '../daw-app'
@@ -14,6 +14,7 @@ import { voiceState } from '../voice/voice-state'
 import './voice-speech.css'
 
 let vowelMap: typeof import('./vowel-map') | null = null
+let headCutaway: typeof import('./head-cutaway') | null = null
 
 type Shown = { value: string; unit: string }
 type Field = { source: PlaySourceKey } | { artic: PlayArticKey } | { voice: 'brightness' | 'breathiness' | 'epilarynx' } | { rounding: true }
@@ -60,6 +61,7 @@ function pages(): { id: string; name: string; controls: Control[] }[] {
     ] },
     // the vowel map, drawn by vowel-map.ts
     { id: 'vowels', name: t('Vowels'), controls: [] },
+    { id: 'head', name: t('Head'), controls: [] },
   ]
 }
 
@@ -108,7 +110,13 @@ export function buildVoiceControls(app: DawApp, trackId: string): HTMLElement {
     const p = all[Math.min(page, all.length - 1)]
     tabs.querySelectorAll<HTMLButtonElement>('button').forEach((b, i) => { b.setAttribute('aria-pressed', String(i === page)); b.classList.toggle('seg-on', i === page) })
     row.setAttribute('aria-label', p.name)
-    row.classList.toggle('voice-control-map', p.id === 'vowels')
+    row.classList.toggle('voice-control-map', p.id === 'vowels' || p.id === 'head')
+    if (p.id === 'head') {
+      if (headCutaway) return row.replaceChildren(headCutaway.buildHeadCutaway(app, trackId))
+      row.replaceChildren()
+      void import('./head-cutaway').then(m => { headCutaway = m; if (all[page]?.id === 'head' && row.isConnected) row.replaceChildren(m.buildHeadCutaway(app, trackId)) })
+      return
+    }
     if (p.id !== 'vowels') return row.replaceChildren(...p.controls.map(c => control(app, trackId, voice, c)))
     // once loaded, a redraw mounts the map at once (no blank frame, and the keys keep their focus)
     if (vowelMap) return row.replaceChildren(vowelMap.buildVowelMap(app, trackId))

@@ -4,7 +4,7 @@
 import wasmUrl from '../../vendor/chimera/chimera.wasm?url'
 import dictionaryUrl from '../../vendor/chimera/cmudict.txt.gz?url'
 import mandarinUrl from '../../vendor/chimera/mandarin.txt.gz?url'
-import { benchmarkLive, demoSongs, formants, loadEngine, loadMandarin, lyricsToSyllables, planSpeech, renderJob, skippedIpa, speechLines, vowelTable } from './engine'
+import { areasOf, transferOf, benchmarkLive, demoSongs, formants, headFrame, loadEngine, loadMandarin, lyricsToSyllables, padPlan, planSpeech, renderJob, skippedIpa, speechLines, vowelTable } from './engine'
 import { syllableReader } from './mandarin'
 import type { VoiceRequest, VoiceResponse } from './renderer'
 
@@ -49,8 +49,16 @@ self.onmessage = (e: MessageEvent<VoiceRequest>) => {
         reply({ id: req.id, ok: true, vowels: vowelTable() })
       } else if (req.type === 'formants') {
         reply({ id: req.id, ok: true, formants: formants(req, req.artic) })
+      } else if (req.type === 'transfer') {
+        reply({ id: req.id, ok: true, transfer: transferOf(req, req.artic) })
+      } else if (req.type === 'areas') {
+        reply({ id: req.id, ok: true, areas: areasOf(req, req.artic) })
+      } else if (req.type === 'head') {
+        reply({ id: req.id, ok: true, head: headFrame(req, req.artic, req.placed) })
       } else if (req.type === 'benchmark') {
         reply({ id: req.id, ok: true, elapsed: benchmarkLive() })
+      } else if (req.type === 'pad') {
+        reply({ id: req.id, ok: true, pad: padPlan(req.consonant, req.vowel, req) })
       } else if (req.type === 'speech') {
         const { lines, plans } = speechLines(req)
         const plan = planSpeech(req.from > 0 ? lines.slice(req.from).join('\n') : req.text, req)

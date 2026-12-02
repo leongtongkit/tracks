@@ -51,7 +51,7 @@ These count which controls and features are used, never what was typed or made.
 
 ## Control ids
 
-434 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
+475 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
 Repeated controls share one id (every track's mute button is `track.mute`).
 
 | control | what it is |
@@ -366,9 +366,15 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `voice.control_page.mouth` | Voice controls: the Mouth page |
 | `voice.control_page.tongue` | Voice controls: the Tongue page |
 | `voice.control_page.throat` | Voice controls: the Throat page |
+| `voice.control_page.head` | Voice controls: the Head page |
 | `voice.control_page.vowels` | Voice controls: the Vowels page (the vowel map) |
 | `voice.breathe` | Voice controls: Breathe, or Stop breathing (the voice sounds with no key down) |
 | `voice.whisper` | Voice controls: Whisper on or off (Play keys and Breathe go voiceless) |
+| `voice.head` | Head cutaway: drag an articulator |
+| `voice.head_view.pressure` | Head cutaway: toggle sound pressure |
+| `voice.head_view.airflow` | Head cutaway: toggle airflow |
+| `voice.head_view.measurements` | Head cutaway: toggle measurements |
+| `voice.head_view.grid` | Head cutaway: toggle grid |
 | `voice.vowel_map` | Vowel map: a press or drag on the map moves the voice between vowels |
 | `voice.control.pitch` | Voice controls: Pitch |
 | `voice.control.breath` | Voice controls: Breath (lung pressure) |
@@ -402,6 +408,8 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `voice.speech_ipa` | Speech clip: Text is IPA on or off |
 | `voice.speech_line` | Speech clip: start from this line |
 | `voice.speech_from_start` | Speech clip: start from the first line |
+| `voice.speech_pad` | Speech clip: say a consonant between two vowels (consonant chart) |
+| `voice.speech_pad_vowel` | Speech clip: the vowel around the consonant chart's consonants |
 | `scrim.start_beat` | Start screen: start with a beat |
 | `scrim.start_empty` | Start screen: start empty |
 | `sheet.abc_text` | abc text (sheet-music.html) |

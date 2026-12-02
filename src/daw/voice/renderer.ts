@@ -9,6 +9,7 @@ import { TempoMap, type Clip, type Project, type VoiceLang } from '../project'
 import { sampleStore } from '../samples'
 import { lyricNoteCount, placedClip, planVoiceTrack, VOICE_RATE, type AnyVoiceJob } from './plan'
 import { lyricTexts, type SlotSource } from './lyrics'
+import type { headFrame, Transfer, Areas } from './engine'
 import type { SkippedIpa } from './speech'
 import type { VowelCatalog } from './vowel-space'
 import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
@@ -18,10 +19,12 @@ export interface SpeechAsk { text: string; lang?: VoiceLang; ipa?: true; female:
 export type SpeechPlan = { gestures: Gesture[]; segments: unknown[]; end: number }
 export interface SpeechReply { lines: string[]; linePlans: SpeechPlan[]; transcription: string; plan: SpeechPlan | null; skipped?: SkippedIpa }
 type Ask = { type: 'syllables'; texts: string[]; lang?: VoiceLang } | { type: 'render'; job: AnyVoiceJob } | { type: 'benchmark' } | { type: 'catalog' } | ({ type: 'speech' } & SpeechAsk)
-  | { type: 'vowels' } | { type: 'formants'; female: number; child: number; artic: Record<string, number> }
+  | { type: 'pad'; consonant: string; vowel: string; female: number; child: number; rate: number; f0: number }
+  | { type: 'head'; female: number; child: number; artic: Partial<Record<string, number>>; placed: boolean }
+  | { type: 'vowels' } | ({ type: 'formants' } | { type: 'transfer' } | { type: 'areas' }) & { female: number; child: number; artic: Record<string, number> }
 export type VoiceRequest = Ask & { id: number }
 export type VoiceResponse =
-  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number; demos?: DemoSong[]; speech?: SpeechReply; vowels?: VowelCatalog; formants?: number[] }
+  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number; demos?: DemoSong[]; speech?: SpeechReply; pad?: SpeechPlan; vowels?: VowelCatalog; formants?: number[]; transfer?: Transfer; areas?: Areas; head?: HeadFrame }
   | { id: number; ok: false; error: string }
 
 const ENGINE_BUILD = 'chimera-9ce77714' // part of every render's key: a new engine renders afresh
@@ -53,6 +56,12 @@ function ask(req: Ask): Promise<VoiceResponse> {
   })
 }
 
+export async function padPlanOf(consonant: string, vowel: string, o: { female: number; child: number; rate: number; f0: number }): Promise<SpeechPlan> {
+  const res = await ask({ type: 'pad', consonant, vowel, ...o })
+  if (!res.ok || !res.pad) throw new Error(res.ok ? t('the voice engine stopped') : res.error)
+  return res.pad
+}
+
 /** A speech clip's lines and what it would say, planned in the voice worker. */
 export async function speechPreview(req: SpeechAsk): Promise<SpeechReply> {
   const res = await ask({ type: 'speech', ...req })
@@ -80,6 +89,27 @@ export async function formantsOf(female: number, child: number, artic: Record<st
   const res = await ask({ type: 'formants', female, child, artic })
   if (!res.ok || !res.formants) throw new Error(res.ok ? t('the voice engine stopped') : res.error)
   return res.formants
+}
+
+export async function transferOf(female: number, child: number, artic: Record<string, number>): Promise<Transfer> {
+  const res = await ask({ type: 'transfer', female, child, artic })
+  if (!res.ok || !res.transfer) throw new Error(res.ok ? t('the voice engine stopped') : res.error)
+  return res.transfer
+}
+
+export async function areasOf(female: number, child: number, artic: Record<string, number>): Promise<Areas> {
+  const res = await ask({ type: 'areas', female, child, artic })
+  if (!res.ok || !res.areas) throw new Error(res.ok ? t('the voice engine stopped') : res.error)
+  return res.areas
+}
+
+export type HeadFrame = ReturnType<typeof headFrame>
+
+/** The head geometry for a mouth shape in this body. */
+export async function headOf(female: number, child: number, artic: Partial<Record<string, number>>, placed: boolean): Promise<HeadFrame> {
+  const res = await ask({ type: 'head', female, child, artic, placed })
+  if (!res.ok || !res.head) throw new Error(res.ok ? t('the voice engine stopped') : res.error)
+  return res.head
 }
 
 export async function liveBenchmark(): Promise<number> {

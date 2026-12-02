@@ -3,9 +3,9 @@ import { gunzipSync } from 'node:zlib'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { call } from '../../vendor/chimera/chimera'
 import { migrateProject, newTrack, TempoMap, type Clip, type TrackData } from '../project'
-import { normalisePlay } from './controls'
-import { DEFAULT_SOURCE, defaultF0, NEUTRAL_ARTIC, voiceState } from './voice-state'
-import { loadEngine, planSpeech, renderJob, speechLines, speechUtterances } from './engine'
+import { articFlag, normalisePlay, tipPlaced } from './controls'
+import { ARTIC_SLOTS, SOURCE_SLOTS, DEFAULT_SOURCE, defaultF0, NEUTRAL_ARTIC, voiceState } from './voice-state'
+import { loadEngine, padPlan, planSpeech, renderJob, speechLines, speechUtterances } from './engine'
 import { planVoiceTrack, type PlayJob, type SpeechJob, type VoiceJob } from './plan'
 import { EXAMPLES, textForLang, textLines, transcribe } from './speech'
 
@@ -30,6 +30,20 @@ describe('the site defaults', () => {
     const tip = call<{ x: number; y: number }>('restTip', { jaw: c.neutral.jaw, tbX: c.neutral.tbX, tbY: c.neutral.tbY })
     expect(NEUTRAL_ARTIC).toEqual({ ...c.neutral, ttX: tip.x, ttY: tip.y })
   })
+  it('keeps paired tip coordinates and old controls', () => {
+    expect(normalisePlay({ artic: { ttX: 6.6 } })).toBeUndefined()
+    expect(normalisePlay({ artic: { ttY: 7.3, jaw: -0.1 } })).toEqual({ artic: { jaw: -0.1 } })
+    const play = { source: { pressure: 8 }, artic: { ttX: 6.6, ttY: 7.3 } }
+    expect(normalisePlay(play)).toEqual(play)
+    expect(tipPlaced(play)).toBe(true)
+    expect(tipPlaced({ artic: { ttX: 6.6 } })).toBe(false)
+    expect(normalisePlay({ artic: { jaw: -0.5 } })).toEqual({ artic: { jaw: -0.1 } })
+    const old = { source: { f0: 220, glide: 0.1 }, artic: { jaw: 0.5, tbX: 3, velum: -0.2 } }
+    expect(normalisePlay(old)).toEqual(old)
+  })
+  it('sets the tip mode on state changes', () => {
+    expect([articFlag(true), articFlag(false), articFlag(true, false), articFlag(false, true), articFlag(true, true), articFlag(false, false)]).toEqual([0, 1, 0, 1, 2, 2])
+  })
   it('blend the body pitch geometrically', () => {
     expect(defaultF0({ female: 0, child: 0 })).toBe(110)
     expect(defaultF0({ female: 1, child: 0 })).toBe(205)
@@ -37,13 +51,23 @@ describe('the site defaults', () => {
     expect(defaultF0({ female: 0.5, child: 0 })).toBeCloseTo(Math.sqrt(110 * 205), 9)
   })
   it('keep only known controls, inside their ranges', () => {
-    expect(normalisePlay({ source: { f0: 5000, pressure: 'x', glide: 0.1 }, artic: { jaw: -1, nope: 1 } })).toEqual({ source: { f0: 1100, glide: 0.1 }, artic: { jaw: 0 } })
+    expect(normalisePlay({ source: { f0: 5000, pressure: 'x', glide: 0.1 }, artic: { jaw: -1, nope: 1 } })).toEqual({ source: { f0: 1100, glide: 0.1 }, artic: { jaw: -0.1 } })
     expect(normalisePlay({ source: {}, artic: { lipWidth: NaN } })).toBeUndefined()
     expect(voiceState({ female: 1, child: 0, breathiness: 0.3, play: { artic: { lipWidth: 0.1 } } }).source.f0).toBe(205)
   })
 })
 
 describe('speech', () => {
+  it('plans consonant pads with the site options', () => {
+    const o = { female: 0, child: 0, rate: 1, f0: 110 }
+    const plan = padPlan('s', 'i', o)
+    const phrases = [{ segments: call('tokenizeIpa', { text: 'ˈisi' }), intonation: 'flat' }]
+    const direct = call<typeof plan>('planPhrases', { phrases, options: { body: { female: 0, child: 0 }, rate: 1, f0: 110, t0: 0 } })
+    const ipa = (p: typeof plan) => (p.segments as { ipa: string }[]).map(s => s.ipa)
+    expect(ipa(plan)).toEqual(['i', 's', 'i'])
+    expect(plan.gestures).toEqual(direct.gestures)
+    expect(ipa(planSpeech('ˈisi', { ...o, ipa: true })!.plan)).toEqual(ipa(plan))
+  })
   it('transcribes as the site does', () => {
     const plan = planSpeech('Hello. Can you hear me?', { female: 0, child: 0, rate: 1, f0: 110 })!
     expect(plan.transcription).toBe('həlˈoʊ | kən ju hˈiɹ mi?')
@@ -100,6 +124,27 @@ describe('speech', () => {
 
 describe('play clips', () => {
   const clip: Clip = { id: 'p', start: 0, length: 4, notes: [{ start: 0, dur: 2, pitch: 57, vel: 1 }, { start: 1, dur: 2, pitch: 64, vel: 1 }], play: true }
+  it('preserves old jobs and carries placed tips in Play and speech jobs', () => {
+    const speech: Clip = { id: 's', start: 0, length: 4, notes: [], speech: { text: 'Hello', rate: 1 } }
+    const track = voiceTrack([clip, speech])
+    const state = voiceState({ female: 0, child: 0, ...track.voice! })
+    const source = SOURCE_SLOTS.map(k => state.source[k])
+    const artic = ARTIC_SLOTS.map(k => state.artic[k])
+    const jobs = planVoiceTrack(track, map, () => [], la()).map(p => p.job)
+    expect(jobs).toEqual([
+      { kind: 'play', female: 0, child: 0, source, artic, events: [
+        { t: 0.5, f0: 220, gate: 1 }, { t: 1, f0: 440 * 2 ** (-5 / 12), gate: 1 },
+        { t: 1.5, f0: 440 * 2 ** (-5 / 12), gate: 1 }, { t: 2, gate: 0 },
+      ] },
+      { kind: 'speech', female: 0, child: 0, source, artic, rate: 1, f0: 110, text: 'Hello', from: 0, notes: null },
+    ])
+    track.voice!.play = { artic: { ttX: 6.6, ttY: 7.3 } }
+    for (const job of planVoiceTrack(track, map, () => [], la()).map(p => p.job as PlayJob | SpeechJob)) {
+      expect(job.placed).toBe(true)
+      expect(job.artic[ARTIC_SLOTS.indexOf('ttX')]).toBe(6.6)
+      expect(job.artic[ARTIC_SLOTS.indexOf('ttY')]).toBe(7.3)
+    }
+  })
   it('follow the site keys: pitch per note, legato fall-back, breath off with the last', () => {
     const job = planVoiceTrack(voiceTrack([clip]), map, () => [], la())[0].job as PlayJob
     expect(job.events).toEqual([

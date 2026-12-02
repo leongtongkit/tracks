@@ -1,0 +1,12 @@
+.head-main { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; }
+.head-pad-wrap { position: relative; width: 300px; max-width: 100%; }
+.head-pad-wrap .head-cutaway-pad { display: block; width: 100%; }
+.head-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.head-toggles { display: flex; flex-wrap: wrap; gap: 4px; flex-basis: 100%; }
+.head-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: 1 1 600px; min-width: 0; }
+.head-panel { position: relative; min-width: 0; border: 1px solid var(--edge); border-radius: 6px; background: var(--panel-grey); padding: 8px; color: var(--ink); }
+.head-panel strong, .head-panel span { display: block; }
+.head-panel span { color: var(--ink-soft); min-height: 1em; }
+.head-panel canvas { display: block; width: 100%; height: 150px; }
+.head-folds-empty { position: absolute; left: 12px; right: 12px; top: 55%; margin: 0; color: var(--ink-soft); text-align: center; }
+@media (max-width: 850px) { .head-panels { grid-template-columns: 1fr; flex-basis: 100%; } }
