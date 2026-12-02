@@ -70,6 +70,16 @@ test('Line up bars puts a clip\'s downbeats on the bar lines, sets the meter, an
   expect((await state()).start).toBeCloseTo(before.start, 6)
   await page.evaluate(() => window.__tracksApp.redo())
 
+  // a groove the model hears in bars of 2 (its pattern repeats every 6 beats, its downbeat every 2):
+  // a 4/4 song already holds them, so it stays in 4/4 and the downbeat lands on a bar line
+  await load('twos-100.wav', groove(100, 12, 6), 100)
+  await bars.click()
+  await expect(status).toHaveText(/^Bars lined up: the clip’s first downbeat is on bar \d+\.$/, { timeout: 60_000 })
+  const two = await state()
+  expect(two.timeSig).toEqual({ num: 4, den: 4 })
+  const d2 = two.start + 0.26 / (60 / 100)
+  expect(Math.abs(d2 - Math.round(d2 / 4) * 4)).toBeLessThan(0.04)
+
   // a waltz groove at 96 BPM: the song goes to 3/4
   await load('waltz-96.wav', groove(96, 16, 3), 96)
   await bars.click()

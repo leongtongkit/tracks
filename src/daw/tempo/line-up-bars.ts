@@ -1,6 +1,7 @@
 // "Line up bars", offered after Match tempo: the Beat This! model (beat-worker.ts) finds the clip's
-// downbeats, and the clip moves so its first downbeat sits on the nearest bar line; when the bars
-// hold a different number of beats than the song's, the song takes the clip's (3/4 for a waltz).
+// downbeats, and the clip moves so its first downbeat sits on the nearest bar line; when the song's
+// bars cannot hold whole bars of the clip's, the song takes the clip's (3/4 for a waltz; a 4/4 song
+// keeps 4/4 for bars of 2, where every downbeat already lands on beat 1 or 3).
 // The worker, the model and its runtime load only when the button is pressed, and the audio never
 // leaves the browser.
 
@@ -97,18 +98,20 @@ export async function lineUpBars(app: DawApp, clip: Clip, show: (text: string) =
   }
   // the clip moves to put its first downbeat on the nearest bar line (never before the song's start)
   app.checkpoint('line up bars', false)
-  const meter = beatsPerBar(app.project.timeSig) !== bars.perBar
-  if (meter) Object.assign(app.project.timeSig, { num: bars.perBar, den: 4 })
+  const songBar = beatsPerBar(app.project.timeSig)
+  const perBar = songBar % bars.perBar === 0 ? songBar : bars.perBar
+  const meter = perBar !== songBar
+  if (meter) Object.assign(app.project.timeSig, { num: perBar, den: 4 })
   const into = bars.first / rate / spb // beats from the clip's start to its first downbeat
-  let line = Math.round((clip.start + into) / bars.perBar) * bars.perBar
-  if (line - into < 0) line += bars.perBar
+  let line = Math.round((clip.start + into) / perBar) * perBar
+  if (line - into < 0) line += perBar
   clip.start = line - into
   app.transport.reanchor()
   // the lanes and the ruler redraw ('project'); the clip panel stays up to show the outcome
   app.emit('project')
-  const bar = line / bars.perBar + 1
+  const bar = line / perBar + 1
   const text = meter
-    ? t('Bars lined up: the song is now in {num}/4, and the clip’s first downbeat is on bar {bar}.', { num: bars.perBar, bar })
+    ? t('Bars lined up: the song is now in {num}/4, and the clip’s first downbeat is on bar {bar}.', { num: perBar, bar })
     : t('Bars lined up: the clip’s first downbeat is on bar {bar}.', { bar })
   return outcome('lined_up', text)
 }
