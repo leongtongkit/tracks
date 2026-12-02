@@ -1,7 +1,7 @@
 // "Match tempo": guess an audio clip's tempo and set the song to it, so the grid and new parts line
-// up with the clip. realtime-bpm-analyzer reads the tempo in its own worker (tempo-worker.ts). This
-// module, the worker and the analyzer load only when the button is pressed, and the audio never
-// leaves the browser.
+// up with the clip; then "Line up bars" (line-up-bars.ts) puts the clip's downbeats on the bar lines.
+// realtime-bpm-analyzer reads the tempo in its own worker (tempo-worker.ts). This module, the worker
+// and the analyzer load only when the button is pressed, and the audio never leaves the browser.
 
 import { t } from '../../i18n/i18n'
 import { featureUse } from '../analytics'
@@ -10,6 +10,7 @@ import { TempoMap, warpRate, type Clip } from '../project'
 import { sampleStore } from '../samples'
 import { toast } from '../../ui/toast'
 import type { FinderSection } from '../ui/audio-editor'
+import { lineUpBars } from './line-up-bars'
 import { alternatives, BPM_RANGE, monoLoop, steady, type TempoReading } from './tempo-rules'
 
 export { alternatives }
@@ -144,6 +145,26 @@ export function tempoSection(app: DawApp, clip: Clip, sec: FinderSection): { mat
       b.addEventListener('click', () => show({ clipId: clip.id, ...pickTempo(app, clip, bpm, which) }))
       sec.row.appendChild(b)
     }
+    // once the song has the clip's tempo, its bars can be lined up
+    if (s.bpm === undefined) return
+    const bars = document.createElement('button')
+    bars.type = 'button'
+    bars.className = 'seg-btn tempo-alt'
+    bars.dataset.track = 'clip.line_up_bars'
+    const label = t('Line up bars')
+    bars.textContent = label
+    bars.title = t('Find the downbeats in this clip and move it so they sit on the bar lines')
+    bars.addEventListener('click', () => {
+      bars.disabled = true
+      sec.status.textContent = ''
+      void lineUpBars(app, clip, text => (bars.textContent = text)).then(text => {
+        const bpm = app.project.bpm
+        show({ clipId: clip.id, text, bpm, alternatives: alternatives(bpm) })
+        bars.textContent = label
+        bars.disabled = false
+      })
+    })
+    sec.row.appendChild(bars)
   }
   // setting the tempo redraws the panel, so news goes to whichever panel is up, or to a toast
   const show = (s: Shown): void => {

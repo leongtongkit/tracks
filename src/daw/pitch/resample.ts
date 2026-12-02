@@ -1,11 +1,18 @@
-// Band-limited sample-rate conversion for the note finder: a Kaiser-windowed sinc low-pass,
-// read from a finely sampled table. It runs in the note finder's worker, so every browser feeds
-// the model the same 22,050 Hz audio (a browser's own playback resampler may not filter at all).
+// Band-limited sample-rate conversion for the note and beat finders: a Kaiser-windowed sinc
+// low-pass, read from a finely sampled table. It runs in the finders' workers, so every browser feeds
+// the models the same 22,050 Hz audio (a browser's own playback resampler may not filter at all).
 // The output length matches librosa's: ceil(length × to / from).
 
-const ZEROS = 16 // sinc zero crossings on each side of the centre
-const BETA = 8.6 // Kaiser window shape: about 80 dB of stop-band rejection
-const PASS = 0.95 // pass band, as a share of the lower Nyquist frequency
+export interface LowPass {
+  zeros: number // sinc zero crossings on each side of the centre
+  beta: number // Kaiser window shape
+  cutoff: number // the filter's half-gain point, as a share of the lower Nyquist frequency
+}
+/** The note finder's: about 80 dB of stop-band rejection, centred at 95 %. */
+export const NOTE_FINDER: LowPass = { zeros: 16, beta: 8.6, cutoff: 0.95 }
+/** soxr's "HQ" filter, which upstream Beat This! resamples with: flat to 91.3 % of the lower Nyquist
+ *  frequency and 120 dB down from 100 % (so nothing above it folds back), linear phase. */
+export const SOXR_HQ: LowPass = { zeros: 86, beta: 12.27, cutoff: 0.9568 }
 const STEPS = 512 // table points per sinc zero crossing
 
 function besselI0(x: number): number {
@@ -19,27 +26,29 @@ function besselI0(x: number): number {
   return sum
 }
 
-let table: Float64Array | null = null
-function kernel(): Float64Array {
+const tables = new Map<LowPass, Float64Array>()
+function kernel(f: LowPass): Float64Array {
+  let table = tables.get(f)
   if (table) return table
-  const n = ZEROS * STEPS
+  const n = f.zeros * STEPS
   table = new Float64Array(n + 2)
-  const norm = besselI0(BETA)
+  const norm = besselI0(f.beta)
   for (let i = 0; i <= n; i++) {
     const x = i / STEPS // in sinc periods
     const sinc = i === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x)
     const r = i / n
-    table[i] = (sinc * besselI0(BETA * Math.sqrt(Math.max(0, 1 - r * r)))) / norm
+    table[i] = (sinc * besselI0(f.beta * Math.sqrt(Math.max(0, 1 - r * r)))) / norm
   }
+  tables.set(f, table)
   return table
 }
 
-export function resample(x: Float32Array, from: number, to: number): Float32Array {
+export function resample(x: Float32Array, from: number, to: number, filter: LowPass = NOTE_FINDER): Float32Array {
   if (from === to) return x.slice()
-  const k = kernel()
+  const k = kernel(filter)
   const ratio = to / from
-  const cutoff = Math.min(1, ratio) * PASS // in units of the input's Nyquist frequency
-  const half = ZEROS / cutoff // filter half-width in input samples
+  const cutoff = Math.min(1, ratio) * filter.cutoff // in units of the input's Nyquist frequency
+  const half = filter.zeros / cutoff // filter half-width in input samples
   const out = new Float32Array(Math.ceil(x.length * ratio))
   const scale = STEPS * cutoff
   for (let j = 0; j < out.length; j++) {

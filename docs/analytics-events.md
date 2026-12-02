@@ -167,6 +167,7 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `clip.match_tempo` | Audio clip editor: Match tempo, find the clip's tempo and set the song to it |
 | `clip.tempo_half` | Audio clip editor: after Match tempo, set the song to half the tempo found |
 | `clip.tempo_double` | Audio clip editor: after Match tempo, set the song to double the tempo found |
+| `clip.line_up_bars` | Audio clip editor: after Match tempo, Line up bars: find the clip's downbeats (Beat This!) and move the clip so the first sits on a bar line |
 | `clip.step_audition` | Step grid: step audition |
 | `clip.step_bar` | Step grid: step bar |
 | `clip.step_toggle` | Step grid: step toggle |
@@ -541,4 +542,5 @@ Sent as `feature_use` with `feature`, `action` and `method`, plus `control` and 
 | `text` | edit | key | A text field was edited. `control` = the field id; the text itself is never sent |
 | `to_notes` | made, none, silent, too_long, load_failed, failed | click | Audio clip editor, "Turn into notes": the outcome once it finishes. `count` = notes made (on made and none) |
 | `tempo` | match, none, silent, too_short, too_long, load_failed, failed, half, double | click | Audio clip editor, "Match tempo": the outcome once it finishes (match = the song tempo was set); half and double = one of the two tempos it offers after a match was chosen |
+| `bars` | lined_up, none, off_tempo, silent, load_failed, failed | click | Audio clip editor, "Line up bars": the outcome once it finishes (lined_up = the clip moved onto the bar lines, and the time signature changed if its bars hold another number of beats; off_tempo = its bars are not a whole number of the song's beats) |
 | `zoom` | in, out | click, key | Arrangement zoom buttons |

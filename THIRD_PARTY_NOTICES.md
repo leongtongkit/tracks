@@ -379,11 +379,42 @@ Copyright 2022 Spotify AB
    limitations under the License.
 ```
 
-## ONNX Runtime Web (runs the Basic Pitch model)
+## Beat This! (beat and downbeat model)
+
+- Source: https://github.com/CPJKU/beat_this
+- Version: commit b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c, checkpoint `small0`
+- Files: `src/vendor/beat-this/` (`beat_this_small0.onnx`, converted by Tracks from the published `small0` weights, unchanged, to ONNX; see its README), `src/daw/tempo/beat-this.ts` (the spectrogram, chunking and peak picking ported from `beat_this/preprocessing.py`, `beat_this/inference.py` and `beat_this/model/postprocessor.py`)
+- Upstream's README: "The code and the published model weights are released under the MIT license. Note that some of the training files are fully copyrighted or under limited Creative Commons licenses, and it is up to the user to assess whether this may impact their use case."
+
+```
+MIT License
+
+Copyright (c) 2024 Institute of Computational Perception, JKU Linz, Austria
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## ONNX Runtime Web (runs the Basic Pitch and Beat This! models)
 
 - Source: https://www.npmjs.com/package/onnxruntime-web
 - Version: 1.31.1
-- Files: the npm package's `ort.wasm.bundle.min.mjs` and `ort-wasm-simd-threaded.wasm`, loaded only when "Turn into notes" is pressed. The notices for the code built into the runtime are in `src/vendor/onnxruntime-web/ThirdPartyNotices.txt`.
+- Files: the npm package's `ort.wasm.bundle.min.mjs` and `ort-wasm-simd-threaded.wasm`, loaded only when "Turn into notes" or "Line up bars" is pressed. The notices for the code built into the runtime are in `src/vendor/onnxruntime-web/ThirdPartyNotices.txt`.
 
 ```
 MIT License
