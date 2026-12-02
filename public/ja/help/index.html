@@ -63,6 +63,7 @@
           <nav id="help-toc-nav">
             <a href="#start">はじめに</a>
             <a href="#controls">基本操作</a>
+            <a href="#sheet-music">楽譜</a>
             <a href="#singing">Tracks に歌わせる</a>
             <a href="#transport">トランスポートバー</a>
             <a href="#tracks">トラック</a>
@@ -125,6 +126,34 @@
                 <tr><td><kbd>Ctrl C</kbd> / <kbd>Ctrl V</kbd></td><td>クリップをコピー／再生ヘッドの位置に貼り付け</td></tr>
                 <tr><td>トラックの上の <strong>−</strong> と <strong>+</strong></td><td>縮小と拡大</td></tr>
                 <tr><td>クリップタブの上のバーをドラッグ</td><td>エディターの高さを変える</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="sheet-music">
+            <h2>楽譜</h2>
+            <figure class="help-video">
+              <video data-track="help.video.sheet" controls preload="none" playsinline poster="/media/sheet-howto-poster.jpg" width="1280" height="720">
+                <source src="/media/sheet-howto.mp4" type="video/mp4"><track kind="captions" src="/media/sheet-howto.en.vtt" srclang="en" label="English" default>
+              </video>
+              <figcaption>キーボードで楽譜を編集する</figcaption>
+            </figure>
+            <p><a href="/sheet-music">楽譜エディター</a>では、楽譜を音符とテキストで並べて表示します。音符をクリックして選び、次のキーを使います。楽譜の上のボタンでも同じ操作ができます。Windows と Linux では <kbd>Ctrl</kbd> と <kbd>Alt</kbd>、Mac では <kbd>⌘</kbd> と <kbd>⌥</kbd> を使います。</p>
+            <table class="shortcut-table gesture-table">
+              <tbody>
+                <tr><td>楽譜の音符をクリック</td><td>選択します。右側のテキストでも同じ音符が選ばれます</td></tr>
+                <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>前／次の音符を選ぶ</td></tr>
+                <tr><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>調の中で 1 音上げる／下げる</td></tr>
+                <tr><td><kbd>Alt ↑</kbd> / <kbd>Alt ↓</kbd></td><td>半音上げる／下げる（シャープ／フラット）</td></tr>
+                <tr><td><kbd>Shift ↑</kbd> / <kbd>Shift ↓</kbd></td><td>1 オクターブ上げる／下げる</td></tr>
+                <tr><td><kbd>1</kbd>〜<kbd>5</kbd></td><td>16 分音符、8 分音符、4 分音符、2 分音符、全音符</td></tr>
+                <tr><td><kbd>.</kbd></td><td>付点にする／付点を外す</td></tr>
+                <tr><td><kbd>R</kbd></td><td>音符を休符にする／休符を音符に戻す</td></tr>
+                <tr><td><kbd>I</kbd></td><td>音符を 2 つに分ける</td></tr>
+                <tr><td><kbd>|</kbd></td><td>この小節の後に空の小節を追加</td></tr>
+                <tr><td><kbd>C</kbd>、コードを入力して <kbd>Enter</kbd></td><td>音符にコードを付ける</td></tr>
+                <tr><td><kbd>Delete</kbd></td><td>音符を削除し、小節の残りを左に詰める</td></tr>
+                <tr><td><kbd>Ctrl Z</kbd> / <kbd>Shift Ctrl Z</kbd></td><td>元に戻す／やり直す</td></tr>
               </tbody>
             </table>
           </section>

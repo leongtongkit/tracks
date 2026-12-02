@@ -48,21 +48,22 @@ export function buildHelpOverlay(): { toggle(): void } {
     table.appendChild(dd)
   }
   card.appendChild(table)
-  const tutorial = document.createElement('a')
-  tutorial.dataset.track = 'help.open_guide'
-  tutorial.href = '/help/'
-  tutorial.target = '_blank'
-  tutorial.rel = 'noopener'
-  tutorial.textContent = t('Full tutorial')
-  tutorial.className = 'help-tutorial'
-  const controls = document.createElement('a')
-  controls.dataset.track = 'help.open_controls'
-  controls.href = '/help/#controls'
-  controls.target = '_blank'
-  controls.rel = 'noopener'
-  controls.textContent = t('Watch the basic controls')
-  controls.className = 'help-tutorial'
-  card.append(controls, tutorial)
+  // links to the help page (the how-to videos and the full guide), each in a new tab
+  const link = (track: string, href: string, text: string): HTMLAnchorElement => {
+    const a = document.createElement('a')
+    a.dataset.track = track
+    a.href = href
+    a.target = '_blank'
+    a.rel = 'noopener'
+    a.textContent = text
+    a.className = 'help-tutorial'
+    return a
+  }
+  card.append(
+    link('help.open_controls', '/help/#controls', t('Watch the basic controls')),
+    link('help.open_sheet', '/help/#sheet-music', t('Watch the sheet music editor')),
+    link('help.open_guide', '/help/', t('Full tutorial')),
+  )
   overlay.appendChild(card)
   overlay.addEventListener('click', e => {
     if (e.target === overlay) overlay.classList.add('hidden')
