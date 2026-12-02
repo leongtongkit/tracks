@@ -64,6 +64,7 @@
             <a href="#start">Getting started</a>
             <a href="#controls">Basic controls</a>
             <a href="#sheet-music">Sheet music</a>
+            <a href="#clips">Editing clips</a>
             <a href="#singing">Make Tracks sing</a>
             <a href="#transport">The transport bar</a>
             <a href="#tracks">Tracks</a>
@@ -155,6 +156,31 @@
                 <tr><td><kbd>C</kbd>, type a chord, <kbd>Enter</kbd></td><td>Put the chord on the note</td></tr>
                 <tr><td><kbd>Delete</kbd></td><td>Remove the note; the rest of the bar moves left</td></tr>
                 <tr><td><kbd>Ctrl Z</kbd> / <kbd>Shift Ctrl Z</kbd></td><td>Undo / redo</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="clips">
+            <h2>Editing clips</h2>
+            <figure class="help-video">
+              <video data-track="help.video.clips" controls preload="none" playsinline poster="/media/clips-howto-poster.jpg" width="1280" height="720">
+                <source src="/media/clips-howto.mp4" type="video/mp4"><track kind="captions" src="/media/clips-howto.en.vtt" srclang="en" label="English" default>
+              </video>
+              <figcaption>Move, split, copy and loop clips</figcaption>
+            </figure>
+            <p>Clips are the blocks on the track lanes. Click a clip to pick it, then use these gestures and keys. The ruler above the lanes moves the playhead, sets the loop and holds markers and tempo changes. On Windows and Linux use <kbd>Ctrl</kbd> and <kbd>Alt</kbd>; on a Mac use <kbd>⌘</kbd> and <kbd>⌥</kbd>.</p>
+            <table class="shortcut-table gesture-table">
+              <tbody>
+                <tr><td>Drag a clip</td><td>Move it along its track; it snaps to the Clip snap setting</td></tr>
+                <tr><td>Drag a clip’s right edge</td><td>Make it longer or shorter</td></tr>
+                <tr><td>Click the ruler</td><td>Move the playhead there</td></tr>
+                <tr><td>Click a clip, then <kbd>Ctrl E</kbd></td><td>Split it at the playhead</td></tr>
+                <tr><td><kbd>Ctrl C</kbd>, click the ruler, <kbd>Ctrl V</kbd></td><td>Copy the picked clip and paste it at the playhead, on the same track</td></tr>
+                <tr><td>Click a clip, then <kbd>Ctrl D</kbd></td><td>Put a copy straight after it</td></tr>
+                <tr><td>Drag across the ruler</td><td>Set the loop region; Loop turns on</td></tr>
+                <tr><td>Double-click the ruler</td><td>Add a marker; type its name</td></tr>
+                <tr><td><kbd>Shift</kbd> double-click the ruler</td><td>Add a tempo change; type the new BPM</td></tr>
+                <tr><td><kbd>Alt</kbd> click a marker or tempo flag</td><td>Remove it</td></tr>
               </tbody>
             </table>
           </section>

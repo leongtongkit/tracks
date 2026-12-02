@@ -1,0 +1,41 @@
+WEBVTT
+
+00:00:00.588 --> 00:00:06.292
+<b>1/10 Move a clip</b>
+Drag the clip sideways. It snaps to the Clip snap setting.
+
+00:00:06.292 --> 00:00:11.568
+<b>2/10 Make a clip longer</b>
+Drag the right edge of the clip.
+
+00:00:11.568 --> 00:00:16.973
+<b>3/10 Move the playhead</b>
+Click the ruler above the lanes. The playhead jumps there.
+
+00:00:16.973 --> 00:00:24.178
+<b>4/10 Split a clip</b>
+Click the clip, then press Ctrl+E (⌘E on a Mac) to cut it at the playhead.
+
+00:00:24.178 --> 00:00:31.987
+<b>5/10 Copy and paste</b>
+Click a clip and press Ctrl+C (⌘C). Click the ruler where it should go, then press Ctrl+V (⌘V).
+
+00:00:31.987 --> 00:00:38.293
+<b>6/10 Duplicate a clip</b>
+Click a clip, then press Ctrl+D (⌘D) to copy it straight after itself.
+
+00:00:38.293 --> 00:00:43.999
+<b>7/10 Loop a section</b>
+Drag across the ruler. The shaded part repeats while it plays.
+
+00:00:43.999 --> 00:00:50.004
+<b>8/10 Add a marker</b>
+Double-click the ruler, then type a name when asked, such as Verse.
+
+00:00:50.004 --> 00:00:56.909
+<b>9/10 Change the tempo</b>
+Hold Shift and double-click the ruler. Type the new BPM when asked, such as 90.
+
+00:00:56.909 --> 00:01:03.916
+<b>10/10 Remove a marker</b>
+Hold Alt (⌥ Option on a Mac) and click the marker’s flag.
