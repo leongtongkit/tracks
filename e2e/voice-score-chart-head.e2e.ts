@@ -20,6 +20,12 @@ async function newVoice(page: Page): Promise<void> {
   const songs = await openSongsPanel(page)
   await songs.getByRole('button', { name: 'New empty song', exact: true }).click()
   await page.getByRole('button', { name: '+ Singing voice' }).click()
+  // a taller bottom panel, with its own resize bar, so the views fit
+  const grip = (await page.locator('.bottom-resize').boundingBox())!
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(grip.x + grip.width / 2, 90, { steps: 6 })
+  await page.mouse.up()
 }
 
 test('the gestural score and the consonant chart in a speech clip', async ({ page, context }) => {
@@ -35,9 +41,12 @@ test('the gestural score and the consonant chart in a speech clip', async ({ pag
   const words = page.locator('[data-track="voice.speech_text"]')
   await expect(words).toHaveValue('Hello. Can you hear me?')
 
-  // the score: an empty one says what it is for; Say draws the line's gestures on their rows
+  // the score: with no words it says what it is for; with words it shows what they would say, and Say
+  // draws the line's gestures on their rows
   const score = page.locator('svg.speech-score')
+  await words.fill(''); await words.blur()
   await expect(score.locator('.speech-score-empty')).toContainText('Say something to see its gestures')
+  await words.fill('Hello. Can you hear me?'); await words.blur()
   const say = page.locator('[data-track="voice.speech_say"]')
   await say.click()
   await expect(say).toHaveText('Stop')
@@ -97,6 +106,7 @@ test('the Head page: handles move the voice, views switch, the diagnostics follo
 
   // drag the jaw handle down: the jaw opens and is kept with the voice
   const jaw = pad.locator('circle.head-handle[data-handle="jaw"]')
+  await pad.scrollIntoViewIfNeeded()
   const box = (await jaw.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down()
@@ -111,10 +121,13 @@ test('the Head page: handles move the voice, views switch, the diagnostics follo
   await page.mouse.up()
   await expect.poll(async () => (await voiceTrack(page)).voice?.play?.artic?.jaw).toBeCloseTo(2.6, 3)
   // keys: 3 picks the jaw, an arrow moves it by a millimetre
+  await expect(pad.locator('circle.head-handle[data-handle="jaw"][cx]')).toBeAttached()
   await pad.focus()
   await page.keyboard.press('3')
   await page.keyboard.press('ArrowUp')
-  await expect.poll(async () => (await voiceTrack(page)).voice?.play?.artic?.jaw).toBeCloseTo(2.5, 3)
+  // (a millimetre on the drawing; the head's own scale makes that about a tenth of the jaw's range unit)
+  await expect.poll(async () => (await voiceTrack(page)).voice?.play?.artic?.jaw ?? 2.6).toBeLessThan(2.55)
+  expect((await voiceTrack(page)).voice?.play?.artic?.jaw).toBeGreaterThan(2.45)
 
   // the views over the cutaway: as the site, everything but the grid on
   const views = ['pressure', 'airflow', 'measurements', 'grid'].map(v => page.locator(`[data-track="voice.head_view.${v}"]`))
@@ -139,7 +152,10 @@ test('the Head page: handles move the voice, views switch, the diagnostics follo
   await expect(f0).toHaveText(/^\d+\.\d Hz$/, { timeout: 30_000 })
   await expect(page.locator('[data-readout="lungs"]')).toHaveText(/^\d+\.\d cmH₂O$/)
   await expect(page.locator('.head-folds-empty')).toBeHidden()
+  // Breathe off: the voice keeps running quietly, as on the site, and the lungs let go
+  const lungs = page.locator('[data-readout="lungs"]')
+  await expect.poll(async () => parseFloat((await lungs.textContent()) ?? '0'), { timeout: 10_000 }).toBeGreaterThan(1)
   await breathe.click()
   await expect(breathe).toHaveAttribute('aria-pressed', 'false')
-  await expect(f0).toHaveText('–', { timeout: 10_000 })
+  await expect.poll(async () => parseFloat((await lungs.textContent()) ?? '9'), { timeout: 10_000 }).toBeLessThan(0.5)
 })

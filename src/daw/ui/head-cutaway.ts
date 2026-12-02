@@ -59,7 +59,8 @@ export function buildHeadCutaway(app: DawApp, trackId: string): HTMLElement {
   const names: Record<HandleId, string> = { tongue: t('Tongue body'), tip: t('Tongue tip'), jaw: t('Jaw'), lips: t('Lips'), velum: t('Soft palate'), larynx: t('Larynx') }
   const sizes: Record<HandleId, number> = { tongue: 8, tip: 5, jaw: 7, lips: 7, velum: 6, larynx: 5 }
   const circles = new Map<HandleId, SVGCircleElement>()
-  for (const id of ['tongue', 'tip', 'jaw', 'lips', 'velum', 'larynx'] as const) {
+  const order = ['tongue', 'tip', 'jaw', 'lips', 'velum', 'larynx'] as const
+  for (const id of order) {
     const c = document.createElementNS(NS, 'circle'); c.dataset.handle = id; c.setAttribute('class', `head-handle head-handle-${id}`)
     const title = document.createElementNS(NS, 'title'); title.textContent = names[id]; c.append(title); dots.append(c); circles.set(id, c)
   }
@@ -121,7 +122,7 @@ export function buildHeadCutaway(app: DawApp, trackId: string): HTMLElement {
   svg.addEventListener('pointerleave', () => { hover = null; highlight() })
   svg.addEventListener('dblclick', e => { if (pick(e) !== 'tip') return; const play = freeTip(voice.play); voice = { ...voice, play }; artic = voiceState({ ...mix, ...voice }).artic; app.setVoice(trackId, { play }) })
   svg.addEventListener('keydown', e => {
-    if (/^[1-6]$/.test(e.key)) { selected = selectedHandle = handles[Number(e.key) - 1]?.id ?? null; hover = null; highlight(); e.preventDefault(); return }
+    if (/^[1-6]$/.test(e.key)) { selected = selectedHandle = order[Number(e.key) - 1]; hover = null; highlight(); e.preventDefault(); return }
     const delta = e.key === 'ArrowLeft' ? { x: -0.1, y: 0 } : e.key === 'ArrowRight' ? { x: 0.1, y: 0 } : e.key === 'ArrowUp' ? { x: 0, y: 0.1 } : e.key === 'ArrowDown' ? { x: 0, y: -0.1 } : null
     const h = handles.find(h => h.id === selected); if (!delta || !h) return
     e.preventDefault(); const play = apply(h.id, h.pos, { x: h.pos.x + delta.x, y: h.pos.y + delta.y }, drawnArtic, e.shiftKey)
