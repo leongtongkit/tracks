@@ -54,6 +54,8 @@ export class DawApp {
   readonly transport: Transport
   readonly history: History
   selectedClip: { trackId: string; clipId: string } | null = null
+  // what Delete removes: the notes picked in the piano roll, or the clip, whichever was picked last
+  lastPick: 'notes' | 'clip' = 'clip'
   armedTrackId: string | null = null
   recording = false
 
@@ -719,6 +721,7 @@ export class DawApp {
 
   selectClip(trackId: string, clipId: string): void {
     this.selectedClip = { trackId, clipId }
+    this.lastPick = 'clip'
     this.emit('selection')
   }
 

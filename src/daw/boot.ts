@@ -834,8 +834,11 @@ window.addEventListener('keydown', e => {
     app.rewind()
       featureUse('shortcut', 'rewind', 'key')
   } else if (e.code === 'Delete' || e.code === 'Backspace') {
-    if (target?.closest('.proll')) return // the roll handles note deletion itself
-    if (app.selectedClip) {
+    // whatever was picked last goes, never the other: the notes picked in the roll, or the clip
+    if (app.lastPick === 'notes') {
+      e.preventDefault()
+      bottom.roll.deleteSelection()
+    } else if (app.selectedClip) {
       e.preventDefault()
       app.deleteClip(app.selectedClip.trackId, app.selectedClip.clipId)
       featureUse('shortcut', 'delete', 'key')

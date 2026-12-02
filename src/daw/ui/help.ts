@@ -11,7 +11,7 @@ const SHORTCUTS: [string, string][] = [
   ['Cmd C / V', t('Copy / paste the selected notes, or else the clip (paste lands at the playhead)')],
   ['Cmd D', t('Duplicate the selected notes, or else the clip')],
   ['Cmd E', t('Split clip at the playhead')],
-  ['Delete', t('Delete selected clip (or selected notes in the roll)')],
+  ['Delete', t('Delete the selected notes or the selected clip, whichever you picked last')],
   [t('Shift drag (piano roll)'), t('Select multiple notes')],
   [t('Shift click (note)'), t('Add / remove a note from the selection')],
   [t('Double-click (note)'), t('Delete the note')],

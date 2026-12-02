@@ -70,18 +70,9 @@ export class PianoRoll {
     this.app = app
     this.el = document.createElement('div')
     this.el.className = 'proll'
-    this.el.tabIndex = -1 // focusable so Delete targets notes, not the clip
+    this.el.tabIndex = -1 // focusable so Escape and Cmd/Ctrl+C, V and D reach its notes
     this.el.addEventListener('keydown', e => {
-      if ((e.code === 'Delete' || e.code === 'Backspace') && this.selection.size > 0 && this.clip) {
-        e.preventDefault()
-        e.stopPropagation()
-        featureUse('note', 'delete', 'key')
-        this.app.checkpoint('delete notes', false)
-        this.clip.notes = this.clip.notes.filter(n => !this.selection.has(n))
-        this.selection.clear()
-        this.app.emit('clips')
-        this.render()
-      } else if (e.code === 'Escape') {
+      if (e.code === 'Escape') {
         if (this.selection.size) featureUse('selection', 'clear', 'key')
         this.selection.clear()
         this.render()
@@ -115,6 +106,18 @@ export class PianoRoll {
     this.app.emit('clips')
     this.render()
     return true
+  }
+
+  /** Delete when notes were picked last (a press in the roll's grid or on a note): remove the selected notes. */
+  deleteSelection(): void {
+    const clip = this.clip
+    if (!clip || !this.el.isConnected || this.selection.size === 0) return
+    featureUse('note', 'delete', 'key')
+    this.app.checkpoint('delete notes', false)
+    clip.notes = clip.notes.filter(n => !this.selection.has(n))
+    this.selection.clear()
+    this.app.emit('clips')
+    this.render()
   }
 
   /** Cmd/Ctrl+C with notes selected in the roll: copy those notes, not the clip. */
@@ -476,6 +479,7 @@ export class PianoRoll {
     grid.addEventListener('pointerdown', e => {
       e.preventDefault()
       this.el.focus()
+      this.app.lastPick = 'notes'
       const clip = this.clip
       if (!clip) return
       try {
@@ -715,6 +719,7 @@ export class PianoRoll {
       e.preventDefault()
       e.stopPropagation()
       this.el.focus()
+      this.app.lastPick = 'notes'
       if (e.shiftKey) {
         // shift-click toggles membership
         if (this.selection.has(note)) this.selection.delete(note)

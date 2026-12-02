@@ -615,7 +615,7 @@
   "Copy / paste the selected notes, or else the clip (paste lands at the playhead)": "Copiar / pegar las notas seleccionadas o, si no, el clip (se pega en el cabezal de reproducción)",
   "Duplicate the selected notes, or else the clip": "Duplicar las notas seleccionadas o, si no, el clip",
   "Split clip at the playhead": "Dividir clip en el cabezal de reproducción",
-  "Delete selected clip (or selected notes in the roll)": "Eliminar el clip seleccionado (o las notas seleccionadas en el piano roll)",
+  "Delete the selected notes or the selected clip, whichever you picked last": "Eliminar las notas seleccionadas o el clip seleccionado, lo que hayas elegido por último",
   "Shift drag (piano roll)": "Shift y arrastrar (piano roll)",
   "Select multiple notes": "Seleccionar varias notas",
   "Shift click (note)": "Shift y clic (nota)",

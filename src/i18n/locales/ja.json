@@ -615,7 +615,7 @@
   "Copy / paste the selected notes, or else the clip (paste lands at the playhead)": "選択したノートをコピー／ペースト（なければクリップ。再生ヘッド位置にペースト）",
   "Duplicate the selected notes, or else the clip": "選択したノートを複製（なければクリップ）",
   "Split clip at the playhead": "再生ヘッド位置でクリップを分割",
-  "Delete selected clip (or selected notes in the roll)": "選択したクリップを削除（ピアノロールでは選択したノート）",
+  "Delete the selected notes or the selected clip, whichever you picked last": "選択したノートか選択したクリップのうち、最後に選んだほうを削除",
   "Shift drag (piano roll)": "Shift＋ドラッグ（ピアノロール）",
   "Select multiple notes": "複数のノートを選択",
   "Shift click (note)": "Shift＋クリック（ノート）",

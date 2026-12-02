@@ -295,3 +295,45 @@ test('Small dials take the wheel, a Shift fine drag and the arrow keys, and the 
   await expect.poll(volume).toBeCloseTo(v0 - 0.01, 5)
   expect(await pageKeys()).toEqual([])
 })
+
+test('Delete removes whatever was picked last: the notes picked in the roll, or the clip', async ({ page }) => {
+  await keysClip(page)
+  await centre(page, 61)
+  for (const [beat, pitch] of [[0, 60], [1, 62], [2, 64]] as const) {
+    const p = await at(page, beat + 0.1, pitch)
+    await page.mouse.click(p.x, p.y)
+  }
+  const clips = (): Promise<number> => page.evaluate(() => (window as unknown as Win).__tracksApp.project.tracks.reduce((n, t) => n + t.clips.length, 0))
+  const shiftClick = async (beat: number, pitch: number): Promise<void> => {
+    const p = await at(page, beat, pitch)
+    await page.keyboard.down('Shift')
+    await page.mouse.click(p.x, p.y)
+    await page.keyboard.up('Shift')
+  }
+
+  // notes picked, then the keys go elsewhere (the BPM chip): Delete still takes the notes, not the clip
+  await shiftClick(0.1, 60)
+  await page.locator('[data-track="toolbar.tempo"]').click()
+  await page.keyboard.press('Delete')
+  expect(await clips()).toBe(1)
+  expect((await keysNotes(page)).map(n => n.pitch)).toEqual([62, 64])
+
+  // a picked note moved: Delete takes the note
+  await shiftClick(1.1, 62)
+  const from = await at(page, 1.1, 62)
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(from.x + 64, from.y, { steps: 4 })
+  await page.mouse.up()
+  expect(await keysNotes(page)).toEqual([{ start: 2, dur: 0.25, pitch: 62 }, { start: 2, dur: 0.25, pitch: 64 }])
+  await page.keyboard.press('Delete')
+  expect(await clips()).toBe(1)
+  expect((await keysNotes(page)).map(n => n.pitch)).toEqual([64])
+
+  // a note picked, then the clip: Delete takes the clip
+  await shiftClick(2.1, 64)
+  await expect(page.locator('.proll-note-sel')).toHaveCount(1)
+  await page.locator('.clip').first().click()
+  await page.keyboard.press('Delete')
+  expect(await clips()).toBe(0)
+})
