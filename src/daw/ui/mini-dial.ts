@@ -109,7 +109,7 @@ export function miniDial(opts: MiniDialOpts): HTMLElement {
 
   // a box over the chip: Enter or leaving it sets the value, Escape keeps the old one
   const typeIn = (first: string): void => {
-    const input = document.createElement('input')
+    const input = document.createElement('input') // track: none (a typed value counts as the dial's change, below)
     input.className = 'mini-dial-input'
     input.inputMode = 'decimal'
     input.setAttribute('aria-label', opts.label)
