@@ -1,0 +1,49 @@
+WEBVTT
+
+00:00:00.572 --> 00:00:06.780
+<b>1/12 Add an audio track</b>
+Click + Audio below the track list. It starts armed.
+
+00:00:06.780 --> 00:00:11.884
+<b>2/12 Arm the track</b>
+Click the dot. Rec records into the armed track.
+
+00:00:11.884 --> 00:00:19.742
+<b>3/12 Click Rec and sing</b>
+A bar of clicks counts you in. Click Rec again to stop.
+
+00:00:19.742 --> 00:00:29.671
+<b>4/12 Record a second take</b>
+Click |<, then Rec over the clip. It becomes Take 2.
+
+00:00:29.671 --> 00:00:35.074
+<b>5/12 Pick a take</b>
+Click Take 1 on the Clip tab to hear it.
+
+00:00:35.074 --> 00:00:40.478
+<b>6/12 Mix the takes</b>
+Click in a take’s strip. That take plays from there.
+
+00:00:40.478 --> 00:00:44.383
+<b>7/12 Add another audio track</b>
+Click + Audio again.
+
+00:00:44.383 --> 00:00:50.090
+<b>8/12 Import an audio file</b>
+Click Import audio, or drop a file on the lane.
+
+00:00:50.090 --> 00:00:54.895
+<b>9/12 Trim the start</b>
+Drag the clip’s left edge to the right.
+
+00:00:54.895 --> 00:01:01.249
+<b>10/12 Fade in</b>
+On the Clip tab, scroll up over Fade in.
+
+00:01:01.249 --> 00:01:06.683
+<b>11/12 Fade out</b>
+Scroll up over Fade out too.
+
+00:01:06.683 --> 00:01:12.891
+<b>12/12 Slice to pads</b>
+Chops the clip at its beats onto a new pads track.

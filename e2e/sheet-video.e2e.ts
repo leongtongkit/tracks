@@ -77,9 +77,9 @@ test('the studio shortcut sheet links to the how-to videos, then the full guide'
   await openStudio(page)
   await page.locator('[data-track="toolbar.help"]').click()
   const links = page.locator('.help-card a.help-tutorial')
-  await expect(links).toHaveCount(7)
+  await expect(links).toHaveCount(8)
   expect(await links.evaluateAll(as => as.map(a => [a.getAttribute('href'), a.getAttribute('data-track'), a.getAttribute('target')])))
-    .toEqual([['/help/#controls', 'help.open_controls', '_blank'], ['/help/#sheet-music', 'help.open_sheet', '_blank'], ['/help/#export-share', 'help.open_export', '_blank'], ['/help/#clips', 'help.open_clips', '_blank'], ['/help/#saving-backups', 'help.open_saving', '_blank'], ['/help/#drums-and-patterns', 'help.open_drums', '_blank'], ['/help/', 'help.open_guide', '_blank']])
+    .toEqual([['/help/#controls', 'help.open_controls', '_blank'], ['/help/#sheet-music', 'help.open_sheet', '_blank'], ['/help/#export-share', 'help.open_export', '_blank'], ['/help/#clips', 'help.open_clips', '_blank'], ['/help/#saving-backups', 'help.open_saving', '_blank'], ['/help/#drums-and-patterns', 'help.open_drums', '_blank'], ['/help/#recording-audio', 'help.open_recording', '_blank'], ['/help/', 'help.open_guide', '_blank']])
   await expect(page.locator('.help-card a[href="/help/#sheet-music"]')).toBeVisible()
 })
 

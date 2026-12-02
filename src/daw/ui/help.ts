@@ -66,6 +66,7 @@ export function buildHelpOverlay(): { toggle(): void } {
     link('help.open_clips', '/help/#clips', t('Watch editing clips')),
     link('help.open_saving', '/help/#saving-backups', t('Watch saving and backups')),
     link('help.open_drums', '/help/#drums-and-patterns', t('Watch drums and patterns')),
+    link('help.open_recording', '/help/#recording-audio', t('Watch recording and audio clips')),
     link('help.open_guide', '/help/', t('Full tutorial')),
   )
   overlay.appendChild(card)
