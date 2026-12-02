@@ -917,5 +917,18 @@
   "Watch the basic controls": "基本操作の動画を見る",
   "Language of the words": "歌詞の言語",
   "Finnish": "フィンランド語",
-  "Turkish": "トルコ語"
+  "Turkish": "トルコ語",
+  "Notes": "ノート",
+  "Sing, hum or play one line: its notes land on a new instrument track, ready to edit.": "メロディを1本、歌う・ハミングする・演奏する：そのノートが新しい楽器トラックに置かれ、すぐに編集できます。",
+  "Turn into notes": "ノートに変換",
+  "Find the notes in this clip and put them on a new instrument track": "このクリップのノートを見つけて、新しい楽器トラックに置きます",
+  "The note finder could not load. Check your connection and try again.": "ノート検出を読み込めませんでした。接続を確認して、もう一度お試しください。",
+  "Too long: notes can be found in clips of up to {minutes} minutes. Trim this one first.": "長すぎます：ノートを見つけられるのは{minutes}分までのクリップです。先にこのクリップを短くしてください。",
+  "This clip is silent, so it has no notes.": "このクリップは無音なので、ノートはありません。",
+  "Loading…": "読み込み中…",
+  "Finding notes {percent}%": "ノートを検出中 {percent}%",
+  "Finding notes went wrong. Try again.": "ノートの検出に失敗しました。もう一度お試しください。",
+  "No notes found. It works best on one voice or instrument, clearly heard.": "ノートが見つかりませんでした。はっきり聞こえる1つの声か楽器で最もよく機能します。",
+  "{base} notes": "{base} ノート",
+  "{count} notes found. They are on the new track “{name}”.": "{count}個のノートが見つかりました。新しいトラック「{name}」にあります。"
 }

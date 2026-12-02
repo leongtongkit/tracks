@@ -1,6 +1,6 @@
-// @ts-expect-error Node is available to Vitest, but not in the browser type configuration.
+// @ts-ignore Node is available to Vitest; its types are installed only by some dependencies.
 import { readdirSync, readFileSync } from 'node:fs'
-// @ts-expect-error Node is available to Vitest, but not in the browser type configuration.
+// @ts-ignore Node is available to Vitest; its types are installed only by some dependencies.
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { scanTrackCoverage } from './track-coverage'

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-// @ts-expect-error Node is available to Vitest, but not in the browser type configuration.
+// @ts-ignore Node is available to Vitest; its types are installed only by some dependencies.
 import { readFileSync } from 'node:fs'
 import { parseAbc, abcToProject, exportAbc } from './abc'
 

@@ -1,5 +1,5 @@
 // Vitest runs this file in Node; the application TypeScript config omits Node types.
-// @ts-expect-error Node types are not included in the app configuration.
+// @ts-ignore Node types are installed only by some dependencies.
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { LANGS } from './i18n'

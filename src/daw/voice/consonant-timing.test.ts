@@ -1,7 +1,7 @@
 // Vitest runs this file in Node; the application TypeScript config omits Node types.
-// @ts-expect-error Node types are not included in the app configuration.
+// @ts-ignore Node types are installed only by some dependencies.
 import { readFileSync } from 'node:fs'
-// @ts-expect-error Node types are not included in the app configuration.
+// @ts-ignore Node types are installed only by some dependencies.
 import { gunzipSync } from 'node:zlib'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { call } from '../../vendor/chimera/chimera'

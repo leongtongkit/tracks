@@ -917,5 +917,18 @@
   "Watch the basic controls": "Ver os controles básicos",
   "Language of the words": "Idioma da letra",
   "Finnish": "Finlandês",
-  "Turkish": "Turco"
+  "Turkish": "Turco",
+  "Notes": "Notas",
+  "Sing, hum or play one line: its notes land on a new instrument track, ready to edit.": "Cante, cantarole ou toque uma só linha: as notas vão para uma nova faixa de instrumento, prontas para editar.",
+  "Turn into notes": "Transformar em notas",
+  "Find the notes in this clip and put them on a new instrument track": "Encontrar as notas deste clipe e colocá-las numa nova faixa de instrumento",
+  "The note finder could not load. Check your connection and try again.": "O detector de notas não carregou. Verifique sua conexão e tente de novo.",
+  "Too long: notes can be found in clips of up to {minutes} minutes. Trim this one first.": "Longo demais: as notas podem ser encontradas em clipes de até {minutes} minutos. Corte este antes.",
+  "This clip is silent, so it has no notes.": "Este clipe está em silêncio, então não tem notas.",
+  "Loading…": "Carregando…",
+  "Finding notes {percent}%": "Encontrando notas {percent}%",
+  "Finding notes went wrong. Try again.": "Algo deu errado ao encontrar as notas. Tente de novo.",
+  "No notes found. It works best on one voice or instrument, clearly heard.": "Nenhuma nota encontrada. Funciona melhor com uma só voz ou instrumento, bem audível.",
+  "{base} notes": "{base} notas",
+  "{count} notes found. They are on the new track “{name}”.": "{count} notas encontradas. Elas estão na nova faixa “{name}”."
 }

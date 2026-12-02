@@ -1,4 +1,5 @@
 import { t } from '../../i18n/i18n'
+import { toast } from '../../ui/toast'
 // Audio track + audio clip editors. The track editor (Instrument tab) covers
 // importing and how to record; the clip editor (Clip tab) covers per-clip
 // gain and processing. Autotune mounts into the clip editor.
@@ -485,5 +486,45 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   extRow.appendChild(sliceBtn)
   ext.appendChild(extRow)
   root.appendChild(ext)
+
+  // ---------- turn into notes (the note finder loads only when pressed) ----------
+
+  const tn = document.createElement('div')
+  tn.className = 'autotune'
+  const tnTag = document.createElement('span')
+  tnTag.className = 'mix-tag'
+  tnTag.textContent = t('Notes')
+  const tnNote = document.createElement('span')
+  tnNote.className = 'audio-hint'
+  tnNote.textContent = t('Sing, hum or play one line: its notes land on a new instrument track, ready to edit.')
+  const tnRow = document.createElement('div')
+  tnRow.className = 'sampler-row'
+  const tnBtn = document.createElement('button')
+  tnBtn.dataset.track = 'clip.to_notes'
+  tnBtn.type = 'button'
+  tnBtn.className = 'seg-btn'
+  const tnLabel = t('Turn into notes')
+  tnBtn.textContent = tnLabel
+  tnBtn.title = t('Find the notes in this clip and put them on a new instrument track')
+  const tnStatus = document.createElement('span')
+  tnStatus.className = 'audio-hint'
+  tnStatus.setAttribute('role', 'status')
+  tnBtn.addEventListener('click', () => {
+    tnBtn.disabled = true
+    tnStatus.textContent = ''
+    void import('../pitch/to-notes')
+      .then(m => m.turnIntoNotes(app, clip, text => (tnBtn.textContent = text)))
+      .catch(() => t('The note finder could not load. Check your connection and try again.'))
+      .then(text => {
+        // a new note track takes over this panel, so its news goes to a toast
+        if (tnStatus.isConnected) tnStatus.textContent = text
+        else toast(text)
+        tnBtn.textContent = tnLabel
+        tnBtn.disabled = false
+      })
+  })
+  tnRow.append(tnBtn, tnStatus)
+  tn.append(tnTag, tnNote, tnRow)
+  root.appendChild(tn)
   return root
 }
