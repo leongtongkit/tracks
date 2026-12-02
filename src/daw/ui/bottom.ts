@@ -157,6 +157,10 @@ export class BottomPanel {
       } else if (clip && sel && drumClip && this.drumView === 'grid') {
         this.steps.show(sel.trackId, clip)
         this.body.appendChild(this.steps.el)
+      } else if (clip?.beat && sel && this.app.track(sel.trackId)?.kind === 'voice') {
+        // a beat clip has no notes: its panel is the pads, the step grid and the text
+        this.body.classList.add('bottom-body-voice')
+        this.body.appendChild(buildVoiceClipBar(this.app, sel.trackId, clip.id))
       } else if (clip && sel) {
         this.roll.show(sel.trackId, clip)
         if (this.app.track(sel.trackId)?.kind === 'voice') {

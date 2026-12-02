@@ -7,6 +7,7 @@ import { featureUse } from '../analytics'
 import { AUTO_TARGETS, autoTargetMeta } from '../automation-targets'
 import type { DawApp } from '../daw-app'
 import { beatsPerBar, projectEndBeat, TempoMap, warpRate, type AutoTarget, type Clip, type TrackData } from '../project'
+import { formatBeat } from '../voice/beat-format'
 import { buildSessionGrid } from './session-grid'
 import { sampleStore } from '../samples'
 import { settings } from '../settings'
@@ -519,6 +520,7 @@ export class ArrangeView {
       [t('+ Audio'), 'audio', t('Add an audio track (record mic / import files)')],
       [t('+ SoundFont'), 'soundfont', t('Add a SoundFont track — load a .sf2 bank of multisampled instruments')],
       [t('+ Singing voice'), 'voice', t('Add a singing voice: each clip sings the lyrics you type, one syllable per note')],
+      [t('+ Beatbox'), 'beatbox', t('Add a beatbox: the voice’s mouth plays kicks, hats and snares, in time with the song')],
       [t('+ Group'), 'bus', t('Add a group bus — route other tracks into it for shared EQ/comp/FX and one fader')],
     ] as const) {
       const b = btn(label, title)
@@ -805,8 +807,8 @@ export class ArrangeView {
       el.appendChild(wave)
     }
     let preview: HTMLCanvasElement | null = null
-    // a voice clip shows the words it sings or says
-    const words = track.kind === 'voice' ? (clip.speech ? clip.speech.text.trim() : clip.lyrics) : undefined
+    // a voice clip shows the words it sings or says, a beat clip its beat as text
+    const words = track.kind === 'voice' ? (clip.beat ? formatBeat(clip.beat.steps) : clip.speech ? clip.speech.text.trim() : clip.lyrics) : undefined
     if (!clip.audio && clip.notes.length) {
       preview = document.createElement('canvas')
       preview.className = 'clip-notes'

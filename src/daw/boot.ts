@@ -46,6 +46,7 @@ import { buildSoundFontEditor } from './ui/soundfont-editor'
 import { buildVoiceEditor } from './ui/voice-editor'
 import { consider, isLight, onLightChange } from './light-mode'
 import { syncVoices } from './voice/voice-clips'
+import { BEAT_IDS } from './voice/beat-format'
 import { soundFontStore } from './soundfont-store'
 import { renderProjectToWav } from './render'
 import { renderProject } from './render'
@@ -227,6 +228,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // musical keyboard (same two-manual layout as the synth) plays the armed track
 // and lights the matching keys on the instrument-section piano
+const BEAT_PAD_CODES = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0']
 const keys = new KeyboardInput({
   noteOn: n => {
     app.liveNoteOn(n)
@@ -253,6 +255,13 @@ const keys = new KeyboardInput({
       const track = app.armedTrackId ? app.track(app.armedTrackId) : undefined
       const kind = track?.kind
       if (kind === 'voice') {
+        // a beat clip: keys 1 to 0 are the pads (the site's Beatbox keys); the others hum the bass
+        const pad = BEAT_PAD_CODES.indexOf(code)
+        if (pad >= 0 && track && app.liveClip(track)?.beat) {
+          app.beatPad(track.id, BEAT_IDS[pad])
+          liveKeys.note('key')
+          return null
+        }
         const voice = track?.voice
         const mix = voice?.mix ?? { female: voice?.body === 'female' ? 1 : 0, child: voice?.body === 'child' ? 1 : 0 }
         return voiceKeys.noteFor(code, mix)

@@ -51,7 +51,7 @@ These count which controls and features are used, never what was typed or made.
 
 ## Control ids
 
-518 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
+530 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
 Repeated controls share one id (every track's mute button is `track.mute`).
 
 | control | what it is |
@@ -89,6 +89,7 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `toolbar.zoom_in` | Arrangement or transport: zoom in |
 | `toolbar.zoom_out` | Arrangement or transport: zoom out |
 | `track.add.audio` | Arrangement or transport: add audio |
+| `track.add.beatbox` | Arrangement or transport: add beatbox |
 | `track.add.bus` | Arrangement or transport: add bus |
 | `track.add.drums` | Arrangement or transport: add drums |
 | `track.add.pads` | Arrangement or transport: add pads |
@@ -435,6 +436,17 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `voice.clip_sing` | Voice clip: sing the words |
 | `voice.clip_speak` | Voice clip: speak a text |
 | `voice.clip_play` | Voice clip: play (notes hold the voice at their pitch) |
+| `voice.clip_beat` | Voice clip: beatbox a pattern |
+| `voice.beat_preset` | Beatbox clip: preset pattern menu |
+| `voice.beat_tempo` | Beatbox clip: tempo (the song's tempo) |
+| `voice.beat_swing` | Beatbox clip: swing |
+| `voice.beat_mic` | Beatbox clip: Mic FX on or off |
+| `voice.beat_length` | Beatbox clip: pattern length |
+| `voice.beat_pad` | Beatbox clip: a sound pad |
+| `voice.beat_bar` | Beatbox clip: a page of 16 steps in the grid |
+| `voice.beat_audition` | Beatbox clip: hear a sound from the grid |
+| `voice.beat_step` | Beatbox clip: a grid square |
+| `voice.beat_text` | Beatbox clip: the beat as text |
 | `voice.speech_say` | Speech clip: say the words, or stop |
 | `voice.speech_example` | Speech clip: examples menu |
 | `voice.speech_rate` | Speech clip: rate |

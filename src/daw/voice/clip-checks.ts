@@ -12,5 +12,5 @@ export function fitMatches(clip: Clip): boolean {
 
 /** Does this project need the voice engine at all? */
 export function hasVoice(project: Project): boolean {
-  return project.tracks.some(t => t.kind === 'voice' && t.clips.some(c => c.notes.length || c.speech?.text.trim()))
+  return project.tracks.some(t => t.kind === 'voice' && t.clips.some(c => c.notes.length || c.speech?.text.trim() || c.beat?.steps.some(Boolean)))
 }

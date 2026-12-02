@@ -13,6 +13,7 @@ import { bodyMix } from './body'
 import { fitMatches } from './clip-checks'
 import { tidySyllableLabels } from './syllable-labels'
 import { lyricSlots, type NoteSlot, type SlotSource } from './lyrics'
+import type { BeatStep } from './beat-format'
 
 // kept apart and small, so the studio's first load does not carry the planner
 export { bodyMix, fitMatches }
@@ -22,6 +23,8 @@ export { hasVoice } from './clip-checks'
 export const VOICE_RATE = 44100
 /** the sample starts this long before its clip, so the first consonants can land before the beat */
 export const LEAD_SEC = 0.5
+/** the beat player puts step 0 this long after its engine starts (BeatPlayer::HORIZON) */
+export const BEAT_LEAD_SEC = 0.2
 /** a rest this long (s) ends a phrase; a shorter one is sung through */
 export const PHRASE_GAP_SEC = 0.25
 /** shortest note the voice is asked to sing (s) */
@@ -157,7 +160,22 @@ export interface PlayJob {
   events: { t: number; f0?: number; gate: number }[]
 }
 
-export type AnyVoiceJob = VoiceJob | SpeechJob | PlayJob
+/** A beatbox clip: the engine's own beat player plays the pattern from the voice's state, at the song's tempo, until the clip ends. */
+export interface BeatJob {
+  kind: 'beat'
+  placed?: true
+  female: number
+  child: number
+  source: number[]
+  artic: number[] // the voice's; the worker puts the beatbox's ready pose on it, as the site does
+  steps: (BeatStep | null)[]
+  swing: number
+  tempo: { step: number; bpm: number }[] // the song's tempo from each step on (step 0 first)
+  count: number // the steps the clip plays: the pattern loops until then
+  mic: boolean
+}
+
+export type AnyVoiceJob = VoiceJob | SpeechJob | PlayJob | BeatJob
 
 export interface VoicePart {
   clipId: string
@@ -189,7 +207,7 @@ function phrases(notes: VoiceNote[], syllables: AssignedNote[], ends?: number[])
 }
 
 export function sungLines(track: TrackData, map: TempoMap, syllablesOf: (lyrics: string) => Syllable[], la: Syllable) {
-  const clips = [...track.clips].filter(c => !c.audio && !c.speech && !c.play).sort((a, b) => a.start - b.start)
+  const clips = [...track.clips].filter(c => !c.audio && !c.speech && !c.play && !c.beat).sort((a, b) => a.start - b.start)
   const lines = clips.map(c => voiceNotes(c, map))
   const sung = assignSyllables(
     clips.map((c, i) => ({ notes: lines[i].length, slots: c.lyrics ? lyricSlots(c.lyrics, syllablesOf, track.voice?.lyricRules ?? 1) : [] })),
@@ -244,8 +262,8 @@ export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (ly
   })
   for (const clip of track.clips) {
     if (clip.audio) continue
-    const job = clip.speech ? speechJob(voice, clip, map) : clip.play ? playJob(voice, clip, map) : null
-    if (job) parts.push({ clipId: clip.id, startSec: map.secAtBeat(clip.start) - LEAD_SEC, job, sung: [], intervals: [], sources: [] })
+    const job = clip.beat ? beatJob(voice, clip, map) : clip.speech ? speechJob(voice, clip, map) : clip.play ? playJob(voice, clip, map) : null
+    if (job) parts.push({ clipId: clip.id, startSec: map.secAtBeat(clip.start) - (job.kind === 'beat' ? BEAT_LEAD_SEC : LEAD_SEC), job, sung: [], intervals: [], sources: [] })
   }
   return parts
 }
@@ -306,6 +324,25 @@ export function playJob(voice: VoicePatch, clip: Clip, map: TempoMap): PlayJob |
   }
   const { source, artic } = engineState(voice, true)
   return { kind: 'play', ...bodyMix(voice), source, artic, ...(tipPlaced(voice.play) ? { placed: true as const } : {}), events }
+}
+
+/** A beatbox clip's pattern, looped over the clip at the song's tempo where the clip is. */
+export function beatJob(voice: VoicePatch, clip: Clip, map: TempoMap): BeatJob | null {
+  const beat = clip.beat
+  const count = Math.floor(clip.length * 4 + EPS)
+  if (!beat || count < 1 || !beat.steps.some(Boolean)) return null
+  const tempo = [{ step: 0, bpm: map.bpmAtBeat(clip.start) }]
+  for (const p of map.points()) {
+    const step = Math.round((p.beat - clip.start) * 4)
+    if (step <= 0 || step >= count) continue
+    if (tempo[tempo.length - 1].step === step) tempo.pop()
+    if (p.bpm !== tempo[tempo.length - 1].bpm) tempo.push({ step, bpm: p.bpm })
+  }
+  const { source, artic } = engineState(voice)
+  return {
+    kind: 'beat', ...bodyMix(voice), source, artic, ...(tipPlaced(voice.play) ? { placed: true as const } : {}),
+    steps: beat.steps, swing: beat.swing, tempo, count, mic: beat.mic,
+  }
 }
 
 /** The audio clip that plays a rendered part on the song timeline. */

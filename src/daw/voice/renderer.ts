@@ -206,6 +206,7 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
         }
         buffer = new AudioBuffer({ length: res.samples.length, numberOfChannels: 1, sampleRate: VOICE_RATE })
         buffer.copyToChannel(res.samples, 0)
+        if ('kind' in part.job && part.job.kind === 'beat' && part.job.mic) buffer = await (await import('./mic-fx')).bakeMic(buffer)
         sampleStore.putTransient(id, t('Singing voice'), buffer)
         rendered.add(id)
       }

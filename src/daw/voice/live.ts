@@ -9,6 +9,9 @@ import { assignSyllables, bodyMix, engineState, lyricNoteCount } from './plan'
 import { fastEnough, LiveLegato, SyllableCursor } from './live-logic'
 import { liveBenchmark, speechPreview, syllablesForWords, type SpeechPlan, type SpeechReply } from './renderer'
 import { keyBend } from './speech'
+import { micChain } from './mic-fx'
+import type { BeatStep } from './beat-format'
+import { ARTIC_SLOTS } from './voice-state'
 import { setLiveBenchmarkMs, setLiveVoiceSlow, setVoiceStatus, voiceStatus } from './voice-clips'
 
 // where the live keys are in a clip's words: a change of words, rules or reading language starts over
@@ -31,8 +34,14 @@ export class LiveSinging {
   private logic: LiveLegato | null = null
   private current: { key: string; syllables: Syllable[]; body: ReturnType<typeof bodyMix> } | null = null
   // Play and speech keys (the site's Play keys, the plugin's Speak): which way each held key went
-  private readonly pressedAs = new Map<number, 'sung' | 'play' | 'speech'>()
+  private readonly pressedAs = new Map<number, 'sung' | 'play' | 'speech' | 'beat'>()
   private playHeld: number[] = []
+  // a beat clip: its keys hum the bass (the site's Beatbox bass keys), held in this order
+  private humHeld: number[] = []
+  private humVoice: VoicePatch | null = null
+  private stateBeat = false // the state sent is the beatbox's ready mouth
+  private mic: { input: AudioNode; output: AudioNode } | null = null
+  private micOn = false
   private stateOn = false
   private statePlay = false // the state was sent for Play keys or Breathe (the voice's Whisper applies), not for speech
   // the site's Breathe: the breath stays on with no key down
@@ -64,11 +73,13 @@ export class LiveSinging {
 
   /** A key on a voice track: a Play clip holds the mouth shape at the key's pitch, a speech clip says its next line, any other clip sings. */
   press(pitch: number, velocity: number, clip: Clip | undefined, fallbackKey: string, voice: VoicePatch): void | Promise<void> {
+    if (clip?.beat) { this.pressedAs.set(pitch, 'beat'); return this.humOn(pitch, voice, clip.beat.mic) }
+    if (this.node) this.route(this.node, false)
     if (clip?.play) { this.pressedAs.set(pitch, 'play'); return this.playOn(pitch, voice) }
     if (clip?.speech) { this.pressedAs.set(pitch, 'speech'); return this.sayLine(pitch, clip, voice) }
     this.pressedAs.set(pitch, 'sung')
     // a sung note builds a sung voice: the held breath stops with the Play voice
-    if (this.stateOn) { this.stateOn = false; this.playHeld = []; this.setHold(false) }
+    if (this.stateOn) { this.stateOn = false; this.stateBeat = false; this.playHeld = []; this.humHeld = []; this.setHold(false) }
     return this.on(pitch, velocity, clip?.id ?? fallbackKey, clip?.lyrics ?? '', voice)
   }
 
@@ -76,6 +87,7 @@ export class LiveSinging {
     const as = this.pressedAs.get(pitch)
     this.pressedAs.delete(pitch)
     if (as === 'play') this.playOff(pitch)
+    else if (as === 'beat') this.humOff(pitch)
     else if (as !== 'speech') this.off(pitch) // a spoken line is a one-shot: its key's release does nothing
   }
 
@@ -84,11 +96,85 @@ export class LiveSinging {
     node.port.postMessage({ type: 'state', ...bodyMix(voice), source, artic, placed: tipPlaced(voice.play) })
     this.stateOn = true
     this.statePlay = play
+    this.stateBeat = false
   }
 
-  /** The voice's controls moved: a Play or speech voice takes them at once (a held key keeps sounding). */
+  // the beatbox's ready mouth on the voice (the site's beatReady), or its hum: lips shut, the nose open
+  private postBeat(node: AudioWorkletNode, voice: VoicePatch, hum: boolean): void {
+    const { source, artic } = engineState(voice)
+    const ready = call<Partial<Record<string, number>>>('beatReady', { body: bodyMix(voice) })
+    const pose = ARTIC_SLOTS.map((k, i) => ready[k] ?? artic[i])
+    if (hum) { pose[ARTIC_SLOTS.indexOf('lipAp')] = -0.25; pose[ARTIC_SLOTS.indexOf('velum')] = 0.9 }
+    node.port.postMessage({ type: 'state', ...bodyMix(voice), source, artic: pose, placed: tipPlaced(voice.play) })
+    this.stateOn = true
+    this.statePlay = false
+    this.stateBeat = true
+  }
+
+  // a beat clip with Mic FX on plays through the site's close-mic effect
+  private route(node: AudioWorkletNode, mic: boolean): void {
+    if (this.micOn === mic) return
+    if (mic && !this.mic) { this.mic = micChain(this.ctx); this.mic.output.connect(this.input) }
+    node.disconnect(this.micOn ? this.mic!.input : this.input)
+    node.connect(mic ? this.mic!.input : this.input)
+    this.micOn = mic
+  }
+
+  /** The voice's controls moved: a Play, speech or beat voice takes them at once (a held key keeps sounding). */
   update(voice: VoicePatch): void {
-    if (this.stateOn && this.node) this.postState(this.node, voice, this.statePlay)
+    if (this.stateOn && this.node) {
+      if (this.stateBeat) this.postBeat(this.node, voice, this.humHeld.length > 0)
+      else this.postState(this.node, voice, this.statePlay)
+    }
+  }
+
+  /** A beatbox pad: its sound as soon as the mouth can make it. */
+  beatHit(step: BeatStep, voice: VoicePatch, mic: boolean): Promise<void> {
+    const ready = this.prepare()
+    return this.enqueue(async () => {
+      const node = await ready
+      if (!node) return
+      if (!this.stateOn) { this.logic?.stop(); this.current = null }
+      this.route(node, mic)
+      if (!this.stateBeat) {
+        this.postBeat(node, voice, false)
+        this.setHold(false)
+        node.port.postMessage({ type: 'gate', level: 0 })
+      }
+      node.port.postMessage({ type: 'beatHit', step })
+    })
+  }
+
+  private humOn(pitch: number, voice: VoicePatch, mic: boolean): Promise<void> {
+    const serial = ++this.serial
+    this.held.set(pitch, serial)
+    const ready = this.prepare()
+    return this.enqueue(async () => {
+      const node = await ready
+      if (!node || this.held.get(pitch) !== serial) return
+      if (!this.stateOn) { this.logic?.stop(); this.current = null }
+      this.route(node, mic)
+      this.setHold(false)
+      if (!this.humHeld.length || !this.stateBeat) this.postBeat(node, voice, true)
+      this.humVoice = voice
+      this.humHeld = this.humHeld.filter(p => p !== pitch).concat(pitch)
+      node.port.postMessage({ type: 'pitch', hz: 440 * 2 ** ((pitch - 69) / 12) })
+      node.port.postMessage({ type: 'gate', level: 1 })
+    })
+  }
+
+  private humOff(pitch: number): void {
+    this.held.delete(pitch)
+    const off = () => {
+      if (!this.node || !this.stateBeat || !this.humHeld.includes(pitch)) return
+      this.humHeld = this.humHeld.filter(p => p !== pitch)
+      const last = this.humHeld[this.humHeld.length - 1]
+      if (last !== undefined) { this.node.port.postMessage({ type: 'pitch', hz: 440 * 2 ** ((last - 69) / 12) }); return }
+      // the last key up: the hum stops and the mouth goes back to ready
+      this.node.port.postMessage({ type: 'gate', level: 0 })
+      if (this.humVoice) this.postBeat(this.node, this.humVoice, false)
+    }
+    if (this.queue) void this.enqueue(off); else off()
   }
 
   /** Whether the breath is held (Breathe), and a way to hear when that changes. */
@@ -115,6 +201,7 @@ export class LiveSinging {
       if (on) {
         if (!this.stateOn) { this.logic?.stop(); this.current = null }
         else if (!this.statePlay) node.port.postMessage({ type: 'stopSpeech' })
+        this.route(node, false)
         this.postState(node, voice, true)
       }
       if (this.stateOn) node.port.postMessage({ type: 'gate', level: this.gateLevel() })
@@ -181,6 +268,7 @@ export class LiveSinging {
 
   private say(node: AudioWorkletNode, plan: SpeechPlan, voice: VoicePatch, bend: number): void {
     if (!this.stateOn) { this.logic?.stop(); this.current = null }
+    this.route(node, false)
     this.postState(node, voice, false)
     this.playHeld = []
     this.setHold(false)
@@ -319,7 +407,7 @@ export class LiveSinging {
     this.setHold(false)
     const stop = () => {
       this.logic?.stop(); this.current = null
-      if (this.stateOn) { this.playHeld = []; this.node?.port.postMessage({ type: 'gate', level: 0 }); this.node?.port.postMessage({ type: 'stopSpeech' }) }
+      if (this.stateOn) { this.playHeld = []; this.humHeld = []; this.node?.port.postMessage({ type: 'gate', level: 0 }); this.node?.port.postMessage({ type: 'stopSpeech' }) }
     }
     if (this.queue) void this.enqueue(stop); else stop()
   }
