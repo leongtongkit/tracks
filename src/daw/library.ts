@@ -101,6 +101,11 @@ export class SongLibrary {
     return this.detached ? null : this.envelope.current
   }
 
+  // the open song was deleted from the list, so it is not kept until another song opens
+  isDetached(): boolean {
+    return this.detached
+  }
+
   // The song being edited is a different one now (new song, opened file).
   // Stored right away: a stale pointer would let the next autosave after a
   // reload overwrite the song that was open before.

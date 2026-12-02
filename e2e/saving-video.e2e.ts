@@ -143,11 +143,11 @@ test('the Songs window, Download a backup, Save and Open do what the table says'
   await songs.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(songs).toBeHidden()
 
-  // Open in the toolbar brings the song back from the backup file
+  // Open in the toolbar brings the song back from the backup file (on a new, empty song it asks nothing)
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('[data-track="toolbar.open"]').click()])
   await chooser.setFiles((await backup.path())!)
-  await page.getByRole('dialog', { name: 'Replace the current song?' }).getByRole('button', { name: 'Replace', exact: true }).click()
   await expect.poll(() => app(page)).toEqual({ name: 'Morning idea', withClips: 1 })
+  await expect(page.getByRole('dialog', { name: 'Replace the current song?' })).toHaveCount(0)
   await expect.poll(() => kept(page)).toEqual(['Morning idea'])
 
   // Open beside a kept song switches to it; the one you had stays in the list

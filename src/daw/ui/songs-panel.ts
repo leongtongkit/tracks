@@ -14,12 +14,13 @@ export interface SongsPanelDeps {
   startEmpty(): void
   startTemplate(id: TemplateId): void
   openSong(id: string): void
+  deleted(): void
 }
 
 export interface SongsPanel {
   toggle(): void
   close(): void
-  refresh(): void
+  refresh(): void // redraw the list if the window is open
 }
 
 export function songTitle(name: string): string {
@@ -144,9 +145,13 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
       del.className = 'seg-btn'
       del.textContent = t('Delete')
       del.addEventListener('click', () => {
-        confirmStart(t('Delete “{name}” from this browser? This cannot be undone.', { name: shown }), t('Delete'), () => {
+        const question = isOpen
+          ? t('“{name}” is the song open now. Delete it from this browser? It stays open, but it is no longer kept here. This cannot be undone.', { name: shown })
+          : t('Delete “{name}” from this browser? This cannot be undone.', { name: shown })
+        confirmStart(question, t('Delete'), () => {
           library.remove(s.id)
           render()
+          deps.deleted()
         })
       })
       li.append(info, open, del)
@@ -174,6 +179,8 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
       if (!overlay.classList.contains('hidden')) render()
     },
     close: hide,
-    refresh: render,
+    refresh: () => {
+      if (!overlay.classList.contains('hidden')) render()
+    },
   }
 }
