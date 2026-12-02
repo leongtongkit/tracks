@@ -67,6 +67,7 @@
             <a href="#export-share">書き出しと共有</a>
             <a href="#clips">クリップの編集</a>
             <a href="#saving-backups">保存とバックアップ</a>
+            <a href="#drums-and-patterns">ドラムとパターン</a>
             <a href="#singing">Tracks に歌わせる</a>
             <a href="#transport">トランスポートバー</a>
             <a href="#tracks">トラック</a>
@@ -233,6 +234,30 @@
                 <tr><td>ツールバーの <strong>開く</strong></td><td><code>.tracks.json</code> のバックアップを選ぶと、どのブラウザでも曲が戻る。MIDI ファイルも開ける</td></tr>
                 <tr><td><strong>コピーを保存：バックアップをダウンロード。</strong></td><td>バックアップなしで約 20 分作業すると、曲ごとに一度だけ表示される。× で閉じる</td></tr>
                 <tr><td><strong>ブラウザの保存容量がいっぱいです。</strong></td><td>ブラウザに曲を保存する空きがない。<strong>保存</strong> からバックアップをダウンロードする</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="drums-and-patterns">
+            <h2>ドラムとパターン</h2>
+            <figure class="help-video">
+              <video data-track="help.video.drums" controls preload="none" playsinline poster="/media/drums-howto-poster.jpg" width="1280" height="720">
+                <source src="/media/drums-howto.mp4" type="video/mp4"><track kind="captions" src="/media/drums-howto.en.vtt" srclang="en" label="English" default>
+              </video>
+              <figcaption>ビートを作る：ドラムトラックを追加し、マスをクリックし、小節を増やし、ピアノロールに切り替え、キーボードでドラムを演奏する</figcaption>
+            </figure>
+            <p>ドラムのクリップはマスのグリッドで表示されます。ドラムごとに1行、1小節に16マスです。マスをクリックしてパターンを作ります。同じクリップはピアノロールでも開けます。</p>
+            <table class="shortcut-table gesture-table">
+              <tbody>
+                <tr><td>トラック一覧の下の <strong>+ ドラム</strong></td><td>ドラムトラックを追加する。録音待機になるので、すぐにパソコンのキーボードで演奏できる</td></tr>
+                <tr><td>ドラムトラックのレーンをダブルクリック</td><td>そこに1小節のクリップを作る。<strong>クリップ</strong>タブにマスで表示される</td></tr>
+                <tr><td>マスをクリック</td><td>そのステップに打音を追加する。点灯したマスをもう一度クリックすると消える</td></tr>
+                <tr><td><strong>Kick</strong> などドラムの名前をクリック</td><td>打音を追加せずにそのドラムの音を聞く</td></tr>
+                <tr><td>クリップの右端をドラッグ</td><td>クリップを長くする</td></tr>
+                <tr><td>マスの上の <strong>小節</strong> <strong>1</strong>、<strong>2</strong>…</td><td>1小節より長いクリップの別の小節を表示する</td></tr>
+                <tr><td>タブの横の <strong>グリッド</strong> / <strong>ピアノロール</strong></td><td>ドラムのクリップをマスで表示する。ピアノロールでは打音を自由なタイミングに置ける</td></tr>
+                <tr><td><kbd>A</kbd>〜<kbd>J</kbd> と <kbd>Q</kbd>〜<kbd>U</kbd></td><td>録音待機のドラムトラックでドラムを演奏する。<strong>音源</strong>タブの各パッドにキーが表示されている</td></tr>
+                <tr><td><kbd>Space</kbd></td><td>曲を再生・停止する</td></tr>
               </tbody>
             </table>
           </section>
