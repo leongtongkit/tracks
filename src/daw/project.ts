@@ -11,6 +11,7 @@ import { normaliseMix } from './voice/body'
 import { normalisePlay, type PlayControls } from './voice/controls'
 import { mayDifferUnderRules2 } from './voice/lyrics'
 import { normaliseBeat, type Beat } from './voice/beat-format'
+import { normaliseCreature, type CreatureClip } from './voice/creature-format'
 import { buildPresetPatch, PRESETS } from '../patch/presets'
 import { defaultPatch, migrate, type Patch } from '../patch/schema'
 
@@ -82,6 +83,8 @@ export interface Clip {
   play?: true
   // voice tracks: a beatbox pattern, looped over the clip at the song's tempo
   beat?: Beat
+  // voice tracks: one of the bestiary's creatures sounds the notes (the held voice, or one call per note)
+  creature?: CreatureClip
 }
 
 export interface Speech {
@@ -868,6 +871,6 @@ function migrateClip(raw: unknown): Clip | null {
     ...(comp && comp.length ? { comp } : {}),
     ...(typeof c.lyrics === 'string' && c.lyrics.trim() ? { lyrics: c.lyrics.slice(0, MAX_LYRICS) } : {}),
     ...(validFit(c.fit) ? { fit: c.fit } : {}),
-    ...(normaliseBeat(c.beat) ? { beat: normaliseBeat(c.beat) } : normaliseSpeech(c.speech) ? { speech: normaliseSpeech(c.speech) } : c.play === true ? { play: true as const } : {}),
+    ...(normaliseCreature(c.creature) ? { creature: normaliseCreature(c.creature) } : normaliseBeat(c.beat) ? { beat: normaliseBeat(c.beat) } : normaliseSpeech(c.speech) ? { speech: normaliseSpeech(c.speech) } : c.play === true ? { play: true as const } : {}),
   }
 }

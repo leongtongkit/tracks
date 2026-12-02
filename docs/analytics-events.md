@@ -450,6 +450,14 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `voice.beat_audition` | Beatbox clip: hear a sound from the grid |
 | `voice.beat_step` | Beatbox clip: a grid square |
 | `voice.beat_text` | Beatbox clip: the beat as text |
+| `voice.creature_pick` | Creature clip: choose the songbird, seal, alligator or elephant |
+| `voice.creature_call` | Creature clip: play a call, or stop the one sounding |
+| `voice.creature_breathe` | Creature clip: Breathe on or off (the breath stays on with no key down) |
+| `voice.creature_keys` | Creature clip: what the keys play (the held voice or one call) |
+| `voice.creature_page` | Creature clip: a page of four controls |
+| `voice.creature_control` | Creature clip: a control |
+| `voice.creature_labels` | Creature clip: Labels on or off in the drawing |
+| `voice.creature_pressure` | Creature clip: Sound pressure on or off in the drawing |
 | `voice.speech_say` | Speech clip: say the words, or stop |
 | `voice.speech_example` | Speech clip: examples menu |
 | `voice.speech_rate` | Speech clip: rate |

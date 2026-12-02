@@ -1,15 +1,16 @@
 import { articFlag, tipPlaced } from './controls'
 import { decodeTelemetry, telemetryLength, TELE_HEADER, TELE_LABELS } from './telemetry'
-import { writeGestures, writeSteps } from '../../vendor/chimera/wire'
+import { fromUtf8, utf8, writeGestures, writeSteps } from '../../vendor/chimera/wire'
 import type { Gesture } from '../../vendor/chimera/types'
+import { callIndex, creatureTelemetryLength, decodeCreatureTelemetry, type CreatureInfo } from './creature-keys'
 
 declare const sampleRate: number
 declare class AudioWorkletProcessor { readonly port: MessagePort; constructor(options?: unknown) }
 declare function registerProcessor(name: string, processor: typeof AudioWorkletProcessor): void
 type Fn = (...args: number[]) => number
-interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_set_artic: Fn; engine_records: Fn; engine_schedule: Fn; engine_release: Fn; engine_render: Fn; engine_set_gate: Fn; engine_stop_speech: Fn; engine_telemetry: Fn; engine_tele_labels: Fn; engine_beat_hit: Fn }
+interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_set_artic: Fn; engine_records: Fn; engine_schedule: Fn; engine_release: Fn; engine_render: Fn; engine_set_gate: Fn; engine_stop_speech: Fn; engine_telemetry: Fn; engine_tele_labels: Fn; engine_beat_hit: Fn; engine_set_creature: Fn; engine_creature_param: Fn; engine_play_call: Fn; engine_stop_call: Fn; engine_creature_telemetry: Fn; chimera_alloc: Fn; chimera_free: Fn; chimera_result_ptr: Fn; chimera_result_len: Fn }
 // a sung voice follows `Settings`; a Play or speech voice holds a whole `State`, as the site's engine does
-interface Voice { h: number; gain: number; releasing: boolean; state?: State }
+interface Voice { h: number; gain: number; releasing: boolean; state?: State; creature?: CreatureInfo }
 type Play = { source?: Record<string, number>; artic?: Record<string, number> }
 type Settings = { pitch: number; female: number; child: number; breathiness: number; vibratoRate?: number; epilarynx?: number; brightness?: number; play?: Play }
 type State = { female: number; child: number; source: number[]; artic: number[]; placed: boolean }
@@ -34,7 +35,7 @@ class LiveVoice extends AudioWorkletProcessor {
         const before = this.settings
         const changed = !before || (['female', 'child', 'breathiness', 'vibratoRate', 'epilarynx', 'brightness'] as const).some(k => before[k] !== m[k])
         // other Play controls start a fresh voice, so it holds exactly what a render of the clip holds
-        if (this.voice?.state || (before && JSON.stringify(before.play) !== JSON.stringify(m.play))) this.fade()
+        if (this.voice?.state || this.voice?.creature || (before && JSON.stringify(before.play) !== JSON.stringify(m.play))) this.fade()
         this.settings = m
         if (!this.voice) this.create()
         else if (changed) this.apply(this.voice.h, m)
@@ -58,7 +59,26 @@ class LiveVoice extends AudioWorkletProcessor {
         }
         return
       }
-      if (m.type === 'gate') { if (this.voice?.state) this.e.engine_set_gate(this.voice.h, m.level); return }
+      if (m.type === 'gate') { if (this.voice?.state || this.voice?.creature) this.e.engine_set_gate(this.voice.h, m.level); return }
+      if (m.type === 'creature') { this.setCreature(m.id, m.params ?? {}); return }
+      if (m.type === 'cparams') {
+        const c = this.voice?.creature
+        if (!c) return
+        for (const [k, v] of Object.entries(m.values as Record<string, number>)) {
+          const i = c.params.indexOf(k)
+          if (i >= 0) this.e.engine_creature_param(this.voice!.h, i, v)
+        }
+        return
+      }
+      if (m.type === 'call') {
+        // an id the creature does not have plays nothing; the panel is told (the site ignores it silently)
+        const c = this.voice?.creature
+        const i = callIndex(c ?? null, m.id)
+        if (!c || i < 0) { this.port.postMessage({ type: 'creatureError', message: c ? `${c.id} has no call "${m.id}"` : `no creature is set, so "${m.id}" cannot play` }); return }
+        this.e.engine_play_call(this.voice!.h, i, m.pitch ?? NaN, m.amp ?? NaN)
+        return
+      }
+      if (m.type === 'stopCall') { if (this.voice?.creature) this.e.engine_stop_call(this.voice.h); return }
       if (m.type === 'beatHit') {
         // a beatbox pad: the sound as soon as the mouth can make it, from the state the voice holds
         if (!this.voice?.state) return
@@ -86,6 +106,28 @@ class LiveVoice extends AudioWorkletProcessor {
       else if (m.type === 'stopSpeech') { if (this.voice?.state) this.e.engine_stop_speech(this.voice.h) }
       else if (m.type === 'rest') this.restFrames = Math.ceil(sampleRate * 2)
       else if (m.type === 'off') this.fade()
+    }
+  }
+  /** A creature on a fresh engine (the site's engine_set_creature through the JSON area); the old voice fades. */
+  private setCreature(id: string, params: Record<string, number>): void {
+    const h = this.e.engine_new(sampleRate)
+    try {
+      const bytes = utf8(JSON.stringify({ id, params })) // no TextEncoder on the audio thread
+      const p = this.e.chimera_alloc(bytes.length)
+      new Uint8Array(this.e.memory.buffer, p, bytes.length).set(bytes)
+      const status = this.e.engine_set_creature(h, p, bytes.length)
+      this.e.chimera_free(p, bytes.length)
+      const v = JSON.parse(fromUtf8(new Uint8Array(this.e.memory.buffer, this.e.chimera_result_ptr(), this.e.chimera_result_len())))
+      if (status !== 0) throw new Error(v.error)
+      this.e.engine_set_gate(h, 0)
+      this.fade()
+      this.settings = null
+      const creature = v as CreatureInfo
+      this.voice = { h, gain: 1, releasing: false, creature }
+      this.port.postMessage({ type: 'creatureInfo', info: creature })
+    } catch (err) {
+      this.e.engine_free(h)
+      this.port.postMessage({ type: 'creatureError', message: String((err as Error).message ?? err) })
     }
   }
   private apply(h: number, s: Settings, fresh = false): void {
@@ -140,7 +182,14 @@ class LiveVoice extends AudioWorkletProcessor {
       }
       if (voice.releasing && voice.gain <= 0) { this.e.engine_free(voice.h); this.fading = this.fading.filter(v => v !== voice) }
     }
-    if (this.telemetryOn && this.voice && ++this.telemetryBlocks >= 6) {
+    if (this.telemetryOn && this.voice?.creature && ++this.telemetryBlocks >= 6) {
+      this.telemetryBlocks = 0
+      try {
+        const c = this.voice.creature
+        const block = new Float64Array(this.e.memory.buffer, this.e.engine_creature_telemetry(this.voice.h), creatureTelemetryLength(c))
+        this.port.postMessage({ type: 'ctelemetry', t: decodeCreatureTelemetry(block, c) })
+      } catch { this.telemetryOn = false }
+    } else if (this.telemetryOn && this.voice && !this.voice.creature && ++this.telemetryBlocks >= 6) {
       this.telemetryBlocks = 0
       try {
         const h = this.voice.h

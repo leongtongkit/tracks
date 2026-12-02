@@ -4,7 +4,9 @@
 import wasmUrl from '../../vendor/chimera/chimera.wasm?url'
 import dictionaryUrl from '../../vendor/chimera/cmudict.txt.gz?url'
 import mandarinUrl from '../../vendor/chimera/mandarin.txt.gz?url'
-import { areasOf, transferOf, benchmarkLive, demoSongs, formants, headFrame, loadEngine, loadMandarin, lyricsToSyllables, padPlan, planSpeech, renderJob, skippedIpa, speechLines, vowelTable } from './engine'
+import { areasOf, transferOf, benchmarkLive, creatureCatalog, demoSongs, formants, headFrame, loadEngine, loadMandarin, lyricsToSyllables, padPlan, planSpeech, renderJobWith, skippedIpa, speechLines, vowelTable } from './engine'
+import { call } from '../../vendor/chimera/chimera'
+import type { CreatureTelemetry } from '../../vendor/chimera/types'
 import { syllableReader } from './mandarin'
 import type { VoiceRequest, VoiceResponse } from './renderer'
 
@@ -45,6 +47,10 @@ self.onmessage = (e: MessageEvent<VoiceRequest>) => {
         reply({ id: req.id, ok: true, syllables: await readSyllables(req.texts, req.lang) })
       } else if (req.type === 'catalog') {
         reply({ id: req.id, ok: true, demos: demoSongs() })
+      } else if (req.type === 'creatures') {
+        reply({ id: req.id, ok: true, creatures: creatureCatalog() })
+      } else if (req.type === 'creaturePreview') {
+        reply({ id: req.id, ok: true, preview: call<CreatureTelemetry>('creaturePreview', { id: req.creature, params: req.params }) })
       } else if (req.type === 'vowels') {
         reply({ id: req.id, ok: true, vowels: vowelTable() })
       } else if (req.type === 'formants') {
@@ -64,8 +70,8 @@ self.onmessage = (e: MessageEvent<VoiceRequest>) => {
         const plan = planSpeech(req.from > 0 ? lines.slice(req.from).join('\n') : req.text, req)
         reply({ id: req.id, ok: true, speech: { lines, linePlans: plans.map(p => p.plan), transcription: plan?.transcription ?? '', plan: plan?.plan ?? null, ...(req.ipa ? { skipped: skippedIpa(req.text) } : {}) } })
       } else {
-        const samples = renderJob(req.job)
-        reply({ id: req.id, ok: true, samples }, [samples.buffer])
+        const { samples, message } = renderJobWith(req.job)
+        reply({ id: req.id, ok: true, samples, ...(message ? { message } : {}) }, [samples.buffer])
       }
     })
     .catch((err: unknown) => reply({ id: req.id, ok: false, error: err instanceof Error ? err.message : String(err) }))

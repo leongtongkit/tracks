@@ -67,6 +67,26 @@ for (const { lang, locale } of LANGS) {
       await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible()
     })
 
+    test(`the creature panel fits in ${lang}: every creature, every page of controls`, async ({ page }) => {
+      const w = words(lang)
+      await page.setViewportSize({ width: 1024, height: 768 })
+      await openStudio(page)
+      await page.getByRole('button', { name: w['+ Creature'], exact: true }).click()
+      await page.locator('[data-track="clip.panel.clip"]').click()
+      const panel = page.locator('.creature-panel')
+      for (const id of ['songbird', 'seal', 'alligator', 'elephant']) {
+        await panel.locator(`.creature-pick[data-creature="${id}"]`).click()
+        await expect(panel.locator(`.creature-pick[data-creature="${id}"]`)).toHaveAttribute('aria-pressed', 'true')
+        const pages = panel.locator('.creature-pages [data-page]')
+        const n = await pages.count()
+        for (let i = 0; i < Math.max(1, n); i++) {
+          if (n > 1) await pages.nth(i).click()
+          expect(await clipped(page), `${id}, controls page ${i + 1}`).toEqual([])
+        }
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    })
+
     test(`the sheet music editor and feedback form open in ${lang}`, async ({ page }) => {
       const w = words(lang)
       await page.setViewportSize({ width: 1024, height: 768 })

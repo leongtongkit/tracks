@@ -14,6 +14,7 @@ import { fitMatches } from './clip-checks'
 import { tidySyllableLabels } from './syllable-labels'
 import { lyricSlots, type NoteSlot, type SlotSource } from './lyrics'
 import type { BeatStep } from './beat-format'
+import { creatureKeyHz, type CreatureClip } from './creature-format'
 
 // kept apart and small, so the studio's first load does not carry the planner
 export { bodyMix, fitMatches }
@@ -175,7 +176,19 @@ export interface BeatJob {
   mic: boolean
 }
 
-export type AnyVoiceJob = VoiceJob | SpeechJob | PlayJob | BeatJob
+/** A creature clip: the creature's own engine plays the notes. Pitches are Hz in the creature's pitch range. */
+export interface CreatureJob {
+  kind: 'creature'
+  creature: string
+  params: Record<string, number> // the clip's saved controls, by key
+  /** the held voice: a note sets the pitch and opens the gate (what the site's keys do with "Held voice") */
+  held: { t: number; hz?: number; gate: number }[]
+  /** with a call chosen: each note starts it at this pitch (the call carries its own gate); empty for the held voice */
+  call?: string
+  starts: { t: number; hz: number }[]
+}
+
+export type AnyVoiceJob = VoiceJob | SpeechJob | PlayJob | BeatJob | CreatureJob
 
 export interface VoicePart {
   clipId: string
@@ -207,7 +220,7 @@ function phrases(notes: VoiceNote[], syllables: AssignedNote[], ends?: number[])
 }
 
 export function sungLines(track: TrackData, map: TempoMap, syllablesOf: (lyrics: string) => Syllable[], la: Syllable) {
-  const clips = [...track.clips].filter(c => !c.audio && !c.speech && !c.play && !c.beat).sort((a, b) => a.start - b.start)
+  const clips = [...track.clips].filter(c => !c.audio && !c.speech && !c.play && !c.beat && !c.creature).sort((a, b) => a.start - b.start)
   const lines = clips.map(c => voiceNotes(c, map))
   const sung = assignSyllables(
     clips.map((c, i) => ({ notes: lines[i].length, slots: c.lyrics ? lyricSlots(c.lyrics, syllablesOf, track.voice?.lyricRules ?? 1) : [] })),
@@ -262,7 +275,7 @@ export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (ly
   })
   for (const clip of track.clips) {
     if (clip.audio) continue
-    const job = clip.beat ? beatJob(voice, clip, map) : clip.speech ? speechJob(voice, clip, map) : clip.play ? playJob(voice, clip, map) : null
+    const job = clip.creature ? creatureJob(voice, clip, map) : clip.beat ? beatJob(voice, clip, map) : clip.speech ? speechJob(voice, clip, map) : clip.play ? playJob(voice, clip, map) : null
     if (job) parts.push({ clipId: clip.id, startSec: map.secAtBeat(clip.start) - (job.kind === 'beat' ? BEAT_LEAD_SEC : LEAD_SEC), job, sung: [], intervals: [], sources: [] })
   }
   return parts
@@ -298,32 +311,58 @@ export function speechJob(voice: VoicePatch, clip: Clip, map: TempoMap): SpeechJ
   }
 }
 
-/** The site's keys: a note sets the pitch and opens the breath; letting go falls back to the latest note still held, and the breath closes with the last. */
-export function playJob(voice: VoicePatch, clip: Clip, map: TempoMap): PlayJob | null {
+/** The site's key logic over a clip's notes: a note sets the pitch and opens the breath; letting go falls back to the latest note still held, and the breath closes with the last. Pitches are MIDI numbers. */
+function keyEvents(clip: Clip, map: TempoMap): { t: number; pitch?: number; gate: number }[] {
   const t0 = map.secAtBeat(clip.start)
   const sec = (b: number): number => LEAD_SEC + map.secAtBeat(clip.start + b) - t0
   const edges = clip.notes
     .filter(n => n.start < clip.length - EPS && n.dur > 0)
     .flatMap((n, i) => [{ t: sec(n.start), on: true, pitch: n.pitch, i }, { t: sec(Math.min(n.start + n.dur, clip.length)), on: false, pitch: n.pitch, i }])
     .sort((a, b) => a.t - b.t || Number(a.on) - Number(b.on) || a.i - b.i)
-  if (!edges.length) return null
   const held: number[] = []
-  const events: PlayJob['events'] = []
+  const events: { t: number; pitch?: number; gate: number }[] = []
   for (const e of edges) {
     if (e.on) {
       const at = held.indexOf(e.pitch)
       if (at >= 0) held.splice(at, 1)
       held.push(e.pitch)
-      events.push({ t: e.t, f0: hz(e.pitch), gate: 1 })
+      events.push({ t: e.t, pitch: e.pitch, gate: 1 })
     } else {
       const at = held.lastIndexOf(e.pitch)
       if (at < 0) continue
       held.splice(at, 1)
-      events.push(held.length ? { t: e.t, f0: hz(held[held.length - 1]), gate: 1 } : { t: e.t, gate: 0 })
+      events.push(held.length ? { t: e.t, pitch: held[held.length - 1], gate: 1 } : { t: e.t, gate: 0 })
     }
   }
+  return events
+}
+
+/** The site's keys: a note sets the pitch and opens the breath; letting go falls back to the latest note still held, and the breath closes with the last. */
+export function playJob(voice: VoicePatch, clip: Clip, map: TempoMap): PlayJob | null {
+  const events = keyEvents(clip, map).map(e => (e.pitch === undefined ? { t: e.t, gate: e.gate } : { t: e.t, f0: hz(e.pitch), gate: e.gate }))
+  if (!events.length) return null
   const { source, artic } = engineState(voice, true)
   return { kind: 'play', ...bodyMix(voice), source, artic, ...(tipPlaced(voice.play) ? { placed: true as const } : {}), events }
+}
+
+/** The pitch control's range (Hz) of each creature, as the engine's catalog gives it (creature.test.ts holds the two together): the planner has no engine to ask. */
+export const CREATURE_PITCH_RANGE: Record<CreatureClip['id'], { key: string; min: number; max: number }> = {
+  songbird: { key: 'pitch', min: 400, max: 9000 },
+  seal: { key: 'pitch', min: 40, max: 6000 },
+  alligator: { key: 'pitch', min: 12, max: 120 },
+  elephant: { key: 'pitch', min: 8, max: 45 },
+}
+
+/** A creature clip's notes as the site's keys play them: the held voice, or (with a call) one call per note. */
+export function creatureJob(_voice: VoicePatch, clip: Clip, map: TempoMap): CreatureJob | null {
+  const c = clip.creature
+  if (!c) return null
+  const range = CREATURE_PITCH_RANGE[c.id]
+  const toHz = (midi: number): number => creatureKeyHz(midi, range.min, range.max)
+  const held = keyEvents(clip, map).map(e => (e.pitch === undefined ? { t: e.t, gate: e.gate } : { t: e.t, hz: toHz(e.pitch), gate: e.gate }))
+  if (!held.length) return null
+  const starts = voiceNotes(clip, map).map(n => ({ t: LEAD_SEC + n.start, hz: toHz(n.pitch) }))
+  return { kind: 'creature', creature: c.id, params: c.params, held, ...(c.call ? { call: c.call } : {}), starts: c.call ? starts : [] }
 }
 
 /** A beatbox clip's pattern, looped over the clip at the song's tempo where the clip is. */

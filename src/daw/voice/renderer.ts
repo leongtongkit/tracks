@@ -9,7 +9,8 @@ import { TempoMap, type Clip, type Project, type VoiceLang } from '../project'
 import { sampleStore } from '../samples'
 import { lyricNoteCount, placedClip, planVoiceTrack, VOICE_RATE, type AnyVoiceJob } from './plan'
 import { lyricTexts, type SlotSource } from './lyrics'
-import type { headFrame, Transfer, Areas } from './engine'
+import type { CreatureTelemetry } from '../../vendor/chimera/types'
+import type { headFrame, Transfer, Areas, CreatureInfo } from './engine'
 import type { SkippedIpa } from './speech'
 import type { VowelCatalog } from './vowel-space'
 import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
@@ -18,13 +19,13 @@ import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } f
 export interface SpeechAsk { text: string; lang?: VoiceLang; ipa?: true; female: number; child: number; rate: number; f0: number; from: number }
 export type SpeechPlan = { gestures: Gesture[]; segments: unknown[]; end: number }
 export interface SpeechReply { lines: string[]; linePlans: SpeechPlan[]; transcription: string; plan: SpeechPlan | null; skipped?: SkippedIpa }
-type Ask = { type: 'syllables'; texts: string[]; lang?: VoiceLang } | { type: 'render'; job: AnyVoiceJob } | { type: 'benchmark' } | { type: 'catalog' } | ({ type: 'speech' } & SpeechAsk)
+type Ask = { type: 'syllables'; texts: string[]; lang?: VoiceLang } | { type: 'render'; job: AnyVoiceJob } | { type: 'benchmark' } | { type: 'catalog' } | { type: 'creatures' } | { type: 'creaturePreview'; creature: string; params: Record<string, number> } | ({ type: 'speech' } & SpeechAsk)
   | { type: 'pad'; consonant: string; vowel: string; female: number; child: number; rate: number; f0: number }
   | { type: 'head'; female: number; child: number; artic: Partial<Record<string, number>>; placed: boolean }
   | { type: 'vowels' } | ({ type: 'formants' } | { type: 'transfer' } | { type: 'areas' }) & { female: number; child: number; artic: Record<string, number> }
 export type VoiceRequest = Ask & { id: number }
 export type VoiceResponse =
-  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; elapsed?: number; demos?: DemoSong[]; speech?: SpeechReply; pad?: SpeechPlan; vowels?: VowelCatalog; formants?: number[]; transfer?: Transfer; areas?: Areas; head?: HeadFrame }
+  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; message?: string; creatures?: CreatureInfo[]; preview?: CreatureTelemetry; elapsed?: number; demos?: DemoSong[]; speech?: SpeechReply; pad?: SpeechPlan; vowels?: VowelCatalog; formants?: number[]; transfer?: Transfer; areas?: Areas; head?: HeadFrame }
   | { id: number; ok: false; error: string }
 
 const ENGINE_BUILD = 'chimera-9ce77714' // part of every render's key: a new engine renders afresh
@@ -76,6 +77,37 @@ export function voiceCatalog(): Promise<DemoSong[]> {
     return res.demos
   })
 }
+
+/** The bestiary's creatures (names, controls with their ranges, calls), read from the engine. */
+let creaturesPromise: Promise<CreatureInfo[]> | undefined
+export function creatureCatalog(): Promise<CreatureInfo[]> {
+  return creaturesPromise ??= ask({ type: 'creatures' }).then(res => {
+    if (!res.ok || !res.creatures) throw new Error(res.ok ? t('the voice engine stopped') : res.error)
+    return res.creatures
+  }, e => { creaturesPromise = undefined; throw e })
+}
+
+/** A creature's airway at rest with these controls (tube areas, no sound), read from the engine: the still frame the bestiary draws before audio runs. The last 48 are kept. */
+const previews = new Map<string, Promise<CreatureTelemetry>>()
+export function creaturePreview(id: string, params: Record<string, number>): Promise<CreatureTelemetry> {
+  const key = id + JSON.stringify(params)
+  let hit = previews.get(key)
+  if (!hit) {
+    hit = ask({ type: 'creaturePreview', creature: id, params }).then(res => {
+      if (!res.ok || !res.preview) throw new Error(res.ok ? t('the voice engine stopped') : res.error)
+      return res.preview
+    })
+    hit.catch(() => previews.delete(key))
+    previews.set(key, hit)
+    if (previews.size > 48) previews.delete(previews.keys().next().value!)
+  }
+  return hit
+}
+
+/** What the engine said about a rendered clip, by clip id: set when a creature clip asks for a call the creature lacks, absent otherwise. */
+const clipMessages = new Map<string, string>()
+const sampleMessages = new Map<string, string>()
+export const voiceClipMessage = (clipId: string): string | undefined => clipMessages.get(clipId)
 
 /** The vowel map's calibrated vowels (all three presets) and the engine's neutral mouth. */
 export async function vowelCatalog(): Promise<VowelCatalog> {
@@ -209,7 +241,11 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
         if ('kind' in part.job && part.job.kind === 'beat' && part.job.mic) buffer = await (await import('./mic-fx')).bakeMic(buffer)
         sampleStore.putTransient(id, t('Singing voice'), buffer)
         rendered.add(id)
+        if (res.message) sampleMessages.set(id, res.message)
       }
+      const message = sampleMessages.get(id)
+      if (message) clipMessages.set(part.clipId, message)
+      else clipMessages.delete(part.clipId)
       clips.push(placedClip(part, id, buffer.duration, map))
       sung.set(part.clipId, part.sung)
       intervals.set(part.clipId, part.intervals)
@@ -224,6 +260,7 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
   for (const id of rendered) {
     if (!playing.has(id)) {
       sampleStore.forget(id)
+      sampleMessages.delete(id)
       rendered.delete(id)
     }
   }
