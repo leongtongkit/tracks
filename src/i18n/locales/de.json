@@ -1138,5 +1138,7 @@
   "Could not load the sounds. Check your connection and try again.": "Die Sounds konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
   "That sound could not be loaded, so the track is unchanged.": "Dieser Sound konnte nicht geladen werden; die Spur bleibt unverändert.",
   "One tap sets the instrument and its effects together. Undo puts the old sound back.": "Ein Tipp stellt Instrument und Effekte zusammen ein. Rückgängig holt den alten Sound zurück.",
-  "Sounds are for synth, drum, audio and singing voice tracks.": "Sounds gibt es für Synth-, Drum-, Audio- und Singstimmen-Spuren."
+  "Sounds are for synth, drum, audio and singing voice tracks.": "Sounds gibt es für Synth-, Drum-, Audio- und Singstimmen-Spuren.",
+  "No Opus in Safari": "Kein Opus in Safari",
+  "Opus isn't offered in Safari: its encoder cuts the bass. M4A plays everywhere.": "Opus gibt es in Safari nicht: Sein Encoder schneidet den Bass ab. M4A läuft überall."
 }

@@ -489,6 +489,9 @@ const canEncodeAudio = async (codec: string, sampleRate: number, bitrate: number
     return false
   }
 }
+// WebKit's Opus encoder cuts the bass (5 dB at 40-80 Hz) and starts the sound early, whatever it is
+// asked, so Safari and every iPhone browser offer M4A only, with a note in Opus's place saying why
+const withholdsOpus = navigator.vendor.startsWith('Apple')
 const compressedBtn = (format: CompressedFormat, codec: string, bitrate: number, label: string, title: string): HTMLButtonElement => {
   const btn = document.createElement('button')
   btn.dataset.track = `toolbar.export_${format}`
@@ -498,9 +501,7 @@ const compressedBtn = (format: CompressedFormat, codec: string, bitrate: number,
   btn.title = title
   btn.hidden = true
   const rate = (): number => (format === 'opus' ? 48000 : settings.exportRate)
-  // WebKit's Opus encoder cuts the bass (5 dB at 40-80 Hz) and starts the sound early, whatever it is
-  // asked, so Safari and every iPhone browser offer M4A only
-  const keepsSound = format !== 'opus' || !navigator.vendor.startsWith('Apple')
+  const keepsSound = format !== 'opus' || !withholdsOpus
   if (keepsSound) void canEncodeAudio(codec, rate(), bitrate).then(ok => { btn.hidden = !ok })
   btn.addEventListener('click', () => {
     void (async () => {
@@ -526,6 +527,14 @@ const compressedBtn = (format: CompressedFormat, codec: string, bitrate: number,
 }
 const m4aBtn = compressedBtn('m4a', 'mp4a.40.2', 192_000, 'M4A', t('Render the song to a small M4A file that plays on iPhone'))
 const opusBtn = compressedBtn('opus', 'opus', 160_000, 'Opus', t('Render the song to an Opus file: smaller than MP3, same sound'))
+const opusNote = document.createElement('button')
+opusNote.dataset.track = 'toolbar.opus_note'
+opusNote.type = 'button'
+opusNote.className = 'seg-btn bar-note'
+opusNote.textContent = t('No Opus in Safari')
+opusNote.title = t("Opus isn't offered in Safari: its encoder cuts the bass. M4A plays everywhere.")
+opusNote.hidden = !withholdsOpus
+opusNote.addEventListener('click', () => toast(opusNote.title))
 const midiBtn = document.createElement('button')
 midiBtn.dataset.track = 'toolbar.export_midi'
 midiBtn.type = 'button'
@@ -776,6 +785,7 @@ fileBar.appendChild(wavBtn)
 fileBar.appendChild(mp3Btn)
 fileBar.appendChild(m4aBtn)
 fileBar.appendChild(opusBtn)
+fileBar.appendChild(opusNote)
 fileBar.appendChild(stemsBtn)
 fileBar.appendChild(midiBtn)
 const songsBtn = document.createElement('button')

@@ -32,6 +32,11 @@ export class ArrangeView {
   private laneSpacer!: HTMLElement
   private scrollTop = 0
   private scrollLayoutPending = false
+  // An add button that was just clicked, and where it was on screen: the list scrolls by the new row so the
+  // button stays under the pointer. `tail` is the room below the buttons that makes that scroll possible
+  // in a short list; it goes away as the list is scrolled back up.
+  private holdAdd: { kind: string; top: number } | null = null
+  private tail = 0
   private playhead!: HTMLElement
   private positionChip!: HTMLElement
   private playBtn!: HTMLButtonElement
@@ -250,9 +255,15 @@ export class ArrangeView {
     this.scroller = document.createElement('div')
     this.scroller.className = 'lane-scroll'
     const syncScroll = (source: HTMLElement, target: HTMLElement): void => {
-      if (this.scrollLayoutPending) return
+      // an echo of a position set here carries nothing new, and arriving late it would undo the other pane's scroll
+      if (this.scrollLayoutPending || source.scrollTop === this.scrollTop) return
       this.scrollTop = source.scrollTop
       if (target.scrollTop !== this.scrollTop) target.scrollTop = this.scrollTop
+      const slack = this.scroller.scrollHeight - this.scroller.clientHeight - this.scrollTop
+      if (this.tail > 0 && slack > 0) {
+        this.tail = Math.max(0, this.tail - slack)
+        this.scheduleScrollLayout()
+      }
     }
     this.headers.addEventListener('scroll', () => syncScroll(this.headers, this.scroller))
     this.scroller.addEventListener('scroll', () => syncScroll(this.scroller, this.headers))
@@ -365,10 +376,31 @@ export class ArrangeView {
     this.scrollLayoutPending = true
     requestAnimationFrame(() => {
       const add = this.headers.querySelector<HTMLElement>('.add-track-row')
+      const hold = this.holdAdd
+      this.holdAdd = null
       if (add && this.laneSpacer) {
         const style = getComputedStyle(add)
-        this.laneSpacer.style.height = `${add.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom)}px`
-        this.headers.style.paddingBottom = `${Math.max(0, this.headers.clientHeight - this.scroller.clientHeight)}px`
+        const addHeight = add.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom)
+        const size = (): void => {
+          this.laneSpacer.style.height = `${addHeight + this.tail}px`
+          this.headers.style.paddingBottom = `${Math.max(0, this.headers.clientHeight - this.scroller.clientHeight) + this.tail}px`
+        }
+        size()
+        const held = hold && add.querySelector<HTMLElement>(`[data-track="track.add.${hold.kind}"]`)
+        if (hold && held) {
+          // scroll so the clicked button is back where it was, making room below the buttons if needed
+          const box = this.headers.getBoundingClientRect()
+          const inList = held.getBoundingClientRect().top - box.top + this.headers.scrollTop
+          const want = Math.max(0, Math.round(inList - (hold.top - box.top)))
+          // twice: while the lanes are shorter than the pane, the first pass only fills the pane
+          for (let pass = 0; pass < 2; pass++) {
+            const room = this.scroller.scrollHeight - this.scroller.clientHeight
+            if (want <= room) break
+            this.tail += want - room
+            size()
+          }
+          this.scrollTop = want
+        }
         this.scroller.scrollTop = this.scrollTop
         this.headers.scrollTop = this.scroller.scrollTop
         this.scrollTop = this.scroller.scrollTop
@@ -492,6 +524,7 @@ export class ArrangeView {
       const b = btn(label, title)
       b.dataset.track = 'track.add.' + kind
       b.addEventListener('click', () => {
+        this.holdAdd = { kind, top: b.getBoundingClientRect().top }
         this.app.addTrack(kind)
         if (kind === 'voice') document.querySelector<HTMLInputElement>('.voice-lyrics input')?.focus()
       })

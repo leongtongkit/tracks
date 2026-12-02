@@ -1138,5 +1138,7 @@
   "Could not load the sounds. Check your connection and try again.": "サウンドを読み込めませんでした。接続を確認してもう一度お試しください。",
   "That sound could not be loaded, so the track is unchanged.": "そのサウンドを読み込めなかったため、トラックは変わっていません。",
   "One tap sets the instrument and its effects together. Undo puts the old sound back.": "1回押すだけで音源とエフェクトをまとめて設定します。「元に戻す」で前の音に戻ります。",
-  "Sounds are for synth, drum, audio and singing voice tracks.": "サウンドはシンセ、ドラム、オーディオ、歌声のトラックで使えます。"
+  "Sounds are for synth, drum, audio and singing voice tracks.": "サウンドはシンセ、ドラム、オーディオ、歌声のトラックで使えます。",
+  "No Opus in Safari": "Safari では Opus なし",
+  "Opus isn't offered in Safari: its encoder cuts the bass. M4A plays everywhere.": "Safari では Opus を選べません。Safari のエンコーダーは低音を削ってしまうためです。M4A はどこでも再生できます。"
 }
