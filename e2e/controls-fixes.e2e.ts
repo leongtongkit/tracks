@@ -226,13 +226,13 @@ test('Small dials take the wheel, a Shift fine drag and the arrow keys, and the 
   const pageKeys = (): Promise<string[]> => page.evaluate(() => (window as unknown as { __keys: string[] }).__keys)
 
   const chip = page.locator('[data-track="toolbar.tempo"]')
-  await expect(chip).toHaveAttribute('role', 'slider')
   const start = await bpm()
 
   // the wheel: 3% of 40-240 a notch, Shift for 0.5%
   await chip.hover()
   await page.mouse.wheel(0, -100)
   await expect.poll(bpm).toBe(start + 6)
+  await expect(chip).toHaveAttribute('role', 'slider')
   await page.keyboard.down('Shift')
   await page.mouse.wheel(0, -100)
   await page.keyboard.up('Shift')
