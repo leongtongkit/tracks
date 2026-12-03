@@ -1070,6 +1070,8 @@
   "Spectrum": "Spectre",
   "Hold a Play key, press Breathe or play the song to see the folds move.": "Maintenez une touche de jeu, appuyez sur Respirer ou lancez la chanson pour voir bouger les cordes vocales.",
   "Film this voice singing the song from the top: a 9:16 video with sound": "Filmez cette voix qui chante la chanson depuis le début : une vidéo 9:16 avec le son",
+  "There is no show called “{name}”.": "Il n’existe aucun spectacle nommé « {name} ».",
+  "The show “{name}” could not open: a file in it is missing or unreadable.": "Le spectacle « {name} » n’a pas pu s’ouvrir : un de ses fichiers manque ou est illisible.",
   "Lungs": "Poumons",
   "Closed": "Fermé",
   "Teeth": "Dents",

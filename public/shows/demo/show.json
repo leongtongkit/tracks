@@ -1,0 +1,17 @@
+{
+ "title": "Demo duet",
+ "audio": "mix.wav",
+ "bpm": 120,
+ "voices": [
+  {
+   "name": "Lower",
+   "tele": "lower.tele",
+   "melody": "lower.melody.json"
+  },
+  {
+   "name": "Upper",
+   "tele": "upper.tele",
+   "melody": "upper.melody.json"
+  }
+ ]
+}

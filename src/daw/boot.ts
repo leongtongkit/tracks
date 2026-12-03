@@ -406,26 +406,20 @@ function openKeptSong(id: string): void {
   })
 }
 
-const songsPanel = buildSongsPanel({
-  app,
-  library,
-  startEmpty,
-  startTemplate: id => startTemplate(id, 'studio'),
-  openSong: openKeptSong,
-  openShow: async files => {
-    const [{ DuetShow, clearActiveShow, foldShowLyrics }, { ShowPanel }, { importShow }] = await Promise.all([
-      import('./ui/duet/duet-show'), import('./ui/duet/show-panel'), import('../show/import'),
-    ])
-    // parse and fold first: a broken folder or unfoldable lyrics reject here, before
-    // the open song is touched
-    const show = await importShow(files)
-    await foldShowLyrics(show)
-    closeShow?.()
-    closeShow = null
-    // a show is its own song: start from an empty one, with the same never-lose-work guard as the other song starts
-    const build = async (): Promise<void> => {
-      await loadSong(emptySong(), null)
-      await DuetShow.openParsed(app, show)
+// open a show folder as its own song (the Songs panel's folder picker and /studio?show=<id> links)
+async function openShow(files: File[]): Promise<void> {
+  const [{ DuetShow, clearActiveShow, foldShowLyrics }, { ShowPanel }, { importShow }] = await Promise.all([
+    import('./ui/duet/duet-show'), import('./ui/duet/show-panel'), import('../show/import'),
+  ])
+  // parse and fold first: a broken folder or unfoldable lyrics reject here, before
+  // the open song is touched
+  const show = await importShow(files)
+  await foldShowLyrics(show)
+  // a show is its own song: start from an empty one, with the same never-lose-work guard as the other song starts
+  // (loadSong closes a show already open, so Cancel leaves it and its Show tab as they were)
+  const build = async (): Promise<void> => {
+    await loadSong(emptySong(), null)
+    await DuetShow.openParsed(app, show)
     const panel = new ShowPanel(app)
     const tabs = bottom.el.querySelector<HTMLElement>('.bottom-tabs')!
     const body = bottom.el.querySelector<HTMLElement>('.bottom-body')!
@@ -455,9 +449,17 @@ const songsPanel = buildSongsPanel({
     body.after(panel.el)
     closeShow = () => { observer.disconnect(); tabs.removeEventListener('click', onTabClick); hide(); button.remove(); panel.destroy(); clearActiveShow() }
     songsPanel.close()
-    }
-    switchSong({ message: newMessage, startLabel: t('Start new'), go: () => { void build().catch(e => alert((e as Error).message)) } })
-  },
+  }
+  switchSong({ message: newMessage, startLabel: t('Start new'), go: () => { void build().catch(e => alert((e as Error).message)) } })
+}
+
+const songsPanel = buildSongsPanel({
+  app,
+  library,
+  startEmpty,
+  startTemplate: id => startTemplate(id, 'studio'),
+  openSong: openKeptSong,
+  openShow,
   deleted: () => showNotice(),
 })
 
@@ -1589,6 +1591,18 @@ window.__tracksRenderTest = async () => {
     history.replaceState(null, '', url.pathname + url.search + url.hash)
     const sent = takeScore('studio')
     if (sent) void importSheet(new File([sent.text], sent.name, { type: 'text/vnd.abc' }), 'sheet-music', sent.lyrics)
+  }
+}
+
+// /studio?show=<id>: open the show hosted at /shows/<id>/ as the Songs panel opens a show folder (asking first, as
+// for any song), then drop the query. An unknown id or a broken folder says so and leaves the studio as it was.
+{
+  const url = new URL(window.location.href)
+  const wanted = url.searchParams.get('show')
+  if (wanted !== null) {
+    url.searchParams.delete('show')
+    history.replaceState(null, '', url.pathname + url.search + url.hash)
+    void import('./ui/duet/show-link').then(m => m.openShowLink(wanted, openShow, toast))
   }
 }
 

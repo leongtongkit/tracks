@@ -1070,6 +1070,8 @@
   "Spectrum": "Spektrum",
   "Hold a Play key, press Breathe or play the song to see the folds move.": "Halte eine Spieltaste, drücke Atmen oder spiele den Song ab, um die Stimmlippen in Bewegung zu sehen.",
   "Film this voice singing the song from the top: a 9:16 video with sound": "Filme diese Stimme, wie sie den Song von Anfang an singt: ein 9:16-Video mit Ton",
+  "There is no show called “{name}”.": "Es gibt keine Show namens „{name}“.",
+  "The show “{name}” could not open: a file in it is missing or unreadable.": "Die Show „{name}“ ließ sich nicht öffnen: Eine Datei darin fehlt oder ist nicht lesbar.",
   "Lungs": "Lunge",
   "Closed": "Geschlossen",
   "Teeth": "Zähne",

@@ -8,7 +8,7 @@ describe('first visit', () => {
   it.each([
     { tipDismissed: true }, { keptSongs: 1 }, { pendingSong: true },
     { search: '?template=lofi' }, { search: '?template=' },
-    { search: '?from=sheet-music' }, { savedSession: true },
+    { search: '?from=sheet-music' }, { search: '?show=demo' }, { savedSession: true },
   ])('excludes existing or incoming work: %o', change => {
     expect(isFirstVisit({ ...fresh, ...change })).toBe(false)
   })

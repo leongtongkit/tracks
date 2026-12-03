@@ -2,7 +2,7 @@ import { t } from '../../i18n/i18n'
 export function isFirstVisit(state: { tipDismissed: boolean; keptSongs: number; pendingSong: boolean; search: string; savedSession: boolean }): boolean {
   const params = new URLSearchParams(state.search)
   return !state.tipDismissed && state.keptSongs === 0 && !state.pendingSong &&
-    !params.has('template') && params.get('from') !== 'sheet-music' && !state.savedSession
+    !params.has('template') && !params.has('show') && params.get('from') !== 'sheet-music' && !state.savedSession
 }
 
 export function tipSteps(readyBeat: boolean): string[] {
