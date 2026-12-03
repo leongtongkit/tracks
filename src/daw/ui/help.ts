@@ -62,6 +62,7 @@ export function buildHelpOverlay(): { toggle(): void } {
   card.append(
     link('help.open_controls', '/help/#controls', t('Watch the basic controls')),
     link('help.open_sound_design', '/help/#sound-design', t('Watch sound design and knobs')),
+    link('help.open_mixing', '/help/#mixing-effects', t('Watch mixing and effects')),
     link('help.open_sheet', '/help/#sheet-music', t('Watch the sheet music editor')),
     link('help.open_export', '/help/#export-share', t('Watch exporting and sharing')),
     link('help.open_clips', '/help/#clips', t('Watch editing clips')),

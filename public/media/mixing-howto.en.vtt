@@ -1,0 +1,53 @@
+WEBVTT
+
+00:00:00.631 --> 00:00:06.635
+<b>1/13 Mix in the Mixer tab</b>
+The Mixer tab holds every track's fader, dials and processing.
+
+00:00:06.635 --> 00:00:13.239
+<b>2/13 Drag a fader for volume</b>
+Click or drag the rail; the number shows the level in dB.
+
+00:00:13.239 --> 00:00:17.741
+<b>3/13 Double-click resets it</b>
+The fader returns to its default level.
+
+00:00:17.741 --> 00:00:24.346
+<b>4/13 Dials work the same everywhere</b>
+Drag up or down; hold Shift for fine steps, double-click to reset.
+
+00:00:24.346 --> 00:00:29.447
+<b>5/13 Every strip has an EQ</b>
+Press edit to open the curve editor.
+
+00:00:29.447 --> 00:00:35.152
+<b>6/13 Click the curve to add a band</b>
+A new band appears where you click.
+
+00:00:35.152 --> 00:00:42.658
+<b>7/13 Drag a band, wheel its width</b>
+X moves the frequency, Y the gain; the wheel sets how wide it is.
+
+00:00:42.658 --> 00:00:47.763
+<b>8/13 Double-click bypasses a band</b>
+The band stays but stops shaping the sound.
+
+00:00:47.763 --> 00:00:53.021
+<b>9/13 Compress a track</b>
+Switch it on, then set how hard it squeezes.
+
+00:00:53.021 --> 00:00:59.024
+<b>10/13 Send to reverb and delay</b>
+Rev feeds the plate reverb bus, Dly the eighth-note delay.
+
+00:00:59.024 --> 00:01:06.963
+<b>11/13 Draw volume with automation</b>
+Press A on the track, click the lane to add a point, drag it.
+
+00:01:06.963 --> 00:01:11.466
+<b>12/13 Double-click deletes a point</b>
+Remove breakpoints you do not need.
+
+00:01:11.466 --> 00:01:21.610
+<b>13/13 Or record the moves: W</b>
+Press W, play, and every dial you turn is written as automation.
