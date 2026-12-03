@@ -141,7 +141,7 @@ test('the Head page: handles move the voice, views switch, the diagnostics follo
 
   // beside it: the tube, the vocal folds, the spectrum; the folds wait for a live voice
   for (const name of ['Tube', 'Vocal folds', 'Spectrum']) await expect(page.locator('.head-panel').filter({ hasText: name }).first()).toBeVisible()
-  await expect(page.locator('.head-panel').filter({ hasText: 'Vocal folds' })).toContainText('press Breathe to see the folds move')
+  await expect(page.locator('.head-panel').filter({ hasText: 'Vocal folds' })).toContainText('press Breathe or play the song to see the folds move')
   const f0 = page.locator('[data-readout="f0"]')
   await expect(f0).toHaveText('–')
 

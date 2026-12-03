@@ -73,7 +73,10 @@ function ramp(c: CanvasRenderingContext2D, edge: string, accent: string, level: 
   c.strokeStyle = edge; c.globalAlpha = 0.35 + 0.65 * level
   c.stroke(); c.strokeStyle = accent; c.globalAlpha = (0.35 + 0.65 * level) * level; c.stroke(); c.globalAlpha = 1
 }
-export function createDiagnostics(root: HTMLElement, pad: HTMLElement, mix: { female: number; child: number }, requestHead: (m: LiveTelemetry | null) => void) {
+/** Readings from the clip playing on the track: the transport's, so a stopped song gives none. */
+export interface ClipReplay { read(): { m: LiveTelemetry; analyser: AnalyserNode | null } | null; close(): void }
+
+export function createDiagnostics(root: HTMLElement, pad: HTMLElement, mix: { female: number; child: number }, requestHead: (m: LiveTelemetry | null) => void, replay?: ClipReplay) {
   const overlay = document.createElement('canvas'); overlay.className = 'head-overlay'; pad.append(overlay)
   const toggles = document.createElement('div'); toggles.className = 'head-toggles'
   for (const [id, track, label] of [['pressure', 'voice.head_view.pressure', t('Sound pressure')], ['airflow', 'voice.head_view.airflow', t('Airflow')], ['measurements', 'voice.head_view.measurements', t('Measurements')], ['grid', 'voice.head_view.grid', t('Grid')]] as const) {
@@ -84,7 +87,7 @@ export function createDiagnostics(root: HTMLElement, pad: HTMLElement, mix: { fe
   const panels = document.createElement('div'); panels.className = 'head-panels'
   const makePanel = (title: string, sub: string) => { const p = document.createElement('section'), heading = document.createElement('strong'), subtitle = document.createElement('span'), canvas = document.createElement('canvas'); p.className = 'head-panel'; heading.textContent = title; subtitle.textContent = sub; p.append(heading, subtitle, canvas); panels.append(p); return canvas }
   const tube = makePanel(t('Tube'), t('Glottis to lips')), folds = makePanel(t('Vocal folds'), t('Slowed 100×')), spectrum = makePanel(t('Spectrum'), '')
-  const empty = document.createElement('p'); empty.className = 'head-folds-empty'; empty.textContent = t('Hold a Play key or press Breathe to see the folds move.'); folds.parentElement!.append(empty)
+  const empty = document.createElement('p'); empty.className = 'head-folds-empty'; empty.textContent = t('Hold a Play key, press Breathe or play the song to see the folds move.'); folds.parentElement!.append(empty)
   const particles: Particle[] = Array.from({ length: 170 }, () => ({ s: Math.random() * 17, u: Math.random() * 2 - 1, life: Math.random() }))
   let head: HeadFrame | null = null, live: LiveSinging | null = null, tele: LiveTelemetry | null = null, received = 0, unsubscribe = () => {}, raf = 0, last = 0, phase = 0, tick = 0
   let areas: Awaited<ReturnType<typeof areasOf>> | null = null, transfer: Awaited<ReturnType<typeof transferOf>> | null = null, busy = false, areaBusy = false, generation = 0, areaGeneration = -1, subscribed = false
@@ -125,12 +128,12 @@ export function createDiagnostics(root: HTMLElement, pad: HTMLElement, mix: { fe
     c.strokeStyle = col.edge; c.setLineDash([2, 3]); const cursor = x0 + (x1 - x0) * idx / (a.length - 1); line(c, cursor, 16, cursor, 34 + 2 * bh); c.setLineDash([])
     c.fillStyle = col.soft; c.textAlign = 'left'; c.fillText(`${t('Open')} ${stats.open}%`, x0, h - 4); c.textAlign = 'right'; c.fillText(`${stats.mm2.toFixed(1)} mm²`, x1, h - 4)
   }
-  function spectrumDraw(m: LiveTelemetry | null) {
+  function spectrumDraw(m: LiveTelemetry | null, an: AnalyserNode | null) {
     const v = context(spectrum); if (!v) return
     const { c, w, h } = v, col = colors(root), left = 36, right = w - 14, top = 22, bottom = h - 36, fx = (f: number) => spectrumX(f, left, right), fy = (db: number) => spectrumY(db, top, bottom)
     c.strokeStyle = col.edge; c.fillStyle = col.soft; c.textAlign = 'center'; for (const f of [100, 200, 500, 1000, 2000, 5000]) { line(c, fx(f), top, fx(f), bottom); c.fillText(f >= 1000 ? `${f / 1000}k` : String(f), fx(f), h - 6) }
     for (const db of [-20, -40]) { line(c, left, fy(db), right, fy(db)); c.textAlign = 'right'; c.fillText(String(db), left - 6, fy(db) + 3) }
-    const an = live?.analyser(); if (an) { const bins = new Float32Array(an.frequencyBinCount); an.getFloatFrequencyData(bins); const bin = (f: number) => Math.max(0, Math.min(bins.length - 1, Math.round(f / an.context.sampleRate * 2 * bins.length))); const stems = m ? harmonicFrequencies(m.t.f0, m.t.voicing) : [], points: [number, number][] = []
+    if (an) { const bins = new Float32Array(an.frequencyBinCount); an.getFloatFrequencyData(bins); const bin = (f: number) => Math.max(0, Math.min(bins.length - 1, Math.round(f / an.context.sampleRate * 2 * bins.length))); const stems = m ? harmonicFrequencies(m.t.f0, m.t.voicing) : [], points: [number, number][] = []
       if (stems.length) for (const f of stems) { let peak = -Infinity; for (let k = bin(f - m!.t.f0 * 0.3); k <= bin(f + m!.t.f0 * 0.3); k++) peak = Math.max(peak, bins[k]); points.push([f, peak]) }
       else for (let px = left; px <= right; px += 2) { const f = 60 * Math.exp((px - left) / (right - left) * Math.log(8000 / 60)); points.push([f, bins[bin(f)]]) }
       const mx = Math.max(...points.map(p => p[1])); if (Number.isFinite(mx)) { c.strokeStyle = col.soft; c.beginPath(); points.forEach(([f, db], i) => { const x = fx(f), y = fy(db - mx); if (stems.length) { c.moveTo(x, bottom); c.lineTo(x, y) } else if (i) c.lineTo(x, y); else c.moveTo(x, y) }); c.stroke() }
@@ -139,17 +142,20 @@ export function createDiagnostics(root: HTMLElement, pad: HTMLElement, mix: { fe
     if (m && m.t.voicing > 0.3 && m.t.f0 >= 60 && m.t.f0 <= 8000) { c.fillStyle = col.ink; c.textAlign = 'right'; const x = fx(m.t.f0); c.beginPath(); c.moveTo(x - 4, bottom + 9); c.lineTo(x + 4, bottom + 9); c.lineTo(x, bottom + 1); c.closePath(); c.strokeStyle = col.ink; c.stroke(); c.fillText(`F0 ${Math.round(m.t.f0)}`, x - 9, bottom + 13) }
   }
   function loop(now: number) {
-    if (!root.isConnected) { unsubscribe(); document.removeEventListener('visibilitychange', visibility); return }
+    if (!root.isConnected) { unsubscribe(); replay?.close(); document.removeEventListener('visibilitychange', visibility); return }
     if (document.hidden) { raf = 0; return }
     if (live && !subscribed) { subscribed = true; unsubscribe = live.onTelemetry(m => { tele = m; received = performance.now() }) }
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now
-    const m = tele && now - received < 250 && Math.abs(tele.female - mix.female) <= 1e-6 && Math.abs(tele.child - mix.child) <= 1e-6 ? tele : null
-    requestHead(m); overlayDraw(m, dt); tubeDraw(m); foldsDraw(m, dt); spectrumDraw(m)
+    const same = (x: LiveTelemetry) => Math.abs(x.female - mix.female) <= 1e-6 && Math.abs(x.child - mix.child) <= 1e-6
+    // the song's clip under the playhead first (a live voice that has sounded keeps reporting while it rests), then a live key
+    const read = replay?.read() ?? null, clip = read && same(read.m) ? read : null
+    const m = clip?.m ?? (tele && now - received < 250 && same(tele) ? tele : null)
+    requestHead(m); overlayDraw(m, dt); tubeDraw(m); foldsDraw(m, dt); spectrumDraw(m, clip ? clip.analyser : live?.analyser() ?? null)
     if (head && ++tick % 4 === 0 && !busy) { const n = generation, a = { ...head.artic }; busy = true; void transferOf(mix.female, mix.child, a).then(v => { if (n === generation) transfer = v }).catch(() => {}).finally(() => { busy = false }) }
     if (head && !m && !areaBusy && areaGeneration !== generation) { const n = generation, a = { ...head.artic }; areaBusy = true; void areasOf(mix.female, mix.child, a).then(v => { if (n === generation) { areas = v; areaGeneration = n } }).catch(() => {}).finally(() => { areaBusy = false }) }
     raf = requestAnimationFrame(loop)
   }
-  function visibility() { if (document.hidden) { unsubscribe(); subscribed = false; tele = null; if (raf) cancelAnimationFrame(raf); raf = 0; last = 0 } if (!root.isConnected) { unsubscribe(); document.removeEventListener('visibilitychange', visibility); return } if (!document.hidden && !raf) { last = 0; raf = requestAnimationFrame(loop) } }
+  function visibility() { if (document.hidden) { unsubscribe(); subscribed = false; tele = null; replay?.close(); if (raf) cancelAnimationFrame(raf); raf = 0; last = 0 } if (!root.isConnected) { unsubscribe(); replay?.close(); document.removeEventListener('visibilitychange', visibility); return } if (!document.hidden && !raf) { last = 0; raf = requestAnimationFrame(loop) } }
   document.addEventListener('visibilitychange', visibility); raf = requestAnimationFrame(loop)
   return { toggles, panels, setHead(value: HeadFrame) { head = value; generation++ }, setLive(value: LiveSinging | null) { live = value } }
 }

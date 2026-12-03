@@ -34,7 +34,7 @@ export class ShowRecorder {
   private discard = false
   startedAt = 0
   readonly canvas = document.createElement('canvas')
-  constructor(private readonly app: DawApp, private readonly draw: (ctx: CanvasRenderingContext2D, theme: Record<string, string>) => void) {
+  constructor(private readonly app: DawApp, private readonly draw: (ctx: CanvasRenderingContext2D, theme: Record<string, string>) => void, private readonly suffix = 'show') {
     this.canvas.width = 720; this.canvas.height = 1280
   }
   get active(): boolean { return this.rec !== null && this.rec.state === 'recording' }
@@ -61,7 +61,7 @@ export class ShowRecorder {
       if (!this.discard && this.chunks.length > 0) {
         const type = rec.mimeType || mimeType || 'video/webm'
         const ext = type.includes('mp4') ? 'mp4' : 'webm'
-        downloadBlob(new Blob(this.chunks, { type }), `${fileBase(this.app.project.name)}-show.${ext}`)
+        downloadBlob(new Blob(this.chunks, { type }), `${fileBase(this.app.project.name)}-${this.suffix}.${ext}`)
       }
       this.chunks = []
     }

@@ -1,10 +1,12 @@
 // CHIMERA's per-voice telemetry track (src/show/tele.ts and crates/chimera-cli/src/render.rs at 9ce7771):
-// a "CHTL" header followed by little-endian f32 frames.
+// a "CHTL" header followed by little-endian f32 frames. An imported show's voices carry one, and so does
+// every sung, spoken, played and beat clip the studio renders. Frames are read when asked for, as views
+// on the file's numbers, so a long song keeps only the file in memory.
 export interface TeleFrame {
   phLen: number; orLen: number; velumPort: number; f0: number; voicing: number
   pLung: number; outRms: number; rms: number; noiseLevel: number; noiseNode: number
-  gate: number; clock: number; artic: number[]; phAreas: number[]; orAreas: number[]
-  pressureRms: number[]; flow: number[]; glottalArea: number[]; glottalFlow: number[]
+  gate: number; clock: number; artic: Float32Array; phAreas: Float32Array; orAreas: Float32Array
+  pressureRms: Float32Array; flow: Float32Array; glottalArea: Float32Array; glottalFlow: Float32Array
 }
 
 export class TeleTrack {
@@ -12,8 +14,9 @@ export class TeleTrack {
     readonly sampleRate: number, readonly hop: number, readonly frames: number,
     readonly frameLen: number, readonly nArtic: number, readonly nPh: number,
     readonly nOr: number, readonly nScope: number,
-    readonly body: { female: number; child: number }, private readonly data: TeleFrame[],
+    readonly body: { female: number; child: number }, private readonly data: Float32Array,
   ) {}
+  private last: { i: number; frame: TeleFrame } | null = null
 
   static parse(bytes: Uint8Array): TeleTrack {
     if (bytes.byteLength < 48) throw new Error(`telemetry header: expected at least 48 bytes, actual ${bytes.byteLength}`)
@@ -33,17 +36,9 @@ export class TeleTrack {
     }
     const expectedBytes = 48 + 4 * frames * frameLen
     if (bytes.byteLength !== expectedBytes) throw new Error(`telemetry length: expected ${expectedBytes} bytes, actual ${bytes.byteLength}`)
-    const data: TeleFrame[] = []
-    let offset = 48
-    const read = () => { const value = view.getFloat32(offset, true); offset += 4; return value }
-    const take = (n: number) => Array.from({ length: n }, read)
-    for (let i = 0; i < frames; i++) {
-      const phLen = read(), orLen = read(), velumPort = read(), f0 = read(), voicing = read()
-      const pLung = read(), outRms = read(), noiseLevel = read(), noiseNode = read(), gate = read(), clock = read()
-      data.push({ phLen, orLen, velumPort, f0, voicing, pLung, outRms, rms: outRms, noiseLevel, noiseNode, gate, clock,
-        artic: take(nArtic), phAreas: take(nPh), orAreas: take(nOr), pressureRms: take(nPh + nOr),
-        flow: take(nPh + nOr), glottalArea: take(nScope), glottalFlow: take(nScope) })
-    }
+    // a view on the numbers where they sit (little-endian, as every browser's typed arrays are), else a copy
+    const at = bytes.byteOffset + 48, count = frames * frameLen
+    const data = at % 4 === 0 ? new Float32Array(bytes.buffer, at, count) : new Float32Array(bytes.slice(48).buffer, 0, count)
     return new TeleTrack(sampleRate, hop, frames, frameLen, nArtic, nPh, nOr, nScope,
       { female: view.getFloat32(40, true), child: view.getFloat32(44, true) }, data)
   }
@@ -53,6 +48,18 @@ export class TeleTrack {
   // Upstream clamps a non-finite time to the first frame, not the last.
   frameAt(t: number): TeleFrame {
     const i = Math.floor(t * this.frameRate + 1e-6)
-    return this.data[Math.min(this.frames - 1, Math.max(0, Number.isFinite(i) ? i : 0))]
+    return this.frame(Math.min(this.frames - 1, Math.max(0, Number.isFinite(i) ? i : 0)))
+  }
+  private frame(i: number): TeleFrame {
+    if (this.last?.i === i) return this.last.frame
+    const d = this.data, o = i * this.frameLen
+    let k = o + 11
+    const take = (n: number) => d.subarray(k, (k += n))
+    const frame = { phLen: d[o], orLen: d[o + 1], velumPort: d[o + 2], f0: d[o + 3], voicing: d[o + 4], pLung: d[o + 5],
+      outRms: d[o + 6], rms: d[o + 6], noiseLevel: d[o + 7], noiseNode: d[o + 8], gate: d[o + 9], clock: d[o + 10],
+      artic: take(this.nArtic), phAreas: take(this.nPh), orAreas: take(this.nOr), pressureRms: take(this.nPh + this.nOr),
+      flow: take(this.nPh + this.nOr), glottalArea: take(this.nScope), glottalFlow: take(this.nScope) }
+    this.last = { i, frame }
+    return frame
   }
 }

@@ -216,12 +216,61 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
     creature.textContent = t('A creature clip uses its own controls in the Clip tab. The voice settings below still apply to this track’s sung clips.')
     root.append(creature)
   }
-  root.append(bodies, blend, controls, more, morePanel, exportButton, status, credit)
+  root.append(bodies, blend, controls, more, morePanel, exportButton, videoRow(app, trackId), status, credit)
   return root
 }
 
 // open or closed, kept while the instrument panel is rebuilt
 let controlsOpen = false
+
+// the song being filmed, kept while the panel is rebuilt
+type Filming = { trackId: string; take: import('./duet/song-video').SongTake | null; seconds: number }
+let filming: Filming | null = null
+const rowShow = new WeakMap<Element, () => void>()
+const showRows = (): void => document.querySelectorAll('.voice-video-row').forEach(row => rowShow.get(row)?.())
+
+/** Record video: this voice singing the song as a 9:16 video with its sound (the filming loads when pressed). */
+function videoRow(app: DawApp, trackId: string): HTMLElement {
+  const row = document.createElement('div')
+  row.className = 'voice-video-row'
+  const button = (label: string, id: string): HTMLButtonElement => {
+    const b = document.createElement('button')
+    b.type = 'button'; b.className = 'seg-btn'; b.dataset.track = id; b.textContent = label
+    return b
+  }
+  const record = button(t('Record video'), 'voice.record_video'), cancel = button(t('Cancel'), 'voice.video_cancel'), save = button(t('Save'), 'voice.video_save')
+  record.title = t('Film this voice singing the song from the top: a 9:16 video with sound')
+  const note = document.createElement('span')
+  note.className = 'sampler-info voice-video-note'
+  const show = (): void => {
+    const on = filming?.trackId === trackId
+    record.hidden = on; record.disabled = !!filming && !on // one take at a time
+    cancel.hidden = save.hidden = !on
+    cancel.disabled = save.disabled = !filming?.take
+    if (on) note.textContent = `${Math.floor(filming!.seconds)}s`
+    else if (/^\d+s$/.test(note.textContent ?? '')) note.textContent = ''
+  }
+  record.addEventListener('click', () => {
+    if (filming) return
+    app.ensureAudio()
+    const mine: Filming = { trackId, take: null, seconds: 0 }
+    filming = mine
+    showRows()
+    const done = (): void => { if (filming === mine) filming = null; showRows() }
+    void import('./duet/song-video')
+      .then(({ filmSong }) => filmSong(app, trackId, { tick: s => { mine.seconds = s; showRows() }, end: done }))
+      .then(take => {
+        if (take) { mine.take = take; showRows(); return }
+        done(); note.textContent = t('This browser cannot record video.')
+      }, done)
+  })
+  cancel.addEventListener('click', () => filming?.take?.cancel())
+  save.addEventListener('click', () => filming?.take?.save())
+  rowShow.set(row, show)
+  show()
+  row.append(record, cancel, save, note)
+  return row
+}
 
 /** Sing, Speak or Play: what a voice clip does with its notes. */
 function clipKind(app: DawApp, trackId: string, clipId: string): HTMLElement {

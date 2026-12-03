@@ -1,4 +1,4 @@
-import type { Branches } from './telemetry'
+import { TELE_HEADER, telemetryLength, type Branches } from './telemetry'
 // The singing voice engine (CHIMERA by Jameson Hodge, MIT; vendored in src/vendor/chimera):
 // lyrics to syllables, and one clip's notes to samples. It runs in the voice worker (and in the
 // tests), never on the page's main thread.
@@ -21,6 +21,8 @@ const MAX_RECORDS = 4000 // gestures per schedule call
 const BOOK_AHEAD_SEC = 1 // each phrase is booked this long before it starts
 const PLAY_TAIL_SEC = 0.6 // the breath dying away after a Play clip's last note
 const BEAT_TAIL_SEC = 0.8 // the last beatbox sound dying away (the crash's hiss is the longest)
+const TELE_HOP = 768 // a reading every 6 × 128 samples: the live voice's cadence (processor.ts:200-206, render.rs TELE_HOP at 9ce7771)
+const TELE_SCOPE = 32 // every 8th point of the 256-point glottal scope (render.rs TELE_SCOPE)
 
 type Fn = (...a: number[]) => number
 interface VoiceExports {
@@ -34,6 +36,7 @@ interface VoiceExports {
   engine_records: Fn
   engine_schedule: Fn
   engine_render: Fn
+  engine_telemetry: Fn
   engine_set_gate: Fn
   engine_set_beat: Fn
   engine_beat_hit: Fn
@@ -132,17 +135,65 @@ export function renderJob(job: AnyVoiceJob): Float32Array<ArrayBuffer> {
   return renderJobWith(job).samples
 }
 
-/** The same, with a plain message when the clip asks for something the engine does not have (a creature call it lacks). */
-export function renderJobWith(job: AnyVoiceJob): { samples: Float32Array<ArrayBuffer>; message?: string } {
-  return 'kind' in job && job.kind === 'creature' ? renderCreature(job) : { samples: renderPlain(job) }
+/** The same, with a plain message when the clip asks for something the engine does not have (a creature call it lacks),
+ *  and the engine's readings over the clip (sung, spoken, played and beat clips) in CHIMERA's show telemetry layout. */
+export function renderJobWith(job: AnyVoiceJob): Rendered & { message?: string } {
+  return 'kind' in job && job.kind === 'creature' ? renderCreature(job) : renderPlain(job)
 }
 
-function renderPlain(job: Exclude<AnyVoiceJob, CreatureJob>): Float32Array<ArrayBuffer> {
+type Rendered = { samples: Float32Array<ArrayBuffer>; tele?: ArrayBuffer }
+const silent = (): Rendered => ({ samples: new Float32Array(0) })
+
+function renderPlain(job: Exclude<AnyVoiceJob, CreatureJob>): Rendered {
   if ('kind' in job) return job.kind === 'speech' ? renderSpeech(job) : job.kind === 'beat' ? renderBeat(job) : renderPlay(job)
   return renderSung(job)
 }
 
-function renderSung(job: VoiceJob): Float32Array<ArrayBuffer> {
+/** The voice's readings over a render, in CHIMERA's show telemetry file ("CHTL", render.rs TeleRecorder at 9ce7771): frame i
+ *  is the state at sample i·hop, frame 0 before any sound, and a last part hop gets no frame. Taking a reading changes
+ *  nothing but its RMS levels, so the sound is the same. */
+class TeleRecorder {
+  private data = new Float32Array(0)
+  private frames = 0
+  private len = 0
+  private counts = [0, 0, 0] // nArtic, nPh, nOr
+  constructor(private readonly v: VoiceExports, private readonly h: number, private readonly total: number, private readonly body: { female: number; child: number }) { this.snap() }
+  snap(): void {
+    const p = this.v.engine_telemetry(this.h), memory = this.v.memory.buffer
+    const head = new Float64Array(memory, p, TELE_HEADER)
+    const [nArtic, nPh, nOr, nScope] = [head[11], head[12], head[13], head[14]]
+    if (!this.len) {
+      this.counts = [nArtic, nPh, nOr]
+      this.len = 11 + nArtic + 3 * (nPh + nOr) + 2 * TELE_SCOPE
+      this.data = new Float32Array((Math.floor(this.total / TELE_HOP) + 1) * this.len)
+    } else if (nArtic !== this.counts[0] || nPh !== this.counts[1] || nOr !== this.counts[2]) throw new Error('the airway changed during the render')
+    const block = new Float64Array(memory, p, telemetryLength(head)), d = this.data, arrays = nArtic + 3 * (nPh + nOr)
+    let o = this.frames++ * this.len
+    d.set(block.subarray(0, 11), o); o += 11
+    d.set(block.subarray(TELE_HEADER, TELE_HEADER + arrays), o); o += arrays
+    for (let k = 0, at = TELE_HEADER + arrays; k < 2; k++, at += nScope) for (let i = 0; i < TELE_SCOPE; i++) d[o++] = block[at + Math.floor((i * nScope) / TELE_SCOPE)]
+  }
+  bytes(): ArrayBuffer {
+    const out = new ArrayBuffer(48 + 4 * this.frames * this.len), view = new DataView(out)
+    for (let i = 0; i < 4; i++) view.setUint8(i, 'CHTL'.charCodeAt(i))
+    ;[1, VOICE_RATE, TELE_HOP, this.frames, this.len, ...this.counts, TELE_SCOPE].forEach((x, i) => view.setUint32(4 + 4 * i, x, true))
+    view.setFloat32(40, this.body.female, true); view.setFloat32(44, this.body.child, true)
+    new Float32Array(out, 48).set(this.data.subarray(0, this.frames * this.len))
+    return out
+  }
+}
+
+/** Render `k` frames into `out` at `pos`; when recording, the calls end on each hop, where a reading is taken. */
+function renderInto(v: VoiceExports, h: number, out: Float32Array, pos: number, k: number, rec: TeleRecorder | null): void {
+  for (const end = pos + k; pos < end; ) {
+    const n = (rec ? Math.min(end, (Math.floor(pos / TELE_HOP) + 1) * TELE_HOP) : end) - pos
+    out.set(new Float32Array(v.memory.buffer, v.engine_render(h, n), n), pos)
+    pos += n
+    if (rec && pos % TELE_HOP === 0) rec.snap()
+  }
+}
+
+function renderSung(job: VoiceJob): Rendered {
   const body = { female: job.female, child: job.child }
   const plans = job.phrases.map(p => ({
     t0: p.t0,
@@ -175,6 +226,7 @@ function renderSung(job: VoiceJob): Float32Array<ArrayBuffer> {
       fillSlots(values, ARTIC_SLOTS, artic)
       v.engine_set_artic(h, tipPlaced(job.play) ? 0 : 2)
     }
+    const rec = new TeleRecorder(v, h, total, body)
     let pos = 0
     let next = 0
     while (pos < total) {
@@ -187,16 +239,16 @@ function renderSung(job: VoiceJob): Float32Array<ArrayBuffer> {
         }
       }
       const k = Math.min(BLOCK, total - pos)
-      out.set(new Float32Array(v.memory.buffer, v.engine_render(h, k), k), pos)
+      renderInto(v, h, out, pos, k, rec)
       pos += k
     }
+    return { samples: out, tele: rec.bytes() }
   } catch (e) {
     voice = null // a trapped instance is not used again
     throw e
   } finally {
     if (voice) v.engine_free(h)
   }
-  return out
 }
 
 const instance = (): VoiceExports => (voice ??= new WebAssembly.Instance(chimeraModule(), {}).exports as unknown as VoiceExports)
@@ -214,8 +266,8 @@ function stateEngine(v: VoiceExports, job: { female: number; child: number; sour
   return { h, values }
 }
 
-/** Render `total` frames, calling `at(now)` at each of `times` (seconds, ascending) on the way. */
-function renderWith(v: VoiceExports, h: number, total: number, times: number[], at: (i: number, now: number) => void): Float32Array<ArrayBuffer> {
+/** Render `total` frames, calling `at(now)` at each of `times` (seconds, ascending) on the way, and taking `rec`'s readings. */
+function renderWith(v: VoiceExports, h: number, total: number, times: number[], at: (i: number, now: number) => void, rec: TeleRecorder | null = null): Float32Array<ArrayBuffer> {
   const out = new Float32Array(total)
   let pos = 0
   let next = 0
@@ -223,7 +275,7 @@ function renderWith(v: VoiceExports, h: number, total: number, times: number[], 
     while (next < times.length && Math.round(times[next] * VOICE_RATE) <= pos) at(next, pos / VOICE_RATE), next++
     const until = next < times.length ? Math.max(pos + 1, Math.round(times[next] * VOICE_RATE)) : total
     const k = Math.min(BLOCK, total - pos, until - pos)
-    out.set(new Float32Array(v.memory.buffer, v.engine_render(h, k), k), pos)
+    renderInto(v, h, out, pos, k, rec)
     pos += k
   }
   return out
@@ -296,14 +348,20 @@ export function bentGestures(gestures: Gesture[], bend: number): Gesture[] {
   return bend === 1 ? gestures : gestures.map(g => ('f0' in g.targets ? { ...g, targets: { ...g.targets, f0: (g.targets as Record<string, number>).f0 * bend } } : g))
 }
 
-function renderSpeech(job: SpeechJob): Float32Array<ArrayBuffer> {
+/** A render that keeps its readings: `go(total, rec)` renders `total` frames. */
+function recorded(v: VoiceExports, h: number, end: number, body: { female: number; child: number }, go: (total: number, rec: TeleRecorder) => Float32Array<ArrayBuffer>): Rendered {
+  const total = Math.ceil(end * VOICE_RATE), rec = new TeleRecorder(v, h, total, body)
+  return { samples: go(total, rec), tele: rec.bytes() }
+}
+
+function renderSpeech(job: SpeechJob): Rendered {
   const says = speechUtterances(job)
-  if (!says.length) return new Float32Array(0)
+  if (!says.length) return silent()
   const end = says.reduce((e, s, i) => Math.max(e, i + 1 < says.length ? 0 : s.t + s.plan.plan.end), 0) + TAIL_SEC
   const v = instance()
   const { h, values } = stateEngine(v, job)
   try {
-    return renderWith(v, h, Math.ceil(end * VOICE_RATE), says.map(s => s.t), i => {
+    return recorded(v, h, end, job, (total, rec) => renderWith(v, h, total, says.map(s => s.t), i => {
       const s = says[i]
       const bend = keyBend(60 + s.semis)
       values.fill(NaN); values[0] = job.f0 * bend
@@ -313,7 +371,7 @@ function renderSpeech(job: SpeechJob): Float32Array<ArrayBuffer> {
         const n = writeGestures(v.memory.buffer, v.engine_records(h), gestures.slice(k, k + MAX_RECORDS), MAX_RECORDS)
         v.engine_schedule(h, n, 0, k === 0 ? 1 : 0) // a new line cuts the one sounding
       }
-    })
+    }, rec))
   } catch (e) {
     voice = null
     throw e
@@ -322,17 +380,17 @@ function renderSpeech(job: SpeechJob): Float32Array<ArrayBuffer> {
   }
 }
 
-function renderPlay(job: PlayJob): Float32Array<ArrayBuffer> {
-  if (!job.events.length) return new Float32Array(0)
+function renderPlay(job: PlayJob): Rendered {
+  if (!job.events.length) return silent()
   const end = job.events[job.events.length - 1].t + PLAY_TAIL_SEC
   const v = instance()
   const { h, values } = stateEngine(v, job)
   try {
-    return renderWith(v, h, Math.ceil(end * VOICE_RATE), job.events.map(e => e.t), i => {
+    return recorded(v, h, end, job, (total, rec) => renderWith(v, h, total, job.events.map(e => e.t), i => {
       const e = job.events[i]
       if (e.f0 !== undefined) { values.fill(NaN); values[0] = e.f0; v.engine_set_source(h) }
       v.engine_set_gate(h, e.gate)
-    })
+    }, rec))
   } catch (e) {
     voice = null
     throw e
@@ -360,11 +418,11 @@ export function beatArtic(job: Pick<BeatJob, 'female' | 'child' | 'artic'>): num
   return ARTIC_SLOTS.map((k, i) => ready[k] ?? job.artic[i])
 }
 
-function renderBeat(job: BeatJob): Float32Array<ArrayBuffer> {
+function renderBeat(job: BeatJob): Rendered {
   const n = job.steps.length
   let last = job.count - 1 // the last step that sounds
   while (last >= 0 && !job.steps[last % n]) last--
-  if (last < 0) return new Float32Array(0)
+  if (last < 0) return silent()
   const clock = beatClock(job)
   // it lasts until the next sound, round the loop, as the player gives it
   let rests = 0
@@ -381,7 +439,7 @@ function renderBeat(job: BeatJob): Float32Array<ArrayBuffer> {
       // the clip ends: the pattern goes quiet, and what already sounds dies away
       { t: between(job.count), run: () => v.engine_set_beat(h, 1, writeSteps(v.memory.buffer, v.engine_records(h), job.steps.map(() => null)), NaN, NaN, 2) },
     ]
-    return renderWith(v, h, Math.ceil(end * VOICE_RATE), changes.map(c => c.t), i => changes[i].run())
+    return recorded(v, h, end, job, (total, rec) => renderWith(v, h, total, changes.map(c => c.t), i => changes[i].run(), rec))
   } catch (e) {
     voice = null
     throw e

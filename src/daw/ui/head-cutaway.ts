@@ -1,12 +1,12 @@
 import { t } from '../../i18n/i18n'
 import type { DawApp } from '../daw-app'
-import type { VoicePatch } from '../project'
+import { TempoMap, type VoicePatch } from '../project'
 import { tipPlaced, type PlayControls } from '../voice/controls'
 import { bodyMix } from '../voice/plan'
-import { formantsOf, headOf, vowelCatalog } from '../voice/renderer'
+import { formantsOf, headOf, voiceFrameAt, vowelCatalog } from '../voice/renderer'
 import { voiceState } from '../voice/voice-state'
 import { nearestVowel, vowelPoints } from '../voice/vowel-space'
-import { createDiagnostics, telemetryArtic } from './head-diagnostics'
+import { createDiagnostics, telemetryArtic, type ClipReplay } from './head-diagnostics'
 import type { LiveTelemetry } from '../voice/live'
 import { HEAD, buildProfile, dragArtic, faceHandles, headModel, type Artic, type Handle, type HandleId, type Vec } from './head-geometry'
 
@@ -71,9 +71,23 @@ export function buildHeadCutaway(app: DawApp, trackId: string): HTMLElement {
     highlight()
   }
   let latest: LiveTelemetry | null = null, pending = false, wanted = '', drawn = ''
+  // while the song plays, the clip under the playhead gives the readings its render saved, as a live key gives its own
+  let tap: { channel: object; analyser: AnalyserNode; close(): void } | null = null, shown: { frame: object; m: LiveTelemetry } | null = null
+  const replay: ClipReplay = {
+    read() {
+      const channel = app.transport.playing ? app.song?.channel(trackId) : undefined
+      if (!channel) { replay.close(); return null }
+      const map = new TempoMap(app.project.bpm, app.project.tempoMap), at = voiceFrameAt(trackId, map.secAtBeat(app.transport.positionBeat()), map)
+      if (!at) return null
+      if (tap?.channel !== channel) { tap?.close(); tap = { channel, ...channel.tap() } }
+      if (shown?.frame !== at.frame) shown = { frame: at.frame, m: { t: { ...at.frame, active: [] }, nPh: at.track.nPh, nOr: at.track.nOr, female: at.track.body.female, child: at.track.body.child } }
+      return { m: shown.m, analyser: tap.analyser }
+    },
+    close() { tap?.close(); tap = null; shown = null },
+  }
   const diagnostics = createDiagnostics(root, pad, mix, m => {
     latest = m; values[6].textContent = m ? `${m.t.f0.toFixed(1)} Hz` : '–'; values[7].textContent = m ? `${m.t.pLung.toFixed(1)} cmH₂O` : '–'; render() // i18n: none (physical units)
-  })
+  }, replay)
   main.append(diagnostics.panels, diagnostics.toggles)
   void app.liveVoiceFor(trackId).then(diagnostics.setLive).catch(() => {})
   const render = (): void => {

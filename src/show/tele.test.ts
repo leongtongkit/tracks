@@ -24,9 +24,21 @@ describe('telemetry files', () => {
     expect(track.frameAt(-2)).toBe(track.frameAt(0))
     expect(track.frameAt(Number.NaN)).toBe(track.frameAt(0)) // non-finite clamps to the first frame
     expect(track.frameAt(Number.POSITIVE_INFINITY)).toBe(track.frameAt(0))
-    expect(track.frameAt(0).artic.slice(0, 3)).toEqual([0.125, 0.25, 0.375])
+    expect(Array.from(track.frameAt(0).artic.slice(0, 3))).toEqual([0.125, 0.25, 0.375])
     expect(track.frameAt(0).artic).toHaveLength(17)
     expect(track.frameAt(0).glottalFlow).toHaveLength(32)
+  })
+
+  it('reads frames on demand, alternating frames and from a file that does not start on a 4-byte boundary', () => {
+    const track = TeleTrack.parse(bytes)
+    for (const i of [2, 0, 2, 1, 0]) {
+      expect(track.frameAt(i / 62.5)).toMatchObject({ f0: frames[i].f0, rms: frames[i].rms })
+      expect(Array.from(track.frameAt(i / 62.5).artic.slice(0, 3))).toEqual(frames[i].artic)
+    }
+    const shifted = new Uint8Array(bytes.length + 1); shifted.set(bytes, 1)
+    const odd = TeleTrack.parse(shifted.subarray(1))
+    expect(odd.frameAt(2 / 62.5)).toMatchObject({ f0: 440, rms: 0.5 })
+    expect(Array.from(odd.frameAt(1 / 62.5).artic.slice(0, 3))).toEqual([0.25, 0.375, 0.5])
   })
 
   it('rejects corrupt headers and lengths with expected and actual values', () => {

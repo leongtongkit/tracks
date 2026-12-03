@@ -13,7 +13,9 @@ import type { CreatureTelemetry } from '../../vendor/chimera/types'
 import type { headFrame, Transfer, Areas, CreatureInfo } from './engine'
 import type { SkippedIpa } from './speech'
 import type { VowelCatalog } from './vowel-space'
-import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus } from './voice-clips'
+import { currentVoiceSnapshot, playingSamples, publishVoices, setVoiceStatus, voiceClips } from './voice-clips'
+import { TeleTrack } from '../../show/tele'
+import { readingAt, type ClipReading } from './clip-readings'
 
 /** What a speech clip's panel asks: its lines, and what it says from line `from` (the plan and the transcription). */
 export interface SpeechAsk { text: string; lang?: VoiceLang; ipa?: true; female: number; child: number; rate: number; f0: number; from: number }
@@ -25,7 +27,7 @@ type Ask = { type: 'syllables'; texts: string[]; lang?: VoiceLang } | { type: 'r
   | { type: 'vowels' } | ({ type: 'formants' } | { type: 'transfer' } | { type: 'areas' }) & { female: number; child: number; artic: Record<string, number> }
 export type VoiceRequest = Ask & { id: number }
 export type VoiceResponse =
-  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; message?: string; creatures?: CreatureInfo[]; preview?: CreatureTelemetry; elapsed?: number; demos?: DemoSong[]; speech?: SpeechReply; pad?: SpeechPlan; vowels?: VowelCatalog; formants?: number[]; transfer?: Transfer; areas?: Areas; head?: HeadFrame }
+  | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; tele?: ArrayBuffer; message?: string; creatures?: CreatureInfo[]; preview?: CreatureTelemetry; elapsed?: number; demos?: DemoSong[]; speech?: SpeechReply; pad?: SpeechPlan; vowels?: VowelCatalog; formants?: number[]; transfer?: Transfer; areas?: Areas; head?: HeadFrame }
   | { id: number; ok: false; error: string }
 
 const ENGINE_BUILD = 'chimera-9ce77714' // part of every render's key: a new engine renders afresh
@@ -152,6 +154,10 @@ export async function liveBenchmark(): Promise<number> {
 
 const syllableCache = new Map<string, Syllable[]>()
 const rendered = new Set<string>() // sample ids this module put in the store
+const readings = new Map<string, TeleTrack>() // the engine's readings over each render, by sample id
+
+/** The engine's readings on a voice track at a moment of the song (seconds): null between clips. */
+export const voiceFrameAt = (trackId: string, sec: number, map: TempoMap): ClipReading | null => readingAt(voiceClips(trackId), id => readings.get(id), sec, map)
 
 // a short hash of a job (cyrb53), for the sample id
 function hash(text: string): string {
@@ -241,6 +247,7 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
         if ('kind' in part.job && part.job.kind === 'beat' && part.job.mic) buffer = await (await import('./mic-fx')).bakeMic(buffer)
         sampleStore.putTransient(id, t('Singing voice'), buffer)
         rendered.add(id)
+        if (res.tele) try { readings.set(id, TeleTrack.parse(new Uint8Array(res.tele))) } catch { /* the sound stands without them */ }
         if (res.message) sampleMessages.set(id, res.message)
       }
       const message = sampleMessages.get(id)
@@ -261,6 +268,7 @@ async function render(song: ReturnType<typeof snapshot>): Promise<void> {
     if (!playing.has(id)) {
       sampleStore.forget(id)
       sampleMessages.delete(id)
+      readings.delete(id)
       rendered.delete(id)
     }
   }

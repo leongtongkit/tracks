@@ -285,6 +285,15 @@ export class TrackChannel {
     return this.analyser.frequencyBinCount
   }
 
+  // A spectrum of what reaches this track, before its effects: the Head page's harmonics while a voice clip plays.
+  tap(): { analyser: AnalyserNode; close(): void } {
+    const analyser = this.ctx.createAnalyser()
+    analyser.fftSize = 4096
+    analyser.smoothingTimeConstant = 0.6
+    this.input.connect(analyser)
+    return { analyser, close: () => { try { this.input.disconnect(analyser) } catch { /* already gone */ } } }
+  }
+
   get sampleRate(): number {
     return this.ctx.sampleRate
   }

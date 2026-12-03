@@ -20,7 +20,8 @@ class ElementStub {
 }
 function frame(rms: number, f0: number): TeleFrame {
   return { phLen: 0, orLen: 0, velumPort: 0, f0, voicing: 1, pLung: 0, outRms: rms, rms,
-    noiseLevel: 0, noiseNode: 0, gate: 1, clock: 0, artic: [0, 0, 0], phAreas: [], orAreas: [], pressureRms: [], flow: [], glottalArea: [], glottalFlow: [] }
+    noiseLevel: 0, noiseNode: 0, gate: 1, clock: 0, artic: new Float32Array(3), phAreas: new Float32Array(0), orAreas: new Float32Array(0),
+    pressureRms: new Float32Array(0), flow: new Float32Array(0), glottalArea: new Float32Array(0), glottalFlow: new Float32Array(0) }
 }
 
 afterEach(() => vi.unstubAllGlobals())

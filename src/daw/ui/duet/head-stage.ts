@@ -1,4 +1,8 @@
-import type { TeleTrack } from '../../../show/tele'
+import type { TeleFrame } from '../../../show/tele'
+
+/** Where a head reads its voice: an imported show's telemetry, or a song's voice track (no frame between its clips). */
+export interface HeadSource { frameAt(t: number): Pick<TeleFrame, 'artic' | 'rms' | 'f0'> | null }
+const QUIET = { artic: new Float32Array(0), rms: 0, f0: 0 }
 
 // The studio's own 2D singing head for duet playback: CHIMERA's per-voice telemetry
 // (src/show/tele.ts at 9ce7771) drives the jaw and the pitch trace, one head per voice.
@@ -16,7 +20,7 @@ export class DuetHead {
   private readonly jaw: SVGElement
   private readonly trace: SVGElement
   private readonly syllable: HTMLElement
-  private track: TeleTrack | null = null
+  private track: HeadSource | null = null
   private openness = 0
   private lastTime: number | null = null
   private pitch: { t: number; f0: number }[] = []
@@ -35,7 +39,7 @@ export class DuetHead {
     this.root.setAttribute('data-state', 'idle')
   }
 
-  setTrack(track: TeleTrack | null): void {
+  setTrack(track: HeadSource | null): void {
     this.track = track; this.reset()
     this.root.setAttribute('data-state', track ? 'active' : 'idle')
     if (!track) this.syllable.textContent = ''
@@ -53,7 +57,7 @@ export class DuetHead {
     this.syllable.textContent = activeSyllable ?? ''
     if (!this.track) return
     const t = Number.isFinite(tSeconds) ? tSeconds : 0
-    const frame = this.track.frameAt(t)
+    const frame = this.track.frameAt(t) ?? QUIET
     if (this.lastTime !== null && Math.abs(t - this.lastTime) > 0.5) this.reset()
     const dt = this.lastTime === null ? 0 : Math.max(0, t - this.lastTime)
     const channels = frame.artic.slice(0, 3)

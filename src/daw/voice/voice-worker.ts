@@ -70,8 +70,8 @@ self.onmessage = (e: MessageEvent<VoiceRequest>) => {
         const plan = planSpeech(req.from > 0 ? lines.slice(req.from).join('\n') : req.text, req)
         reply({ id: req.id, ok: true, speech: { lines, linePlans: plans.map(p => p.plan), transcription: plan?.transcription ?? '', plan: plan?.plan ?? null, ...(req.ipa ? { skipped: skippedIpa(req.text) } : {}) } })
       } else {
-        const { samples, message } = renderJobWith(req.job)
-        reply({ id: req.id, ok: true, samples, ...(message ? { message } : {}) }, [samples.buffer])
+        const { samples, message, tele } = renderJobWith(req.job)
+        reply({ id: req.id, ok: true, samples, ...(message ? { message } : {}), ...(tele ? { tele } : {}) }, tele ? [samples.buffer, tele] : [samples.buffer])
       }
     })
     .catch((err: unknown) => reply({ id: req.id, ok: false, error: err instanceof Error ? err.message : String(err) }))
