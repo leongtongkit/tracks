@@ -1,5 +1,19 @@
 [
   {
+    "slug": "make-punk-music-browser",
+    "title": "How to make punk music in your browser",
+    "dek": "Build a fast, raw punk song in your browser: power chords, a driving eighth-note beat, a pushing bass and a shouted hook, all free with no install.",
+    "date": "2026-12-03",
+    "tags": [
+      "punk",
+      "genre",
+      "power-chords",
+      "drums",
+      "guitar"
+    ],
+    "readingTime": 6
+  },
+  {
     "slug": "make-blues-browser",
     "title": "How to make blues music in your browser",
     "dek": "Build a 12-bar blues in your browser: the I-IV-V seventh chords, a shuffle drum feel, a walking bass and a turnaround, all free with no install.",

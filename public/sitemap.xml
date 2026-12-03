@@ -91,6 +91,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://freetracks.app/blog/make-punk-music-browser</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://freetracks.app/blog/make-blues-browser</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
