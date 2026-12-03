@@ -49,6 +49,8 @@ export class DuetHead {
   }
 
   update(tSeconds: number, activeSyllable: string | null): void {
+    // The syllable line is the words, not the telemetry: a voice without a .tele file still shows it.
+    this.syllable.textContent = activeSyllable ?? ''
     if (!this.track) return
     const t = Number.isFinite(tSeconds) ? tSeconds : 0
     const frame = this.track.frameAt(t)

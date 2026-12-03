@@ -49,9 +49,9 @@ describe('duet heads', () => {
     expect(Number(jaw.attributes['data-openness'])).toBeLessThan(b)
     expect(host.children[0].find('duet-head-pitch')!.attributes.points.split(' ')).toHaveLength(1)
     second.setTrack(null)
-    second.update(1, 'idle')
+    second.update(1, 'mi')
     expect(host.children[1].attributes['data-state']).toBe('idle')
-    expect(host.children[1].find('duet-head-syllable')!.textContent).toBe('')
+    expect(host.children[1].find('duet-head-syllable')!.textContent).toBe('mi') // words show without telemetry
     expect(host.children[1].find('duet-head-jaw')!.attributes['data-openness']).toBe('0')
     first.destroy(); second.destroy()
     expect(host.children).toHaveLength(0)
