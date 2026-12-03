@@ -37,3 +37,21 @@ describe('duet show', () => {
     expect([-1, 0.1, 0.5, 1.1, 1.5].map(t => activeSyllable(entry, t))).toEqual([null, 'la', null, 're', null])
   })
 })
+
+describe('lyrics-only melodies', () => {
+  it('folds the lyrics through the engine and shows the same syllables', async () => {
+    vi.mock('../../voice/renderer', () => ({ syllablesForWords: async () => [
+      { text: 'do', wordEnd: true }, { text: 're', wordEnd: false }, { text: 're', wordEnd: true },
+    ] }))
+    clearActiveShow()
+    const { app } = stubApp()
+    const json = (name: string, value: unknown) => new File([JSON.stringify(value)], name)
+    const show = await DuetShow.open(app, [json('show.json', { title: 'L', audio: 'a.wav', voices: [{ name: 'S', melody: 'm' }] }),
+      json('m', { bpm: 120, t0: 0.3, lyrics: 'do re re', notes: [[60, 1], [62, 1], [64, 1]] }),
+      new File([wavBytes(8000, 1)], 'a.wav')])
+    expect(show).toBeTruthy()
+    const entry = getShowVoice('0')!
+    expect([-1, 0.5, 1.1, 1.7, 2.3].map(t => activeSyllable(entry, t))).toEqual([null, 'do', 're-', 're', null])
+    vi.restoreAllMocks()
+  })
+})

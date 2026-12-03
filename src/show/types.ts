@@ -20,6 +20,7 @@ export interface ImportedShow {
   title: string
   bpm?: number
   downbeat?: number
+  spell?: Record<string, string>
   audio: { name: string; bytes: Uint8Array; durationSec: number; sampleRate: number }
   voices: ImportedVoice[]
 }

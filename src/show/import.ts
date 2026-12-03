@@ -74,6 +74,20 @@ function checkMelody(name: string, value: unknown): MelodyFile {
   return value as MelodyFile
 }
 
+// Fold a syllable list onto sounding notes, as words.ts's shown[] does: count-checked, a melisma
+// inherits its parent's text, a respelled word keeps its trailing syllable unhyphenated.
+export function applySyllables(notes: ImportedVoice['notes'], syllables: MelodyFile['syllables'], spell: Record<string, string>): void {
+  if (!syllables) return
+  if (syllables.length !== notes.length) throw new Error(`${syllables.length} syllables for ${notes.length} notes`)
+  const respell = new Map(Object.entries(spell).map(([key, value]) => [key.toLowerCase(), value]))
+  let parent = 0
+  syllables.forEach((s, i) => {
+    if (!s.melisma || i === 0) parent = i
+    const syllable = syllables[parent]
+    notes[i].syllable = (respell.get(syllable.text.toLowerCase()) ?? syllable.text) + (syllable.wordEnd ? '' : '-')
+  })
+}
+
 // Rests (midi 0) advance the cursor and sound nothing; each sounding note keeps its own span
 // (words.ts:36-39 at 9ce7771). Explicit syllables are count-checked; melismas inherit their parent's
 // text and the respelled word keeps its trailing syllable unhyphenated.
@@ -84,16 +98,7 @@ function importMelody(m: MelodyFile, spell: Record<string, string>): ImportedVoi
     if (midi > 0) notes.push({ midi, startBeat: beat, lengthBeat: beats })
     beat += beats
   }
-  if (m.syllables) {
-    if (m.syllables.length !== notes.length) throw new Error(`${m.syllables.length} syllables for ${notes.length} notes`)
-    const respell = new Map(Object.entries(spell).map(([key, value]) => [key.toLowerCase(), value]))
-    let parent = 0
-    m.syllables.forEach((s, i) => {
-      if (!s.melisma || i === 0) parent = i
-      const syllable = m.syllables![parent]
-      notes[i].syllable = (respell.get(syllable.text.toLowerCase()) ?? syllable.text) + (syllable.wordEnd ? '' : '-')
-    })
-  }
+  applySyllables(notes, m.syllables, spell)
   return notes
 }
 
@@ -114,7 +119,7 @@ export async function importShow(files: File[]): Promise<ImportedShow> {
       needsSyllabification: !!melody && !melody.syllables,
     }
   }))
-  return { title: show.title, bpm: show.bpm, downbeat: show.downbeat, audio: { name: show.audio, bytes: audioBytes, ...wavInfo(audioBytes) }, voices }
+  return { title: show.title, bpm: show.bpm, downbeat: show.downbeat, spell: show.spell, audio: { name: show.audio, bytes: audioBytes, ...wavInfo(audioBytes) }, voices }
 }
 
 // Each sounding note's own span in seconds, via 60/bpm and the melody's t0 (words.ts:33-39 at 9ce7771).

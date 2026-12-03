@@ -1,5 +1,6 @@
 import type { DawApp } from '../../daw-app'
-import { importShow, melodySpans } from '../../../show/import'
+import { applySyllables, importShow, melodySpans } from '../../../show/import'
+import { syllablesForWords } from '../../voice/renderer'
 import { TeleTrack } from '../../../show/tele'
 import type { ImportedShow, ImportedVoice } from '../../../show/types'
 
@@ -30,6 +31,12 @@ export class DuetShow {
   // callers that need the show parsed before any song is touched (the studio's own
   // flow: a broken folder must leave the current song alone)
   static async openParsed(app: DawApp, show: ImportedShow): Promise<DuetShow> {
+    // a melody with lyrics but no syllable list is folded the way upstream's words.ts
+    // folds it: through the engine's own language front end, on the singing worker
+    for (const voice of show.voices) {
+      if (voice.needsSyllabification && voice.notes.length > 0)
+        applySyllables(voice.notes, await syllablesForWords(voice.lyrics), show.spell ?? {})
+    }
     const voices = show.voices.filter(voice => voice.hasMelody).map(voice => ({
       voice, tele: voice.teleBytes ? TeleTrack.parse(voice.teleBytes) : null, spans: melodySpans(voice),
     }))
