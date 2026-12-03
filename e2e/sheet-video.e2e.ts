@@ -43,10 +43,10 @@ test('help shows the sheet music video and key table without downloading the vid
   for (const path of HELP_PAGES) {
     await page.goto(TRACKS_URL + path)
     const toc = await page.locator('#help-toc-nav a').evaluateAll(as => as.map(a => a.getAttribute('href')))
-    expect(toc.indexOf('#sheet-music'), path).toBe(toc.indexOf('#controls') + 1)
+    expect(toc.indexOf('#sheet-music'), path).toBe(toc.indexOf('#sound-design') + 1)
     await expect(page.locator('#sheet-music video source'), path).toHaveAttribute('src', VIDEO)
     await expect(page.locator('#sheet-music table tr'), path).toHaveCount(13)
-    expect(await page.locator('#controls + section').getAttribute('id'), path).toBe('sheet-music')
+    expect(await page.locator('#sound-design + section').getAttribute('id'), path).toBe('sheet-music')
   }
 })
 
@@ -77,9 +77,9 @@ test('the studio shortcut sheet links to the how-to videos, then the full guide'
   await openStudio(page)
   await page.locator('[data-track="toolbar.help"]').click()
   const links = page.locator('.help-card a.help-tutorial')
-  await expect(links).toHaveCount(8)
+  await expect(links).toHaveCount(9)
   expect(await links.evaluateAll(as => as.map(a => [a.getAttribute('href'), a.getAttribute('data-track'), a.getAttribute('target')])))
-    .toEqual([['/help/#controls', 'help.open_controls', '_blank'], ['/help/#sheet-music', 'help.open_sheet', '_blank'], ['/help/#export-share', 'help.open_export', '_blank'], ['/help/#clips', 'help.open_clips', '_blank'], ['/help/#saving-backups', 'help.open_saving', '_blank'], ['/help/#drums-and-patterns', 'help.open_drums', '_blank'], ['/help/#recording-audio', 'help.open_recording', '_blank'], ['/help/', 'help.open_guide', '_blank']])
+    .toEqual([['/help/#controls', 'help.open_controls', '_blank'], ['/help/#sound-design', 'help.open_sound_design', '_blank'], ['/help/#sheet-music', 'help.open_sheet', '_blank'], ['/help/#export-share', 'help.open_export', '_blank'], ['/help/#clips', 'help.open_clips', '_blank'], ['/help/#saving-backups', 'help.open_saving', '_blank'], ['/help/#drums-and-patterns', 'help.open_drums', '_blank'], ['/help/#recording-audio', 'help.open_recording', '_blank'], ['/help/', 'help.open_guide', '_blank']])
   await expect(page.locator('.help-card a[href="/help/#sheet-music"]')).toBeVisible()
 })
 
