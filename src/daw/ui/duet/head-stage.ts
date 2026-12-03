@@ -78,7 +78,9 @@ export class DuetHead {
     ctx.strokeStyle = theme.edge; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1)
     ctx.fillStyle = theme.ink; ctx.font = '600 26px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'
     ctx.fillText(this.root.querySelector('.duet-head-name')?.textContent ?? '', x + 24, y + 44)
-    const s = Math.min(w * 0.7 / 200, (h - 190) / 180)
+    // 7 or more heads make (h - 190) negative: clamp so a crowded show draws tiny
+    // heads instead of mirrored garbage (a negative scale flips both axes)
+    const s = Math.max(0.2, Math.min(w * 0.7 / 200, (h - 190) / 180))
     const ax = x + (w - 200 * s) / 2, ay = y + 64
     ctx.save(); ctx.translate(ax, ay); ctx.scale(s, s)
     const skull = new Path2D('M 112 130 C 76 135 49 110 51 72 C 53 32 84 13 116 23 C 140 30 151 48 148 66 L 160 83 L 147 87 L 146 100 L 133 103')

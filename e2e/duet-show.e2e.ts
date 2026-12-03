@@ -99,14 +99,22 @@ test('the Show panel records a 9:16 video with audio, and Cancel leaves no file'
   expect(download.suggestedFilename()).toMatch(/-show\.(webm|mp4)$/)
   const out = join(mkdtempSync(join(tmpdir(), 'vid-')), download.suggestedFilename())
   await download.saveAs(out)
-  const probe = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height,codec_type', '-show_entries', 'format=duration', '-of', 'json', out]).toString()
+  const probe = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height,codec_type,duration', '-show_entries', 'format=duration', '-of', 'json', out]).toString()
   const info = JSON.parse(probe)
   const video = info.streams.find((s: { codec_type: string }) => s.codec_type === 'video')
   const audio = info.streams.find((s: { codec_type: string }) => s.codec_type === 'audio')
   expect([video.width, video.height]).toEqual([720, 1280])
   expect(Math.abs(video.width / video.height - 9 / 16)).toBeLessThan(0.01)
   expect(audio).toBeTruthy()
-  expect(parseFloat(info.format.duration)).toBeGreaterThan(1)
+  // a MediaRecorder webm often carries no duration in its header: read the streams'
+  // durations, and fall back to a remux, which computes one
+  let duration = Math.max(...info.streams.map((s: { duration?: string }) => parseFloat(s.duration ?? '')).filter(Number.isFinite))
+  if (!Number.isFinite(duration)) {
+    const remuxed = out.replace(/\.\w+$/, '-probed.mkv')
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', out, '-c', 'copy', remuxed])
+    duration = parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', remuxed]).toString())
+  }
+  expect(duration).toBeGreaterThan(1)
 })
 
 test('a broken show folder gives a plain message, not a crash', async ({ page }) => {

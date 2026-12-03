@@ -45,14 +45,15 @@ export class ShowPanel {
       head.setTrack(entry.tele)
       this.heads.push({ head, entry })
     }
+    this.recordBtn.disabled = this.heads.length === 0
   }
   private startRecording(): void {
     if (this.recorder?.active) return
-    // the file shows the heads singing: start the take from the top when idle
+    if (this.heads.length === 0) return // nothing to film: a show of telemetry-only voices
     this.app.ensureAudio()
-    if (!this.app.transport.playing) { this.app.transport.setPosition(0); this.app.transport.start() }
     this.recorder = new ShowRecorder(this.app, (ctx, theme) => {
-      const n = Math.max(1, this.heads.length)
+      const n = this.heads.length
+      if (n === 0) return
       const h = 1280 / n
       for (let i = 0; i < n; i++) this.heads[i].head.drawPanel(ctx, 0, i * h, 720, h, theme)
     })
@@ -62,10 +63,14 @@ export class ShowPanel {
       this.elapsed.textContent = t('This browser cannot record video.')
       return
     }
+    // the take runs from the top when idle, started only once the recorder holds, so
+    // an unsupported browser never restarts the song for nothing
+    if (!this.app.transport.playing) { this.app.transport.setPosition(0); this.app.transport.start() }
     this.recordBtn.hidden = true; this.cancelBtn.hidden = false; this.saveBtn.hidden = false; this.elapsed.hidden = false
   }
   private stopRecording(cancelled: boolean): void {
-    if (!this.recorder?.active) { this.resetBar(); return }
+    // the recorder may already have died on its own (onerror): still clean it up
+    if (!this.recorder) { this.resetBar(); return }
     if (cancelled) this.recorder.cancel(); else this.recorder.save()
     this.resetBar()
   }
@@ -84,6 +89,12 @@ export class ShowPanel {
     this.update()
     this.frame = requestAnimationFrame(tick)
   }
-  stop(): void { if (this.frame !== null) cancelAnimationFrame(this.frame); this.frame = null }
+  // leaving the Show tab (or tearing the panel down) also ends any take: a hidden
+  // panel would record a frozen frame over moving audio
+  stop(): void {
+    if (this.frame !== null) cancelAnimationFrame(this.frame)
+    this.frame = null
+    if (this.recorder?.active) this.stopRecording(true)
+  }
   destroy(): void { this.stop(); this.stopRecording(true); for (const { head } of this.heads) head.destroy(); this.el.remove() }
 }

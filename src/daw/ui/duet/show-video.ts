@@ -55,6 +55,8 @@ export class ShowRecorder {
       rec = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), videoBitsPerSecond: 5_000_000, audioBitsPerSecond: 160_000 })
     } catch { this.cleanup(); return false }
     rec.ondataavailable = e => { if (e.data.size > 0) this.chunks.push(e.data) }
+    // a fatal recorder error must not leak the paint loop or the master-bus tap
+    rec.onerror = () => { this.discard = true; this.stopRec() }
     rec.onstop = () => {
       if (!this.discard && this.chunks.length > 0) {
         const type = rec.mimeType || mimeType || 'video/webm'
@@ -78,7 +80,7 @@ export class ShowRecorder {
   cancel(): void { this.discard = true; this.stopRec() }
   save(): void { this.discard = false; this.stopRec() }
   private stopRec(): void {
-    if (this.rec && this.rec.state !== 'inactive') this.rec.stop()
+    if (this.rec && this.rec.state !== 'inactive') { try { this.rec.stop() } catch { /* already gone */ } }
     this.cleanup()
   }
   private cleanup(): void {

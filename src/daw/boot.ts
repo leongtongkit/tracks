@@ -413,11 +413,13 @@ const songsPanel = buildSongsPanel({
   startTemplate: id => startTemplate(id, 'studio'),
   openSong: openKeptSong,
   openShow: async files => {
-    const [{ DuetShow, clearActiveShow }, { ShowPanel }, { importShow }] = await Promise.all([
+    const [{ DuetShow, clearActiveShow, foldShowLyrics }, { ShowPanel }, { importShow }] = await Promise.all([
       import('./ui/duet/duet-show'), import('./ui/duet/show-panel'), import('../show/import'),
     ])
-    // parse first: a broken folder rejects here, before the open song is touched
+    // parse and fold first: a broken folder or unfoldable lyrics reject here, before
+    // the open song is touched
     const show = await importShow(files)
+    await foldShowLyrics(show)
     closeShow?.()
     closeShow = null
     // a show is its own song: start from an empty one, with the same never-lose-work guard as the other song starts
@@ -454,7 +456,7 @@ const songsPanel = buildSongsPanel({
     closeShow = () => { observer.disconnect(); tabs.removeEventListener('click', onTabClick); hide(); button.remove(); panel.destroy(); clearActiveShow() }
     songsPanel.close()
     }
-    switchSong({ message: newMessage, startLabel: t('Start new'), go: () => { void build() } })
+    switchSong({ message: newMessage, startLabel: t('Start new'), go: () => { void build().catch(e => alert((e as Error).message)) } })
   },
   deleted: () => showNotice(),
 })

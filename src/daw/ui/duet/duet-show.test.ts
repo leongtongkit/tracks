@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { DawApp } from '../../daw-app'
 import { teleBytes, wavBytes } from '../../../show/testdata'
-import { activeSyllable, clearActiveShow, DuetShow, getActiveShow, getShowVoice } from './duet-show'
+import { importShow } from '../../../show/import'
+import { activeSyllable, clearActiveShow, DuetShow, foldShowLyrics, getActiveShow, getShowVoice } from './duet-show'
 
 const json = (name: string, value: unknown) => new File([JSON.stringify(value)], name)
 export const files = () => [
@@ -40,18 +41,41 @@ describe('duet show', () => {
 
 describe('lyrics-only melodies', () => {
   it('folds the lyrics through the engine and shows the same syllables', async () => {
-    vi.mock('../../voice/renderer', () => ({ syllablesForWords: async () => [
-      { text: 'do', wordEnd: true }, { text: 're', wordEnd: false }, { text: 're', wordEnd: true },
-    ] }))
+    vi.mock('../../voice/renderer', () => ({ syllablesForWords: async (text: string) => text.split(/\s+/).filter(Boolean).map(word => word.endsWith('-') ? { text: word.slice(0, -1), wordEnd: false } : { text: word, wordEnd: true }) }))
     clearActiveShow()
     const { app } = stubApp()
     const json = (name: string, value: unknown) => new File([JSON.stringify(value)], name)
     const show = await DuetShow.open(app, [json('show.json', { title: 'L', audio: 'a.wav', voices: [{ name: 'S', melody: 'm' }] }),
-      json('m', { bpm: 120, t0: 0.3, lyrics: 'do re re', notes: [[60, 1], [62, 1], [64, 1]] }),
+      json('m', { bpm: 120, t0: 0.3, lyrics: 'do re- re', notes: [[60, 1], [62, 1], [64, 1]] }),
       new File([wavBytes(8000, 1)], 'a.wav')])
     expect(show).toBeTruthy()
     const entry = getShowVoice('0')!
     expect([-1, 0.5, 1.1, 1.7, 2.3].map(t => activeSyllable(entry, t))).toEqual([null, 'do', 're-', 're', null])
     vi.restoreAllMocks()
+  })
+})
+
+describe('fold guards', () => {
+  it('leaves an instrumental melody (no lyrics) unfolded instead of throwing', async () => {
+    clearActiveShow()
+    const { app, tracks } = stubApp()
+    const json = (name: string, value: unknown) => new File([JSON.stringify(value)], name)
+    await DuetShow.open(app, [json('show.json', { title: 'I', audio: 'a.wav', voices: [{ name: 'V', melody: 'm' }] }),
+      json('m', { bpm: 120, t0: 0.3, lyrics: '', notes: [[60, 1]] }),
+      new File([wavBytes(8000, 1)], 'a.wav')])
+    expect(getShowVoice('0')).toBeTruthy()
+    expect(tracks[0].clips[0].notes).toHaveLength(1)
+    expect([-1, 0.5, 1.1].map(t => activeSyllable(getShowVoice('0')!, t))).toEqual([null, null, null])
+  })
+  it('foldShowLyrics folds once and is skipped on the second call', async () => {
+    const json = (name: string, value: unknown) => new File([JSON.stringify(value)], name)
+    const show = await importShow([json('show.json', { title: 'F', audio: 'a.wav', voices: [{ name: 'V', melody: 'm' }] }),
+      json('m', { bpm: 120, lyrics: 'do re', notes: [[60, 1], [62, 1]] }),
+      new File([wavBytes(8000, 1)], 'a.wav')])
+    expect(show.voices[0].needsSyllabification).toBe(true)
+    await foldShowLyrics(show)
+    expect(show.voices[0].notes.map(n => n.syllable)).toEqual(['do', 're'])
+    await foldShowLyrics(show) // no double fold, no throw
+    expect(show.voices[0].notes.map(n => n.syllable)).toEqual(['do', 're'])
   })
 })
