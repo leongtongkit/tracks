@@ -63,6 +63,13 @@ export class LiveSinging {
   private lines: { key: string; reply: Promise<SpeechReply> } | null = null
   constructor(private ctx: AudioContext, private input: AudioNode) {}
 
+  /** A test hook (DawApp.simulateEngineLoad): the worklet busy-waits `ms` on every block, as a slow computer would. */
+  simulateEngineLoad(ms: number): void {
+    this.simulatedLoadMs = ms
+    this.node?.port.postMessage({ type: 'simulateLoad', ms })
+  }
+  private simulatedLoadMs = 0
+
   onTelemetry(listener: (m: LiveTelemetry) => void): () => void {
     const first = this.telemetryListeners.size === 0
     this.telemetryListeners.add(listener)
@@ -403,6 +410,7 @@ export class LiveSinging {
         const node = new AudioWorkletNode(this.ctx, 'live-voice', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { module: chimeraModule() } })
         node.connect(this.input)
         this.node = node
+        if (this.simulatedLoadMs) node.port.postMessage({ type: 'simulateLoad', ms: this.simulatedLoadMs })
         node.port.onmessage = (e: MessageEvent<LiveTelemetry & { type: string }>) => {
           const d = e.data as unknown as { type: string; t?: CreatureTelemetry; info?: CreatureInfo; message?: string }
           if (d.type === 'ctelemetry') { this.creatureTele = d.t!; this.creatureChanged() }

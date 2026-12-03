@@ -26,6 +26,36 @@ export function setLiveBenchmarkMs(ms: number): void { liveBenchmarkMs = ms }
 export function liveVoiceSlow(): boolean { return liveSlow }
 export function setLiveVoiceSlow(): void { if (!liveSlow) { liveSlow = true; changed() } }
 
+// The live voice's engine load and rate, as CHIMERA's header shows them (ENGINE LOAD, src/ui/App.tsx:88 at
+// 9ce7771): the share of each audio block's time the voice takes, and whether it fell back to the lighter rate.
+export const FULL_ENGINE_RATE = 48000
+export const LIGHT_ENGINE_RATE = 32000
+export interface LiveEngine {
+  /** a live voice is running and reporting its load */
+  running: boolean
+  /** the smoothed share of an audio block's time the voice took (1 = all of it) */
+  load: number
+  /** the rate the voice engine runs at (the studio's own rate is resampled to, when it differs) */
+  rate: number
+  /** it could not keep up at the full rate, so it runs at LIGHT_ENGINE_RATE until the page reloads */
+  light: boolean
+  /** it cannot keep up even so: live singing breaks up or goes silent */
+  overloaded: boolean
+}
+let engine: LiveEngine = { running: false, load: 0, rate: FULL_ENGINE_RATE, light: false, overloaded: false }
+const engineListeners = new Set<() => void>()
+export function liveEngine(): LiveEngine { return engine }
+/** Listeners hear running, rate, light and overloaded changes; the load itself is read on a timer, as the site polls it. */
+export function setLiveEngine(next: Partial<LiveEngine>): void {
+  const before = engine
+  engine = { ...engine, ...next }
+  if (before.running !== engine.running || before.rate !== engine.rate || before.light !== engine.light || before.overloaded !== engine.overloaded) for (const fn of engineListeners) fn()
+}
+export function onLiveEngine(fn: () => void): () => void {
+  engineListeners.add(fn)
+  return () => engineListeners.delete(fn)
+}
+
 let status: VoiceStatus = { state: 'idle', message: '' }
 const listeners = new Set<() => void>()
 

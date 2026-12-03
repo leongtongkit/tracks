@@ -4,7 +4,7 @@ import { defaultBeat, normaliseBeat, type Beat, type BeatId } from './voice/beat
 import { defaultCreature, normaliseCreature, type CreatureClip } from './voice/creature-format'
 import { normaliseMix } from './voice/body'
 import { normalisePlay } from './voice/controls'
-import { liveVoiceInfo, voiceSources } from './voice/voice-clips'
+import { liveEngine, liveVoiceInfo, voiceSources } from './voice/voice-clips'
 // Central DAW state: the project document, the audio graph, the transport,
 // selection/arm state, undo history, and a coarse change bus the UI
 // re-renders from.
@@ -62,6 +62,7 @@ function padBuffer(buffer: AudioBuffer, seconds: number): AudioBuffer {
 export class DawApp {
   readonly perf = new PerfMonitor()
   readonly liveVoiceInfo = liveVoiceInfo
+  readonly liveEngine = liveEngine
   project: Project = defaultProject()
   song: SongEngine | null = null
   readonly transport: Transport
@@ -697,6 +698,8 @@ export class DawApp {
   }
 
   /** Whether this track's voice is breathing, and a way to hear when any Breathe changes. */
+  /** A test hook: the live voice spends `ms` more on every audio block, as a slow computer would (phase 13's proof). */
+  simulateEngineLoad(ms: number): void { this.liveVoice?.instance.simulateEngineLoad(ms) }
   breathing(trackId: string): boolean { return this.liveVoice?.trackId === trackId && this.liveVoice.instance.breathing }
   onBreathChange(fn: () => void): () => void {
     this.breathListeners.add(fn)
