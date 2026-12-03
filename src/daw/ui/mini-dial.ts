@@ -96,15 +96,17 @@ export function miniDial(opts: MiniDialOpts): HTMLElement {
   }
   chip.addEventListener('pointerup', end)
   chip.addEventListener('pointercancel', end)
+  chip.addEventListener('lostpointercapture', end)
   chip.addEventListener('dblclick', () => change(opts.reset, true))
   chip.addEventListener('wheel', e => {
     e.preventDefault()
+    if (dragId !== null) return // a drag owns the value; a mid-drag emit would rebuild the panel and kill it
     // some systems turn a Shift+wheel into a sideways scroll
     const d = e.deltaY || e.deltaX
     if (d) change(opts.get() + (d < 0 ? 1 : -1) * range * (e.shiftKey ? WHEEL_FINE : WHEEL), true)
   }, { passive: false })
   chip.addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return
+    if (e.metaKey || e.ctrlKey || e.altKey || dragId !== null) return
     const step = range * (e.shiftKey ? KEY_FINE : KEY)
     if (e.key === 'ArrowUp' || e.key === 'ArrowRight') change(opts.get() + step, true)
     else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') change(opts.get() - step, true)

@@ -2240,4 +2240,4 @@
 .voice-plugin-dialog summary { cursor: pointer; }
 .voice-plugin-dialog [role=status]:empty { display: none; }
 .voice-plugin-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.mic-error-notice { position: absolute; right: 0; top: 100%; white-space: nowrap; margin: 4px 0 0; }
+.mic-error-notice { position: absolute; right: 0; top: 100%; white-space: nowrap; margin: 4px 0 0; pointer-events: none; }

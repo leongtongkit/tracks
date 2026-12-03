@@ -1143,13 +1143,20 @@ export class DawApp {
     const track = this.track(this.armedTrackId ?? '')
     if (!track || track.kind !== 'audio') return
     this.checkpoint('record audio')
-    const spb = 60 / this.project.bpm
     const start = Math.max(0, this.micStartBeat)
     // comping: if a take already covers the punch-in point, stack onto it; the take's
     // sample is padded with the punch-in offset so it sits at its real time — the
-    // host clip plays every take from its own start
+    // host clip plays every take from its own start. The offset is measured on the
+    // tempo map, the way playback measures it, so tempo changes keep the take on grid
     const host = track.clips.find(c => c.audio && start >= c.start - 1e-6 && start < c.start + c.length)
-    if (host) buffer = padBuffer(buffer, (start - host.start) * spb)
+    if (host) {
+      const map = new TempoMap(this.project.bpm, this.project.tempoMap)
+      const padSec = map.secAtBeat(start) - map.secAtBeat(host.start)
+      try { buffer = padBuffer(buffer, padSec) } catch { /* keep the take, unpadded */ }
+      const endSec = map.secAtBeat(host.start) + padSec + buffer.duration
+      const coverBeats = map.beatAtSec(endSec) - host.start
+      if (coverBeats > host.length) host.length = coverBeats
+    }
     const n = Object.keys(this.project.samples).length + 1
     const id = newId()
     sampleStore.put(id, t('Recording {n}', { n }), buffer)
@@ -1160,13 +1167,12 @@ export class DawApp {
       host.takes.push(region)
       host.activeTake = host.takes.length - 1
       host.audio = region
-      if (buffer.duration / spb > host.length) host.length = buffer.duration / spb
       this.selectClip(track.id, host.id)
     } else {
       const clip: Clip = {
         id: newId(),
         start,
-        length: Math.max(0.25, buffer.duration / spb),
+        length: Math.max(0.25, buffer.duration * this.project.bpm / 60),
         notes: [],
         audio: region,
         takes: [region],
