@@ -1331,5 +1331,10 @@
   "Squeak": "きしみ",
   "Tensed, high valve buzz": "張った弁による高い振動音です",
   "A creature clip uses its own controls in the Clip tab. The voice settings below still apply to this track’s sung clips.": "クリーチャークリップには「クリップ」タブの専用コントロールを使います。下のボイス設定は、このトラックの歌唱クリップに引き続き適用されます。",
-  "Play the notes with a songbird, seal, alligator or elephant": "鳴禽、アザラシ、ワニ、ゾウの声でノートを演奏"
+  "Play the notes with a songbird, seal, alligator or elephant": "鳴禽、アザラシ、ワニ、ゾウの声でノートを演奏",
+  "Open a duet show…": "デュエットショーを開く…",
+  "Show": "ショー",
+  "Heads follow the show's telemetry; the notes stay editable.": "頭部はショーのテレメトリーに追従します。音符は引き続き編集できます。",
+  "Record video": "動画を録画",
+  "This browser cannot record video.": "このブラウザは動画を録画できません。"
 }

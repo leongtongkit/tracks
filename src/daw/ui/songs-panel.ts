@@ -14,6 +14,7 @@ export interface SongsPanelDeps {
   startEmpty(): void
   startTemplate(id: TemplateId): void
   openSong(id: string): void
+  openShow(files: File[]): Promise<void>
   deleted(): void
 }
 
@@ -100,6 +101,27 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
   }
   starter(t('New empty song'), () => deps.startEmpty())
   for (const id of TEMPLATE_IDS) starter(TEMPLATE_LABELS[id], () => deps.startTemplate(id))
+  // track: none (hidden input)
+  const showInput = document.createElement('input')
+  showInput.type = 'file'
+  showInput.setAttribute('webkitdirectory', '')
+  showInput.multiple = true
+  showInput.hidden = true
+  const showButton = document.createElement('button')
+  showButton.type = 'button'
+  showButton.className = 'seg-btn'
+  showButton.dataset.track = 'menu.open_show'
+  showButton.textContent = t('Open a duet show…')
+  showButton.addEventListener('click', () => showInput.click())
+  showInput.addEventListener('change', () => {
+    const files = Array.from(showInput.files ?? [], file => {
+      const name = file.name.split(/[\\/]/).pop() || file.name
+      return name === file.name ? file : new File([file], name, { type: file.type, lastModified: file.lastModified })
+    })
+    showInput.value = ''
+    if (files.length) void deps.openShow(files).catch(error => alert((error as Error).message))
+  })
+  starters.append(showButton, showInput)
   card.appendChild(starters)
 
   heading(t('My songs in this browser'))

@@ -1,0 +1,13 @@
+.duet-stage { display: flex; flex-wrap: wrap; gap: 12px; overflow-x: auto; }
+.duet-head { display: grid; gap: 6px; min-width: 180px; max-width: 260px; padding: 8px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel-grey); color: var(--ink); }
+.duet-head-name { font-weight: 600; }
+.duet-head-art { width: 100%; max-height: 120px; }
+.duet-head-skull { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.duet-head-eye { fill: var(--ink); }
+.duet-head-jaw { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.duet-head-baseline { stroke: var(--edge); stroke-width: 1; }
+.duet-head-pitch { fill: none; stroke: var(--accent); stroke-width: 2; }
+.duet-head-syllable { font-size: 22px; font-weight: 600; text-align: center; min-height: 28px; color: var(--accent); }
+.duet-record-bar { display: flex; align-items: center; gap: 10px; padding: 4px 0 10px; }
+.duet-record-elapsed { font-variant-numeric: tabular-nums; color: var(--accent); }
+.duet-record-bar .seg-btn.recording ~ .duet-record-elapsed::before { content: ''; }

@@ -56,6 +56,8 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 
 | control | what it is |
 | --- | --- |
+| `menu.open_show` | Songs: open a duet show folder |
+| `clip.panel.show` | Bottom panel: show the duet |
 | `toolbar.automation_write` | Arrangement or transport: automation write |
 | `toolbar.backup` | Toolbar: backup |
 | `toolbar.backup_reminder_close` | Toolbar: backup reminder close |
@@ -151,6 +153,10 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `clip.panel.instrument` | Clip: panel instrument |
 | `clip.panel.mixer` | Clip: panel mixer |
 | `clip.panel.sounds` | Clip: panel sounds (the one-tap Sounds tab) |
+| `clip.panel.show` | Clip: panel show (the duet view) |
+| `clip.show_record` | Show panel: record a 9:16 video of the heads |
+| `clip.show_cancel` | Show panel: throw the recording away |
+| `clip.show_save` | Show panel: save the recording as a file |
 | `clip.quantize` | Piano roll: quantize |
 | `clip.quantize_swing` | Piano roll: quantize swing |
 | `clip.repeat` | Piano roll: repeat |

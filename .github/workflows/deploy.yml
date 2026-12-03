@@ -92,6 +92,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y ffmpeg # the recorded-video test probes its file with ffprobe
       - run: npx playwright test
         env:
           TRACKS_URL: ${{ needs.staging.outputs.tracks_url }}

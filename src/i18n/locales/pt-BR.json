@@ -1331,5 +1331,10 @@
   "Squeak": "Guincho",
   "Tensed, high valve buzz": "Zumbido agudo e tenso da válvula",
   "A creature clip uses its own controls in the Clip tab. The voice settings below still apply to this track’s sung clips.": "Um clipe de criatura usa seus próprios controles na aba Clipe. As configurações de voz abaixo ainda se aplicam aos clipes cantados desta faixa.",
-  "Play the notes with a songbird, seal, alligator or elephant": "Toque as notas com um pássaro, uma foca, um jacaré ou um elefante"
+  "Play the notes with a songbird, seal, alligator or elephant": "Toque as notas com um pássaro, uma foca, um jacaré ou um elefante",
+  "Open a duet show…": "Abrir um show de dueto…",
+  "Show": "Show",
+  "Heads follow the show's telemetry; the notes stay editable.": "As cabeças seguem a telemetria do show; as notas continuam editáveis.",
+  "Record video": "Gravar vídeo",
+  "This browser cannot record video.": "Este navegador não pode gravar vídeo."
 }
