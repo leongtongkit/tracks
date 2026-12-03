@@ -8,13 +8,13 @@ import type { CreatureClip } from './creature-format'
 import type { Clip, VoiceLang, VoicePatch } from '../project'
 import { lyricSlots, lyricTexts, mayDifferUnderRules2, type SlotSource } from './lyrics'
 import { assignSyllables, bodyMix, engineState, lyricNoteCount } from './plan'
-import { fastEnough, LiveLegato, SyllableCursor } from './live-logic'
+import { fastEnough, LiveLegato, LoadWatch, SyllableCursor } from './live-logic'
 import { liveBenchmark, speechPreview, syllablesForWords, type SpeechPlan, type SpeechReply } from './renderer'
 import { keyBend } from './speech'
 import { micChain } from './mic-fx'
 import type { BeatStep } from './beat-format'
 import { ARTIC_SLOTS } from './voice-state'
-import { setLiveBenchmarkMs, setLiveVoiceSlow, setVoiceStatus, voiceStatus } from './voice-clips'
+import { FULL_ENGINE_RATE, LIGHT_ENGINE_RATE, liveEngine, setLiveEngine, setLiveBenchmarkMs, setLiveVoiceSlow, setVoiceStatus, voiceStatus } from './voice-clips'
 
 // where the live keys are in a clip's words: a change of words, rules or reading language starts over
 const cursorKey = (key: string, rules: 1 | 2, words: string, lang?: VoiceLang): string => key + '\0' + rules + '\0' + words + (lang ? '\0' + lang : '')
@@ -25,6 +25,7 @@ export class LiveSinging {
   private readonly cursor = new SyllableCursor()
   private ready: Promise<AudioWorkletNode | null> | null = null
   private node: AudioWorkletNode | null = null
+  private watch: LoadWatch | null = null
   private meter: AnalyserNode | null = null
   private readonly telemetryListeners = new Set<(m: LiveTelemetry) => void>()
   // a creature on this voice: what the worklet says it is, its latest telemetry, the last error, the keys held
@@ -407,13 +408,26 @@ export class LiveSinging {
         setLiveBenchmarkMs(elapsed)
         if (!fastEnough(elapsed)) setLiveVoiceSlow()
         await Promise.all([initChimera(), this.ctx.audioWorklet.addModule(workletUrl)])
-        const node = new AudioWorkletNode(this.ctx, 'live-voice', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { module: chimeraModule() } })
+        const rate = liveEngine().light ? LIGHT_ENGINE_RATE : Math.min(this.ctx.sampleRate, FULL_ENGINE_RATE)
+        const node = new AudioWorkletNode(this.ctx, 'live-voice', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { module: chimeraModule(), rate } })
+        this.watch = new LoadWatch(rate)
+        if (liveEngine().light) this.watch.rebuilt(rate, performance.now())
+        else this.watch.built(performance.now())
         node.connect(this.input)
         this.node = node
         if (this.simulatedLoadMs) node.port.postMessage({ type: 'simulateLoad', ms: this.simulatedLoadMs })
         node.port.onmessage = (e: MessageEvent<LiveTelemetry & { type: string }>) => {
-          const d = e.data as unknown as { type: string; t?: CreatureTelemetry; info?: CreatureInfo; message?: string }
-          if (d.type === 'ctelemetry') { this.creatureTele = d.t!; this.creatureChanged() }
+          const d = e.data as unknown as { type: string; t?: CreatureTelemetry; info?: CreatureInfo; message?: string; load?: number; rate?: number; idle?: boolean }
+          if (d.type === 'load') {
+            const load = d.load!, rate = d.rate!
+            setLiveEngine({ running: !d.idle, load, rate })
+            if (this.watch!.reading(load, performance.now()) === 'lighter') node.port.postMessage({ type: 'rate', rate: LIGHT_ENGINE_RATE })
+            setLiveEngine({ overloaded: this.watch!.overloaded })
+          } else if (d.type === 'rebuilt') {
+            this.watch!.rebuilt(d.rate!, performance.now())
+            setLiveEngine({ light: true, rate: d.rate! })
+            console.warn(`audio: this device can't keep up at ${FULL_ENGINE_RATE} Hz (engine load ${Math.round(this.watch!.load * 100)} %): running at ${d.rate} Hz`)
+          } else if (d.type === 'ctelemetry') { this.creatureTele = d.t!; this.creatureChanged() }
           else if (d.type === 'creatureInfo') { this.creatureInfoValue = d.info!; this.creatureChanged() }
           else if (d.type === 'creatureError') { this.creatureErr = d.message!; this.creatureChanged() }
           if (e.data.type === 'telemetry') for (const listener of this.telemetryListeners) listener(e.data)

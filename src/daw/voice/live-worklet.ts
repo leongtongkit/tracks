@@ -1,3 +1,4 @@
+import { Resampler } from './resample'
 import { articFlag, tipPlaced } from './controls'
 import { decodeTelemetry, telemetryLength, TELE_HEADER, TELE_LABELS } from './telemetry'
 import { fromUtf8, utf8, writeGestures, writeSteps } from '../../vendor/chimera/wire'
@@ -10,7 +11,7 @@ declare function registerProcessor(name: string, processor: typeof AudioWorkletP
 type Fn = (...args: number[]) => number
 interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_set_artic: Fn; engine_records: Fn; engine_schedule: Fn; engine_release: Fn; engine_render: Fn; engine_set_gate: Fn; engine_stop_speech: Fn; engine_telemetry: Fn; engine_tele_labels: Fn; engine_beat_hit: Fn; engine_set_creature: Fn; engine_creature_param: Fn; engine_play_call: Fn; engine_stop_call: Fn; engine_creature_telemetry: Fn; chimera_alloc: Fn; chimera_free: Fn; chimera_result_ptr: Fn; chimera_result_len: Fn }
 // a sung voice follows `Settings`; a Play or speech voice holds a whole `State`, as the site's engine does
-interface Voice { h: number; gain: number; releasing: boolean; state?: State; creature?: CreatureInfo }
+interface Voice { rate: number; resampler?: Resampler; h: number; gain: number; releasing: boolean; state?: State; creature?: CreatureInfo }
 type Play = { source?: Record<string, number>; artic?: Record<string, number> }
 type Settings = { pitch: number; female: number; child: number; breathiness: number; vibratoRate?: number; epilarynx?: number; brightness?: number; play?: Play }
 type State = { female: number; child: number; source: number[]; artic: number[]; placed: boolean }
@@ -24,11 +25,31 @@ class LiveVoice extends AudioWorkletProcessor {
   private telemetryOn = false
   private telemetryBlocks = 0
   private restFrames = -1
-  constructor(options: { processorOptions: { module: WebAssembly.Module } }) {
+  private rate: number
+  private load = 0
+  private loadBlocks = 0
+  private wasRunning = false
+  private simulatedLoadMs = 0
+  private creatureSettings: { id: string; params: Record<string, number> } | null = null
+  constructor(options: { processorOptions: { module: WebAssembly.Module; rate: number } }) {
     super()
+    this.rate = options.processorOptions.rate
     this.e = new WebAssembly.Instance(options.processorOptions.module, {}).exports as unknown as Exports
     this.port.onmessage = e => {
       const m = e.data
+      if (m.type === 'simulateLoad') { this.simulatedLoadMs = m.ms; return }
+      if (m.type === 'rate') {
+        const state = this.voice?.state, creature = this.voice?.creature ? this.creatureSettings : null
+        const sung = !!this.voice && !state && !creature
+        const rest = this.restFrames // a voice winding down after its last note still stops on time
+        this.rate = m.rate
+        this.fade()
+        if (state) this.createState(state)
+        else if (creature) this.setCreature(creature.id, creature.params)
+        else if (sung) { this.create(); this.restFrames = rest }
+        this.port.postMessage({ type: 'rebuilt', rate: this.rate })
+        return
+      }
       if (m.type === 'telemetry') { this.telemetryOn = m.on; return }
       if (m.type === 'voice') {
         // the sung gestures carry each note's pitch and breath: a running engine only follows changes to the voice itself
@@ -51,11 +72,7 @@ class LiveVoice extends AudioWorkletProcessor {
         } else {
           this.fade()
           this.settings = null
-          const h = this.e.engine_new(sampleRate)
-          this.e.engine_set_body(h, s.female, s.child)
-          this.setState(h, s)
-          this.e.engine_set_gate(h, 0)
-          this.voice = { h, gain: 1, releasing: false, state: s }
+          this.createState(s)
         }
         return
       }
@@ -64,6 +81,7 @@ class LiveVoice extends AudioWorkletProcessor {
       if (m.type === 'cparams') {
         const c = this.voice?.creature
         if (!c) return
+        if (this.creatureSettings) Object.assign(this.creatureSettings.params, m.values)
         for (const [k, v] of Object.entries(m.values as Record<string, number>)) {
           const i = c.params.indexOf(k)
           if (i >= 0) this.e.engine_creature_param(this.voice!.h, i, v)
@@ -108,9 +126,19 @@ class LiveVoice extends AudioWorkletProcessor {
       else if (m.type === 'off') this.fade()
     }
   }
+  private makeVoice(h: number, gain: number): Voice {
+    return { h, gain, releasing: false, rate: this.rate, ...(this.rate === sampleRate ? {} : { resampler: new Resampler(this.rate, sampleRate) }) }
+  }
+  private createState(s: State): void {
+    const h = this.e.engine_new(this.rate)
+    this.e.engine_set_body(h, s.female, s.child)
+    this.setState(h, s)
+    this.e.engine_set_gate(h, 0)
+    this.voice = { ...this.makeVoice(h, 1), state: s }
+  }
   /** A creature on a fresh engine (the site's engine_set_creature through the JSON area); the old voice fades. */
   private setCreature(id: string, params: Record<string, number>): void {
-    const h = this.e.engine_new(sampleRate)
+    const h = this.e.engine_new(this.rate)
     try {
       const bytes = utf8(JSON.stringify({ id, params })) // no TextEncoder on the audio thread
       const p = this.e.chimera_alloc(bytes.length)
@@ -123,7 +151,8 @@ class LiveVoice extends AudioWorkletProcessor {
       this.fade()
       this.settings = null
       const creature = v as CreatureInfo
-      this.voice = { h, gain: 1, releasing: false, creature }
+      this.creatureSettings = { id, params: { ...params } }
+      this.voice = { ...this.makeVoice(h, 1), creature }
       this.port.postMessage({ type: 'creatureInfo', info: creature })
     } catch (err) {
       this.e.engine_free(h)
@@ -160,10 +189,10 @@ class LiveVoice extends AudioWorkletProcessor {
   }
   private create(): void {
     if (!this.settings) return
-    const h = this.e.engine_new(sampleRate)
+    const h = this.e.engine_new(this.rate)
     this.apply(h, this.settings, true)
-    this.e.engine_render(h, Math.ceil(sampleRate * 0.012))
-    this.voice = { h, gain: 0, releasing: false }
+    this.e.engine_render(h, Math.ceil(this.rate * 0.012))
+    this.voice = this.makeVoice(h, 0)
   }
   private fade(): void {
     this.restFrames = -1
@@ -173,14 +202,34 @@ class LiveVoice extends AudioWorkletProcessor {
     const out = outputs[0][0]
     if (this.restFrames >= 0) { this.restFrames -= out.length; if (this.restFrames <= 0) this.fade() }
     const voices = this.voice ? [...this.fading, this.voice] : this.fading
+    const start = Date.now()
+    if (this.simulatedLoadMs > 0 && voices.length) while (Date.now() - start < this.simulatedLoadMs) { /* a slow computer, for the tests */ }
     for (const voice of voices) {
-      const samples = new Float32Array(this.e.memory.buffer, this.e.engine_render(voice.h, out.length), out.length)
-      for (let i = 0; i < out.length; i++) {
+      const count = voice.resampler ? voice.resampler.need(out.length) : out.length
+      const ptr = this.e.engine_render(voice.h, count)
+      const samples = new Float32Array(this.e.memory.buffer, ptr, count)
+      const add = (i: number, y: number) => {
         if (voice.releasing) voice.gain = Math.max(0, voice.gain - 1 / (sampleRate * 0.08))
         else voice.gain = Math.min(1, voice.gain + 1 / (sampleRate * 0.005))
-        out[i] += samples[i] * voice.gain
+        out[i] += y * voice.gain
       }
+      if (voice.resampler) voice.resampler.run(samples, out, out.length, add)
+      else for (let i = 0; i < out.length; i++) add(i, samples[i])
       if (voice.releasing && voice.gain <= 0) { this.e.engine_free(voice.h); this.fading = this.fading.filter(v => v !== voice) }
+    }
+    if (voices.length) {
+      this.load += 0.05 * ((Date.now() - start) / (out.length / sampleRate * 1000) - this.load)
+      this.wasRunning = true
+      if (!this.voice && !this.fading.length) {
+        this.port.postMessage({ type: 'load', load: this.load, rate: this.rate, idle: true })
+        this.wasRunning = false; this.loadBlocks = 0
+      } else if (++this.loadBlocks >= 6) {
+        this.loadBlocks = 0
+        this.port.postMessage({ type: 'load', load: this.load, rate: this.rate })
+      }
+    } else if (this.wasRunning) {
+      this.port.postMessage({ type: 'load', load: this.load, rate: this.rate, idle: true })
+      this.wasRunning = false; this.loadBlocks = 0
     }
     if (this.telemetryOn && this.voice?.creature && ++this.telemetryBlocks >= 6) {
       this.telemetryBlocks = 0

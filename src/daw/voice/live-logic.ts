@@ -82,3 +82,43 @@ export class LiveLegato {
 }
 export const fastEnough = (elapsed: number): boolean => elapsed < 500
 export const bestLiveBenchmark = (elapsed: readonly number[]): number => Math.min(...elapsed) * 3
+
+// Whether the live voice keeps up, and when it falls back to the lighter rate: CHIMERA's watchLoad, setOverloaded and
+// rebuildLighter (src/audio/AudioEngine.ts:196-238 at 9ce7771), line for line, with the site's numbers.
+const LIGHT_RATE = 32000 // a device whose full rate is already this low never goes lighter
+const OVERLOADED = 0.9
+const KEEPING_UP = 0.6
+const AVERAGE_S = 2
+const MOST = 1.5
+const WARM_UP_MS = 2000
+export class LoadWatch {
+  private slowLoad = 0
+  private loadAt = 0
+  private builtAt = 0
+  private rebuilding = false
+  private triedLighter = false
+  private _load = 0
+  private _light = false
+  private _overloaded = false
+  constructor(private _rate: number) {}
+  get load(): number { return this._load }
+  get light(): boolean { return this._light }
+  get overloaded(): boolean { return this._overloaded }
+  get rate(): number { return this._rate }
+  built(now: number): void { this.builtAt = this.loadAt = now; this.slowLoad = 0 }
+  reading(load: number, now: number): 'lighter' | null {
+    this._load = load
+    const dt = Math.min(0.1, (now - this.loadAt) / 1000)
+    this.loadAt = now
+    if (now - this.builtAt < WARM_UP_MS || this.rebuilding) return null
+    this.slowLoad += ((Math.min(MOST, load) - this.slowLoad) * dt) / AVERAGE_S
+    if (this.slowLoad > OVERLOADED && this._rate > LIGHT_RATE && !this.triedLighter) {
+      this.rebuilding = this.triedLighter = true
+      return 'lighter'
+    } else if (this.slowLoad > OVERLOADED) this._overloaded = true
+    else if (this.slowLoad < KEEPING_UP) this._overloaded = false
+    return null
+  }
+  rebuilt(rate: number, now: number): void { this.rebuilding = false; this.triedLighter = true; this._light = true; this._rate = rate; this.built(now) }
+  rebuildFailed(): void { this.rebuilding = false }
+}

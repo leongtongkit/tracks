@@ -197,3 +197,45 @@ describe('Breathe and Whisper on the live voice (the site\'s gate and source)', 
     expect(heard).toEqual([true, false])
   })
 })
+
+describe('live engine load', () => {
+  it('uses the context-limited rate and rebuilds lighter on sustained load', async () => {
+    const { liveEngine, setLiveEngine } = await import('./voice-clips')
+    const postMessage = vi.fn()
+    const nodes: { port: { postMessage: typeof postMessage; onmessage: ((e: any) => void) | null }; connect: () => void }[] = []
+    const Node = vi.fn().mockImplementation(() => {
+      const node = { port: { postMessage, onmessage: null }, connect: vi.fn() }
+      nodes.push(node); return node
+    })
+    vi.stubGlobal('AudioWorkletNode', Node)
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0)
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.mocked(liveBenchmark).mockResolvedValue(100)
+    try {
+      setLiveEngine({ running: false, load: 0, rate: 48000, light: false, overloaded: false })
+      const context = (sampleRate: number) => ({ sampleRate, audioWorklet: { addModule: vi.fn().mockResolvedValue(undefined) } } as unknown as AudioContext)
+      const a = new LiveSinging(context(96000), {} as AudioNode)
+      await (a as any).prepare()
+      expect(Node.mock.calls[0][2].processorOptions.rate).toBe(48000)
+      const b = new LiveSinging(context(44100), {} as AudioNode)
+      await (b as any).prepare()
+      expect(Node.mock.calls[1][2].processorOptions.rate).toBe(44100)
+      for (let t = 0; t < 5000; t += 16) {
+        now.mockReturnValue(t)
+        nodes[0].port.onmessage!({ data: { type: 'load', load: 1.5, rate: 48000 } })
+      }
+      expect(liveEngine()).toMatchObject({ running: true, load: 1.5, rate: 48000 })
+      expect(postMessage).toHaveBeenCalledWith({ type: 'rate', rate: 32000 })
+      nodes[0].port.onmessage!({ data: { type: 'rebuilt', rate: 32000 } })
+      expect(liveEngine()).toMatchObject({ light: true, rate: 32000 })
+      nodes[0].port.onmessage!({ data: { type: 'load', load: 0.2, rate: 32000, idle: true } })
+      expect(liveEngine()).toMatchObject({ running: false, load: 0.2 })
+      const c = new LiveSinging(context(96000), {} as AudioNode)
+      await (c as any).prepare()
+      expect(Node.mock.calls[2][2].processorOptions.rate).toBe(32000)
+    } finally {
+      setLiveEngine({ running: false, load: 0, rate: 48000, light: false, overloaded: false })
+      vi.restoreAllMocks(); vi.unstubAllGlobals()
+    }
+  })
+})

@@ -74,3 +74,36 @@ describe('live legato messages', () => {
     expect(calls.at(-1).s).toMatchObject({ text: 'hello', onset: [] })
   })
 })
+
+import { LoadWatch } from './live-logic'
+describe('load watch', () => {
+  it('matches the upstream fallback threshold after warm-up', () => {
+    const w = new LoadWatch(48000); w.built(0)
+    let slow = 0, previous = 0, expected = 0, actual = 0
+    for (let t = 0; t < 10000; t += 16) {
+      const dt = Math.min(0.1, (t - previous) / 1000); previous = t
+      if (t >= 2000) slow += ((1.5 - slow) * dt) / 2
+      if (!expected && slow > 0.9) expected = t
+      const result = w.reading(1.5, t)
+      if (result) { actual = t; break }
+    }
+    expect(actual).toBe(expected); expect(actual).toBeGreaterThan(3800); expect(actual).toBeLessThan(3900)
+  })
+  it('ignores low load, reports overload after rebuilding, and clears it', () => {
+    const w = new LoadWatch(48000); w.built(0)
+    for (let t = 0; t <= 60000; t += 16) expect(w.reading(0.35, t)).toBeNull()
+    expect(w.overloaded).toBe(false)
+    w.rebuilt(32000, 60000)
+    for (let t = 60016; t <= 66000; t += 16) expect(w.reading(1.5, t)).toBeNull()
+    expect(w.overloaded).toBe(true)
+    for (let t = 66016; t <= 76000; t += 16) w.reading(0, t)
+    expect(w.overloaded).toBe(false)
+  })
+  it('never falls back at 32000 and caps gaps', () => {
+    const w = new LoadWatch(32000); w.built(0)
+    for (let t = 0; t < 10000; t += 16) expect(w.reading(1.5, t)).toBeNull()
+    const gap = new LoadWatch(48000); gap.built(0)
+    expect(gap.reading(1.5, 5000)).toBeNull()
+    expect(gap.overloaded).toBe(false)
+  })
+})
