@@ -1,0 +1,5 @@
+.voice-engine-load { white-space: normal; overflow: visible; }
+.voice-engine-load[hidden], .voice-engine-load [hidden] { display: none; }
+.voice-engine-load-meter { font-family: var(--font-mono); font-size: 0.68rem; }
+.voice-engine-load-message { color: var(--accent-deep); font-weight: 600; }
+.voice-engine-load-meter:not([hidden]) + .voice-engine-load-message:not([hidden])::before { content: ' · '; }

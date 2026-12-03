@@ -1337,5 +1337,10 @@
   "Show": "Espectáculo",
   "Record video": "Grabar vídeo",
   "This browser cannot record video.": "Este navegador no puede grabar vídeo.",
-  "Each head sings its voice part; the notes stay editable.": "Cada cabeza canta su voz; las notas siguen siendo editables."
+  "Each head sings its voice part; the notes stay editable.": "Cada cabeza canta su voz; las notas siguen siendo editables.",
+  "Engine load {n} %": "Carga del motor {n} %",
+  "Engine load {n} % · {rate} kHz": "Carga del motor {n} % · {rate} kHz",
+  "Share of the audio thread's time the live voice takes": "Parte del tiempo del hilo de audio que usa la voz en directo",
+  "This computer can't keep up, so live singing breaks up or goes silent. Plugging in, or closing other tabs, may help.": "Este ordenador no puede seguir el ritmo, así que el canto en directo se corta o deja de sonar. Puede ayudar conectarlo a la corriente o cerrar otras pestañas.",
+  "This computer couldn't keep up, so live singing now runs at a lighter {rate} kHz: a little duller. Reload the page to try full quality again.": "Este ordenador no pudo seguir el ritmo, así que el canto en directo funciona ahora a {rate} kHz para consumir menos recursos y suena un poco más apagado. Recarga la página para probar de nuevo la calidad completa."
 }

@@ -1,3 +1,4 @@
+import { engineLoadLine } from './engine-load'
 import { t } from '../../i18n/i18n'
 // Singing voice: the track's voice (male, female, child), its vibrato and breathiness, and the
 // lyrics box shown above a voice clip's piano roll. The engine itself loads only when a song has
@@ -637,6 +638,6 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
   const singRow = document.createElement('div')
   singRow.className = 'voice-sing-row'
   singRow.append(sung, fromStart)
-  bar.append(label, input, tools, watch, hint, guide, singRow)
+  bar.append(label, input, tools, watch, hint, engineLoadLine(), guide, singRow)
   return bar
 }

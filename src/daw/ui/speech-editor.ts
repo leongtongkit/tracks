@@ -1,3 +1,4 @@
+import { engineLoadLine } from './engine-load'
 import { t } from '../../i18n/i18n'
 // A speech clip's panel, as CHIMERA's Speak has it (SpeakPanel.tsx at 9ce7771): Say, the examples,
 // Rate, the language or Text is IPA, the words (Cmd/Ctrl+Enter says them), the transcription, the
@@ -318,6 +319,6 @@ export function buildSpeechEditor(app: DawApp, trackId: string, clipId: string):
 
   const controls = document.createElement('div')
   controls.className = 'voice-speech-controls'
-  controls.append(say, examples, rate, langs, ipaButton, hint)
+  controls.append(say, examples, rate, langs, ipaButton, hint, engineLoadLine())
   return [controls, text, skipped, read, score.el, chart, lines]
 }
