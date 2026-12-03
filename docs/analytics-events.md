@@ -555,6 +555,8 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `help.open_drums` | Help: open the drums and patterns video on the help page |
 | `help.video.drums` | Help page: the drums and patterns video starts playing (once per viewing) |
 | `help.open_recording` | Help: open the recording and audio clips video on the help page |
+| `help.open_sound_design` | Help: open the sound design and knobs video on the help page |
+| `help.video.sound_design` | Help page: the sound design and knobs video starts playing (once per viewing) |
 | `help.video.recording` | Help page: the recording and audio clips video starts playing (once per viewing) |
 | `phone.demo` | Phone: demo |
 | `phone.navigation` | Phone: navigation |
