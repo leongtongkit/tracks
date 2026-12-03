@@ -1,3 +1,4 @@
+import { engineLoadLine } from './engine-load'
 import { t } from '../../i18n/i18n'
 // A beat clip's panel: CHIMERA's Beatbox (BeatboxPanel.tsx at 9ce7771) in the studio's own look. The
 // ten pads (keys 1 to 0), the pattern presets, the song's tempo, swing and Mic FX, a 10-row step grid
@@ -322,7 +323,7 @@ export function buildBeatEditor(app: DawApp, trackId: string, clipId: string): H
   grammar.textContent = t('One sound or . per step, | between groups, > after a sound to accent it, m:43 to hum a note.')
   textLabel.append(textName, text)
 
-  return [controls, pads, keysHint, grid, textLabel, status, grammar]
+  return [controls, pads, keysHint, engineLoadLine(), grid, textLabel, status, grammar]
 }
 
 function flash(b: HTMLElement): void {

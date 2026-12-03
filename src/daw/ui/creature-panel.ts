@@ -1,3 +1,4 @@
+import { engineLoadLine } from './engine-load'
 import { t } from '../../i18n/i18n'
 // A creature clip's panel: CHIMERA's Bestiary (BestiaryPanel.tsx at 9ce7771) in the studio's own look. The four
 // creatures, each one's calls and Breathe, what the keys play, the controls in pages of four, and the three drawings
@@ -439,5 +440,5 @@ function fill(root: HTMLElement, app: DawApp, trackId: string, clipId: string, c
   right.className = 'creature-right'
   right.append(st.el, readouts)
   main.append(left, right)
-  root.replaceChildren(main, note)
+  root.replaceChildren(main, note, engineLoadLine())
 }
