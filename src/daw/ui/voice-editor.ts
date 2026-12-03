@@ -208,7 +208,7 @@ export function buildVoiceEditor(app: DawApp, trackId: string): HTMLElement {
       exportButton.textContent = t('For your music app (CHIMERA plugin)')
     }
   })
-  root.append(intro)
+  root.append(intro, engineLoadLine())
   // a creature clip is played by its creature: its controls are in the Clip tab, not here
   if (app.track(trackId)?.clips.some(c => c.creature)) {
     const creature = document.createElement('p')
@@ -286,7 +286,7 @@ export function buildVoiceClipBar(app: DawApp, trackId: string, clipId: string):
     const hint = document.createElement('p')
     hint.className = 'voice-hint'
     hint.textContent = t('Each note holds the voice at its pitch. Shape it with More voice controls on the Instrument tab.')
-    bar.append(clipKind(app, trackId, clipId), hint)
+    bar.append(clipKind(app, trackId, clipId), hint, engineLoadLine())
     return bar
   }
   const bar = buildLyricsBar(app, trackId, clipId)

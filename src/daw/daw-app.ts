@@ -680,6 +680,7 @@ export class DawApp {
   private useLiveVoice(trackId: string, instance: import('./voice/live').LiveSinging): void {
     if (this.liveVoice?.instance.breathing) this.liveVoice.instance.stop()
     this.liveVoice = { trackId, instance }
+    if (this.simulatedLoadMs) instance.simulateEngineLoad(this.simulatedLoadMs)
     instance.onBreath(() => { for (const fn of this.breathListeners) fn() })
     for (const fn of this.breathListeners) fn()
   }
@@ -699,7 +700,9 @@ export class DawApp {
 
   /** Whether this track's voice is breathing, and a way to hear when any Breathe changes. */
   /** A test hook: the live voice spends `ms` more on every audio block, as a slow computer would (phase 13's proof). */
-  simulateEngineLoad(ms: number): void { this.liveVoice?.instance.simulateEngineLoad(ms) }
+  /** A slow computer, for the tests: the live voice's audio thread does `ms` of extra work on every block, from now on. */
+  simulateEngineLoad(ms: number): void { this.simulatedLoadMs = ms; this.liveVoice?.instance.simulateEngineLoad(ms) }
+  private simulatedLoadMs = 0
   breathing(trackId: string): boolean { return this.liveVoice?.trackId === trackId && this.liveVoice.instance.breathing }
   onBreathChange(fn: () => void): () => void {
     this.breathListeners.add(fn)

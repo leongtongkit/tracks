@@ -1,4 +1,5 @@
-.voice-engine-load { white-space: normal; overflow: visible; }
+/* the look of the panel's hint line (.voice-hint), as its own class so nothing that reads the hint finds this one */
+.voice-engine-load { flex: 0 1 auto; min-width: 0; margin: 0; font-size: 0.75rem; color: var(--ink-soft); }
 .voice-engine-load[hidden], .voice-engine-load [hidden] { display: none; }
 .voice-engine-load-meter { font-family: var(--font-mono); font-size: 0.68rem; }
 .voice-engine-load-message { color: var(--accent-deep); font-weight: 600; }

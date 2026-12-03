@@ -5,7 +5,7 @@ import './engine-load.css'
 /** Live voice load and any persistent quality warning. */
 export function engineLoadLine(): HTMLElement {
   const el = document.createElement('p')
-  el.className = 'voice-hint voice-engine-load'
+  el.className = 'voice-engine-load'
   el.setAttribute('role', 'status')
   el.setAttribute('aria-live', 'polite')
   const meter = document.createElement('span')

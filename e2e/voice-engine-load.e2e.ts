@@ -39,10 +39,11 @@ test('a slow computer: the live voice falls back to 32 kHz and says so in plain 
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   await voiceTrack(page)
-  const meter = page.locator('.voice-engine-load-meter').first()
-  const message = page.locator('.voice-engine-load-message').first()
+  const meter = page.locator('.voice-engine-load-meter:visible').first()
+  const message = page.locator('.voice-engine-load-message:visible').first()
   // nothing shows before the voice runs
-  await expect(page.locator('.voice-engine-load').first()).toBeHidden()
+  expect(await page.locator('.voice-engine-load').count()).toBeGreaterThan(0)
+  await expect(page.locator('.voice-engine-load:visible')).toHaveCount(0)
 
   // 4 ms of extra work on every block of about 2.7 ms: the load passes 100 %
   await page.evaluate(() => (window as unknown as Win).__tracksApp.simulateEngineLoad(4))
@@ -63,6 +64,7 @@ test('a slow computer: the live voice falls back to 32 kHz and says so in plain 
   await expect(message).toContainText('32 kHz')
 
   // timing, from the status record: the load rose past 90 % before the fallback, which came after the 2 s warm-up
+  await page.waitForFunction(() => (window as unknown as Win).__engineLog.some(r => r.e.light)) // the record samples every 50 ms
   const log = await page.evaluate(() => (window as unknown as Win).__engineLog)
   const first = log.find(r => r.e.running)!
   const fell = log.find(r => r.e.light)!
@@ -90,7 +92,7 @@ test('a normal load: the meter shows and the voice stays at its full rate', asyn
   await voiceTrack(page)
   await page.keyboard.down('a')
   await page.waitForFunction(() => (window as unknown as Win).__tracksApp.liveEngine().running, null, { timeout: 30_000 })
-  await expect(page.locator('.voice-engine-load-meter').first()).toHaveText(/^Engine load \d+ %$/)
+  await expect(page.locator('.voice-engine-load-meter:visible').first()).toHaveText(/^Engine load \d+ %$/)
   await page.waitForTimeout(8_000)
   await page.keyboard.up('a')
   const log = await page.evaluate(() => (window as unknown as Win).__engineLog)
