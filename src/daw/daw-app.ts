@@ -48,6 +48,17 @@ export type DawEvent = 'project' | 'tracks' | 'clips' | 'selection' | 'transport
 
 const TRACK_PRESETS = ['Fat Saw', 'EP Glow', 'Retro Solo', 'Warm Pad', 'Pop Pluck', 'FM Bell', 'Synth Brass', 'Dub Wob']
 
+/** A copy of `buffer` with `seconds` of silence in front, on a context of its own:
+ *  the punch-in pad that keeps a stacked take at its real time inside the host clip. */
+function padBuffer(buffer: AudioBuffer, seconds: number): AudioBuffer {
+  if (!(seconds > 0.001)) return buffer
+  const ctx = buffer.sampleRate ? new OfflineAudioContext(1, 1, buffer.sampleRate) : null
+  if (!ctx) return buffer
+  const out = ctx.createBuffer(buffer.numberOfChannels, Math.ceil((buffer.duration + seconds) * buffer.sampleRate), buffer.sampleRate)
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) out.copyToChannel(buffer.getChannelData(ch), ch, Math.round(seconds * buffer.sampleRate))
+  return out
+}
+
 export class DawApp {
   readonly perf = new PerfMonitor()
   readonly liveVoiceInfo = liveVoiceInfo
@@ -1126,26 +1137,30 @@ export class DawApp {
 
   // turn whatever the mic captured into an audio clip on the armed track
   private finishMic(): void {
-    const buffer = this.mic?.stop() ?? null
+    let buffer = this.mic?.stop() ?? null
     this.mic = null
     if (!buffer || buffer.duration < 0.1) return
     const track = this.track(this.armedTrackId ?? '')
     if (!track || track.kind !== 'audio') return
     this.checkpoint('record audio')
+    const spb = 60 / this.project.bpm
+    const start = Math.max(0, this.micStartBeat)
+    // comping: if a take already covers the punch-in point, stack onto it; the take's
+    // sample is padded with the punch-in offset so it sits at its real time — the
+    // host clip plays every take from its own start
+    const host = track.clips.find(c => c.audio && start >= c.start - 1e-6 && start < c.start + c.length)
+    if (host) buffer = padBuffer(buffer, (start - host.start) * spb)
     const n = Object.keys(this.project.samples).length + 1
     const id = newId()
     sampleStore.put(id, t('Recording {n}', { n }), buffer)
     this.project.samples[id] = { name: t('Recording {n}', { n }), duration: buffer.duration }
-    const spb = 60 / this.project.bpm
-    const start = Math.max(0, this.micStartBeat)
     const region = { sampleId: id, offsetSec: 0, gain: 1, warp: 'off' as const, origBpm: this.project.bpm, fadeIn: 0, fadeOut: 0 }
-    // comping: if a take already covers the punch-in point, stack onto it
-    const host = track.clips.find(c => c.audio && start >= c.start - 1e-6 && start < c.start + c.length)
     if (host) {
       host.takes = host.takes ?? (host.audio ? [host.audio] : [])
       host.takes.push(region)
       host.activeTake = host.takes.length - 1
       host.audio = region
+      if (buffer.duration / spb > host.length) host.length = buffer.duration / spb
       this.selectClip(track.id, host.id)
     } else {
       const clip: Clip = {

@@ -478,6 +478,19 @@ arrange.el.querySelector('.brand')?.after(songLabel)
 // file actions live on the transport bar's right side
 const fileBar = document.querySelector('.bar-space')!
 const topRight = document.querySelector('.bar-top-right')!
+// a microphone problem shows wherever the person is, not only on the audio editor
+const micNotice = document.createElement('p')
+micNotice.className = 'audio-error mic-error-notice'
+micNotice.setAttribute('role', 'status')
+micNotice.hidden = true
+topRight.prepend(micNotice)
+let lastMicError: string | null = null
+app.on('transport', () => {
+  if (app.micError === lastMicError) return
+  lastMicError = app.micError
+  micNotice.textContent = app.micError ?? ''
+  micNotice.hidden = !app.micError
+})
 const offer = document.createElement('div')
 offer.className = 'export-share-offer'
 offer.setAttribute('role', 'status')

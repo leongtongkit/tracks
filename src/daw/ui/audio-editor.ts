@@ -238,38 +238,28 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   warpWrap.appendChild(warpLabel)
   warpWrap.appendChild(warpSel)
   row.appendChild(warpWrap)
-  row.appendChild(
-    miniDial({
-      track: 'clip.fade_in',
-      label: t('Fade in'),
-      get: () => region.fadeIn,
+  // the fade dials mutate live and publish at gesture end: a per-move 'clips' emit
+  // rebuilds this whole tab, which replaces the dial under the pointer and kills
+  // the drag after a pixel or two
+  const fadeDial = (which: 'fadeIn' | 'fadeOut', label: string, id: string): HTMLElement => {
+    let inGesture = false
+    return miniDial({
+      track: id,
+      label,
+      get: () => region[which],
       set: v => {
-        app.checkpoint('fade in')
-        region.fadeIn = v
-        app.emit('clips')
+        if (!inGesture) { app.checkpoint(label.toLowerCase()); inGesture = true }
+        region[which] = v
       },
+      commit: () => { inGesture = false; app.emit('clips') },
       min: 0,
       max: 8,
       reset: 0,
       fmt: v => `${v.toFixed(2)} b`,
-    }),
-  )
-  row.appendChild(
-    miniDial({
-      track: 'clip.fade_out',
-      label: t('Fade out'),
-      get: () => region.fadeOut,
-      set: v => {
-        app.checkpoint('fade out')
-        region.fadeOut = v
-        app.emit('clips')
-      },
-      min: 0,
-      max: 8,
-      reset: 0,
-      fmt: v => `${v.toFixed(2)} b`,
-    }),
-  )
+    })
+  }
+  row.appendChild(fadeDial('fadeIn', t('Fade in'), 'clip.fade_in'))
+  row.appendChild(fadeDial('fadeOut', t('Fade out'), 'clip.fade_out'))
   row.appendChild(
     miniDial({
       track: 'clip.original_bpm',
