@@ -1330,5 +1330,8 @@
   "Squeak": "Couinement",
   "Tensed, high valve buzz": "Bourdonnement aigu et tendu de la valve",
   "A creature clip uses its own controls in the Clip tab. The voice settings below still apply to this track’s sung clips.": "Un clip de créature utilise ses propres commandes dans l’onglet Clip. Les réglages de voix ci-dessous s’appliquent toujours aux clips chantés de cette piste.",
-  "Play the notes with a songbird, seal, alligator or elephant": "Jouer les notes avec un oiseau chanteur, un phoque, un alligator ou un éléphant"
+  "Play the notes with a songbird, seal, alligator or elephant": "Jouer les notes avec un oiseau chanteur, un phoque, un alligator ou un éléphant",
+  "Open a duet show…": "Ouvrir un spectacle en duo…",
+  "Show": "Spectacle",
+  "Heads follow the show's telemetry; the notes stay editable.": "Les têtes suivent la télémétrie du spectacle ; les notes restent modifiables."
 }

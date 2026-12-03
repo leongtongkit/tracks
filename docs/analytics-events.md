@@ -51,11 +51,13 @@ These count which controls and features are used, never what was typed or made.
 
 ## Control ids
 
-547 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
+549 ids. Every one is sent as `control` on `ui_click` (a select adds `.<option>` only for fixed options).
 Repeated controls share one id (every track's mute button is `track.mute`).
 
 | control | what it is |
 | --- | --- |
+| `menu.open_show` | Songs: open a duet show folder |
+| `clip.panel.show` | Bottom panel: show the duet |
 | `toolbar.automation_write` | Arrangement or transport: automation write |
 | `toolbar.backup` | Toolbar: backup |
 | `toolbar.backup_reminder_close` | Toolbar: backup reminder close |
@@ -151,6 +153,7 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `clip.panel.instrument` | Clip: panel instrument |
 | `clip.panel.mixer` | Clip: panel mixer |
 | `clip.panel.sounds` | Clip: panel sounds (the one-tap Sounds tab) |
+| `clip.panel.show` | Clip: panel show (the duet view) |
 | `clip.quantize` | Piano roll: quantize |
 | `clip.quantize_swing` | Piano roll: quantize swing |
 | `clip.repeat` | Piano roll: repeat |

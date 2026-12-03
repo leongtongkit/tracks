@@ -1330,5 +1330,8 @@
   "Squeak": "Chillido",
   "Tensed, high valve buzz": "Zumbido agudo de la válvula en tensión",
   "A creature clip uses its own controls in the Clip tab. The voice settings below still apply to this track’s sung clips.": "Un clip de criatura usa sus propios controles en la pestaña Clip. Los ajustes de voz de abajo siguen aplicándose a los clips cantados de esta pista.",
-  "Play the notes with a songbird, seal, alligator or elephant": "Toca las notas con un pájaro cantor, una foca, un aligátor o un elefante"
+  "Play the notes with a songbird, seal, alligator or elephant": "Toca las notas con un pájaro cantor, una foca, un aligátor o un elefante",
+  "Open a duet show…": "Abrir un espectáculo a dúo…",
+  "Show": "Espectáculo",
+  "Heads follow the show's telemetry; the notes stay editable.": "Las cabezas siguen la telemetría del espectáculo; las notas siguen siendo editables."
 }

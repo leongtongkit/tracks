@@ -1,0 +1,55 @@
+import type { DawApp } from '../../daw-app'
+import { importShow, melodySpans } from '../../../show/import'
+import { TeleTrack } from '../../../show/tele'
+import type { ImportedShow, ImportedVoice } from '../../../show/types'
+
+export interface ShowVoice { voice: ImportedVoice; tele: TeleTrack | null; spans: [number, number][] }
+const registry = new Map<string, ShowVoice>()
+let active: DuetShow | null = null
+export const getActiveShow = (): DuetShow | null => active
+export const getShowVoice = (trackId: string): ShowVoice | undefined => registry.get(trackId)
+export function clearActiveShow(): void { active = null; registry.clear() }
+
+export function activeSyllable(entry: ShowVoice, tSeconds: number): string | null {
+  // CHIMERA src/show/words.ts:52-64: last start at or before t, then check its end.
+  let lo = 0, hi = entry.spans.length - 1, k = -1
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1
+    if (entry.spans[mid][0] <= tSeconds) { k = mid; lo = mid + 1 } else hi = mid - 1
+  }
+  return k < 0 || tSeconds >= entry.spans[k][1] ? null : entry.voice.notes[k].syllable ?? null
+}
+
+export class DuetShow {
+  private constructor(readonly show: ImportedShow, readonly trackIds: string[]) {}
+
+  static async open(app: DawApp, files: File[]): Promise<DuetShow> {
+    const show = await importShow(files)
+    const voices = show.voices.filter(voice => voice.hasMelody).map(voice => ({
+      voice, tele: voice.teleBytes ? TeleTrack.parse(voice.teleBytes) : null, spans: melodySpans(voice),
+    }))
+    const entries: [string, ShowVoice][] = []
+    for (const entry of voices) {
+      const track = app.addTrack('voice')
+      track.name = entry.voice.name
+      const clip = track.clips[0]
+      clip.start = 0
+      clip.notes = entry.voice.notes.map(n => ({ pitch: n.midi, start: n.startBeat, dur: n.lengthBeat, vel: 1 }))
+      clip.length = Math.max(0.25, ...clip.notes.map(n => n.start + n.dur))
+      clip.lyrics = entry.voice.lyrics
+      app.setMixer(track.id, { mute: true })
+      entries.push([track.id, entry])
+    }
+    const audio = app.addTrack('audio')
+    audio.name = show.title
+    app.setMixer(audio.id, { mute: false })
+    await app.importAudioFile(new File([new Uint8Array(show.audio.bytes)], show.audio.name), audio.id, 0)
+    const bpm = show.bpm ?? voices[0]?.voice.melodyBpm
+    if (bpm !== undefined) app.setBpm(bpm)
+    app.emit('tracks', 'clips')
+    registry.clear()
+    for (const [id, entry] of entries) registry.set(id, entry)
+    active = new DuetShow(show, entries.map(([id]) => id))
+    return active
+  }
+}

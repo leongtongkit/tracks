@@ -323,8 +323,12 @@ window.addEventListener('hashchange', () => {
 
 // ---------- songs: new, templates, my songs ----------
 
+let closeShow: (() => void) | null = null
+
 // swap the open song for another; `kept` is its entry in the song list, if any
 function loadSong(project: Project, kept: string | null): Promise<void> {
+  closeShow?.()
+  closeShow = null
   app.transport.stop()
   app.emit('transport')
   app.song?.allNotesOff()
@@ -408,6 +412,48 @@ const songsPanel = buildSongsPanel({
   startEmpty,
   startTemplate: id => startTemplate(id, 'studio'),
   openSong: openKeptSong,
+  openShow: async files => {
+    const [{ DuetShow, clearActiveShow }, { ShowPanel }] = await Promise.all([
+      import('./ui/duet/duet-show'), import('./ui/duet/show-panel'),
+    ])
+    closeShow?.()
+    closeShow = null
+    // a show is its own song: start from an empty one, with the same never-lose-work guard as the other song starts
+    const build = async (): Promise<void> => {
+      await loadSong(emptySong(), null)
+      await DuetShow.open(app, files)
+    const panel = new ShowPanel(app)
+    const tabs = bottom.el.querySelector<HTMLElement>('.bottom-tabs')!
+    const body = bottom.el.querySelector<HTMLElement>('.bottom-body')!
+    let selected = false
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'seg-btn'
+    button.dataset.track = 'clip.panel.show'
+    button.textContent = t('Show')
+    const hide = () => { selected = false; panel.stop(); panel.el.hidden = true; body.style.display = '';  button.classList.remove('seg-on') }
+    button.addEventListener('click', () => {
+      selected = true
+      for (const other of tabs.querySelectorAll('.seg-on')) other.classList.remove('seg-on')
+      button.classList.add('seg-on')
+      body.style.display = 'none'
+      panel.el.hidden = false
+      panel.start()
+    })
+    const observer = new MutationObserver(() => {
+      if (!button.isConnected) { hide(); tabs.appendChild(button) }
+    })
+    const onTabClick = (e: MouseEvent) => { if (e.target !== button && selected) hide() }
+    tabs.addEventListener('click', onTabClick)
+    observer.observe(tabs, { childList: true })
+    tabs.appendChild(button)
+    panel.el.hidden = true
+    body.after(panel.el)
+    closeShow = () => { observer.disconnect(); tabs.removeEventListener('click', onTabClick); hide(); button.remove(); panel.destroy(); clearActiveShow() }
+    songsPanel.close()
+    }
+    switchSong({ message: newMessage, startLabel: t('Start new'), go: () => { void build() } })
+  },
   deleted: () => showNotice(),
 })
 
