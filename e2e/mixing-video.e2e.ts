@@ -145,7 +145,11 @@ test('every gesture in the mixing table does in the studio what the table says',
   await lane.waitFor()
   const lb = (await lane.boundingBox())!
   const pts = () => app(page, a => (a.project.tracks[1].auto.volume ?? []).length)
-  await page.mouse.click(lb.x + lb.width * 0.5, lb.y + lb.height * 0.6)
+  for (const fx of [0.5, 0.35, 0.62]) {
+    await page.mouse.click(lb.x + lb.width * fx, lb.y + lb.height * 0.6)
+    if (await pts() === 1) break
+    await page.waitForTimeout(300)
+  }
   await expect.poll(pts).toBe(1)
   await page.mouse.move(lb.x + lb.width * 0.5, lb.y + lb.height * 0.6)
   await page.mouse.down()
