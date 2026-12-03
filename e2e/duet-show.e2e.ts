@@ -58,6 +58,15 @@ test('a show folder becomes a song with synced syllables, and seeking keeps them
   expect(state.tracks).toEqual(['synth:Bass', 'synth:Keys', 'synth:Lead', 'synth:Pad', 'voice:Lower', 'voice:Upper', 'audio:E2E show'])
   await page.locator('[data-track="clip.panel.show"]').click()
   await expect(page.locator('.duet-head')).toHaveCount(2)
+  // the Record video button and the head cards start where the hint's text starts, not at the panel's edge
+  const lefts = await page.evaluate(() => {
+    const hint = document.querySelector('.duet-hint')!
+    const text = hint.getBoundingClientRect().left + parseFloat(getComputedStyle(hint).paddingLeft)
+    const left = (sel: string) => document.querySelector(sel)!.getBoundingClientRect().left
+    return { text, button: left('.duet-record-bar .seg-btn'), head: left('.duet-head') }
+  })
+  expect(Math.abs(lefts.button - lefts.text)).toBeLessThan(1)
+  expect(Math.abs(lefts.head - lefts.text)).toBeLessThan(1)
   const syllables = page.locator('.duet-head-syllable')
   // Spans start at t0 = 0.3 s: note i sounds from 0.3 + i*0.6 s to 0.3 + (i+1)*0.6 s, so beats
   // 2, 3 and 4 land inside re/mi/fa (Lower) — three seek points, each checked the moment the
