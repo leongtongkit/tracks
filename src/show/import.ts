@@ -106,6 +106,8 @@ export async function importShow(files: File[]): Promise<ImportedShow> {
     return {
       name: voice.name,
       teleBytes,
+      hasMelody: !!melody,
+      lyrics: melody?.lyrics ?? '',
       notes: melody ? importMelody(melody, show.spell ?? {}) : [],
       melodyBpm: melody ? melody.bpm : show.bpm ?? 120, // meaningless without notes; kept finite for spans
       t0: melody?.t0 ?? 0.3,

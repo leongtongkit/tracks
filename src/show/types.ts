@@ -27,6 +27,8 @@ export interface ImportedShow {
 export interface ImportedVoice {
   name: string
   teleBytes?: Uint8Array
+  hasMelody: boolean
+  lyrics: string
   notes: { midi: number; startBeat: number; lengthBeat: number; syllable?: string }[]
   melodyBpm: number
   t0: number

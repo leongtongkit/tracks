@@ -39,6 +39,8 @@ describe('CHIMERA show import', () => {
       { midi: 60, startBeat: 0, lengthBeat: 1.5, syllable: 'la' },
       { midi: 62, startBeat: 3.5, lengthBeat: 0.5, syllable: 'la-' },
     ])
+    expect(lower.hasMelody).toBe(true)
+    expect(lower.lyrics).toBe('la la')
     expect(lower.melodyBpm).toBe(120)
     expect(lower.t0).toBe(0.3)
     expect(lower.needsSyllabification).toBe(false)
