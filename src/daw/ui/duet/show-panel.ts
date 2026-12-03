@@ -18,7 +18,8 @@ export class ShowPanel {
   constructor(private readonly app: DawApp) {
     this.el.style.overflow = 'auto'
     const hint = document.createElement('p')
-    hint.textContent = t("Heads follow the show's telemetry; the notes stay editable.")
+    hint.className = 'audio-hint duet-hint'
+    hint.textContent = t('Each head sings its voice part; the notes stay editable.')
     const stageEl = document.createElement('div')
     this.recordBar.className = 'duet-record-bar'
     this.elapsed.className = 'duet-record-elapsed'
