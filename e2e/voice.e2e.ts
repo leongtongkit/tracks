@@ -58,7 +58,8 @@ test('a singing voice track sings typed lyrics, plays, exports and shares', asyn
   await lyrics.fill(LINE)
   await lyrics.press('Enter')
   // ten syllables, eight notes: "of air" wait for a next clip
-  await expect(page.locator('.voice-sung')).toHaveText('Sings: Hel lo there I am a voice made', { timeout: 60_000 })
+  // the comma ends a phrase: a breath mark after "there"
+  await expect(page.locator('.voice-sung')).toHaveText('Sings: Hel lo there’ I am a voice made', { timeout: 60_000 })
   expect(engine.some(u => u.includes('chimera')), 'the engine loads once a voice track has notes').toBe(true)
   const state = await voiceTrack(page)
   expect(state).toMatchObject({ body: 'male', clips: [{ notes: 8, lyrics: LINE }] })
@@ -278,4 +279,65 @@ test('syllable chips follow playback and seek while stopped or playing', async (
   expect(s.playing).toBe(true)
   expect(s.beat).toBeGreaterThanOrEqual(s.start + s.notes[0] - 0.15)
   expect(s.beat).toBeLessThan(s.start + s.notes[0] + 0.8)
+})
+
+test('the chips mark each breath and the syllable the next key sings; with no words the keys sing ah', async ({ page, context }) => {
+  test.setTimeout(120_000)
+  await context.addInitScript(() => localStorage.setItem('tracks.welcome.v1', '9'))
+  await openStudio(page)
+  const songs = await openSongsPanel(page)
+  await songs.getByRole('button', { name: 'New empty song', exact: true }).click()
+  await page.getByRole('button', { name: '+ Singing voice' }).click()
+  await page.getByRole('button', { name: 'Clip', exact: true }).click()
+  const lyrics = page.getByRole('textbox', { name: 'Lyrics' })
+  await lyrics.fill('hello, world')
+  await lyrics.press('Enter')
+  const chips = page.locator('.voice-sung button')
+  await expect(chips).toHaveText(['hel', 'lo', 'world', '~', '~', '~', '~', '~'], { timeout: 60_000 })
+  // the comma ends a phrase: the breath mark sits right after "lo", and only there
+  await expect(page.locator('.voice-sung .voice-breath')).toHaveCount(1)
+  expect(await page.evaluate(() => document.querySelectorAll('.voice-sung button')[1].nextElementSibling?.className)).toBe('voice-breath')
+  // a new track is armed, so its keys sing these words from the first syllable
+  const next = page.locator('.voice-sung button.next')
+  await expect(next).toHaveText('hel')
+  await expect(next).toHaveAttribute('aria-current', 'step')
+  // with no track armed the keys sing nothing here, so no chip is next
+  // arming shows the Instrument tab: back to the clip's chips each time
+  const arm = async (voice: boolean) => {
+    await page.evaluate(v => {
+      const app = (window as any).__tracksApp
+      app.armTrack(v ? app.project.tracks.find((t: any) => t.kind === 'voice').id : '')
+    }, voice)
+    await page.getByRole('button', { name: 'Clip', exact: true }).click()
+    await expect(chips).toHaveCount(8)
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  }
+  await arm(false)
+  await expect(next).toHaveCount(0)
+  await arm(true)
+  await expect(next).toHaveText('hel')
+  // each key sings the marked syllable and the mark moves on; after the last word it starts over
+  for (const after of ['lo', 'world', 'hel']) {
+    await page.keyboard.down('a')
+    await expect(next).toHaveText(after, { timeout: 60_000 })
+    await page.keyboard.up('a')
+  }
+  // From the start: the first syllable again
+  await page.keyboard.down('a'); await page.keyboard.up('a')
+  await expect(next).toHaveText('lo')
+  await page.getByRole('button', { name: 'From the start' }).click()
+  await page.getByRole('button', { name: 'Stop', exact: true }).click()
+  await expect(next).toHaveText('hel')
+  // no words: the panel says the keys sing "ah", and a key sings it with no consonant (the site's own syllable)
+  await lyrics.fill('')
+  await lyrics.press('Enter')
+  await expect(page.locator('.voice-no-words')).toHaveText('No words: the keys sing “ah”')
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.keyboard.down('a')
+  await expect.poll(() => page.evaluate(() => {
+    const s = (window as any).__tracksApp.liveVoice?.instance?.current?.syllables
+    return s && s.map((x: any) => ({ text: x.text, onset: x.onset, nucleus: x.nucleus.ipa }))
+  }), { timeout: 30_000 }).toEqual([{ text: 'ah', onset: [], nucleus: 'ɑ' }])
+  await page.keyboard.up('a')
+  await expect(page.locator('.voice-sung button.next')).toHaveCount(0)
 })

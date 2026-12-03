@@ -2168,6 +2168,10 @@
 .voice-sung button { font: inherit; line-height: 16px; color: var(--ink); background: transparent; border: 1px solid var(--edge); border-radius: 4px; padding: 0 5px; }
 .voice-sung button.now { background: var(--accent); color: var(--ink); }
 .voice-sung button.sung { opacity: 0.6; }
+/* the syllable the next live key sings, and where a phrase takes a breath (as the site marks them) */
+.voice-sung button.next { border-color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
+.voice-breath { margin-left: -3px; color: var(--ink-soft); font-weight: 700; }
+.voice-no-words { color: var(--ink-soft); }
 .voice-sung button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .voice-slider {
   display: flex;

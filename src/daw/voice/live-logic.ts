@@ -1,22 +1,27 @@
 import type { BodyMix, Gesture, Syllable } from '../../vendor/chimera/types'
 
+/** What a live key sings when there are no words, as on the site (src/ui/singing.ts:39 at 9ce7771): an open "ah". */
+export const AH: Syllable = { text: 'ah', onset: [], nucleus: { ipa: 'ɑ', stress: 1 }, coda: [], wordEnd: true, phraseEnd: false }
+
 export class SyllableCursor {
   private index = 0
   private key = ''
   seek(key: string, index: number): void { this.key = key; this.index = Math.max(0, Math.trunc(index)) }
-  take(key: string, syllables: Syllable[], la: Syllable): { syllables: Syllable[]; index: number } {
+  take(key: string, syllables: Syllable[], fallback: Syllable = AH): { syllables: Syllable[]; index: number } {
     if (key !== this.key) { this.key = key; this.index = 0 }
-    const list = syllables.length ? syllables : [la]
+    const list = syllables.length ? syllables : [fallback]
     const index = this.index++ % list.length
     return { syllables: list, index }
   }
-  next(key: string, syllables: Syllable[], la: Syllable): Syllable {
-    const item = this.take(key, syllables, la)
+  next(key: string, syllables: Syllable[], fallback: Syllable = AH): Syllable {
+    const item = this.take(key, syllables, fallback)
     return item.syllables[item.index]
   }
   peek(key: string, syllables: Syllable[]): Syllable | undefined {
-    return syllables.length ? syllables[(key === this.key ? this.index : 0) % syllables.length] : undefined
+    return syllables.length ? syllables[this.at(key, syllables.length)] : undefined
   }
+  /** Which of `length` syllables the next key on `key` sings. */
+  at(key: string, length: number): number { return length ? (key === this.key ? this.index : 0) % length : 0 }
 }
 
 type VoiceMessage = { type: 'voice'; pitch: number; female: number; child: number; breathiness: number; vibratoRate?: number; epilarynx?: number; brightness?: number }

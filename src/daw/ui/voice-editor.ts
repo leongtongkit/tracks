@@ -544,16 +544,21 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
     const currentClip = app.clip({ trackId, clipId })
     const active = app.transport.playing && currentClip && selected?.trackId === trackId && selected.clipId === clipId && currentVoiceSnapshot(app.project)
       ? sungNoteAt(intervals, app.transport.positionBeat() - currentClip.start) : -1
+    // as on the site: the syllable the next live key sings
+    const next = currentVoiceSnapshot(app.project) ? app.nextLiveChip(trackId, clipId) : -1
     sung.querySelectorAll<HTMLButtonElement>('button').forEach((button, i) => {
       button.classList.toggle('now', i === active)
       button.classList.toggle('sung', active >= 0 && i < active)
+      button.classList.toggle('next', i === next)
       if (i === active) button.setAttribute('aria-current', 'true')
+      else if (i === next) button.setAttribute('aria-current', 'step')
       else button.removeAttribute('aria-current')
     })
     if (app.transport.playing) frame = requestAnimationFrame(draw)
   }
+  const followed = ['transport', 'syllable', 'arm', 'selection'] as const
   const follow = (): void => {
-    if (!sung.isConnected) { app.off('transport', follow); if (frame) cancelAnimationFrame(frame); return }
+    if (!sung.isConnected) { for (const event of followed) app.off(event, follow); if (frame) cancelAnimationFrame(frame); return }
     if (frame) cancelAnimationFrame(frame)
     frame = 0
     draw()
@@ -575,12 +580,26 @@ export function buildLyricsBar(app: DawApp, trackId: string, clipId: string): HT
         if (!app.transport.playing) app.togglePlay()
         else app.emit('transport')
       })
-      sung.append(button, ' ')
+      sung.append(button)
+      // as on the site: a breath mark where a phrase ends
+      if (intervals[i]?.breath) {
+        const mark = document.createElement('span')
+        mark.className = 'voice-breath'; mark.textContent = '’'
+        mark.setAttribute('role', 'img'); mark.setAttribute('aria-label', t('breath')); mark.title = t('breath')
+        sung.append(mark)
+      }
+      sung.append(' ')
     })
+    if (!(app.clip({ trackId, clipId })?.lyrics ?? '').trim()) {
+      const none = document.createElement('span')
+      none.className = 'voice-no-words'; none.textContent = t('No words: the keys sing “ah”')
+      sung.append(none)
+    }
     fromStart.hidden = !syllables.length
-    follow()
+    // a new bar is drawn before it is placed: mark it once it is on the page (a bar never placed lets go then)
+    if (sung.isConnected) follow(); else requestAnimationFrame(follow)
   })
-  app.on('transport', follow)
+  for (const event of followed) app.on(event, follow)
 
   const hint = document.createElement('p')
   hint.className = 'voice-hint'

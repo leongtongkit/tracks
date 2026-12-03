@@ -5,6 +5,7 @@ import { defaultCreature, normaliseCreature, type CreatureClip } from './voice/c
 import { normaliseMix } from './voice/body'
 import { normalisePlay } from './voice/controls'
 import { liveEngine, liveVoiceInfo, voiceSources } from './voice/voice-clips'
+import { chipOf } from './voice/chips'
 // Central DAW state: the project document, the audio graph, the transport,
 // selection/arm state, undo history, and a coarse change bus the UI
 // re-renders from.
@@ -44,7 +45,7 @@ import { ensureVoices, syncVoices } from './voice/voice-clips'
 import { fitMatches, hasVoice } from './voice/clip-checks'
 import { voiceMelody } from './voice/melody'
 
-export type DawEvent = 'project' | 'tracks' | 'clips' | 'selection' | 'transport' | 'mixer' | 'arm'
+export type DawEvent = 'project' | 'tracks' | 'clips' | 'selection' | 'transport' | 'mixer' | 'arm' | 'syllable'
 
 const TRACK_PRESETS = ['Fat Saw', 'EP Glow', 'Retro Solo', 'Warm Pad', 'Pop Pluck', 'FM Bell', 'Synth Brass', 'Dub Wob']
 
@@ -680,6 +681,7 @@ export class DawApp {
   private useLiveVoice(trackId: string, instance: import('./voice/live').LiveSinging): void {
     if (this.liveVoice?.instance.breathing) this.liveVoice.instance.stop()
     this.liveVoice = { trackId, instance }
+    instance.onCursor = () => this.emit('syllable')
     if (this.simulatedLoadMs) instance.simulateEngineLoad(this.simulatedLoadMs)
     instance.onBreath(() => { for (const fn of this.breathListeners) fn() })
     for (const fn of this.breathListeners) fn()
@@ -745,6 +747,18 @@ export class DawApp {
     const lang = this.track(trackId)?.voice?.lang
     if (chip === 'start') live.instance.seekStart(clipId, clip.lyrics ?? '', rules, lang)
     else live.instance.seekWord(clipId, clip.lyrics ?? '', rules, voiceSources(clipId)?.[chip], label, lang)
+  }
+
+  /** The chip of a sung clip that the next live key sings (the site's "next" mark), or -1 when the keys
+   *  do not sing this clip: its track is not armed, another clip is selected, or it has no words. */
+  nextLiveChip(trackId: string, clipId: string): number {
+    const track = this.track(trackId)
+    const clip = track && this.armedTrackId === trackId ? this.liveClip(track) : undefined
+    if (!track || clip?.id !== clipId || clip.speech || clip.play || clip.beat || clip.creature) return -1
+    const rules = track.voice?.lyricRules ?? 1, lang = track.voice?.lang, words = clip.lyrics ?? ''
+    // no live voice yet: no key has sung, so the next one sings the first syllable
+    const at = this.liveVoice?.trackId === trackId ? this.liveVoice.instance.nextSyllable(clipId, words, rules, lang) : words.trim() ? { word: 0, index: 0, holds: 0 } : null
+    return at ? chipOf(voiceSources(clipId) ?? [], clipId, at) : -1
   }
 
   renameTrack(id: string, name: string): void {

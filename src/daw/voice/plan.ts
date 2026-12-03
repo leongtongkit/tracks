@@ -195,7 +195,7 @@ export interface VoicePart {
   startSec: number // where the sample's first frame sits on the song (may be before 0)
   job: AnyVoiceJob
   sung: string[] // what each note sings, for the clip panel
-  intervals: { start: number; end: number }[]
+  intervals: { start: number; end: number; breath?: true }[] // for the clip panel too: never part of the sound
   sources: ({ clipId: string; src: SlotSource } | null)[]
 }
 
@@ -269,7 +269,11 @@ export function planVoiceTrack(track: TrackData, map: TempoMap, syllablesOf: (ly
         ...sungPlay(voice.play),
       },
       sung: clipLabels,
-      intervals: lines[i].map(n => ({ start: map.beatAtSec(map.secAtBeat(clip.start) + n.start) - clip.start, end: map.beatAtSec(map.secAtBeat(clip.start) + n.end) - clip.start })),
+      intervals: lines[i].map((n, j) => ({
+        start: map.beatAtSec(map.secAtBeat(clip.start) + n.start) - clip.start,
+        end: map.beatAtSec(map.secAtBeat(clip.start) + n.end) - clip.start,
+        ...(sung[i][j]?.syllables.at(-1)?.phraseEnd ? { breath: true as const } : {}),
+      })),
       sources: sung[i].map(n => n.from ? { clipId: clips[n.from.clip].id, src: n.from.src } : null),
     })
   })

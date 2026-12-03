@@ -8,7 +8,7 @@ import type { CreatureClip } from './creature-format'
 import type { Clip, VoiceLang, VoicePatch } from '../project'
 import { lyricSlots, lyricTexts, mayDifferUnderRules2, type SlotSource } from './lyrics'
 import { assignSyllables, bodyMix, engineState, lyricNoteCount } from './plan'
-import { fastEnough, LiveLegato, LoadWatch, SyllableCursor } from './live-logic'
+import { AH, fastEnough, LiveLegato, LoadWatch, SyllableCursor } from './live-logic'
 import { liveBenchmark, speechPreview, syllablesForWords, type SpeechPlan, type SpeechReply } from './renderer'
 import { keyBend } from './speech'
 import { micChain } from './mic-fx'
@@ -39,8 +39,8 @@ export class LiveSinging {
   private fast: AnalyserNode | null = null
   private readonly creatureListeners = new Set<() => void>()
   private readonly words = new Map<string, { text: string; rules: 1 | 2; lang?: VoiceLang; value?: Syllable[]; pending: Promise<Syllable[]> }>()
-  private la: Syllable[] | null = null
-  private laPending: Promise<Syllable[]> | null = null
+  /** Called when the syllable the next live key sings changes (a key took one, or a chip moved it). */
+  onCursor: (() => void) | null = null
   private serial = 0
   private readonly held = new Map<number, number>()
   private queue: Promise<void> | null = null
@@ -467,6 +467,25 @@ export class LiveSinging {
   /** From the start: the next live key sings this clip's first syllable. */
   seekStart(key: string, words: string, rules: 1 | 2, lang?: VoiceLang): void {
     this.cursor.seek(cursorKey(key, rules, words, lang), 0)
+    this.onCursor?.()
+  }
+
+  /** The syllable the next live key on this clip sings, counted as seekWord counts them: the word and
+   *  syllable of the clip's words, and how many held notes ("~") after it. Null when there are no words. */
+  nextSyllable(key: string, words: string, rules: 1 | 2, lang?: VoiceLang): { word: number; index: number; holds: number } | null {
+    const entry = this.words.get(key)
+    const value = entry?.text === words && entry.rules === rules && entry.lang === lang ? entry.value : undefined
+    // words not read yet: no key has sung them, so the next key sings the first syllable
+    if (!value) return words.trim() ? { word: 0, index: 0, holds: 0 } : null
+    if (!value.length) return null
+    const at = this.cursor.at(cursorKey(key, rules, words, lang), value.length)
+    let word = 0, index = 0, found: { word: number; index: number; holds: number } | null = null
+    for (let i = 0; i <= at; i++) {
+      if (value[i].melisma) { if (found) found.holds++; continue }
+      found = { word, index, holds: 0 }
+      if (value[i].wordEnd) { word++; index = 0 } else index++
+    }
+    return found
   }
 
   seekWord(key: string, words: string, rules: 1 | 2, source: { clipId: string; src: SlotSource } | null | undefined, label: string, lang?: VoiceLang): void {
@@ -477,7 +496,7 @@ export class LiveSinging {
       const syllable = entry.value[i]
       if (syllable.melisma) continue
       if (word === source.src.word && index === source.src.index) {
-        if (syllable.text === label.split(/\s+/)[0]) this.cursor.seek(cursorKey(key, rules, words, lang), i)
+        if (syllable.text === label.split(/\s+/)[0]) { this.cursor.seek(cursorKey(key, rules, words, lang), i); this.onCursor?.() }
         return
       }
       if (syllable.wordEnd) { word++; index = 0 } else index++
@@ -488,18 +507,14 @@ export class LiveSinging {
     const serial = ++this.serial
     this.held.set(pitch, serial)
     const entry = this.words.get(key)
-    if (!this.queue && this.node && entry?.text === words && entry.rules === (voice.lyricRules ?? 1) && entry.lang === voice.lang && entry.value && this.la) {
-      this.postOn(this.node, pitch, velocity, key, words, voice, entry.value, this.la)
+    if (!this.queue && this.node && entry?.text === words && entry.rules === (voice.lyricRules ?? 1) && entry.lang === voice.lang && entry.value) {
+      this.postOn(this.node, pitch, velocity, key, words, voice, entry.value)
       return
     }
-    const la = this.laPending ??= syllablesForWords('la').then(value => { this.la = value; return value }).catch(error => {
-      this.laPending = null
-      throw error
-    })
-    const ready = Promise.all([this.prepare(), this.refreshWords(key, words, voice.lyricRules ?? 1, voice.lang), la])
+    const ready = Promise.all([this.prepare(), this.refreshWords(key, words, voice.lyricRules ?? 1, voice.lang)])
     return this.enqueue(async () => {
-      const [node, syllables, fallback] = await ready
-      if (node && this.held.get(pitch) === serial) this.postOn(node, pitch, velocity, key, words, voice, syllables, fallback)
+      const [node, syllables] = await ready
+      if (node && this.held.get(pitch) === serial) this.postOn(node, pitch, velocity, key, words, voice, syllables)
     })
   }
 
@@ -510,17 +525,19 @@ export class LiveSinging {
     return pending
   }
 
-  private postOn(node: AudioWorkletNode, pitch: number, velocity: number, key: string, words: string, voice: VoicePatch, syllables: Syllable[], la: Syllable[]): void {
+  private postOn(node: AudioWorkletNode, pitch: number, velocity: number, key: string, words: string, voice: VoicePatch, syllables: Syllable[]): void {
     this.logic ??= new LiveLegato(msg => node.port.postMessage(msg), {
       noteOn: (syl, midi, options) => call<Gesture[]>('planNoteOn', { syl, midi, options }),
       melisma: (midi, options) => call<Gesture[]>('planMelisma', { midi, options }),
       noteOff: (syl, midi, body) => call<Gesture[]>('planNoteOff', { syl, midi, body }),
     }, call<{ exhaleLabel: string }>('catalog', {}).exhaleLabel)
     const at = cursorKey(key, voice.lyricRules ?? 1, words, voice.lang)
-    const item = this.cursor.take(at, syllables, la[0])
+    // no words: the key sings "ah", as on the site (a tune or a clip with no words still sings "la")
+    const item = this.cursor.take(at, syllables, AH)
+    this.onCursor?.()
     const body = bodyMix(voice)
     this.current = { key: at, syllables: item.syllables, body }
-    this.logic.press(pitch, velocity, item.syllables, item.index, body, voice.vibrato, { type: 'voice', pitch, ...body, breathiness: voice.breathiness, vibratoRate: voice.vibratoRate, epilarynx: voice.epilarynx, brightness: voice.brightness, ...sungPlay(voice) }, la[0])
+    this.logic.press(pitch, velocity, item.syllables, item.index, body, voice.vibrato, { type: 'voice', pitch, ...body, breathiness: voice.breathiness, vibratoRate: voice.vibratoRate, epilarynx: voice.epilarynx, brightness: voice.brightness, ...sungPlay(voice) }, AH)
   }
   off(pitch: number): void {
     this.held.delete(pitch)

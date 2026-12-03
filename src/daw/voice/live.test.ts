@@ -58,8 +58,6 @@ describe('live singing readiness', () => {
     const state = live as any
     state.node = node
     state.ready = Promise.resolve(node)
-    state.la = [syl('la')]
-    state.laPending = Promise.resolve(state.la)
     let resolveWords!: (value: Syllable[]) => void
     vi.mocked(syllablesForWords).mockReturnValueOnce(new Promise(resolve => { resolveWords = resolve }))
     const voice = newTrack('Voice', { kind: 'voice' }).voice!
@@ -91,7 +89,7 @@ describe('seeking live singing from a chip', () => {
       const voice = { ...newTrack('Voice', { kind: 'voice' }).voice!, lyricRules: rules }
       const live = new LiveSinging({} as AudioContext, {} as AudioNode)
       const state = live as any
-      state.node = { port: { postMessage: vi.fn() } }; state.la = [syl('la')]
+      state.node = { port: { postMessage: vi.fn() } }
       const syllables = parts.map((text, i) => ({ ...syl(text), wordEnd: ends[i] }))
       if (rules === 2) syllables.splice(7, 0, { ...syl('~'), melisma: true })
       state.words.set('clip', { text: words, rules, value: syllables, pending: Promise.resolve(syllables) })
@@ -107,7 +105,7 @@ describe('seeking live singing from a chip', () => {
     const voice = { ...newTrack('Voice', { kind: 'voice' }).voice!, lyricRules: 1 as const }
     const live = new LiveSinging({} as AudioContext, {} as AudioNode)
     const state = live as any
-    state.node = { port: { postMessage: vi.fn() } }; state.la = [syl('la')]
+    state.node = { port: { postMessage: vi.fn() } }
     const syllables = [syl('one'), syl('two'), syl('three')]
     state.words.set('clip', { text: 'one two three', rules: 1, value: syllables, pending: Promise.resolve(syllables) })
     live.on(60, 96, 'clip', 'one two three', voice)
@@ -123,7 +121,7 @@ describe('seeking live singing from a chip', () => {
     const tr = { ...en, lang: 'tr' as const }
     const live = new LiveSinging({} as AudioContext, {} as AudioNode)
     const state = live as any
-    state.node = { port: { postMessage: vi.fn() } }; state.la = [syl('la')]
+    state.node = { port: { postMessage: vi.fn() } }
     const english = [syl('ben'), syl('ha'), syl('va')]
     const turkish = [syl('ben'), syl('ha'), syl('va'), syl('dan')]
     state.words.set('clip', { text: 'ben havadan', rules: 1, value: english, pending: Promise.resolve(english) })
@@ -133,6 +131,45 @@ describe('seeking live singing from a chip', () => {
     state.words.set('clip', { text: 'ben havadan', rules: 1, lang: 'tr', value: turkish, pending: Promise.resolve(turkish) })
     live.on(64, 96, 'clip', 'ben havadan', tr)
     expect(vi.mocked(call).mock.lastCall?.[1]).toMatchObject({ syl: { text: 'ben' } })
+  })
+})
+
+describe('no words, and the next-key mark', () => {
+  it('with no words a key sings the site\'s "ah": no consonant, the vowel ɑ', () => {
+    const voice = { ...newTrack('Voice', { kind: 'voice' }).voice!, lyricRules: 1 as const }
+    const live = new LiveSinging({} as AudioContext, {} as AudioNode)
+    const state = live as any
+    state.node = { port: { postMessage: vi.fn() } }
+    state.words.set('empty', { text: '', rules: 1, value: [], pending: Promise.resolve([]) })
+    live.on(60, 96, 'empty', '', voice)
+    expect(vi.mocked(call).mock.lastCall).toEqual(['planNoteOn', expect.objectContaining({ syl: { text: 'ah', onset: [], nucleus: { ipa: 'ɑ', stress: 1 }, coda: [], wordEnd: true, phraseEnd: false } })])
+    expect(live.nextSyllable('empty', '', 1)).toBeNull()
+  })
+  it('names the syllable the next key sings, as seekWord counts them, and says when it moves', () => {
+    const words = 'one two-three ~ four'
+    const voice = { ...newTrack('Voice', { kind: 'voice' }).voice!, lyricRules: 1 as const }
+    const live = new LiveSinging({} as AudioContext, {} as AudioNode)
+    const state = live as any
+    state.node = { port: { postMessage: vi.fn() } }
+    const moved = vi.fn(); live.onCursor = moved
+    const syllables = [syl('one'), { ...syl('two'), wordEnd: false }, syl('three'), { ...syl('~'), melisma: true }, syl('four')]
+    // before the words are read, the first syllable is next
+    expect(live.nextSyllable('clip', words, 1)).toEqual({ word: 0, index: 0, holds: 0 })
+    state.words.set('clip', { text: words, rules: 1, value: syllables, pending: Promise.resolve(syllables) })
+    const seen = []
+    for (let i = 0; i < 6; i++) { seen.push(live.nextSyllable('clip', words, 1)); live.on(60 + i, 96, 'clip', words, voice) }
+    expect(seen).toEqual([
+      { word: 0, index: 0, holds: 0 }, { word: 1, index: 0, holds: 0 }, { word: 1, index: 1, holds: 0 },
+      { word: 1, index: 1, holds: 1 }, { word: 2, index: 0, holds: 0 }, { word: 0, index: 0, holds: 0 },
+    ])
+    expect(moved).toHaveBeenCalledTimes(6)
+    live.seekWord('clip', words, 1, { clipId: 'clip', src: { kind: 'syllable', word: 2, index: 0 } }, 'four')
+    expect(live.nextSyllable('clip', words, 1)).toEqual({ word: 2, index: 0, holds: 0 })
+    live.seekStart('clip', words, 1)
+    expect(live.nextSyllable('clip', words, 1)).toEqual({ word: 0, index: 0, holds: 0 })
+    expect(moved).toHaveBeenCalledTimes(8)
+    // other words (an edit not read yet) start over
+    expect(live.nextSyllable('clip', 'one two', 1)).toEqual({ word: 0, index: 0, holds: 0 })
   })
 })
 
