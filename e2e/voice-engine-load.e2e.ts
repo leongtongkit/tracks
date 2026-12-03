@@ -63,7 +63,8 @@ test('a slow computer: the live voice falls back to 32 kHz and says so in plain 
   await expect(message).toBeVisible()
   await expect(message).toContainText('32 kHz')
 
-  // timing, from the status record: the load rose past 90 % before the fallback, which came after the 2 s warm-up
+  // timing, from the status record: the load rose past 90 % before the fallback, which needs about 1.8 s of readings
+  // over 90 % to average past the threshold (the 2 s warm-up counts from when the voice was built, before the key)
   await page.waitForFunction(() => (window as unknown as Win).__engineLog.some(r => r.e.light)) // the record samples every 50 ms
   const log = await page.evaluate(() => (window as unknown as Win).__engineLog)
   const first = log.find(r => r.e.running)!
@@ -72,7 +73,7 @@ test('a slow computer: the live voice falls back to 32 kHz and says so in plain 
   const seconds = (fell.t - first.t) / 1000
   console.log(`engine load rose to ${Math.round(rose * 100)} %, fell back ${seconds.toFixed(2)} s after the first reading`)
   expect(rose).toBeGreaterThan(0.9)
-  expect(seconds).toBeGreaterThan(2)
+  expect(seconds).toBeGreaterThan(1.5)
   expect(seconds).toBeLessThan(15)
 
   // still too slow at 32 kHz: the voice says it cannot keep up; back to normal, that message goes and the 32 kHz one stays

@@ -408,7 +408,7 @@ export class LiveSinging {
         setLiveBenchmarkMs(elapsed)
         if (!fastEnough(elapsed)) setLiveVoiceSlow()
         await Promise.all([initChimera(), this.ctx.audioWorklet.addModule(workletUrl)])
-        const rate = liveEngine().light ? LIGHT_ENGINE_RATE : Math.min(this.ctx.sampleRate, FULL_ENGINE_RATE)
+        const rate = Math.min(this.ctx.sampleRate, liveEngine().light ? LIGHT_ENGINE_RATE : FULL_ENGINE_RATE)
         const node = new AudioWorkletNode(this.ctx, 'live-voice', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1], processorOptions: { module: chimeraModule(), rate } })
         this.watch = new LoadWatch(rate)
         if (liveEngine().light) this.watch.rebuilt(rate, performance.now())
@@ -427,6 +427,9 @@ export class LiveSinging {
             this.watch!.rebuilt(d.rate!, performance.now())
             setLiveEngine({ light: true, rate: d.rate! })
             console.warn(`audio: this device can't keep up at ${FULL_ENGINE_RATE} Hz (engine load ${Math.round(this.watch!.load * 100)} %): running at ${d.rate} Hz`)
+          } else if (d.type === 'rateFailed') {
+            this.watch!.rebuildFailed()
+            console.error("audio: couldn't rebuild at the lighter rate:", d.message)
           } else if (d.type === 'ctelemetry') { this.creatureTele = d.t!; this.creatureChanged() }
           else if (d.type === 'creatureInfo') { this.creatureInfoValue = d.info!; this.creatureChanged() }
           else if (d.type === 'creatureError') { this.creatureErr = d.message!; this.creatureChanged() }

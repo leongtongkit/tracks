@@ -7,7 +7,7 @@ describe('streaming resampler', () => {
       const r = new Resampler(rateIn, rateOut), n = rateOut, count = r.need(n)
       const input = Float32Array.from({ length: count }, (_, i) => Math.sin(2 * Math.PI * 1000 * i / rateIn))
       const out = new Float32Array(n)
-      r.run(input, out, n, (i, y) => { out[i] = y })
+      r.run(input, out, n)
       let err = 0
       // The zero-primed window delays the signal by three input samples.
       for (let i = 100; i < n; i++) err += (out[i] - Math.sin(2 * Math.PI * 1000 * (i / rateOut - 3 / rateIn))) ** 2
@@ -19,11 +19,11 @@ describe('streaming resampler', () => {
     const one = new Resampler(32000, 48000), blocks = new Resampler(32000, 48000)
     const a = new Float32Array(frames), b = new Float32Array(frames)
     const count = one.need(frames)
-    one.run(input.subarray(0, count), a, frames, (i, y) => { a[i] = y })
+    one.run(input.subarray(0, count), a, frames)
     let at = 0
     for (let pos = 0; pos < frames; pos += 128) {
       const n = blocks.need(128)
-      blocks.run(input.subarray(at, at + n), b, 128, (i, y) => { b[pos + i] = y }); at += n
+      blocks.run(input.subarray(at, at + n), b.subarray(pos, pos + 128), 128); at += n
     }
     expect(Buffer.compare(Buffer.from(a.buffer), Buffer.from(b.buffer))).toBe(0)
     expect(Math.abs(at - frames * 32000 / 48000)).toBeLessThanOrEqual(1)

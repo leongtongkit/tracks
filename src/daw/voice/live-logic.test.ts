@@ -99,6 +99,17 @@ describe('load watch', () => {
     for (let t = 66016; t <= 76000; t += 16) w.reading(0, t)
     expect(w.overloaded).toBe(false)
   })
+  it('waits while rebuilding, and after a failed rebuild says it cannot keep up instead of trying again', () => {
+    const w = new LoadWatch(48000); w.built(0)
+    let t = 0
+    for (; w.reading(1.5, t) !== 'lighter'; t += 16) expect(t).toBeLessThan(10000)
+    for (let i = 0; i < 100; i++) expect(w.reading(1.5, (t += 16))).toBeNull()
+    expect(w.overloaded).toBe(false) // nothing is judged while the lighter voice is being built
+    w.rebuildFailed()
+    for (let i = 0; i < 20; i++) expect(w.reading(1.5, (t += 16))).toBeNull()
+    expect(w.overloaded).toBe(true)
+    expect(w.light).toBe(false)
+  })
   it('never falls back at 32000 and caps gaps', () => {
     const w = new LoadWatch(32000); w.built(0)
     for (let t = 0; t < 10000; t += 16) expect(w.reading(1.5, t)).toBeNull()

@@ -11,7 +11,7 @@ declare function registerProcessor(name: string, processor: typeof AudioWorkletP
 type Fn = (...args: number[]) => number
 interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_set_artic: Fn; engine_records: Fn; engine_schedule: Fn; engine_release: Fn; engine_render: Fn; engine_set_gate: Fn; engine_stop_speech: Fn; engine_telemetry: Fn; engine_tele_labels: Fn; engine_beat_hit: Fn; engine_set_creature: Fn; engine_creature_param: Fn; engine_play_call: Fn; engine_stop_call: Fn; engine_creature_telemetry: Fn; chimera_alloc: Fn; chimera_free: Fn; chimera_result_ptr: Fn; chimera_result_len: Fn }
 // a sung voice follows `Settings`; a Play or speech voice holds a whole `State`, as the site's engine does
-interface Voice { rate: number; resampler?: Resampler; h: number; gain: number; releasing: boolean; state?: State; creature?: CreatureInfo }
+interface Voice { rate: number; resampler?: Resampler; scratch?: Float32Array; h: number; gain: number; releasing: boolean; state?: State; creature?: CreatureInfo }
 type Play = { source?: Record<string, number>; artic?: Record<string, number> }
 type Settings = { pitch: number; female: number; child: number; breathiness: number; vibratoRate?: number; epilarynx?: number; brightness?: number; play?: Play }
 type State = { female: number; child: number; source: number[]; artic: number[]; placed: boolean }
@@ -42,12 +42,22 @@ class LiveVoice extends AudioWorkletProcessor {
         const state = this.voice?.state, creature = this.voice?.creature ? this.creatureSettings : null
         const sung = !!this.voice && !state && !creature
         const rest = this.restFrames // a voice winding down after its last note still stops on time
-        this.rate = m.rate
-        this.fade()
-        if (state) this.createState(state)
-        else if (creature) this.setCreature(creature.id, creature.params)
-        else if (sung) { this.create(); this.restFrames = rest }
-        this.port.postMessage({ type: 'rebuilt', rate: this.rate })
+        const before = this.rate
+        const rebuild = (rate: number): void => {
+          this.rate = rate
+          this.fade()
+          if (state) this.createState(state)
+          else if (creature) this.setCreature(creature.id, creature.params)
+          else if (sung) { this.create(); this.restFrames = rest }
+        }
+        try {
+          rebuild(m.rate)
+          this.port.postMessage({ type: 'rebuilt', rate: this.rate })
+        } catch (err) {
+          // as the site: the full-rate voice goes on (and says it can't keep up)
+          try { rebuild(before) } catch { this.rate = before }
+          this.port.postMessage({ type: 'rateFailed', message: String(err) })
+        }
         return
       }
       if (m.type === 'telemetry') { this.telemetryOn = m.on; return }
@@ -127,7 +137,7 @@ class LiveVoice extends AudioWorkletProcessor {
     }
   }
   private makeVoice(h: number, gain: number): Voice {
-    return { h, gain, releasing: false, rate: this.rate, ...(this.rate === sampleRate ? {} : { resampler: new Resampler(this.rate, sampleRate) }) }
+    return { h, gain, releasing: false, rate: this.rate, ...(this.rate === sampleRate ? {} : { resampler: new Resampler(this.rate, sampleRate), scratch: new Float32Array(128) }) }
   }
   private createState(s: State): void {
     const h = this.e.engine_new(this.rate)
@@ -205,16 +215,18 @@ class LiveVoice extends AudioWorkletProcessor {
     const start = Date.now()
     if (this.simulatedLoadMs > 0 && voices.length) while (Date.now() - start < this.simulatedLoadMs) { /* a slow computer, for the tests */ }
     for (const voice of voices) {
-      const count = voice.resampler ? voice.resampler.need(out.length) : out.length
-      const ptr = this.e.engine_render(voice.h, count)
-      const samples = new Float32Array(this.e.memory.buffer, ptr, count)
-      const add = (i: number, y: number) => {
+      let samples: Float32Array
+      if (voice.resampler) { // an engine at its own rate (the lighter 32 kHz), brought to the studio's
+        const count = voice.resampler.need(out.length)
+        if (voice.scratch!.length < out.length) voice.scratch = new Float32Array(out.length)
+        voice.resampler.run(new Float32Array(this.e.memory.buffer, this.e.engine_render(voice.h, count), count), voice.scratch!, out.length)
+        samples = voice.scratch!
+      } else samples = new Float32Array(this.e.memory.buffer, this.e.engine_render(voice.h, out.length), out.length)
+      for (let i = 0; i < out.length; i++) {
         if (voice.releasing) voice.gain = Math.max(0, voice.gain - 1 / (sampleRate * 0.08))
         else voice.gain = Math.min(1, voice.gain + 1 / (sampleRate * 0.005))
-        out[i] += y * voice.gain
+        out[i] += samples[i] * voice.gain
       }
-      if (voice.resampler) voice.resampler.run(samples, out, out.length, add)
-      else for (let i = 0; i < out.length; i++) add(i, samples[i])
       if (voice.releasing && voice.gain <= 0) { this.e.engine_free(voice.h); this.fading = this.fading.filter(v => v !== voice) }
     }
     if (voices.length) {

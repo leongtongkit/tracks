@@ -698,11 +698,10 @@ export class DawApp {
     await live?.breathe(true, this.track(trackId)?.voice ?? voice)
   }
 
-  /** Whether this track's voice is breathing, and a way to hear when any Breathe changes. */
-  /** A test hook: the live voice spends `ms` more on every audio block, as a slow computer would (phase 13's proof). */
   /** A slow computer, for the tests: the live voice's audio thread does `ms` of extra work on every block, from now on. */
   simulateEngineLoad(ms: number): void { this.simulatedLoadMs = ms; this.liveVoice?.instance.simulateEngineLoad(ms) }
   private simulatedLoadMs = 0
+  /** Whether this track's voice is breathing, and a way to hear when any Breathe changes. */
   breathing(trackId: string): boolean { return this.liveVoice?.trackId === trackId && this.liveVoice.instance.breathing }
   onBreathChange(fn: () => void): () => void {
     this.breathListeners.add(fn)
