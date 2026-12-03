@@ -70,6 +70,40 @@ export class DuetHead {
   }
 
   destroy(): void { this.root.remove() }
+
+  // The recorded 9:16 video draws the same head on a canvas: same paths, colors and
+  // state as the SVG above, so the file shows what the panel showed.
+  drawPanel(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, theme: Record<string, string>): void {
+    ctx.fillStyle = theme.panel; ctx.fillRect(x, y, w, h)
+    ctx.strokeStyle = theme.edge; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1)
+    ctx.fillStyle = theme.ink; ctx.font = '600 26px system-ui, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'
+    ctx.fillText(this.root.querySelector('.duet-head-name')?.textContent ?? '', x + 24, y + 44)
+    const s = Math.min(w * 0.7 / 200, (h - 190) / 180)
+    const ax = x + (w - 200 * s) / 2, ay = y + 64
+    ctx.save(); ctx.translate(ax, ay); ctx.scale(s, s)
+    const skull = new Path2D('M 112 130 C 76 135 49 110 51 72 C 53 32 84 13 116 23 C 140 30 151 48 148 66 L 160 83 L 147 87 L 146 100 L 133 103')
+    ctx.strokeStyle = theme.ink; ctx.lineWidth = 2.5; ctx.stroke(skull)
+    ctx.beginPath(); ctx.arc(132, 67, 3, 0, Math.PI * 2); ctx.fillStyle = theme.ink; ctx.fill()
+    ctx.save()
+    ctx.translate(108, 106); ctx.rotate(this.openness * 24 * Math.PI / 180); ctx.translate(-108, -106)
+    ctx.stroke(new Path2D('M 146 103 Q 137 125 112 130'))
+    ctx.restore()
+    ctx.strokeStyle = theme.edge; ctx.lineWidth = 1
+    ctx.beginPath(); ctx.moveTo(28, 158); ctx.lineTo(172, 158); ctx.stroke()
+    ctx.strokeStyle = theme.accent; ctx.lineWidth = 2
+    ctx.beginPath()
+    let drew = false
+    for (const p of this.pitch) {
+      if (!(p.f0 > 0) || !Number.isFinite(p.f0)) continue
+      const px = 28 + (p.t - ((this.lastTime ?? p.t) - 1.5)) / 1.5 * 144
+      const py = 155 - clamp(p.f0 / 800) * 22
+      if (!drew) { ctx.moveTo(px, py); drew = true } else ctx.lineTo(px, py)
+    }
+    ctx.stroke()
+    ctx.restore()
+    ctx.fillStyle = theme.accent; ctx.font = '600 52px system-ui, sans-serif'; ctx.textAlign = 'center'
+    ctx.fillText(this.syllable.textContent ?? '', x + w / 2, y + h - 40)
+  }
 }
 
 export class DuetStage {

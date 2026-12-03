@@ -154,6 +154,9 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `clip.panel.mixer` | Clip: panel mixer |
 | `clip.panel.sounds` | Clip: panel sounds (the one-tap Sounds tab) |
 | `clip.panel.show` | Clip: panel show (the duet view) |
+| `clip.show_record` | Show panel: record a 9:16 video of the heads |
+| `clip.show_cancel` | Show panel: throw the recording away |
+| `clip.show_save` | Show panel: save the recording as a file |
 | `clip.quantize` | Piano roll: quantize |
 | `clip.quantize_swing` | Piano roll: quantize swing |
 | `clip.repeat` | Piano roll: repeat |

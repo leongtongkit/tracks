@@ -413,15 +413,17 @@ const songsPanel = buildSongsPanel({
   startTemplate: id => startTemplate(id, 'studio'),
   openSong: openKeptSong,
   openShow: async files => {
-    const [{ DuetShow, clearActiveShow }, { ShowPanel }] = await Promise.all([
-      import('./ui/duet/duet-show'), import('./ui/duet/show-panel'),
+    const [{ DuetShow, clearActiveShow }, { ShowPanel }, { importShow }] = await Promise.all([
+      import('./ui/duet/duet-show'), import('./ui/duet/show-panel'), import('../show/import'),
     ])
+    // parse first: a broken folder rejects here, before the open song is touched
+    const show = await importShow(files)
     closeShow?.()
     closeShow = null
     // a show is its own song: start from an empty one, with the same never-lose-work guard as the other song starts
     const build = async (): Promise<void> => {
       await loadSong(emptySong(), null)
-      await DuetShow.open(app, files)
+      await DuetShow.openParsed(app, show)
     const panel = new ShowPanel(app)
     const tabs = bottom.el.querySelector<HTMLElement>('.bottom-tabs')!
     const body = bottom.el.querySelector<HTMLElement>('.bottom-body')!

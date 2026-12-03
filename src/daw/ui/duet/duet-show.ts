@@ -24,7 +24,12 @@ export class DuetShow {
   private constructor(readonly show: ImportedShow, readonly trackIds: string[]) {}
 
   static async open(app: DawApp, files: File[]): Promise<DuetShow> {
-    const show = await importShow(files)
+    return DuetShow.openParsed(app, await importShow(files))
+  }
+
+  // callers that need the show parsed before any song is touched (the studio's own
+  // flow: a broken folder must leave the current song alone)
+  static async openParsed(app: DawApp, show: ImportedShow): Promise<DuetShow> {
     const voices = show.voices.filter(voice => voice.hasMelody).map(voice => ({
       voice, tele: voice.teleBytes ? TeleTrack.parse(voice.teleBytes) : null, spans: melodySpans(voice),
     }))

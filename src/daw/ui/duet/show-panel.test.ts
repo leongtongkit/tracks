@@ -7,8 +7,10 @@ import { ShowPanel } from './show-panel'
 
 class ElementStub {
   style = { overflow: '' }; className = ''; textContent: string | null = ''; children: ElementStub[] = []; parent: ElementStub | null = null
+  dataset: Record<string, string> = {}; type = ''; hidden = false
   classList = { add: (name: string) => { this.className = name } }
   setAttribute() {}
+  addEventListener() {}
   appendChild(child: ElementStub) { child.parent = this; this.children.push(child); return child }
   append(...children: ElementStub[]) { children.forEach(child => this.appendChild(child)) }
   remove() { if (this.parent) this.parent.children = this.parent.children.filter(child => child !== this) }
@@ -29,7 +31,10 @@ it('renders the registered head, updates its syllable and cancels animation on d
     json('m', { bpm: 120, t0: 0, lyrics: 'la', notes: [[60, 1]], syllables: [{ text: 'la', wordEnd: true }] }), new File([wavBytes(8000, 1)], 'a')])
   const update = vi.spyOn(DuetHead.prototype, 'update')
   const panel = new ShowPanel(app)
-  expect((panel.el as unknown as ElementStub).children[1].children).toHaveLength(1)
+  const el = panel.el as unknown as ElementStub
+  expect(el.children[2].children).toHaveLength(1)
+  const bar = el.children[1]
+  expect(bar.children.map(b => `${b.dataset.track}:${b.hidden}`)).toEqual(['clip.show_record:false', 'undefined:true', 'clip.show_cancel:true', 'clip.show_save:true'])
   panel.start()
   expect(update).toHaveBeenCalledWith(0.1, 'la')
   expect(request).toHaveBeenCalledTimes(1)
