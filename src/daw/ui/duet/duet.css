@@ -1,0 +1,10 @@
+.duet-stage { display: flex; flex-wrap: wrap; gap: 12px; }
+.duet-head { display: grid; gap: 6px; min-width: 180px; max-width: 260px; padding: 8px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel-grey); color: var(--ink); }
+.duet-head-name { font-weight: 600; }
+.duet-head-art { width: 100%; height: auto; }
+.duet-head-skull { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.duet-head-eye { fill: var(--ink); }
+.duet-head-jaw { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.duet-head-baseline { stroke: var(--edge); stroke-width: 1; }
+.duet-head-pitch { fill: none; stroke: var(--accent); stroke-width: 2; }
+.duet-head-syllable { font-size: 22px; font-weight: 600; text-align: center; min-height: 28px; color: var(--accent); }
