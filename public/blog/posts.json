@@ -1,5 +1,19 @@
 [
   {
+    "slug": "make-folk-music-browser",
+    "title": "How to make folk music in your browser",
+    "dek": "Build a folk song in your browser: open chords, a fingerpicked pattern, a plain singable melody and an arrangement that grows, all free with no install.",
+    "date": "2026-12-04",
+    "tags": [
+      "folk",
+      "genre",
+      "acoustic",
+      "guitar",
+      "melody"
+    ],
+    "readingTime": 6
+  },
+  {
     "slug": "make-punk-music-browser",
     "title": "How to make punk music in your browser",
     "dek": "Build a fast, raw punk song in your browser: power chords, a driving eighth-note beat, a pushing bass and a shouted hook, all free with no install.",
