@@ -1,5 +1,19 @@
 [
   {
+    "slug": "make-metal-music-browser",
+    "title": "How to make metal music in your browser",
+    "dek": "Build a heavy metal track in your browser: palm-muted power chords, tight double-kick drums, a distorted guitar tone and a riff that locks to the kick, all free with no install.",
+    "date": "2026-12-05",
+    "tags": [
+      "metal",
+      "genre",
+      "guitar",
+      "drums",
+      "distortion"
+    ],
+    "readingTime": 7
+  },
+  {
     "slug": "make-folk-music-browser",
     "title": "How to make folk music in your browser",
     "dek": "Build a folk song in your browser: open chords, a fingerpicked pattern, a plain singable melody and an arrangement that grows, all free with no install.",
