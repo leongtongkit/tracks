@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
 import { describe, it, expect, beforeAll } from 'vitest'
+import { renderPostGrid, prerenderBlogIndex } from '../../scripts/prerender-blog-index.mjs'
 
 // Pin a zone west of UTC so an un-pinned date formatter would slip a day back.
 process.env.TZ = 'America/New_York'
@@ -101,5 +102,45 @@ describe('blog hub rendering', () => {
       expect(html).not.toContain('Invalid Date')
       expect(html).toContain('5 min read')
     })
+  })
+})
+
+// The build writes the same cards into the served blog/index.html, so crawlers and
+// visitors without JavaScript get every guide link. blog.js then replaces the grid's
+// innerHTML; if the two renderers ever drift, the page would visibly change on load.
+describe('built hub (scripts/prerender-blog-index.mjs)', () => {
+  const POSTS = JSON.parse(readFileSync(fileURLToPath(new URL('../../public/blog/posts.json', import.meta.url)), 'utf8'))
+  const PAGE = readFileSync(fileURLToPath(new URL('../../public/blog/index.html', import.meta.url)), 'utf8')
+
+  it('writes exactly what blog.js renders for the real posts.json', async () => {
+    expect(POSTS.length).toBeGreaterThan(100)
+    expect(renderPostGrid(POSTS)).toBe(await renderHub(structuredClone(POSTS)))
+  })
+
+  it('matches blog.js on untrusted and malformed fields', async () => {
+    const odd = [
+      post({ title: '<img src=x onerror="alert(1)">', dek: '</p><script>x</script>', date: '2026-01-02' }),
+      post({ slug: '"><script>alert(1)</script>', tags: ['<b>hot</b>', "it's"], date: '2026-03-04' }),
+      post({ title: 42, dek: null, tags: 'not-an-array', readingTime: '<svg onload=alert(1)>', date: 'whenever' }),
+      post({ slug: null, date: '2026-03-04' }),
+    ]
+    expect(renderPostGrid(odd)).toBe(await renderHub(structuredClone(odd)))
+    expect(renderPostGrid('not-an-array')).toBe(await renderHub('not-an-array'))
+  })
+
+  it('fills the empty #post-grid of the hub page with a link to every guide, newest first', () => {
+    const html = prerenderBlogIndex(PAGE, POSTS)
+    const hrefs = [...html.matchAll(/<a class="post-card" href="(\/blog\/[^"]+)"/g)].map((m) => m[1])
+    expect(hrefs).toHaveLength(POSTS.length)
+    const newest = POSTS.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0]
+    expect(hrefs[0]).toBe('/blog/' + newest.slug)
+    // only the grid changed
+    expect(html.replace(renderPostGrid(POSTS), '')).toBe(PAGE)
+  })
+
+  it('refuses a page whose grid is missing or already filled', () => {
+    expect(() => prerenderBlogIndex('<main></main>', POSTS)).toThrow(/found 0/)
+    const filled = prerenderBlogIndex(PAGE, POSTS)
+    expect(() => prerenderBlogIndex(filled, POSTS)).toThrow(/found 0/)
   })
 })

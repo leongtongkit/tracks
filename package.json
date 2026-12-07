@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/prerender-blog-index.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "deploy": "echo 'Live deploys run only through the deploy workflow on main, after the browser test passes on staging.' && exit 1",
