@@ -1,5 +1,18 @@
 [
   {
+    "slug": "eq-sweep-find-harsh-frequencies",
+    "title": "How to find and cut harsh frequencies with a parametric EQ sweep",
+    "dek": "Boost a narrow band, sweep it across the spectrum to find the painful, boxy or ringing spot, then cut it by a few dB. A step-by-step method for the parametric EQ in your free browser studio.",
+    "date": "2026-12-07",
+    "tags": [
+      "eq",
+      "mixing",
+      "frequencies",
+      "mix"
+    ],
+    "readingTime": 7
+  },
+  {
     "slug": "make-gospel-music-browser",
     "title": "How to make gospel music in your browser",
     "dek": "Build a gospel track in your browser: rich organ and piano chords, a driving backbeat, a walking bass, call-and-response vocals and a key change that lifts the last chorus, all free with no install.",
