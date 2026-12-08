@@ -192,7 +192,7 @@ export class UiTracker {
   private count = 0
   private capped = false
 
-  constructor(private readonly send: (name: string, props: Props) => void, private readonly now: () => number, private readonly cap = 300, private readonly dedupeMs = 1000) {}
+  constructor(private readonly send: (name: string, props: Props) => void, private readonly now: () => number, private readonly cap = 600, private readonly dedupeMs = 1000) {}
 
   private emit(key: string, name: string, props: Props): void {
     if (this.capped) return
