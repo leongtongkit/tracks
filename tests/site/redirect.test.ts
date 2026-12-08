@@ -1,14 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { redirectFor } from '../../site-redirect.js'
+import { oldHosts as oldHostMap, redirectFor } from '../../site-redirect.js'
 import worker from '../../worker.js'
 import synthWorker from '../../synth-worker.js'
 
-const oldHosts = [
-  ['tracks.ocari.co', 'freetracks.app'],
-  ['tracks.jfound.net', 'freetracks.app'],
-  ['synth.ocari.co', 'synth.freetracks.app'],
-  ['synth.jfound.net', 'synth.freetracks.app'],
-]
+const oldHosts = [...oldHostMap]
 const oldHeaders = { 'Cache-Control': 'private, no-store', Vary: 'Referer, User-Agent' }
 
 describe('site redirects', () => {

@@ -192,6 +192,7 @@ export class UiTracker {
   private count = 0
   private capped = false
 
+  // cap: a busy session sends a few hundred clicks; 600 keeps the month under 20% of the free Zaraz pool
   constructor(private readonly send: (name: string, props: Props) => void, private readonly now: () => number, private readonly cap = 600, private readonly dedupeMs = 1000) {}
 
   private emit(key: string, name: string, props: Props): void {

@@ -1,9 +1,16 @@
-const oldHosts = new Map([
+// Shared by worker.js and synth-worker.js: decides which requests get a 301 and where to.
+// Old addresses redirect to the current sites; a visit typed or bookmarked there (no outside
+// Referer, no utm_ already, not a crawler) gets utm_source=<old host>&utm_medium=redirect so
+// analytics can tell it apart from a direct visit. http on the current sites is upgraded to https.
+export const oldHosts = new Map([
   ['tracks.ocari.co', 'freetracks.app'],
   ['tracks.jfound.net', 'freetracks.app'],
   ['synth.ocari.co', 'synth.freetracks.app'],
   ['synth.jfound.net', 'synth.freetracks.app'],
 ])
+
+// Search engines and link previews get the clean address, so they never index a tagged URL.
+const CRAWLER = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|whatsapp|telegram|discord|slack/i
 
 export function redirectFor(requestUrl, referer, userAgent) {
   const url = new URL(requestUrl)
@@ -17,7 +24,7 @@ export function redirectFor(requestUrl, referer, userAgent) {
       try { internalReferer = new URL(referer).hostname === oldHost } catch { internalReferer = false }
     }
     const hasUtm = [...url.searchParams.keys()].some(name => name.startsWith('utm_'))
-    const crawler = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|whatsapp|telegram|discord|slack/i.test(userAgent || '')
+    const crawler = CRAWLER.test(userAgent || '')
     url.protocol = 'https:'
     url.hostname = target
     if (internalReferer && !hasUtm && !crawler) {

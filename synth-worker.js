@@ -1,7 +1,7 @@
-import { redirectFor } from './site-redirect.js'
-
 // Serve the synth page and redirect canonical HTTP, www, and old-host requests
 // to their current HTTPS sites, tagging eligible direct visits to old hosts.
+import { redirectFor } from './site-redirect.js'
+
 export default {
   async fetch(request, env) {
     const redirect = redirectFor(request.url, request.headers.get('Referer'), request.headers.get('User-Agent'))
