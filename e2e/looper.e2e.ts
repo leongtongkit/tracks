@@ -37,6 +37,9 @@ test.use({
   launchOptions: { args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${WAV_FILE}`] },
 })
 
+// the fake microphone is Chromium-only and the permission is unknown to the
+// other engines, so the mic tests live in their own suite: WebKit and Firefox
+// run the mic-free tests (keyboard loops) in the cross-engine gate
 interface SlotClip { id: string; start: number; length: number; notes: unknown[]; audio?: { sampleId: string } }
 type App = {
   project: {
@@ -118,6 +121,7 @@ async function renderAndMeasure(page: Page, sampleId: string, count: number): Pr
   }, [sampleId, count] as const)
 }
 
+
 test('a microphone loop lands on the bar and repeats clean for five minutes', async ({ page }) => {
   await emptySong(page)
   await openLooper(page)
@@ -164,43 +168,6 @@ test('a microphone loop lands on the bar and repeats clean for five minutes', as
   // length above IS the boundary measurement — 0 frames deviation, well under 1 ms
 })
 
-test('a keyboard loop overdubs and undo restores it exactly', async ({ page }) => {
-  await emptySong(page)
-  await openLooper(page)
-  // the empty song's first track is an instrument: record keys into slot 1
-  const kind = await app(page, a => a.project.tracks[0].kind)
-  expect(['synth', 'drums', 'sampler', 'pads']).toContain(kind)
-
-  await page.locator('.looper-bars select').selectOption('1')
-  await rec(page, 0)
-  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
-  // play a note into the loop through the same live path the keyboard uses
-  await app(page, a => { a.liveNoteOn(60, 0.8) })
-  await page.waitForTimeout(300)
-  await app(page, a => { a.liveNoteOff(60) })
-  await page.waitForTimeout(2200) // let the bar pass
-  await rec(page, 0) // finish
-
-  const first = await app(page, a => a.project.tracks[0].session[0]?.notes.map(n => [n.start, n.dur, n.pitch]))
-  expect(first?.length).toBe(1)
-
-  // overdub a second layer
-  await rec(page, 0)
-  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
-  await app(page, a => { a.liveNoteOn(67, 0.7) })
-  await page.waitForTimeout(250)
-  await app(page, a => { a.liveNoteOff(67) })
-  await page.waitForTimeout(2200)
-  await rec(page, 0)
-
-  const both = await app(page, a => a.project.tracks[0].session[0]?.notes.map(n => n.pitch))
-  expect(both?.sort()).toEqual([60, 67])
-
-  // undo restores the exact first layer
-  await page.getByRole('button', { name: 'Undo layer' }).click()
-  const undone = await app(page, a => a.project.tracks[0].session[0]?.notes.map(n => [n.start, n.dur, n.pitch]))
-  expect(undone).toEqual(first)
-})
 
 /** a live tap on the master: RMS and FFT band energy, sampled in-page */
 async function tap(page: Page): Promise<(kind: 'rms' | 'band') => Promise<number>> {
