@@ -2,6 +2,7 @@ import { t } from '../i18n/i18n'
 import { shareableSong, songToHash } from './share-link'
 import { pendingSong } from '../player/pending'
 import { toast } from '../ui/toast'
+import { watchLink } from './ui/help-video'
 // Tracks DAW entry: arrangement view + transport + bottom editor panel.
 // Array (branding) + Satoshi (body) load via @font-face in style.css; mono
 // readout face from @fontsource.
@@ -722,7 +723,7 @@ const openShare = (from: 'button' | 'export'): void => {
     card.setAttribute('aria-label', t('Share song'))
     const heading = document.createElement('h2')
     heading.textContent = t('Share song')
-    card.appendChild(heading)
+    card.append(heading, watchLink('export'))
     const makeEmbedField = (): HTMLTextAreaElement => {
       const field = document.createElement('textarea')
       field.dataset.track = 'menu.share_embed'

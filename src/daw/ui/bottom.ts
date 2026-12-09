@@ -7,6 +7,7 @@ import { buildAudioClipEditor } from './audio-editor'
 import { MixerView } from './mixer'
 import { PianoRoll } from './piano-roll'
 import { StepGrid } from './step-grid'
+import { watchLink, type VideoName } from './help-video'
 import { buildVoiceClipBar } from './voice-editor'
 
 type Tab = 'clip' | 'instrument' | 'sounds' | 'mixer'
@@ -143,6 +144,14 @@ export class BottomPanel {
       }
       this.tabs.appendChild(sw)
     }
+
+    // a small "Watch how" link at the right end of the tab bar, for what this panel is showing
+    const kind = this.app.track(trackId ?? '')?.kind
+    let video: VideoName | null = null
+    if (this.tab === 'mixer') video = 'mixing'
+    else if (this.tab === 'clip') video = !clip ? null : clip.audio ? 'recording' : drumClip ? 'drums' : kind === 'voice' ? null : 'clips'
+    else if (this.tab === 'instrument') video = kind === 'voice' ? 'singing' : kind === 'audio' ? 'recording' : kind === 'drums' ? 'drums' : kind === 'synth' ? 'sound_design' : null
+    if (video) this.tabs.appendChild(watchLink(video))
 
     this.mixer.unmount()
     // the roll is rebuilt after every edit: if it had the keys, it keeps them (Delete, Cmd+C/V/D act on its notes);

@@ -11,6 +11,7 @@
 | feature_use **NEW** | A feature is used in the studio or sheet editor (see below) | feature, action, method, control (some), count (live_keys) |
 | feedback_opened | Feedback form opens | where |
 | feedback_sent | Feedback form or leaving card submitted | source, where, rating, topic, comment (leaving card) |
+| help_video_play **NEW** | A how-to video starts playing inside a studio panel (once per opening) | video (controls, sound_design, mixing, sheet, export, clips, saving, drums, recording, singing), from (`panel`) |
 | first_note | First note entered in studio | — |
 | leave_prompt_shown | Leaving card shown | where |
 | new_song | Studio creates a song | template |
@@ -33,7 +34,7 @@
 | ui_cap_reached **NEW** | A visit reached 300 ui_click and feature_use events; nothing more is sent that visit | cap |
 | ui_click **NEW** | A button, tab, menu item or option is clicked in the studio, sheet editor or phone page | control, area, method |
 
-30 distinct names; cap: 30 names. `coffee_click` is retired, replaced by begin_checkout and purchase. Ecommerce sends Checkout Started and Order Completed to Zaraz; purchase also supplies order_id, revenue and total to Zaraz for mapping.
+31 distinct names; cap: 31 names. `coffee_click` is retired, replaced by begin_checkout and purchase. Ecommerce sends Checkout Started and Order Completed to Zaraz; purchase also supplies order_id, revenue and total to Zaraz for mapping.
 
 ## Usage events: ui_click and feature_use
 
@@ -46,7 +47,7 @@ These count which controls and features are used, never what was typed or made.
 - The same event within 1 second is sent once. A visit sends at most 300 of these events, then one `ui_cap_reached`, then nothing more.
 - Only fixed words are sent. An id is never built from anything a visitor typed or named (song, track, file or preset names, lyrics, feedback), and any value that is not a fixed word is dropped before sending.
 - They go through the same consent check as every other event: nothing is sent unless analytics is allowed.
-- Ids made from a fixed list add the list key: `clip.panel.<tab>`, `track.add.<kind>`, `clip.drum_view.<view>`, `feedback.face_<rating>`, `feedback.topic_<topic>`, `menu.lyric_<action>`, `settings.<setting>`, `voice.control_page.<page>`, `voice.control.<control>`, `instrument.sound.<sound>`, `instrument.sound_knob.<knob>`, and `instrument.<parameter>` for every knob (the parameter path, lowercase, with `_` between words).
+- Ids made from a fixed list add the list key: `help.panel_video.<name>`, `clip.panel.<tab>`, `track.add.<kind>`, `clip.drum_view.<view>`, `feedback.face_<rating>`, `feedback.topic_<topic>`, `menu.lyric_<action>`, `settings.<setting>`, `voice.control_page.<page>`, `voice.control.<control>`, `instrument.sound.<sound>`, `instrument.sound_knob.<knob>`, and `instrument.<parameter>` for every knob (the parameter path, lowercase, with `_` between words).
 - A new control needs an id: `npm test` fails while any button, link, field, menu item or slider in the studio, sheet editor or phone page has none, and the browser test in `e2e/ui-tracking.e2e.ts` checks the same on the running pages.
 
 ## Control ids
@@ -560,6 +561,8 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `help.video.recording` | Help page: the recording and audio clips video starts playing (once per viewing) |
 | `help.open_mixing` | Help: open the mixing and effects video on the help page |
 | `help.video.mixing` | Help page: the mixing and effects video starts playing (once per viewing) |
+| `help.panel_video.<name>` | Studio panel: the small "Watch how" link that opens that panel's how-to video (name: sound_design, mixing, sheet, export, clips, saving, drums, recording) |
+| `help.video_close` | Studio: close the how-to video player |
 | `phone.demo` | Phone: demo |
 | `phone.navigation` | Phone: navigation |
 | `phone.open_studio` | Phone: open studio |
