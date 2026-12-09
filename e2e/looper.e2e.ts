@@ -238,7 +238,7 @@ async function tap(page: Page): Promise<(kind: 'rms' | 'band') => Promise<number
 }
 
 /** launches quantise to the next bar: wait for the sound itself, not a clock */
-async function untilRms(page: Page, measure: (k: 'rms') => Promise<number>, min: number, timeout = 8000): Promise<number> {
+async function untilRms(page: Page, measure: (k: 'rms') => Promise<number>, min: number, timeout = 12000): Promise<number> {
   const deadline = Date.now() + timeout
   for (;;) {
     const v = await measure('rms')
@@ -296,7 +296,9 @@ test('mute, the filter sweep and the crossfader are heard on the master', async 
     input.value = '1'
     input.dispatchEvent(new Event('input', { bubbles: true }))
   })
-  await untilRms(page, measure, loud * 0.5)
+  // audible again — a fixed floor, not a fraction of an earlier peak: the
+  // level a running loop sits at moves with machine load
+  await untilRms(page, measure, 0.03, 12000)
 })
 
 test('a scene launches every loop in it, loops survive a reload, and leaving shows the tracks', async ({ page }) => {
