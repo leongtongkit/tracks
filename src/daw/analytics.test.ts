@@ -211,9 +211,9 @@ describe('UI tracking', () => {
     expect(events).toHaveLength(5)
     const capped: [string, Props][] = []
     const limit = new UiTracker((name, props) => capped.push([name, props]), () => 0)
-    for (let i = 0; i < 305; i++) limit.click(`track.button_${i}`, 'click')
-    expect(capped).toHaveLength(301)
-    expect(capped[300]).toEqual(['ui_cap_reached', { cap: 300 }])
+    for (let i = 0; i < 605; i++) limit.click(`track.button_${i}`, 'click')
+    expect(capped).toHaveLength(601)
+    expect(capped[600]).toEqual(['ui_cap_reached', { cap: 600 }])
     for (const [, props] of [...events, ...capped]) for (const value of Object.values(props)) {
       if (typeof value === 'string') expect(value).toMatch(/^[a-z0-9_.]+$/)
     }

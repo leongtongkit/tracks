@@ -1,12 +1,12 @@
 # Tracks
 
 A complete music-production studio that runs in your browser, free, with no
-account and no install — live at **[freetracks.app](https://freetracks.app)**.
+account and no install — live at **[freetracks.app](https://freetracks.app/?utm_source=github&utm_medium=referral)**.
 Multi-track arrangement, piano roll, built-in synths/drums/samplers, mic and
 MIDI recording, mixer with EQ/dynamics/sends, autotune, stem extraction, and
 WAV/MP3 export. Your projects never leave your device.
 
-A standalone synthesizer lives at **[synth.freetracks.app](https://synth.freetracks.app)**
+A standalone synthesizer lives at **[synth.freetracks.app](https://synth.freetracks.app/?utm_source=github&utm_medium=referral)**
 (same repo, `synth.html`, served by the `synth-jfound` worker).
 
 ## Features

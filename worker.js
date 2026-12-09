@@ -1,5 +1,6 @@
 import { handleFeedback } from './feedback-api.js'
 import { handleCoffeeOrder, handleCoffeeWebhook } from './coffee-api.js'
+import { redirectFor } from './site-redirect.js'
 
 // Only the small player (/embed) may be framed by other sites; every other
 // page may be framed only by freetracks.app itself.
@@ -13,17 +14,13 @@ export function pageHeaders(path, contentType) {
   return {}
 }
 
-// The site lives at freetracks.app; the previous addresses tracks.ocari.co and
-// tracks.jfound.net permanently redirect here, same path and query, so old
-// links and search results keep working.
+// Redirect canonical HTTP and www requests to HTTPS, and old hosts to their
+// current sites, tagging eligible direct visits to the old hosts.
 export default {
   async fetch(request, env) {
+    const redirect = redirectFor(request.url, request.headers.get('Referer'), request.headers.get('User-Agent'))
+    if (redirect) return new Response(null, { status: redirect.status, headers: { Location: redirect.location, ...redirect.headers } })
     const url = new URL(request.url)
-    if (['tracks.ocari.co', 'tracks.jfound.net', 'www.freetracks.app'].includes(url.hostname)) {
-      url.protocol = 'https:'
-      url.hostname = 'freetracks.app'
-      return Response.redirect(url.toString(), 301)
-    }
     if (url.pathname === '/api/feedback') return handleFeedback(request, env)
     if (url.pathname === '/api/coffee/webhook') return handleCoffeeWebhook(request, env)
     if (url.pathname === '/api/coffee/order') return handleCoffeeOrder(request, env)
