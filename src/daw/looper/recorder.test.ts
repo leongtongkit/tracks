@@ -12,6 +12,8 @@ function fakeDeps(over: Partial<RecorderDeps> = {}): RecorderDeps & { beat: numb
     sampleRate: () => 48000,
     latency: () => 0,
     startMic: async () => null,
+    songLoop: () => null,
+    now: () => 0,
     ...over,
   } as RecorderDeps & { beat: number }
   return d
@@ -165,5 +167,83 @@ describe('LoopRecorder — notes pass', () => {
     rec.cancel()
     expect(rec.state).toBe('idle')
     expect(rec.finish()).toBeNull()
+  })
+})
+
+describe('LoopRecorder — mc-4 staging findings', () => {
+  it('A: an open pass takes its length from the second press, not one flat bar', async () => {
+    const deps = fakeDeps()
+    const rec = new LoopRecorder(deps)
+    deps.beat = 22.42
+    await rec.press('notes') // open length
+    deps.beat = 24.06
+    rec.begin()
+    deps.beat = 24.72
+    rec.noteOn(60, 0.8)
+    deps.beat = 25.4
+    rec.noteOff(60)
+    deps.beat = 29.13
+    rec.noteOn(62, 0.8)
+    deps.beat = 29.9
+    rec.noteOff(62)
+    deps.beat = 33.53
+    rec.noteOn(64, 0.8)
+    deps.beat = 34.2
+    rec.noteOff(64)
+    deps.beat = 35.01 // the second press, 2.75 bars in
+    rec.requestStop()
+    const pass = rec.finish()!
+    if (pass.kind !== 'notes') throw new Error('expected notes pass')
+    expect(pass.startBeat).toBe(24)
+    expect(pass.lengthBeats).toBe(12) // 3 bars, rounded up
+    expect(pass.notes.map(n => n.pitch)).toEqual([60, 62, 64]) // nothing lost
+    expect(pass.notes.map(n => Math.round(n.start * 100))).toEqual([72, 513, 953])
+  })
+
+  it('C: a pass near the song loop end keeps notes where they were played', async () => {
+    let loop: { start: number; end: number } | null = { start: 0, end: 32 }
+    const deps = fakeDeps({ songLoop: () => loop })
+    const rec = new LoopRecorder(deps)
+    deps.beat = 31.6 // press just before the wrap; the next bar is the loop's top
+    await rec.press('notes')
+    expect(rec.loopStart).toBe(0) // the wrap is the bar line
+    deps.beat = 0.03 // transport wrapped
+    rec.begin()
+    deps.beat = 0.7
+    rec.noteOn(41, 0.7)
+    deps.beat = 1.4
+    rec.noteOff(41)
+    deps.beat = 5.1
+    rec.noteOn(43, 0.7)
+    deps.beat = 5.8
+    rec.noteOff(43)
+    loop = null // song loop off before finishing
+    deps.beat = 9.9
+    rec.requestStop()
+    const pass = rec.finish()!
+    if (pass.kind !== 'notes') throw new Error('expected notes pass')
+    expect(pass.startBeat).toBe(0)
+    expect(pass.lengthBeats).toBe(12)
+    expect(pass.notes.map(n => [n.start, n.pitch])).toEqual([[0.7, 41], [5.1, 43]]) // on their beats, not beat 0
+  })
+
+  it('C (mic): the cut uses the audio-clock roll moment, not beatToTime across a wrap', async () => {
+    // beatToTime is deliberately WRONG here (as after a wrap): the roll moment on the audio clock governs
+    const deps = fakeDeps({
+      songLoop: () => ({ start: 0, end: 32 }),
+      now: () => 100.0,
+      beatToTime: () => 999.0,
+      startMic: async () => micHandle(99.0, tone),
+    })
+    const rec = new LoopRecorder(deps)
+    deps.beat = 31.9
+    await rec.press('mic', 1)
+    deps.beat = 0.03
+    rec.begin() // rolls at audio-clock 100.0, mic started at 99.0
+    const pass = rec.finish()!
+    if (pass.kind !== 'audio') throw new Error('expected audio pass')
+    expect(pass.frames).toBe(96000) // 1 bar at 48 kHz
+    // frame0 = (100 − 99 − 0)·48000 = 48000, inside the 4 s capture
+    expect(pass.layer[0][0]).toBe(tone[0][48000])
   })
 })

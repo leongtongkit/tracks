@@ -419,6 +419,7 @@ export class DawApp {
 
   looperMode = false
   looperScene = 0 // the scene column new loops record into
+  looperNotice: string | null = null // short word when a pass catches nothing
   private looperRec: LoopRecorder | null = null
   private looperRecTrack: string | null = null
   private looperRecScene = 0
@@ -526,6 +527,8 @@ export class DawApp {
         this.looperMic
           ? { startedAt: this.looperMicAt, stop: () => ({ toChannels: () => this.stopLooperMic() }) }
           : null,
+      songLoop: () => (this.project.loop.on ? { start: this.project.loop.start, end: this.project.loop.end } : null),
+      now: () => ctx.currentTime,
     })
     this.looperRec = rec
     await rec.press(kind, fixedBars)
@@ -535,16 +538,35 @@ export class DawApp {
       this.looperRecTrack = null
       return
     }
-    // the bar line arrives: the pass is officially rolling
-    const barSec = this.transport.beatToTime(rec.loopStart)
+    // the bar line arrives: the pass is officially rolling — and a fixed
+    // length ends itself on its own last bar, so the loop lands without a
+    // second press
+    const barSec = this.nextBeatOccurrence(rec.loopStart)
     const lead = Math.max(0, (barSec - ctx.currentTime) * 1000)
+    const passLenBeats = fixedBars ? fixedBars * (this.project.timeSig.num * 4 / this.project.timeSig.den) : 0
     window.setTimeout(() => {
-      if (this.looperRec === rec) {
-        rec.begin()
-        this.emit('transport')
-      }
+      if (this.looperRec !== rec) return
+      rec.begin()
+      this.emit('transport')
+      if (passLenBeats > 0) this.scheduleLoopAutoStop(rec, Math.max(0, (this.nextBeatOccurrence(rec.loopStart + passLenBeats) - ctx.currentTime) * 1000))
     }, lead)
     this.emit('transport')
+  }
+
+  /** the audio-clock time a beat next sounds: a wrapped song loop makes plain
+   *  beatToTime point one pass into the past — lift it by one loop length */
+  private nextBeatOccurrence(beat: number): number {
+    const t = this.transport.beatToTime(beat)
+    const now = this.audioCtx()?.currentTime ?? 0
+    if (t > now || !this.project.loop.on) return t
+    const { start, end } = this.project.loop
+    return t + (this.transport.beatToTime(end) - this.transport.beatToTime(start))
+  }
+
+  private scheduleLoopAutoStop(rec: LoopRecorder, ms: number): void {
+    window.setTimeout(() => {
+      if (this.looperRec === rec && rec.state === 'recording') void this.finishLoopPass()
+    }, Math.max(0, ms))
   }
 
   private stopLooperMic(): StereoLayer | null {
@@ -560,13 +582,22 @@ export class DawApp {
     if (!rec) return
     const trackId = this.looperRecTrack!
     const sceneIndex = this.looperRecScene
+    rec.requestStop() // an open pass takes its length from this press
     const result = rec.finish()
     this.looperRec = null
     this.looperRecTrack = null
     if (!result) {
+      // nothing usable was caught (pressed before the bar, or silence): say
+      // so instead of leaving a dead recording light
+      this.looperNotice = t('Nothing was recorded.')
+      window.setTimeout(() => {
+        if (this.looperNotice === t('Nothing was recorded.')) this.looperNotice = null
+        this.emit('transport')
+      }, 2500)
       this.emit('transport')
       return
     }
+    this.looperNotice = null
     const bars = Math.round(result.lengthBeats / (this.project.timeSig.num * 4 / this.project.timeSig.den))
     const existing = this.track(trackId)?.session[sceneIndex] ?? null
     track(existing ? 'loop_overdub' : 'loop_record', { source: result.kind === 'audio' ? 'mic' : 'keys', bars })

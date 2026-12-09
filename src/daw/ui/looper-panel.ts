@@ -129,6 +129,16 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
   rows.className = 'looper-rows'
   card.appendChild(rows)
 
+  // a word when a pass catches nothing (pressed too early, or silence)
+  const notice = document.createElement('p')
+  notice.className = 'looper-notice audio-hint'
+  card.appendChild(notice)
+  const syncNotice = (): void => {
+    const msg = app.looperNotice
+    notice.textContent = msg ?? ''
+    notice.classList.toggle('hidden', !msg)
+  }
+
   const hint = document.createElement('p')
   hint.className = 'audio-hint'
   hint.textContent = t('Press a slot’s ● to record from the mic (audio track) or your keys (instrument track); recording starts and stops on the bar. Press the pad to launch or stop. Audio loops follow tempo changes by re-pitching. Keys 1–8 launch, Shift+1–8 mute, [ ] crossfade. Loops are saved with the song.')
@@ -243,6 +253,7 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
 
   function render(): void {
     sceneRefresh()
+    syncNotice()
     rows.innerHTML = ''
     const tracks = app.project.tracks.slice(0, 64)
     tracks.forEach((tr, i) => rows.appendChild(slotRow(tr.id, i)))
@@ -268,6 +279,7 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
   app.on('tracks', refresh)
   app.on('transport', refresh)
   app.on('clips', refresh)
+  app.on('transport', syncNotice)
 
   /** the single entry point: the mode and this surface always move together */
   function toggle(): void {

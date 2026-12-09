@@ -136,9 +136,8 @@ test('a microphone loop lands on the bar and repeats clean for five minutes', as
   await rec(page, row)
   await expect.poll(() => app(page, a => a.transport.playing)).toBe(true)
   await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
-  // two bars at 120 bpm = 4 s of recording; give it the bar it needs to finish
-  await page.waitForTimeout(4600)
-  await rec(page, row)
+  // two fixed bars at 120 bpm: the pass stops itself at the second bar
+  await expect.poll(() => app(page, a => (a.project.tracks.filter(t => t.kind === 'audio')[0].session[0] ? 1 : 0)), { timeout: 15_000 }).toBe(1)
 
   const slot = await app(page, a => {
     const tr = a.project.tracks.filter(t => t.kind === 'audio')[0]
@@ -223,8 +222,7 @@ test('mute, the filter sweep and the crossfader are heard on the master', async 
   await page.locator('.looper-bars select').selectOption('2')
   await rec(page, row)
   await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
-  await page.waitForTimeout(4600)
-  await rec(page, row)
+  await expect.poll(() => app(page, a => (a.project.tracks.filter(t => t.kind === 'audio')[0].session[0] ? 1 : 0)), { timeout: 15_000 }).toBe(1)
 
   // launch the loop and wait for the sound itself (launch quantises to the bar)
   await page.locator('.looper-rows > .looper-row').nth(row).locator('.looper-pad').click()
@@ -276,8 +274,7 @@ test('a scene launches every loop in it, loops survive a reload, and leaving sho
   await page.locator('.looper-bars select').selectOption('2')
   await rec(page, row)
   await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
-  await page.waitForTimeout(4600)
-  await rec(page, row)
+  await expect.poll(() => app(page, a => (a.project.tracks.filter(t => t.kind === 'audio')[0].session[0] ? 1 : 0)), { timeout: 15_000 }).toBe(1)
   const trackId = await app(page, a => a.project.tracks.filter(t => t.kind === 'audio')[0].id)
 
   await page.getByRole('button', { name: /Launch scene/ }).click()

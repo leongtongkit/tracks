@@ -5,7 +5,7 @@
 // commit against beatToTime, so the loop lands on the bar to the frame.
 
 import type { Note } from '../project'
-import { loopFrames, recordWindow, stopLength, type StereoLayer } from './timing'
+import { loopFrames, quantizeUp, recordWindow, stopLength, type StereoLayer } from './timing'
 
 export type PassState = 'idle' | 'armed' | 'recording'
 
@@ -28,6 +28,10 @@ export interface RecorderDeps {
   sampleRate(): number
   latency(): number
   startMic(): Promise<MicHandle | null> // null when denied/unavailable
+  /** the song's loop, when on: beats wrap from end back to start */
+  songLoop(): { start: number; end: number } | null
+  /** the audio clock, for cutting a mic pass by elapsed time (wrap-proof) */
+  now(): number
 }
 
 // cut `frames` frames starting at `frame0` out of a capture; negative starts
@@ -71,8 +75,22 @@ export class LoopRecorder {
   private mic: MicHandle | null = null
   private readonly held = new Map<number, { at: number; vel: number }>()
   private notes: Note[] = []
+  private startedAtSec = 0 // audio clock, when the pass began rolling
 
   constructor(private readonly deps: RecorderDeps) {}
+
+  /** a beat as the pass sees it: a wrapped transport keeps counting forward
+   *  from the pass's start, so notes played just after the song's loop end
+   *  land where they were played instead of collapsing onto beat 0 */
+  private unwrapped(beat: number): number {
+    const loop = this.deps.songLoop()
+    if (!loop || beat >= this.startBeat - 1e-9) return beat
+    const len = loop.end - loop.start
+    if (!(len > 0)) return beat
+    let b = beat
+    while (b < this.startBeat - 1e-9) b += len
+    return b
+  }
 
   /** press the record button. kind 'mic' prepares capture FIRST (permission
    *  settles during the count to the bar). Returns the state after the press,
@@ -89,6 +107,13 @@ export class LoopRecorder {
       const now = this.deps.positionBeat()
       const late = now >= w.start ? Math.ceil((now - w.start) / this.deps.barBeats() - 1e-9) : 0
       this.startBeat = w.start + late * this.deps.barBeats()
+      // when the song loops, the next bar line can sit past the loop end: the
+      // wrap itself is that bar line, so the pass starts at the loop's top
+      const loop = this.deps.songLoop()
+      if (loop && this.startBeat >= loop.end - 1e-9) {
+        const top = quantizeUp(loop.start, this.deps.barBeats())
+        this.startBeat = top < loop.end - 1e-9 ? top : loop.start
+      }
       this.lengthBeats = w.length
       this.fixedBars = fixedBars
       this.notes = []
@@ -104,20 +129,29 @@ export class LoopRecorder {
 
   /** the bar line arrived: the pass is officially rolling */
   begin(): void {
-    if (this.state === 'armed') this.state = 'recording'
+    if (this.state === 'armed') {
+      this.state = 'recording'
+      this.startedAtSec = this.deps.now()
+    }
+  }
+
+  /** second press while recording, open length: the end rounds up to bars */
+  requestStop(): void {
+    if (this.state !== 'recording' || this.fixedBars) return
+    this.lengthBeats = stopLength(this.unwrapped(this.deps.positionBeat()), this.startBeat, this.deps.barBeats())
   }
 
   /** live note while a notes pass is armed/recording (beat-relative capture) */
   noteOn(pitch: number, vel: number): void {
     if (this.state === 'idle') return
-    this.held.set(pitch, { at: this.deps.positionBeat(), vel })
+    this.held.set(pitch, { at: this.unwrapped(this.deps.positionBeat()), vel })
   }
 
   noteOff(pitch: number): void {
     const h = this.held.get(pitch)
     if (!h) return
     this.held.delete(pitch)
-    this.captureNote(pitch, h.at, this.deps.positionBeat(), h.vel)
+    this.captureNote(pitch, h.at, this.unwrapped(this.deps.positionBeat()), h.vel)
   }
 
   /** close anything still held at the stop bar */
@@ -130,15 +164,26 @@ export class LoopRecorder {
 
   private captureNote(pitch: number, fromBeat: number, toBeat: number, vel: number): void {
     const start = Math.max(0, fromBeat - this.startBeat)
-    const len = this.lengthBeats
-    const dur = Math.min(Math.max(toBeat - fromBeat, 0.05), len - start)
-    if (start >= len || dur <= 0) return
+    const dur = Math.max(toBeat - fromBeat, 0.05)
+    if (start < 0 || dur <= 0) return
+    // captured RAW: an open pass does not know its length yet, so notes are
+    // never dropped mid-take; finish() clamps to the final loop length
     this.notes.push({ start, dur, pitch, vel })
+  }
+
+  /** clamp the raw capture to the loop the stop press chose */
+  private clampNotes(len: number): Note[] {
+    const out: Note[] = []
+    for (const n of this.notes) {
+      if (n.start >= len) continue
+      out.push(n.start + n.dur <= len ? n : { ...n, dur: len - n.start })
+    }
+    return out
   }
 
   /** second press while recording (open length): the end rounds up to bars */
   stopLengthNow(): number {
-    return stopLength(this.deps.positionBeat(), this.startBeat, this.deps.barBeats())
+    return stopLength(this.unwrapped(this.deps.positionBeat()), this.startBeat, this.deps.barBeats())
   }
 
   /** end the pass and cut the loop; null when nothing usable was captured */
@@ -151,17 +196,21 @@ export class LoopRecorder {
       const capture = this.mic.stop().toChannels()
       this.mic = null
       if (!capture || !wasRecording) return null
+      // open length: the stop press sets lengthBeats via requestStop; fall
+      // back to the clock for anything that slipped through (never 1 flat bar)
       const bars = this.fixedBars ?? Math.max(1, Math.round(this.lengthBeats / this.deps.barBeats()))
       const frames = loopFrames(bars, this.deps.barBeats(), this.deps.bpm(), this.deps.sampleRate())
       if (frames <= 0) return null
-      const startSec = this.deps.beatToTime(this.startBeat)
+      // cut on the AUDIO clock from the pass's own start moment: beatToTime
+      // cannot be trusted across a song-loop wrap, but elapsed time can
+      const startSec = this.startedAtSec || this.deps.beatToTime(this.startBeat)
       const frame0 = Math.round((startSec - startedAt - this.deps.latency()) * this.deps.sampleRate())
       return { kind: 'audio', startBeat: this.startBeat, lengthBeats: bars * this.deps.barBeats(), layer: sliceLoop(capture, frame0, frames), frames }
     }
     if (!wasRecording) return null
     const bars = this.fixedBars ?? Math.max(1, Math.round(this.lengthBeats / this.deps.barBeats()))
     this.releaseHeld(this.startBeat + bars * this.deps.barBeats())
-    const notes = this.notes
+    const notes = this.clampNotes(bars * this.deps.barBeats())
     this.notes = []
     if (notes.length === 0) return null
     return { kind: 'notes', startBeat: this.startBeat, lengthBeats: bars * this.deps.barBeats(), notes }

@@ -2520,3 +2520,6 @@
 }
 
 .looper-add:hover { color: var(--accent); border-color: var(--accent); }
+
+.looper-notice.hidden { display: none; }
+.looper-notice { margin: 0; color: var(--ink); }

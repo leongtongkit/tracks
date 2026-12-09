@@ -6,11 +6,14 @@ import { expect, openSongsPanel, openStudio, test } from './fixtures'
 // fake microphone, so their cross-engine gate is this file (the microphone
 // tests live in looper.e2e.ts, Chromium-only).
 
-interface SlotClip { notes: unknown[] }
+interface SlotClip { notes: { start: number; dur: number; pitch: number; vel: number }[] }
 type App = {
-  project: { tracks: { id: string; kind: string; clips: SlotClip[]; session: (SlotClip | null)[] }[] }
+  project: {
+    loop: { on: boolean; start: number; end: number }
+    tracks: { id: string; kind: string; clips: SlotClip[]; session: (SlotClip | null)[] }[]
+  }
   looperMode: boolean
-  transport: { playing: boolean }
+  transport: { playing: boolean; setPosition(beat: number): void }
   liveNoteOn(pitch: number, vel?: number): void
   liveNoteOff(pitch: number): void
 }
@@ -50,20 +53,19 @@ test('a keyboard loop overdubs and undo restores it exactly', async ({ page }) =
   await app(page, a => { a.liveNoteOn(60, 0.8) })
   await page.waitForTimeout(300)
   await app(page, a => { a.liveNoteOff(60) })
-  await page.waitForTimeout(2200) // let the bar pass
-  await rec(page, 0) // finish
+  // a fixed length stops itself on its last bar — no second press
+  await expect.poll(() => app(page, a => a.project.tracks[0].session[0] ? a.project.tracks[0].session[0]!.notes.length : 0), { timeout: 12_000 }).toBe(1)
 
   const first = await app(page, a => a.project.tracks[0].session[0]?.notes.map(n => [n.start, n.dur, n.pitch]))
   expect(first?.length).toBe(1)
 
-  // overdub a second layer
+  // overdub a second layer (also auto-stops)
   await rec(page, 0)
   await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
   await app(page, a => { a.liveNoteOn(67, 0.7) })
   await page.waitForTimeout(250)
   await app(page, a => { a.liveNoteOff(67) })
-  await page.waitForTimeout(2200)
-  await rec(page, 0)
+  await expect.poll(() => app(page, a => a.project.tracks[0].session[0]?.notes.length ?? 0), { timeout: 12_000 }).toBe(2)
 
   const both = await app(page, a => a.project.tracks[0].session[0]?.notes.map(n => n.pitch))
   expect(both?.sort()).toEqual([60, 67])
@@ -72,4 +74,162 @@ test('a keyboard loop overdubs and undo restores it exactly', async ({ page }) =
   await page.getByRole('button', { name: 'Undo layer' }).click()
   const undone = await app(page, a => a.project.tracks[0].session[0]?.notes.map(n => [n.start, n.dur, n.pitch]))
   expect(undone).toEqual(first)
+})
+
+test('an open pass rounds up to the bars actually played (mc-4 A)', async ({ page }) => {
+  await emptySong(page)
+  await openLooper(page)
+  await page.locator('.looper-bars select').selectOption('0') // open, the default
+  await rec(page, 0)
+  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  // notes spread past the first bar, like a real take
+  for (const [wait, pitch] of [[300, 60], [2400, 64], [2000, 67]] as const) {
+    await page.evaluate(p => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOn(p, 0.8), pitch)
+    await page.waitForTimeout(250)
+    await page.evaluate(p => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(p), pitch)
+    await page.waitForTimeout(wait)
+  }
+  await rec(page, 0) // the second press, ~2.5 bars in
+  const pass = await app(page, a => {
+    const clip = a.project.tracks[0].session[0]
+    return { length: clip?.length, pitches: clip?.notes.map(n => Math.round(n.start * 10) / 10) }
+  })
+  expect(pass.length).toBe(12) // three bars, rounded up
+  expect(pass.pitches?.length).toBe(3) // nothing silently lost
+})
+
+test('a fixed one-bar pass stops itself on the bar and the loop plays (mc-4 B)', async ({ page }) => {
+  await emptySong(page)
+  await openLooper(page)
+  await page.locator('.looper-bars select').selectOption('1')
+  await rec(page, 0)
+  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  await app(page, a => { a.liveNoteOn(60, 0.8) })
+  await page.waitForTimeout(300)
+  await app(page, a => { a.liveNoteOff(60) })
+  // no second press: the pass must land by itself within the bar after the next
+  await expect.poll(() => app(page, a => a.project.tracks[0].session[0] ? a.project.tracks[0].session[0]!.notes.length : 0), { timeout: 12_000 }).toBe(1)
+  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 4_000 }).toBe(0)
+  const clip = await app(page, a => a.project.tracks[0].session[0]!)
+  expect(clip.length).toBe(4)
+})
+
+test('a pass caught nothing says so (mc-4 B)', async ({ page }) => {
+  await emptySong(page)
+  await openLooper(page)
+  await rec(page, 0)
+  await expect.poll(() => page.locator('.looper-rec-armed').count(), { timeout: 15_000 }).toBe(1)
+  await rec(page, 0) // pressed again before the bar arrived and before any note
+  await expect(page.locator('.looper-notice')).not.toBeEmpty()
+  expect(await app(page, a => a.looperMode)).toBe(true)
+})
+
+test('a pass across the song loop end keeps its notes (mc-4 C)', async ({ page }) => {
+  await emptySong(page)
+  // loop the song 0-32, like the starter song does
+  await app(page, a => { a.project.loop = { on: true, start: 0, end: 32 } })
+  await app(page, a => { a.transport.setPosition(30.5) })
+  await openLooper(page)
+  await page.locator('.looper-bars select').selectOption('2')
+  await rec(page, 0)
+  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  await page.waitForTimeout(600) // the wrap happens while recording
+  await app(page, a => { a.liveNoteOn(60, 0.8) })
+  await page.waitForTimeout(300)
+  await app(page, a => { a.liveNoteOff(60) })
+  await page.waitForTimeout(3200)
+  await rec(page, 0)
+  const pass = await app(page, a => {
+    const clip = a.project.tracks[0].session[0]
+    return { length: clip?.length, notes: clip?.notes.map(n => [Math.round(n.start * 10) / 10, n.pitch]) }
+  })
+  expect(pass.length).toBe(8)
+  expect(pass.notes?.length).toBe(1)
+  expect(pass.notes![0][0]).toBeGreaterThan(0) // where it was played, not beat 0
+})
+
+test('mute, the filter sweep and the crossfader are heard from a keys loop (mc-4 D)', async ({ page }) => {
+  await emptySong(page)
+  await openLooper(page)
+  await page.locator('.looper-bars select').selectOption('1')
+  await rec(page, 0)
+  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  await app(page, a => { a.liveNoteOn(48, 1) })
+  await page.waitForTimeout(400)
+  await app(page, a => { a.liveNoteOff(48) })
+  await expect.poll(() => app(page, a => a.project.tracks[0].session[0] ? a.project.tracks[0].session[0]!.notes.length : 0), { timeout: 12_000 }).toBe(1)
+
+  // launch and wait for the sound
+  await page.locator('.looper-rows > .looper-row').nth(0).locator('.looper-pad').click()
+  const an = await page.evaluate(() => {
+    const a = window.__tracksApp as unknown as App & { audioCtx(): AudioContext; song: { masterOut(): AudioNode } }
+    const tap = a.audioCtx().createAnalyser()
+    tap.fftSize = 2048
+    tap.smoothingTimeConstant = 0
+    a.song.masterOut().connect(tap)
+    ;(window as unknown as { __tap: AnalyserNode }).__tap = tap
+    return true
+  })
+  expect(an).toBe(true)
+  const rms = () => page.evaluate(() => {
+    const d = new Float32Array(window.__tap.fftSize)
+    window.__tap.getFloatTimeDomainData(d)
+    let s = 0
+    for (const v of d) s += v * v
+    return Math.sqrt(s / d.length)
+  })
+  const band = () => page.evaluate(() => {
+    const f = new Uint8Array(window.__tap.frequencyBinCount)
+    window.__tap.getByteFrequencyData(f)
+    const rate = (window as unknown as { __tracksApp: App & { audioCtx(): AudioContext } }).__tracksApp.audioCtx().sampleRate
+    let hi = 0
+    for (let i = 0; i < f.length; i++) if (i * rate / (2 * f.length) > 3000) hi = Math.max(hi, f[i])
+    return hi / 255
+  })
+  let loud = 0
+  const deadline = Date.now() + 15000
+  while (Date.now() < deadline) {
+    loud = await rms()
+    if (loud >= 0.015) break
+    await page.waitForTimeout(250)
+  }
+  expect(loud, `keys loop audible (last ${loud})`).toBeGreaterThanOrEqual(0.015)
+  const bright = await band()
+
+  await page.locator('.looper-rows > .looper-row').nth(0).locator('.looper-mute').click()
+  await page.waitForTimeout(600)
+  expect(await rms()).toBeLessThan(0.004)
+  await page.locator('.looper-rows > .looper-row').nth(0).locator('.looper-mute').click()
+  await page.waitForTimeout(3000)
+
+  await page.locator('.looper-master .looper-dj').evaluate(el => {
+    const input = el as HTMLInputElement
+    input.value = '0'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await page.waitForTimeout(1000)
+  const dark = await band()
+  expect(dark).toBeLessThan(bright * 0.5)
+
+  await page.locator('.looper-rows > .looper-row').nth(0).locator('.looper-group').click()
+  await page.locator('.looper-crossfade').evaluate(el => {
+    const input = el as HTMLInputElement
+    input.value = '0'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await page.waitForTimeout(800)
+  expect(await rms()).toBeLessThan(0.004)
+  await page.locator('.looper-crossfade').evaluate(el => {
+    const input = el as HTMLInputElement
+    input.value = '1'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  let back = 0
+  const deadline2 = Date.now() + 15000
+  while (Date.now() < deadline2) {
+    back = await rms()
+    if (back >= 0.015) break
+    await page.waitForTimeout(250)
+  }
+  expect(back, `group B back after the crossfade (last ${back})`).toBeGreaterThanOrEqual(0.015)
 })
