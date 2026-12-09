@@ -13,11 +13,13 @@ type App = {
     tracks: { id: string; name: string; kind: string; mixer: { mute: boolean; volume: number }; session: (SlotClip | null)[] }[]
   }
   looperNotice: string | null
+  looperPass: { trackId: string; state: string } | null
   isSlotPlaying(trackId: string, scene: number): boolean
   launchSlot(trackId: string, scene: number): void
   liveNoteOn(pitch: number, vel?: number): void
   liveNoteOff(pitch: number): void
   emit(...events: string[]): void
+  transport: { playing: boolean; positionBeat(): number; setPosition(beat: number): void }
 }
 const app = <T>(page: Page, fn: (a: App) => T): Promise<T> => page.evaluate(`(${fn.toString()})(window.__tracksApp)`) as Promise<T>
 
@@ -131,14 +133,61 @@ test('a volume drag across a redraw still reaches its end', async ({ page }) => 
   expect(await app(page, a => a.project.tracks[0].mixer.volume)).toBeLessThan(0.25)
 })
 
-test('Enter on ● arms one pass and a second Enter finishes it', async ({ page }) => {
+/** The studio's Tab is the pitch-bend lever (input/keyboard.ts — it never
+ * moves focus), so a focused looper control comes from a mouse click,
+ * assistive tech or script; any of them may take Enter. */
+async function keyboardFocusRec(page: Page, row = 0): Promise<void> {
+  await page.locator('.looper-rows > .looper-row').nth(row).locator('.looper-rec').focus()
+}
+
+test('Enter on a focused ● arms one pass and a second Enter finishes it, never rewinding', async ({ page }) => {
   await emptySong(page)
   await openLooper(page)
-  await recLoc(page, 0).focus()
+  await app(page, a => a.transport.setPosition(16)) // far from 0: a rewind would snap to it
+  await keyboardFocusRec(page, 0)
   await page.keyboard.press('Enter')
   await expect.poll(() => page.locator('.looper-rec-armed, .looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
   expect(await page.locator('.looper-notice').textContent()).toBe('') // exactly one action, not two
-  await recLoc(page, 0).focus()
+  expect(await app(page, a => a.transport.positionBeat())).toBeGreaterThan(4) // Enter never rewound
   await page.keyboard.press('Enter')
   await expect(page.locator('.looper-notice')).not.toBeEmpty()
+  expect(await app(page, a => a.transport.positionBeat())).toBeGreaterThan(4)
+})
+
+test('after a mouse click on ●, Space plays and stops the song and the pass survives', async ({ page }) => {
+  await emptySong(page)
+  await openLooper(page)
+  await recLoc(page, 0).click() // a real mouse click: the control keeps focus
+  await expect.poll(() => page.locator('.looper-rec-armed, .looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  const trackId = await app(page, a => a.project.tracks[0].id)
+  const wasPlaying = await app(page, a => a.transport.playing)
+  await page.keyboard.press('Space')
+  await expect.poll(() => app(page, a => a.transport.playing)).toBe(!wasPlaying) // the song answers
+  expect(await app(page, a => a.looperPass?.trackId)).toBe(trackId) // the pass was not finished...
+  expect(await app(page, a => a.looperNotice)).toBe(null) // ...so no notice was ever shown
+  await page.keyboard.press('Space')
+  await expect.poll(() => app(page, a => a.transport.playing)).toBe(wasPlaying)
+  expect(await app(page, a => a.looperPass?.trackId)).toBe(trackId)
+  expect(await app(page, a => a.looperNotice)).toBe(null)
+})
+
+test('after a mouse click on a pad, Space plays and stops the song and the loop survives', async ({ page }) => {
+  await emptySong(page)
+  await openLooper(page)
+  await page.locator('.looper-bars select').selectOption('1')
+  await recLoc(page, 0).click()
+  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  await app(page, a => { a.liveNoteOn(72, 0.8) })
+  await page.waitForTimeout(200)
+  await app(page, a => { a.liveNoteOff(72) })
+  await expect.poll(() => app(page, a => (a.project.tracks[0].session[0] ? 1 : 0)), { timeout: 12_000 }).toBe(1)
+  await rowLoc(page, 0).locator('.looper-pad').click() // a real mouse click launches it
+  await expect.poll(() => app(page, a => a.isSlotPlaying(a.project.tracks[0].id, 0))).toBe(true)
+  const wasPlaying = await app(page, a => a.transport.playing)
+  await page.keyboard.press('Space')
+  await expect.poll(() => app(page, a => a.transport.playing)).toBe(!wasPlaying) // the song answers
+  expect(await app(page, a => a.isSlotPlaying(a.project.tracks[0].id, 0))).toBe(true) // the loop was not stopped by Space
+  await page.keyboard.press('Space')
+  await expect.poll(() => app(page, a => a.transport.playing)).toBe(wasPlaying)
+  expect(await app(page, a => a.isSlotPlaying(a.project.tracks[0].id, 0))).toBe(true)
 })

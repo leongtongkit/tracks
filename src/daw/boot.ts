@@ -1038,13 +1038,23 @@ bottom.el.appendChild(backupNotice) // sits in the empty right end of the tab ro
 
 // ---------- global keys ----------
 
+let swallowSpaceUp = false
+window.addEventListener('keyup', e => {
+  if (swallowSpaceUp && e.code === 'Space') {
+    e.preventDefault()
+    swallowSpaceUp = false
+  }
+})
+
 window.addEventListener('keydown', e => {
   const target = e.target as HTMLElement | null
   if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
-  // inside an open dialog or overlay, a focused control answers Enter and
-  // Space itself (the browser's native activation); the studio's global
-  // shortcuts (Space plays, Enter rewinds) rule everywhere else
-  if (target?.closest?.('.help-overlay:not(.hidden), dialog')) return
+  // inside an open overlay (the looper, the session grid, dialogs), a focused
+  // control answers Enter itself, the browser's native activation. Space never
+  // activates a control: it always plays and stops the song, one rule with no
+  // modes for a performer (:focus-visible cannot make this call — the key
+  // press itself flips it on in Chromium)
+  const overlayFocused = !!target?.closest?.('.help-overlay:not(.hidden), dialog')
   const cmd = e.metaKey || e.ctrlKey
   if (e.key === '?') {
     e.preventDefault()
@@ -1079,10 +1089,13 @@ window.addEventListener('keydown', e => {
       featureUse('shortcut', 'split', 'key')
     }
   } else if (e.code === 'Space') {
-    e.preventDefault()
+    e.preventDefault() // stops scrolling, and the control's keyup activation
+    if (target?.tagName === 'BUTTON') swallowSpaceUp = true // Chromium fires a button's Space activation on keyup even when keydown was prevented
     app.togglePlay()
       featureUse('shortcut', 'play_stop', 'key')
   } else if (e.code === 'Enter') {
+    if (overlayFocused) return // the focused overlay control takes Enter itself
+    e.preventDefault() // rewind only, never a second firing of the control
     app.rewind()
       featureUse('shortcut', 'rewind', 'key')
   } else if (e.code === 'Delete' || e.code === 'Backspace') {
