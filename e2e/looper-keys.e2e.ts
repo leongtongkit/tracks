@@ -118,8 +118,9 @@ test('a pass caught nothing says so (mc-4 B)', async ({ page }) => {
   await emptySong(page)
   await openLooper(page)
   await rec(page, 0)
-  await expect.poll(() => page.locator('.looper-rec-armed').count(), { timeout: 15_000 }).toBe(1)
-  await rec(page, 0) // pressed again before the bar arrived and before any note
+  // a quick machine can cross the bar before the first poll: armed OR rolling
+  await expect.poll(() => page.locator('.looper-rec-armed, .looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  await rec(page, 0) // pressed again with no note played
   await expect(page.locator('.looper-notice')).not.toBeEmpty()
   expect(await app(page, a => a.looperMode)).toBe(true)
 })
