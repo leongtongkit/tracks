@@ -2247,3 +2247,19 @@
 .mic-error-notice { position: absolute; right: 0; top: 100%; white-space: nowrap; margin: 4px 0 0; pointer-events: none; }
 .voice-video-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .voice-video-row .voice-video-note { margin: 0; }
+
+.clip-bar {
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: calc(100vw - 16px);
+  padding: 5px;
+  background: var(--well);
+  border: 1px solid var(--well-edge);
+  border-radius: 4px;
+  box-shadow: 0 3px 12px #0008;
+}
+.clip-bar[hidden] { display: none; }
+.clip-bar .seg-btn { white-space: nowrap; }

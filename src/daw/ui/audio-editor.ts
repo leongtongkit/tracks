@@ -330,23 +330,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   apply.className = 'seg-btn'
   apply.textContent = t('Apply Autotune')
   apply.title = t('Pitch-correct this clip to the song key (5ms speed = hard snap)')
-  apply.addEventListener('click', () => {
-    apply.disabled = true
-    apply.textContent = t('Tuning...')
-    setTimeout(() => {
-      try {
-        replaceSample(app, clip, 'autotune', 'tuned', (chs, rate) => {
-          const opts = { root: app.project.key.root, scale: app.project.key.scale, retuneMs, amount }
-          for (let i = 0; i < chs.length; i++) {
-            chs[i].set(autotuneChannel(chs[i], rate, opts))
-          }
-        })
-      } finally {
-        apply.disabled = false
-        apply.textContent = t('Apply Autotune')
-      }
-    }, 30)
-  })
+  apply.addEventListener('click', () => applyAutotune(app, clip, retuneMs, amount, apply))
   tuneRow.appendChild(apply)
   tune.appendChild(tuneRow)
   root.appendChild(tune)
@@ -355,11 +339,8 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
 
   const np = finderSection(root, t('Pitch'), t('Fix single notes: drag a sung note up or down onto the right pitch. The take as sung is kept.'),
     'clip.notes_show', t('Show notes'), t('Find the sung notes in this clip and show them on a pitch grid'))
-  const notes = (): Promise<void> =>
-    import('../pitch/note-pitch').then(m => ((notePitch = m), (notesShownFor = clip.id), m.showNotes(app, clip, np, localSpb)))
-  np.button.addEventListener('click', () => {
-    void notes().catch(() => (np.status.textContent = t('The note view could not load. Check your connection and try again.')))
-  })
+  const notes = (): Promise<void> => showClipNotes(app, clip, np)
+  np.button.addEventListener('click', () => { void notes() })
   // a redraw after a move shows the notes again, at once, so the moved note keeps the keys
   if (notesShownFor === clip.id) void (notePitch ? notePitch.showNotes(app, clip, np, localSpb) : notes())
 
@@ -495,40 +476,94 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
 
   const tn = finderSection(root, t('Notes'), t('Sing, hum or play one line: its notes land on a new instrument track, ready to edit.'),
     'clip.to_notes', t('Turn into notes'), t('Find the notes in this clip and put them on a new instrument track'))
-  tn.button.addEventListener('click', () => {
-    tn.button.disabled = true
-    tn.status.textContent = ''
-    void import('../pitch/to-notes')
-      .then(m => m.turnIntoNotes(app, clip, text => (tn.button.textContent = text)))
-      .catch(() => t('The note finder could not load. Check your connection and try again.'))
-      .then(text => {
-        // a new note track takes over this panel, so its news goes to a toast
-        if (tn.status.isConnected) tn.status.textContent = text
-        else toast(text)
-        tn.button.textContent = tn.label
-        tn.button.disabled = false
-      })
-  })
+  tn.button.addEventListener('click', () => turnClipIntoNotes(app, clip, tn))
 
   // ---------- match tempo (its code and the tempo finder load only when pressed) ----------
 
   const tm = finderSection(root, t('Tempo'), t('Set the song to this clip’s tempo, so the grid and new parts line up with it.'),
     'clip.match_tempo', t('Match tempo'), t('Find the tempo of this clip and set the song to it'))
-  const tempo = () => import('../tempo/match-tempo').then(m => ((tempoLoaded = true), m.tempoSection(app, clip, tm)))
-  tm.button.addEventListener('click', () => {
-    void tempo().then(
-      s => s.match(),
-      () => (tm.status.textContent = t('The tempo finder could not load. Check your connection and try again.')),
-    )
-  })
+  tm.button.addEventListener('click', () => matchClipTempo(app, clip, tm))
   // a redraw after a match shows its result again
-  if (tempoLoaded) void tempo()
+  if (tempoLoaded) void loadTempoSection(app, clip, tm)
   return root
 }
 
 let tempoLoaded = false
 let notesShownFor = '' // the clip whose notes are on show
 let notePitch: typeof import('../pitch/note-pitch') | undefined
+
+function hideClipBarAfterTool(app: DawApp, clip: Clip): void {
+  if (app.lastNewAudioClip?.clipId !== clip.id) return
+  app.lastNewAudioClip = null
+  document.querySelector('.clip-bar')?.remove()
+}
+
+export function applyAutotune(app: DawApp, clip: Clip, retuneMs = 20, amount = 1, button?: HTMLButtonElement): void {
+  hideClipBarAfterTool(app, clip)
+  if (button) { button.disabled = true; button.textContent = t('Tuning...') }
+  setTimeout(() => {
+    try {
+      replaceSample(app, clip, 'autotune', 'tuned', (chs, rate) => {
+        const opts = { root: app.project.key.root, scale: app.project.key.scale, retuneMs, amount }
+        for (const ch of chs) ch.set(autotuneChannel(ch, rate, opts))
+      })
+    } finally {
+      if (button) { button.disabled = false; button.textContent = t('Apply Autotune') }
+    }
+  }, 30)
+}
+
+export async function showClipNotes(app: DawApp, clip: Clip, section?: FinderSection): Promise<void> {
+  hideClipBarAfterTool(app, clip)
+  notesShownFor = clip.id
+  if (!section) {
+    document.querySelector<HTMLButtonElement>('[data-track="clip.panel.clip"]')?.click()
+    return
+  }
+  try {
+    notePitch ??= await import('../pitch/note-pitch')
+    const spb = 60 / new TempoMap(app.project.bpm, app.project.tempoMap).bpmAtBeat(clip.start)
+    await notePitch.showNotes(app, clip, section, spb)
+  } catch {
+    section.status.textContent = t('The note view could not load. Check your connection and try again.')
+  }
+}
+
+function detachedSection(label: string): FinderSection {
+  // track: none (detached status placeholder, never displayed)
+  return { row: document.createElement('div'), button: document.createElement('button'), status: document.createElement('span'), label }
+}
+
+export function turnClipIntoNotes(app: DawApp, clip: Clip, section = detachedSection(t('Turn into notes'))): void {
+  hideClipBarAfterTool(app, clip)
+  section.button.disabled = true
+  section.status.textContent = ''
+  void import('../pitch/to-notes')
+    .then(m => m.turnIntoNotes(app, clip, text => (section.button.textContent = text)))
+    .catch(() => t('The note finder could not load. Check your connection and try again.'))
+    .then(text => {
+      if (section.status.isConnected) section.status.textContent = text
+      else toast(text)
+      section.button.textContent = section.label
+      section.button.disabled = false
+    })
+}
+
+function loadTempoSection(app: DawApp, clip: Clip, section: FinderSection) {
+  return import('../tempo/match-tempo').then(m => ((tempoLoaded = true), m.tempoSection(app, clip, section)))
+}
+
+export function matchClipTempo(app: DawApp, clip: Clip, section = detachedSection(t('Match tempo'))): void {
+  hideClipBarAfterTool(app, clip)
+  void loadTempoSection(app, clip, section).then(
+    s => s.match(),
+    () => {
+      const message = t('The tempo finder could not load. Check your connection and try again.')
+      if (section.status.isConnected) section.status.textContent = message
+      else toast(message)
+    },
+  )
+}
 
 /** A section of the panel with one button that loads its own code when pressed, and a status line. */
 export interface FinderSection { row: HTMLElement; button: HTMLButtonElement; status: HTMLElement; label: string }

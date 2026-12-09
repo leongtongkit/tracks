@@ -1,4 +1,6 @@
 {
+  "Fix notes": "音程を修正",
+  "Hide these tools": "これらのツールを非表示",
   "{name} isn't available on phones.": "{name}はスマートフォンでは利用できません。",
   "It needs more room than a phone screen. Open it on a {devices} for the full experience.": "スマートフォンの画面では表示するスペースが足りません。すべての機能を使うには{devices}で開いてください。",
   "desktop, laptop, or tablet": "デスクトップ、ノートパソコン、またはタブレット",

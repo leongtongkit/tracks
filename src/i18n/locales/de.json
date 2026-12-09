@@ -1,4 +1,6 @@
 {
+  "Fix notes": "Noten korrigieren",
+  "Hide these tools": "Diese Werkzeuge ausblenden",
   "{name} isn't available on phones.": "{name} ist auf Smartphones nicht verfügbar.",
   "It needs more room than a phone screen. Open it on a {devices} for the full experience.": "Dafür reicht der Platz auf einem Smartphone nicht aus. Öffne es auf einem {devices}, um alle Funktionen zu nutzen.",
   "desktop, laptop, or tablet": "Desktop, Laptop oder Tablet",

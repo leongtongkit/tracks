@@ -69,6 +69,7 @@ export class DawApp {
   readonly transport: Transport
   readonly history: History
   selectedClip: { trackId: string; clipId: string } | null = null
+  lastNewAudioClip: { trackId: string; clipId: string } | null = null
   // what Delete removes: the notes picked in the piano roll, or the clip, whichever was picked last
   lastPick: 'notes' | 'clip' = 'clip'
   armedTrackId: string | null = null
@@ -1200,6 +1201,7 @@ export class DawApp {
       track.clips.push(clip)
       this.selectClip(track.id, clip.id)
     }
+    this.lastNewAudioClip = { trackId: track.id, clipId: this.selectedClip!.clipId }
     this.emit('clips')
   }
 
@@ -1306,6 +1308,7 @@ export class DawApp {
     }
     track.clips.push(clip)
     this.selectClip(trackId, clip.id)
+    this.lastNewAudioClip = { trackId, clipId: clip.id }
     this.emit('clips')
     return clip
   }

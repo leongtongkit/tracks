@@ -9,6 +9,7 @@ import type { DawApp } from '../daw-app'
 import { beatsPerBar, projectEndBeat, TempoMap, warpRate, type AutoTarget, type Clip, type TrackData } from '../project'
 import { formatBeat } from '../voice/beat-format'
 import { creatureName } from './creature-names'
+import { buildClipBar, clipBarDismissed, shouldShowClipBar } from './clip-bar'
 import { buildSessionGrid } from './session-grid'
 import { sampleStore } from '../samples'
 import { settings } from '../settings'
@@ -61,7 +62,11 @@ export class ArrangeView {
     app.on('tracks', () => this.renderAll())
     app.on('clips', () => this.renderLanes())
     app.on('mixer', () => this.renderHeaders())
-    app.on('selection', () => this.renderLanes())
+    app.on('selection', () => {
+      const last = app.lastNewAudioClip
+      if (last && (app.selectedClip?.trackId !== last.trackId || app.selectedClip?.clipId !== last.clipId)) app.lastNewAudioClip = null
+      this.renderLanes()
+    })
     app.on('project', () => {
       // bpm/time-sig/markers all affect the ruler + grid (and waveforms scale with bpm)
       this.syncSongFields()
@@ -71,6 +76,8 @@ export class ArrangeView {
     })
     app.on('transport', () => this.renderTransport())
 
+    this.scroller.addEventListener('scroll', () => this.positionClipBar())
+    window.addEventListener('resize', () => this.positionClipBar())
     this.renderAll()
     this.tickPlayhead()
   }
@@ -777,7 +784,13 @@ export class ArrangeView {
         })
       }
       for (const clip of track.clips) {
-        lane.appendChild(this.clipEl(track, clip))
+        const element = this.clipEl(track, clip)
+        lane.appendChild(element)
+        if (clip.audio && this.app.lastNewAudioClip?.trackId === track.id && this.app.lastNewAudioClip.clipId === clip.id &&
+            shouldShowClipBar({ lastNewAudioClip: this.app.lastNewAudioClip, selectedClip: this.app.selectedClip, dismissed: clipBarDismissed() })) {
+          element.dataset.clipBarAnchor = 'true'
+          lane.appendChild(buildClipBar(this.app, clip))
+        }
       }
       this.lanes.appendChild(lane)
       if (this.autoOpen.has(track.id)) {
@@ -787,7 +800,23 @@ export class ArrangeView {
     this.laneSpacer = document.createElement('div')
     this.lanes.appendChild(this.laneSpacer)
     this.scheduleScrollLayout()
+    requestAnimationFrame(() => this.positionClipBar())
     this.renderRuler()
+  }
+
+  private positionClipBar(): void {
+    const bar = this.lanes.querySelector<HTMLElement>('.clip-bar')
+    const anchor = this.lanes.querySelector<HTMLElement>('[data-clip-bar-anchor]')
+    if (!bar || !anchor) return
+    const rect = anchor.getBoundingClientRect()
+    const viewport = this.scroller.getBoundingClientRect()
+    bar.hidden = rect.right < viewport.left || rect.left > viewport.right || rect.bottom < viewport.top || rect.top > viewport.bottom
+    if (bar.hidden) return
+    const width = bar.offsetWidth
+    const height = bar.offsetHeight
+    bar.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`
+    const below = rect.bottom + 4
+    bar.style.top = `${Math.max(8, Math.min(below + height <= window.innerHeight - 8 ? below : rect.top - height - 4, window.innerHeight - height - 8))}px`
   }
 
   private clipEl(track: TrackData, clip: Clip): HTMLElement {
