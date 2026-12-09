@@ -38,7 +38,7 @@ import { quantizeLaunch, sessionAudioEvents, sessionNoteEvents } from './session
 import { settings } from './settings'
 import { SongEngine } from './song-engine'
 import { Transport } from './transport'
-import { trackOnce } from './analytics'
+import { track, trackOnce } from './analytics'
 import { PerfMonitor } from './perf-monitor'
 import { isLight } from './light-mode'
 import { ensureVoices, syncVoices } from './voice/voice-clips'
@@ -69,6 +69,7 @@ export class DawApp {
   readonly transport: Transport
   readonly history: History
   selectedClip: { trackId: string; clipId: string } | null = null
+  lastNewAudioClip: { trackId: string; clipId: string } | null = null
   // what Delete removes: the notes picked in the piano roll, or the clip, whichever was picked last
   lastPick: 'notes' | 'clip' = 'clip'
   armedTrackId: string | null = null
@@ -1094,6 +1095,33 @@ export class DawApp {
   micError: string | null = null
   countingIn = false
   private countInTimer: ReturnType<typeof setTimeout> | null = null
+  private voiceRequestPending = false
+
+  async recordVoice(): Promise<void> {
+    if (this.recording || this.voiceRequestPending) return
+    this.voiceRequestPending = true
+    try {
+      let target = this.track(this.armedTrackId ?? '')
+      let choice: 'new' | 'existing' = 'existing'
+      if (target?.kind !== 'audio') {
+        target = this.project.tracks.find(t => t.kind === 'audio' && t.clips.length === 0)
+        if (!target) {
+          target = this.addTrack('audio')
+          choice = 'new'
+        }
+      }
+      track('record_voice', { track: choice })
+      this.armTrack(target.id)
+      await this.startMic()
+      if (!this.mic?.recording) return
+      // Permission is settled before the count-in; discard the preflight capture.
+      this.mic.stop()
+      this.mic = null
+      if (!this.recording) this.toggleRecord()
+    } finally {
+      this.voiceRequestPending = false
+    }
+  }
 
   toggleRecord(): void {
     this.recording = !this.recording
@@ -1202,6 +1230,7 @@ export class DawApp {
       track.clips.push(clip)
       this.selectClip(track.id, clip.id)
     }
+    this.lastNewAudioClip = { trackId: track.id, clipId: this.selectedClip!.clipId }
     this.emit('clips')
   }
 
@@ -1308,6 +1337,7 @@ export class DawApp {
     }
     track.clips.push(clip)
     this.selectClip(trackId, clip.id)
+    this.lastNewAudioClip = { trackId, clipId: clip.id }
     this.emit('clips')
     return clip
   }

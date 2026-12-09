@@ -1,4 +1,8 @@
 {
+  "Record my voice": "Gravar minha voz",
+  "Add an audio track if needed, then count in and record your microphone": "Adicione uma faixa de áudio se necessário, faça a contagem e grave seu microfone",
+  "Fix notes": "Corrigir notas",
+  "Hide these tools": "Ocultar estas ferramentas",
   "{name} isn't available on phones.": "{name} não está disponível em celulares.",
   "It needs more room than a phone screen. Open it on a {devices} for the full experience.": "Ele precisa de mais espaço que a tela de um celular. Abra em um {devices} para ter a experiência completa.",
   "desktop, laptop, or tablet": "computador, notebook ou tablet",
