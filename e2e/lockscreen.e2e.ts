@@ -259,6 +259,26 @@ test('the play key starts a shared song (the phone path runs this too)', async (
   await expect.poll(() => mediaState(page), { timeout: 30_000 }).toEqual({ title: 'Key start song', state: 'paused' })
 })
 
+test('after the pause key, the play key wakes the song and time moves again', async ({ page, context }) => {
+  await probe(context)
+  await openSharedSong(page, 'Key replay song')
+
+  const progress = (): Promise<number> => page.evaluate(() => (document.querySelector('progress') as HTMLProgressElement | null)?.value ?? -1)
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await expect.poll(() => playerState(page)).toBe('playing')
+  await expect.poll(() => progress()).toBeGreaterThan(0.02) // the song's clock is running
+  const before = await progress()
+
+  // the pause key stops the song and sleeps its audio context; the play key
+  // must wake that same context — a sleep that outlives the stop would leave
+  // the replay silent with its scrubber pinned at the top
+  await key(page, 'pause')
+  await expect.poll(() => playerState(page)).toBe('ready')
+  await key(page, 'play')
+  await expect.poll(() => playerState(page)).toBe('playing')
+  await expect.poll(() => progress(), { timeout: 10_000 }).toBeGreaterThan(before)
+})
+
 test('a browser without the APIs plays a shared song without a word', async ({ page, context, diag }) => {
   await noApis(context)
   await openSharedSong(page, 'Quiet browser song')
