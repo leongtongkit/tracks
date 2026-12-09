@@ -505,11 +505,13 @@ const keepAwake = new KeepAwake({
 })
 const silent = new SilentTrack()
 const syncMediaState = (): void => {
-  nowPlaying.update(songTitle(app.project.name), app.transport.playing)
   const running = app.transport.playing || app.recording
-  keepAwake.setActive(running)
+  // the element moves first: Safari derives the session's state from it and
+  // would talk over a state written while it still plays
   if (running) silent.start()
   else silent.stop()
+  nowPlaying.update(songTitle(app.project.name), app.transport.playing)
+  keepAwake.setActive(running)
 }
 syncMediaState()
 app.on('transport', syncMediaState)

@@ -113,6 +113,7 @@ const mediaCounts = (page: import('@playwright/test').Page): Promise<{ started: 
   page.evaluate(() => (window as unknown as Win).__lockProbe.media)
 
 test('lock screen follows the studio transport, and its keys drive it back', async ({ page, context }, testInfo) => {
+  test.skip(test.info().project.name.includes('phone'), 'phones get the song player, not the studio')
   await probe(context)
   await openStudio(page)
   expect(await page.evaluate(() => Object.keys((window as unknown as Win).__lockProbe.handlers).sort())).toEqual(['pause', 'play', 'stop'])
@@ -151,6 +152,7 @@ test('lock screen follows the studio transport, and its keys drive it back', asy
 })
 
 test('a lock lost while the tab was away is asked for again on return', async ({ page, context }) => {
+  test.skip(test.info().project.name.includes('phone'), 'phones get the song player, not the studio')
   await probe(context)
   await openStudio(page)
   await page.locator('.transport-play').click()
@@ -171,6 +173,7 @@ test('a lock lost while the tab was away is asked for again on return', async ({
 })
 
 test('a browser without the APIs plays on without a word', async ({ page, context, diag }) => {
+  test.skip(test.info().project.name.includes('phone'), 'phones get the song player, not the studio')
   await noApis(context)
   await openStudio(page)
   await page.locator('.transport-play').click()

@@ -124,10 +124,12 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
     })
     const silent = new SilentTrack()
     const playing = (on: boolean): void => {
-      nowPlaying.update(song.name, on)
-      keepAwake.setActive(on)
+      // the element moves first: Safari derives the session's state from it and
+      // would talk over a state written while it still plays
       if (on) silent.start()
       else silent.stop()
+      nowPlaying.update(song.name, on)
+      keepAwake.setActive(on)
     }
     const startPlayback = (): void => {
       context ??= new AudioContext()
