@@ -245,6 +245,12 @@ export class DawApp {
     this.emit('transport')
   }
 
+  // a play was asked for and is still loading voice engines (lock-screen
+  // pause keys count it as playing so they can cancel it)
+  get playPending(): boolean {
+    return this.playWaiting
+  }
+
   setBpm(bpm: number): void {
     this.checkpoint('bpm')
     this.project.bpm = Math.min(240, Math.max(40, Math.round(bpm)))

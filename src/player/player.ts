@@ -2,6 +2,9 @@ import { t } from '../i18n/i18n'
 import { hashToSong } from '../daw/share-link'
 import { renderProject } from '../daw/render'
 import { track } from '../daw/analytics'
+import { KeepAwake } from '../daw/keep-awake'
+import { NowPlaying } from '../daw/now-playing'
+import { SilentTrack } from '../daw/silent-audio'
 import { setPendingSong } from './pending'
 import './player.css'
 
@@ -95,6 +98,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
       time.textContent = '0:00'
       button.textContent = t('Play')
       window.__tracksPlayer.state = 'ready'
+      playing(false)
     }
     stopPlayback = () => { if (source) { source.onended = null; source.stop(); reset() } }
     const tick = (): void => {
@@ -104,8 +108,28 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
       time.textContent = `${Math.floor(elapsed / 60)}:${String(Math.floor(elapsed % 60)).padStart(2, '0')}`
       animation = requestAnimationFrame(tick)
     }
-    button.addEventListener('click', () => {
-      if (source) { source.onended = null; source.stop(); reset(); return }
+    // the lock screen and headphone buttons play and pause the song, and the
+    // screen stays on while it plays (nothing new to see on the card)
+    const nowPlaying = new NowPlaying({
+      session: () => navigator.mediaSession,
+      makeMetadata: title => new MediaMetadata({ title, artist: 'Tracks' }),
+      act: action => {
+        if (action === 'play') { if (!source) startPlayback() }
+        else stopPlayback()
+      },
+    })
+    const keepAwake = new KeepAwake({
+      lock: () => navigator.wakeLock,
+      visible: () => document.visibilityState === 'visible',
+    })
+    const silent = new SilentTrack()
+    const playing = (on: boolean): void => {
+      nowPlaying.update(song.name, on)
+      keepAwake.setActive(on)
+      if (on) silent.start()
+      else silent.stop()
+    }
+    const startPlayback = (): void => {
       context ??= new AudioContext()
       void context.resume()
       source = context.createBufferSource()
@@ -116,8 +140,15 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
       source.start()
       button.textContent = t('Stop')
       window.__tracksPlayer.state = 'playing'
-      if (device === 'embed') track('embed_play')
+      playing(true)
       tick()
+    }
+    playing(false)
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake.visibleAgain() })
+    button.addEventListener('click', () => {
+      if (source) { stopPlayback(); return }
+      startPlayback()
+      if (device === 'embed') track('embed_play')
     })
   } catch {
     window.__tracksPlayer.state = 'error'

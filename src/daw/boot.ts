@@ -37,6 +37,9 @@ import { buildSongsPanel, songTitle } from './ui/songs-panel'
 import { confirmStart } from './ui/start-confirm'
 import { defaultEqBands, defaultMixer, defaultProject, migrateProject, newId, newTrack, projectEndBeat, type Project } from './project'
 import { collectEvents } from './transport'
+import { KeepAwake } from './keep-awake'
+import { NowPlaying } from './now-playing'
+import { SilentTrack } from './silent-audio'
 import { saveSettings, settings } from './settings'
 import { sampleStore } from './samples'
 import { buildAudioTrackEditor } from './ui/audio-editor'
@@ -481,6 +484,37 @@ const showSongName = (): void => {
 showSongName()
 app.on('project', showSongName)
 arrange.el.querySelector('.brand')?.after(songLabel)
+
+// the lock screen and headphone buttons play and pause the song, and the
+// screen stays on while it plays or records (nothing new to see on screen)
+const nowPlaying = new NowPlaying({
+  session: () => navigator.mediaSession,
+  makeMetadata: title => new MediaMetadata({ title, artist: 'Tracks' }),
+  act: action => {
+    if (action === 'play') {
+      if (!app.transport.playing && !app.playPending) app.togglePlay()
+    } else if (app.transport.playing || app.playPending) {
+      app.togglePlay()
+      if (action === 'stop') app.rewind()
+    }
+  },
+})
+const keepAwake = new KeepAwake({
+  lock: () => navigator.wakeLock,
+  visible: () => document.visibilityState === 'visible',
+})
+const silent = new SilentTrack()
+const syncMediaState = (): void => {
+  nowPlaying.update(songTitle(app.project.name), app.transport.playing)
+  const running = app.transport.playing || app.recording
+  keepAwake.setActive(running)
+  if (running) silent.start()
+  else silent.stop()
+}
+syncMediaState()
+app.on('transport', syncMediaState)
+app.on('project', syncMediaState)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake.visibleAgain() })
 
 // file actions live on the transport bar's right side
 const fileBar = document.querySelector('.bar-space')!
