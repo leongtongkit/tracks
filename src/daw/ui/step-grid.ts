@@ -7,8 +7,8 @@ import { frameDue } from '../light-mode'
 import { STEP_COUNT } from '../../sequencer/sequencer'
 import type { DawApp } from '../daw-app'
 import type { Clip } from '../project'
-import { trackOnce } from '../analytics'
-import { drumRows, isStepOn, pageCount, stepAtBeat, stepInClip, toggleStep } from '../step-grid'
+import { track, trackOnce } from '../analytics'
+import { drumRows, fillRow, isStepOn, nextChance, pageCount, setStepChance, stepAtBeat, stepChance, stepInClip, toggleStep } from '../step-grid'
 
 export class StepGrid {
   readonly el: HTMLElement
@@ -22,6 +22,10 @@ export class StepGrid {
   private lit: { page: number; step: number } | null = null
   private running = false
   private scrollTop = 0
+  private chanceMode = false
+  private pop: HTMLElement | null = null
+  private popClose: (() => void) | null = null
+  private pattern = { hits: 4, steps: 16, turn: 0 }
 
   constructor(app: DawApp) {
     this.app = app
@@ -46,6 +50,7 @@ export class StepGrid {
     const old = this.el.querySelector('.sgrid-scroll')
     if (old) this.scrollTop = old.scrollTop
     this.builtKey = key
+    this.closePattern()
     this.el.innerHTML = ''
     this.cells = []
     this.lit = null
@@ -78,12 +83,26 @@ export class StepGrid {
         bar.appendChild(b)
       }
     }
+    const chance = document.createElement('button')
+    chance.dataset.track = 'clip.step_chance_mode'
+    chance.type = 'button'
+    chance.className = 'seg-btn'
+    chance.textContent = t('Chance')
+    chance.title = t('Click a lit square to cycle its chance: 100%, 75%, 50%, 25%')
+    chance.setAttribute('aria-pressed', String(this.chanceMode))
+    chance.classList.toggle('seg-on', this.chanceMode)
+    chance.addEventListener('click', () => {
+      this.chanceMode = !this.chanceMode
+      chance.setAttribute('aria-pressed', String(this.chanceMode))
+      chance.classList.toggle('seg-on', this.chanceMode)
+    })
+    bar.appendChild(chance)
     this.el.appendChild(bar)
 
     const scroll = document.createElement('div')
     scroll.className = 'sgrid-scroll'
     const grid = document.createElement('div')
-    grid.className = 'sgrid-grid'
+    grid.className = 'sgrid-grid sgrid-grid-wide'
     this.rows.forEach(({ pitch, label }, r) => {
       const name = document.createElement('button')
       name.dataset.track = 'clip.step_audition'
@@ -92,7 +111,18 @@ export class StepGrid {
       name.textContent = label
       name.title = t('Click to hear {label}', { label })
       name.addEventListener('click', () => this.audition(pitch))
-      grid.appendChild(name)
+      const head = document.createElement('div')
+      head.className = 'sgrid-rowhead'
+      head.appendChild(name)
+      const pat = document.createElement('button')
+      pat.dataset.track = 'clip.step_pattern'
+      pat.type = 'button'
+      pat.className = 'sgrid-pat'
+      pat.textContent = t('Pattern')
+      pat.title = t('Fill {label} with an even rhythm', { label })
+      pat.addEventListener('click', () => this.openPattern(pat, pitch))
+      head.appendChild(pat)
+      grid.appendChild(head)
       const rowCells: HTMLButtonElement[] = []
       for (let s = 0; s < STEP_COUNT; s++) {
         const cell = document.createElement('button')
@@ -134,6 +164,16 @@ export class StepGrid {
         const cell = this.cells[r][s]
         cell.classList.toggle('seq-on', on)
         cell.setAttribute('aria-pressed', String(on))
+        const chance = on ? stepChance(clip.notes, pitch, this.page, s) : 1
+        if (chance < 1) {
+          cell.dataset.chance = String(chance)
+          cell.style.opacity = String(Math.round((0.35 + 0.65 * chance) * 100) / 100)
+          cell.title = t('Chance {percent}%', { percent: Math.round(chance * 100) })
+        } else {
+          delete cell.dataset.chance
+          cell.style.opacity = ''
+          cell.removeAttribute('title')
+        }
       }
     })
   }
@@ -142,6 +182,15 @@ export class StepGrid {
     const clip = this.clip
     if (!clip) return
     const { pitch } = this.rows[row]
+    if (this.chanceMode && isStepOn(clip.notes, pitch, this.page, step)) {
+      const chance = nextChance(stepChance(clip.notes, pitch, this.page, step))
+      this.app.checkpoint('step chance', false)
+      clip.notes = setStepChance(clip.notes, pitch, this.page, step, chance)
+      track('step_chance_set', { chance })
+      this.refresh()
+      this.app.emit('clips')
+      return
+    }
     const out = toggleStep(clip.notes, pitch, this.page, step, clip.length)
     if (out.result === 'none') return
     this.app.checkpoint(out.result === 'added' ? 'add drum hit' : 'remove drum hit', false)
@@ -152,6 +201,86 @@ export class StepGrid {
     }
     this.refresh()
     this.app.emit('clips')
+  }
+
+  // small popover under a row's Pattern button: Hits, Steps, Turn and Fill
+  private openPattern(anchor: HTMLElement, pitch: number): void {
+    const reopen = this.pop !== null && this.pop.dataset.pitch === String(pitch)
+    this.closePattern()
+    if (reopen) return
+    const pop = document.createElement('div')
+    pop.className = 'sgrid-pop'
+    pop.dataset.pitch = String(pitch)
+    pop.setAttribute('role', 'dialog')
+    pop.setAttribute('aria-label', t('Pattern'))
+    const fields: Record<'hits' | 'steps' | 'turn', HTMLInputElement> = {} as never
+    for (const [name, label] of [['hits', t('Hits')], ['steps', t('Steps')], ['turn', t('Turn')]] as const) {
+      const wrap = document.createElement('label')
+      wrap.className = 'sgrid-pop-field'
+      wrap.append(label)
+      const input = document.createElement('input')
+      input.dataset.track = `clip.step_pattern_${name}`
+      input.type = 'number'
+      input.step = '1'
+      input.value = String(this.pattern[name])
+      wrap.appendChild(input)
+      pop.appendChild(wrap)
+      fields[name] = input
+    }
+    const whole = (input: HTMLInputElement, lo: number, hi: number): number => {
+      const v = Math.round(Number(input.value))
+      return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo
+    }
+    const fill = document.createElement('button')
+    fill.dataset.track = 'clip.step_pattern_fill'
+    fill.type = 'button'
+    fill.className = 'seg-btn seg-on'
+    fill.textContent = t('Fill')
+    fill.addEventListener('click', () => {
+      const clip = this.clip
+      if (!clip) return
+      const steps = whole(fields.steps, 1, STEP_COUNT)
+      const hits = whole(fields.hits, 0, steps)
+      const turn = whole(fields.turn, 0, steps - 1)
+      this.pattern = { hits, steps, turn }
+      this.app.checkpoint('fill drum row', false)
+      clip.notes = fillRow(clip.notes, pitch, this.page, clip.length, hits, steps, turn)
+      track('drum_pattern_fill', { hits, steps, turn })
+      if (hits > 0) trackOnce('first_note')
+      this.closePattern()
+      this.refresh()
+      this.app.emit('clips')
+    })
+    pop.appendChild(fill)
+    this.el.appendChild(pop)
+    const a = anchor.getBoundingClientRect()
+    const host = this.el.getBoundingClientRect()
+    pop.style.left = `${Math.max(0, a.left - host.left)}px`
+    pop.style.top = `${a.bottom - host.top + 2}px`
+    this.pop = pop
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        this.closePattern()
+      }
+    }
+    const onDown = (e: PointerEvent): void => {
+      const target = e.target as Node
+      if (!pop.contains(target) && !anchor.contains(target)) this.closePattern()
+    }
+    document.addEventListener('keydown', onKey, true)
+    document.addEventListener('pointerdown', onDown, true)
+    this.popClose = () => {
+      document.removeEventListener('keydown', onKey, true)
+      document.removeEventListener('pointerdown', onDown, true)
+    }
+  }
+
+  private closePattern(): void {
+    this.popClose?.()
+    this.popClose = null
+    this.pop?.remove()
+    this.pop = null
   }
 
   private audition(pitch: number): void {

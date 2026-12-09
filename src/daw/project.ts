@@ -27,6 +27,28 @@ export interface Note {
   dur: number // beats
   pitch: number // MIDI
   vel: number // 0..1
+  chance?: number // only stored when 0 < chance < 1; absent = always plays
+}
+
+// a chance worth storing: strictly between 0 and 1, two decimals; anything else means "always"
+export function validChance(c: unknown): number | undefined {
+  if (typeof c !== 'number' || !Number.isFinite(c)) return undefined
+  const r = Math.round(c * 100) / 100
+  return r > 0 && r < 1 ? r : undefined
+}
+
+// Deterministic gate for a note with a chance: the same song and pass always give the same answer.
+// `pass` is how many times a loop has come round, so a loop varies a little on each lap.
+export function chancePlays(chance: number | undefined, pitch: number, absBeat: number, pass: number): boolean {
+  if (chance === undefined || chance >= 1) return true
+  if (chance <= 0) return false
+  let h = Math.imul(pitch | 0, 0x9e3779b1) ^ Math.imul(Math.round(absBeat * 960) | 0, 0x85ebca6b) ^ Math.imul(pass | 0, 0xc2b2ae35)
+  h ^= h >>> 16
+  h = Math.imul(h, 0x7feb352d)
+  h ^= h >>> 15
+  h = Math.imul(h, 0x846ca68b)
+  h ^= h >>> 16
+  return (h >>> 0) / 4294967296 < chance
 }
 
 // follow the project tempo. 'off' = play at native speed; 'repitch' = vinyl
@@ -864,6 +886,7 @@ function migrateClip(raw: unknown): Clip | null {
         dur: clamp(note.dur, 1 / 32, 256, 0.25),
         pitch: Math.round(clamp(note.pitch, 0, 127, 60)),
         vel: clamp(note.vel, 0.01, 1, 0.8),
+        ...(validChance(note.chance) !== undefined ? { chance: validChance(note.chance) } : {}),
       }
     }),
     // keep the active take and `audio` in sync after migration

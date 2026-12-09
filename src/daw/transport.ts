@@ -2,7 +2,7 @@
 // interval books sample-accurate events a small window ahead. Loop wraps
 // re-anchor the beat→time mapping so timing stays exact across passes.
 
-import { beatsPerBar, TempoMap, warpRate, type AudioRegion, type Clip, type Project, type TrackData } from './project'
+import { beatsPerBar, chancePlays, TempoMap, warpRate, type AudioRegion, type Clip, type Project, type TrackData } from './project'
 import { voiceClips } from './voice/voice-clips'
 
 // the leading silence renderProject prepends to every bounce (see render.ts
@@ -107,7 +107,7 @@ const CHUNK_BEATS = 1
 
 // Pure: every note event whose absolute start lands in [from, to).
 // Notes are trimmed to their clip's bounds.
-export function collectEvents(tracks: TrackData[], from: number, to: number): SongEvent[] {
+export function collectEvents(tracks: TrackData[], from: number, to: number, pass = 0): SongEvent[] {
   const out: SongEvent[] = []
   for (const track of tracks) {
     if (track.frozen) continue // frozen tracks play their bounce, not live notes
@@ -116,7 +116,7 @@ export function collectEvents(tracks: TrackData[], from: number, to: number): So
       for (const note of clip.notes) {
         if (note.start >= clip.length) continue
         const abs = clip.start + note.start
-        if (abs >= from && abs < to) {
+        if (abs >= from && abs < to && chancePlays(note.chance, note.pitch, abs, pass)) {
           out.push({
             trackId: track.id,
             pitch: note.pitch,
@@ -196,6 +196,7 @@ export class Transport {
   private anchorTime = 0 // ctx time at anchorBeat
   private anchorBeat = 0
   private scanBeat = 0
+  private loopPass = 0 // loop wraps since play began, so chance steps vary per lap
   private stoppedAt = 0
   private map = new TempoMap(120, []) // beat↔time map, rebuilt on tempo change
   private timer: ReturnType<typeof setInterval> | null = null
@@ -234,6 +235,7 @@ export class Transport {
     this.rebuildMap()
     this.anchorBeat = fromBeat
     this.scanBeat = fromBeat
+    this.loopPass = 0
     this.anchorTime = this.getNow() + 0.06
     this.scheduleStraddlingAudio(fromBeat, this.anchorTime)
     this.timer = setInterval(() => this.pump(), TICK_MS)
@@ -313,7 +315,7 @@ export class Transport {
       if (loopActive && this.scanBeat < loop.end) sliceEnd = Math.min(sliceEnd, loop.end)
 
       const sessionOn = this.events.sessionActiveTrack
-      const events = collectEvents(project.tracks, this.scanBeat, sliceEnd).filter(ev => !sessionOn?.(ev.trackId))
+      const events = collectEvents(project.tracks, this.scanBeat, sliceEnd, this.loopPass).filter(ev => !sessionOn?.(ev.trackId))
       // session-view looped clips override the arrangement on their tracks
       this.events.sessionSlice?.(this.scanBeat, sliceEnd, b => this.beatToTime(b))
       for (const ev of events) {
@@ -357,6 +359,7 @@ export class Transport {
         this.anchorTime = this.beatToTime(loop.end)
         this.anchorBeat = loop.start
         this.scanBeat = loop.start
+        this.loopPass++
         this.events.discontinuity?.(this.anchorTime)
         this.scheduleStraddlingAudio(loop.start, this.anchorTime)
         this.events.onWrap?.()

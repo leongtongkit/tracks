@@ -40,3 +40,24 @@ describe('project schema', () => {
     expect(migrated.tracks[0].clips).toHaveLength(0)
   })
 })
+
+describe('note chance', () => {
+  const withNotes = (notes: unknown[]) =>
+    migrateProject({ v: PROJECT_VERSION, tracks: [{ id: 't', name: 'T', kind: 'synth', clips: [{ id: 'c', start: 0, length: 4, notes }] }] }).tracks[0].clips[0].notes
+  it('keeps a chance strictly between 0 and 1, rounded to 2 decimals', () => {
+    expect(withNotes([{ start: 0, dur: 1, pitch: 36, vel: 0.8, chance: 0.5 }])[0].chance).toBe(0.5)
+    expect(withNotes([{ start: 0, dur: 1, pitch: 36, vel: 0.8, chance: 0.333 }])[0].chance).toBe(0.33)
+  })
+  it('drops 1, 0, NaN and text, and old notes get no chance key', () => {
+    for (const chance of [1, 0, NaN, 'x', -1, 2, null]) {
+      expect('chance' in withNotes([{ start: 0, dur: 1, pitch: 36, vel: 0.8, chance }])[0]).toBe(false)
+    }
+    expect(Object.keys(withNotes([{ start: 0, dur: 1, pitch: 36, vel: 0.8 }])[0])).toEqual(['start', 'dur', 'pitch', 'vel'])
+  })
+  it('an old project round-trips JSON-identical', () => {
+    const p = migrateProject({ v: PROJECT_VERSION, tracks: [{ id: 't', name: 'T', kind: 'synth', clips: [{ id: 'c', start: 0, length: 4, notes: [{ start: 0, dur: 1, pitch: 36, vel: 0.8 }] }] }] })
+    const once = JSON.stringify(p)
+    expect(JSON.stringify(migrateProject(JSON.parse(once)))).toBe(once)
+    expect(once).not.toContain('chance')
+  })
+})

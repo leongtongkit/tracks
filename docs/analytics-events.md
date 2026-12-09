@@ -6,6 +6,7 @@
 | abc_import | Studio imports ABC | notes, chords, skipped, lyrics |
 | backup_nudge_shown | Studio backup reminder | — |
 | begin_checkout **NEW** | Coffee link clicked in studio, sheet editor, site or feedback thanks | value, currency, where, products |
+| drum_pattern_fill **NEW** | Step grid: Fill makes an even rhythm on a drum row | hits, steps, turn |
 | embed_play | Embedded player plays | — |
 | export_audio | Studio audio, MIDI, stems or CHIMERA export | format (wav, mp3, m4a, opus, midi, stems, chimera) |
 | feature_use **NEW** | A feature is used in the studio or sheet editor (see below) | feature, action, method, control (some), count (live_keys) |
@@ -28,6 +29,7 @@
 | sheet_save | Sheet editor saves | problems, bars |
 | sheet_to_studio | Sheet sent to studio | notes, chords, sings |
 | sheet_view | Studio sheet viewed | notes, chords, clef |
+| step_chance_set **NEW** | Step grid: a lit step's chance changes | chance |
 | studio_open | Studio opens | — |
 | template_open | Studio opens a template | template, from (`studio`, `guide`, `first-visit`) |
 | ui_cap_reached **NEW** | A visit reached 300 ui_click and feature_use events; nothing more is sent that visit | cap |
@@ -184,6 +186,12 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `clip.line_up_bars` | Audio clip editor: after Match tempo, Line up bars: find the clip's downbeats (Beat This!) and move the clip so the first sits on a bar line |
 | `clip.step_audition` | Step grid: step audition |
 | `clip.step_bar` | Step grid: step bar |
+| `clip.step_chance_mode` | Step grid: Chance mode on or off |
+| `clip.step_pattern` | Step grid: open a row's Pattern popover |
+| `clip.step_pattern_fill` | Step grid: Fill the row with the pattern |
+| `clip.step_pattern_hits` | Step grid: Pattern hits field |
+| `clip.step_pattern_steps` | Step grid: Pattern steps field |
+| `clip.step_pattern_turn` | Step grid: Pattern turn field |
 | `clip.step_toggle` | Step grid: step toggle |
 | `clip.take_delete` | Audio clip editor: take delete |
 | `clip.take_select` | Audio clip editor: take select |

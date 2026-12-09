@@ -4,7 +4,7 @@
 // for that track. Pure scheduling helpers here are unit-tested; the live
 // looping is booked by the transport pump through these.
 
-import type { Clip } from './project'
+import { chancePlays, type Clip } from './project'
 import type { AudioEvent, SongEvent } from './transport'
 
 // next launch-quantize boundary at/after `beat` (e.g. start of the next bar)
@@ -27,7 +27,7 @@ export function sessionNoteEvents(clip: Clip, trackId: string, launchBeat: numbe
     for (const n of clip.notes) {
       if (n.start >= len) continue
       const abs = base + n.start
-      if (abs >= from && abs < to && abs >= launchBeat) {
+      if (abs >= from && abs < to && abs >= launchBeat && chancePlays(n.chance, n.pitch, abs, k)) {
         out.push({ trackId, pitch: n.pitch, vel: n.vel, startBeat: abs, durBeats: Math.min(n.dur, len - n.start) })
       }
     }

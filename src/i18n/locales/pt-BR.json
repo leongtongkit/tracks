@@ -1354,5 +1354,13 @@
   "No words: the keys sing “ah”": "Sem letra: as teclas cantam “ah”",
   "This is a starter beat: change it, or clear it.": "Este é um ritmo inicial: altere ou apague.",
   "Clear tracks": "Limpar faixas",
-  "Hide this tip": "Ocultar esta dica"
+  "Hide this tip": "Ocultar esta dica",
+  "Hits": "Batidas",
+  "Steps": "Passos",
+  "Turn": "Giro",
+  "Fill": "Preencher",
+  "Chance": "Chance",
+  "Click a lit square to cycle its chance: 100%, 75%, 50%, 25%": "Clique em um quadrado aceso para mudar a chance: 100%, 75%, 50%, 25%",
+  "Fill {label} with an even rhythm": "Preencher {label} com um ritmo uniforme",
+  "Chance {percent}%": "Chance {percent}%"
 }

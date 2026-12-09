@@ -1354,5 +1354,13 @@
   "No words: the keys sing “ah”": "歌詞なし：鍵盤は「アー」と歌います",
   "This is a starter beat: change it, or clear it.": "これはスタータービートです。変更したり、消去したりできます。",
   "Clear tracks": "トラックを空にする",
-  "Hide this tip": "ヒントを隠す"
+  "Hide this tip": "ヒントを隠す",
+  "Hits": "ヒット",
+  "Steps": "ステップ",
+  "Turn": "回転",
+  "Fill": "埋める",
+  "Chance": "確率",
+  "Click a lit square to cycle its chance: 100%, 75%, 50%, 25%": "点灯したマスをクリックして確率を切り替え：100%、75%、50%、25%",
+  "Fill {label} with an even rhythm": "{label} を均等なリズムで埋める",
+  "Chance {percent}%": "確率 {percent}%"
 }

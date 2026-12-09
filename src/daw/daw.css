@@ -1971,6 +1971,7 @@
 .backup-notice.backup-warn { color: var(--accent-deep); font-weight: 600; }
 /* ---------- drum step grid ---------- */
 .sgrid {
+  position: relative;
   min-height: 0;
   display: grid;
   grid-template-rows: 30px 1fr;
@@ -2020,6 +2021,61 @@
 }
 .sgrid-name:hover {
   border-color: var(--accent);
+}
+.sgrid-grid-wide {
+  grid-template-columns: 150px repeat(16, minmax(24px, 1fr));
+  min-width: 700px;
+}
+.sgrid-rowhead {
+  display: flex;
+  gap: 2px;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.sgrid-rowhead .sgrid-name {
+  position: static;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sgrid-pat {
+  font-size: 0.6rem;
+  padding: 0 5px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--panel-grey);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.sgrid-pat:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.sgrid-pop {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-sm);
+  background: var(--panel-grey);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+.sgrid-pop-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.6rem;
+  color: var(--ink-soft);
+}
+.sgrid-pop-field input {
+  width: 52px;
+  font-size: 0.75rem;
 }
 .sgrid-cell {
   height: 26px;

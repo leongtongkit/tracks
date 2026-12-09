@@ -1354,5 +1354,13 @@
   "No words: the keys sing “ah”": "Sin letra: las teclas cantan «ah»",
   "This is a starter beat: change it, or clear it.": "Este es un ritmo inicial: cámbialo o bórralo.",
   "Clear tracks": "Vaciar pistas",
-  "Hide this tip": "Ocultar este consejo"
+  "Hide this tip": "Ocultar este consejo",
+  "Hits": "Golpes",
+  "Steps": "Pasos",
+  "Turn": "Giro",
+  "Fill": "Rellenar",
+  "Chance": "Azar",
+  "Click a lit square to cycle its chance: 100%, 75%, 50%, 25%": "Haz clic en un cuadro encendido para cambiar su azar: 100 %, 75 %, 50 %, 25 %",
+  "Fill {label} with an even rhythm": "Rellenar {label} con un ritmo uniforme",
+  "Chance {percent}%": "Azar {percent} %"
 }

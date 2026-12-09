@@ -141,3 +141,31 @@ describe('Transport', () => {
     expect(transport.positionBeat()).toBeCloseTo(3, 4)
   })
 })
+
+describe('note chance', () => {
+  const hits = (chance?: number) =>
+    projectWith(Array.from({ length: 400 }, (_, i) => ({ start: i * 0.25, dur: 0.25, pitch: 36, ...(chance === undefined ? {} : { chance }) })), {})
+  const long = (chance?: number): Project => {
+    const p = hits(chance)
+    p.tracks[0].clips[0].length = 100
+    return p
+  }
+  it('without chance gives exactly the same events as before', () => {
+    const p = long()
+    const evs = collectEvents(p.tracks, 0, 100)
+    expect(evs).toHaveLength(400)
+    expect(collectEvents(p.tracks, 0, 100, 3)).toEqual(evs)
+  })
+  it('is the same for the same pass, different for another pass', () => {
+    const p = long(0.5)
+    const a = collectEvents(p.tracks, 0, 100, 0)
+    expect(collectEvents(p.tracks, 0, 100, 0)).toEqual(a)
+    expect(collectEvents(p.tracks, 0, 100, 1)).not.toEqual(a)
+  })
+  it('plays about the stated share', () => {
+    const p = long(0.5)
+    const n = collectEvents(p.tracks, 0, 100, 0).length
+    expect(n).toBeGreaterThan(400 * 0.35)
+    expect(n).toBeLessThan(400 * 0.65)
+  })
+})
