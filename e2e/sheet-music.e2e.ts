@@ -53,6 +53,8 @@ test('edits a YuE2 score note by note, checks it, and saves exactly that change'
   await spy(page)
   await openEditor(page)
   expect(await calls(page)).toContainEqual({ name: 'sheet_open', props: expect.objectContaining({ phone: 0 }) })
+  // the untouched example is stored too, but it is not the visitor's own work: no "kept" note
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('tracks.sheet.v1') !== null)).toBe(true)
   await expect(page.locator('.se-kept')).toBeHidden()
   const original = await openScore(page)
   await expect(page.locator('.se-name')).toHaveText('score.abc · C major · 4/4 · 88 BPM')

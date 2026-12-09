@@ -343,7 +343,11 @@ function edited(): void {
 
 function store(): void {
   clearTimeout(storeTimer)
-  try { localStorage.setItem(STORE, JSON.stringify({ text, name, lyrics: lyrics.value, sing: singBox.checked })); keptEl.textContent = t('Kept in this browser') } catch { /* storage full or blocked */ }
+  try {
+    localStorage.setItem(STORE, JSON.stringify({ text, name, lyrics: lyrics.value, sing: singBox.checked }))
+    // the untouched example is not the visitor's own work, so it gets no "kept" note
+    keptEl.textContent = text === EXAMPLE ? '' : t('Kept in this browser')
+  } catch { /* storage full or blocked */ }
 }
 function remember(): void {
   clearTimeout(storeTimer)
