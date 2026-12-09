@@ -425,10 +425,12 @@ export class LiveSinging {
             setLiveEngine({ overloaded: this.watch!.overloaded })
           } else if (d.type === 'rebuilt') {
             this.watch!.rebuilt(d.rate!, performance.now())
+            this.logic?.rebuilt() // the new engine starts empty: a sung note still held sounds on there
             setLiveEngine({ light: true, rate: d.rate! })
             console.warn(`audio: this device can't keep up at ${FULL_ENGINE_RATE} Hz (engine load ${Math.round(this.watch!.load * 100)} %): running at ${d.rate} Hz`)
           } else if (d.type === 'rateFailed') {
             this.watch!.rebuildFailed()
+            this.logic?.rebuilt() // built again at the full rate
             console.error("audio: couldn't rebuild at the lighter rate:", d.message)
           } else if (d.type === 'ctelemetry') { this.creatureTele = d.t!; this.creatureChanged() }
           else if (d.type === 'creatureInfo') { this.creatureInfoValue = d.info!; this.creatureChanged() }

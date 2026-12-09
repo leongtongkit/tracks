@@ -37,9 +37,13 @@ export class LiveLegato {
   private nextTag = 2
   private tails: number[] = []
   private exhalesLive = false
-  private sounding: { midi: number; syl: Syllable; tag: number; vibrato: number } | null = null
+  private sounding: { midi: number; syl: Syllable; tag: number; vibrato: number; body: BodyMix; breath: number } | null = null
   constructor(private send: (msg: Message) => void, private plan: Plan, private exhaleLabel: string) {}
   private schedule(gestures: Gesture[]): void { this.send({ type: 'schedule', gestures, lead: 0.006 }) }
+  private breathed(gestures: Gesture[], breath: number): Gesture[] {
+    for (const g of gestures) if (g.targets.breath !== undefined) g.targets = { ...g.targets, breath: g.targets.breath * breath }
+    return gestures
+  }
   private glide(midi: number, vibrato: number, voice?: VoiceMessage): void {
     const s = this.sounding!
     this.send({ type: 'release', tag: s.tag + 1 })
@@ -59,11 +63,19 @@ export class LiveLegato {
     this.exhalesLive = false
     const from = this.sounding
     if (from) { this.send({ type: 'release', tag: from.tag }); this.send({ type: 'release', tag: from.tag + 1 }) }
-    const gs = this.plan.noteOn(chosen, midi, { body, vibrato, tag, legatoFrom: from ? { syl: from.syl, midi: from.midi } : undefined })
     const breath = 0.62 + 0.4 * Math.min(1, Math.max(0, velocity / 96)) + 0.12 * Math.max(0, (velocity - 96) / 31)
-    for (const g of gs) if (g.targets.breath !== undefined) g.targets = { ...g.targets, breath: g.targets.breath * breath }
+    const gs = this.breathed(this.plan.noteOn(chosen, midi, { body, vibrato, tag, legatoFrom: from ? { syl: from.syl, midi: from.midi } : undefined }), breath)
     this.send(voice); this.schedule(gs)
-    this.sounding = { midi, syl: chosen, tag, vibrato }
+    this.sounding = { midi, syl: chosen, tag, vibrato, body, breath }
+  }
+  /** The worklet built the engine again (the lighter rate) and the new one starts empty: the note still held
+   *  sounds on there, from its vowel, at its pitch, vibrato and breath. */
+  rebuilt(): void {
+    const s = this.sounding
+    if (!s) return
+    const tag = this.nextTag; this.nextTag += 2
+    this.schedule(this.breathed(this.plan.noteOn({ ...s.syl, onset: [] }, s.midi, { body: s.body, vibrato: s.vibrato, tag }), s.breath))
+    s.tag = tag
   }
   release(midi: number, nextIsMelisma: boolean, body: BodyMix): void {
     this.keys = this.keys.filter(k => k !== midi)

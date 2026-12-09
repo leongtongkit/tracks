@@ -73,6 +73,23 @@ describe('live legato messages', () => {
     logic.release(50, true, body); logic.release(48, true, body); press(52, 1)
     expect(calls.at(-1).s).toMatchObject({ text: 'hello', onset: [] })
   })
+  it('starts the held note again on a rebuilt engine: its vowel, key, vibrato and breath, under a new tag', () => {
+    const { logic, messages, calls, syllables, press } = setup()
+    logic.rebuilt()
+    expect(messages).toEqual([])
+    syllables[0].onset = [{ ipa: 'h' }]
+    press(48, 0, 127); logic.setVibrato(80)
+    const before = messages.length
+    logic.rebuilt()
+    expect(messages.slice(before).map(m => m.type)).toEqual(['schedule'])
+    expect(calls.at(-1)).toMatchObject({ s: { text: 'hello', onset: [] }, midi: 48, opts: { body, vibrato: 80, tag: 4 } })
+    expect(calls.at(-1).opts.legatoFrom).toBeUndefined()
+    expect(messages.at(-1).gestures[0].targets.breath).toBeCloseTo(messages[1].gestures[0].targets.breath)
+    logic.release(48, false, body)
+    expect(messages.slice(before + 1, before + 3)).toEqual([{ type: 'release', tag: 4 }, { type: 'release', tag: 5 }])
+    logic.rebuilt()
+    expect(messages.at(-1)).toEqual({ type: 'rest' })
+  })
   it('sends a vibrato change to the held note only, once, and glides on with it', () => {
     const { logic, messages, press } = setup()
     const melismas: number[] = []

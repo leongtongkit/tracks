@@ -31,6 +31,10 @@ class LiveVoice extends AudioWorkletProcessor {
   private wasRunning = false
   private simulatedLoadMs = 0
   private creatureSettings: { id: string; params: Record<string, number> } | null = null
+  // a Play, speech, beat or creature voice: its gate, and on a state voice the keys' pitch (NaN: the state's own),
+  // which a rebuild at another rate carries to the new engine
+  private gate = 0
+  private keyHz = NaN
   constructor(options: { processorOptions: { module: WebAssembly.Module; rate: number } }) {
     super()
     this.rate = options.processorOptions.rate
@@ -43,11 +47,12 @@ class LiveVoice extends AudioWorkletProcessor {
         const sung = !!this.voice && !state && !creature
         const rest = this.restFrames // a voice winding down after its last note still stops on time
         const before = this.rate
+        const gate = this.gate, hz = this.keyHz // a key or Breathe held through the switch sounds on
         const rebuild = (rate: number): void => {
           this.rate = rate
           this.fade()
-          if (state) this.createState(state)
-          else if (creature) this.setCreature(creature.id, creature.params)
+          if (state) { this.createState(state); if (!Number.isNaN(hz)) this.setPitch(hz); this.setGate(gate) }
+          else if (creature) { this.setCreature(creature.id, creature.params); this.setGate(gate) }
           else if (sung) { this.create(); this.restFrames = rest }
         }
         try {
@@ -87,7 +92,7 @@ class LiveVoice extends AudioWorkletProcessor {
         return
       }
       if (m.type === 'sungVibrato') { if (this.voice && !this.voice.state && !this.voice.creature) this.e.engine_set_sung_vibrato(this.voice.h, m.cents); return }
-      if (m.type === 'gate') { if (this.voice?.state || this.voice?.creature) this.e.engine_set_gate(this.voice.h, m.level); return }
+      if (m.type === 'gate') { this.setGate(m.level); return }
       if (m.type === 'creature') { this.setCreature(m.id, m.params ?? {}); return }
       if (m.type === 'cparams') {
         const c = this.voice?.creature
@@ -115,13 +120,7 @@ class LiveVoice extends AudioWorkletProcessor {
         this.e.engine_beat_hit(this.voice.h)
         return
       }
-      if (m.type === 'pitch') {
-        if (!this.voice?.state) return
-        const values = new Float64Array(this.e.memory.buffer, this.e.engine_values(this.voice.h), 32).fill(NaN)
-        values[0] = m.hz
-        this.e.engine_set_source(this.voice.h)
-        return
-      }
+      if (m.type === 'pitch') { this.setPitch(m.hz); return }
       if (m.type === 'schedule') {
         this.restFrames = -1
         if (!this.voice) this.create()
@@ -137,6 +136,18 @@ class LiveVoice extends AudioWorkletProcessor {
       else if (m.type === 'off') this.fade()
     }
   }
+  private setGate(level: number): void {
+    if (!this.voice?.state && !this.voice?.creature) return
+    this.gate = level
+    this.e.engine_set_gate(this.voice.h, level)
+  }
+  private setPitch(hz: number): void {
+    if (!this.voice?.state) return
+    this.keyHz = hz
+    const values = new Float64Array(this.e.memory.buffer, this.e.engine_values(this.voice.h), 32).fill(NaN)
+    values[0] = hz
+    this.e.engine_set_source(this.voice.h)
+  }
   private makeVoice(h: number, gain: number): Voice {
     return { h, gain, releasing: false, rate: this.rate, ...(this.rate === sampleRate ? {} : { resampler: new Resampler(this.rate, sampleRate), scratch: new Float32Array(128) }) }
   }
@@ -145,6 +156,7 @@ class LiveVoice extends AudioWorkletProcessor {
     this.e.engine_set_body(h, s.female, s.child)
     this.setState(h, s)
     this.e.engine_set_gate(h, 0)
+    this.gate = 0; this.keyHz = NaN
     this.voice = { ...this.makeVoice(h, 1), state: s }
   }
   /** A creature on a fresh engine (the site's engine_set_creature through the JSON area); the old voice fades. */
@@ -163,6 +175,7 @@ class LiveVoice extends AudioWorkletProcessor {
       this.settings = null
       const creature = v as CreatureInfo
       this.creatureSettings = { id, params: { ...params } }
+      this.gate = 0
       this.voice = { ...this.makeVoice(h, 1), creature }
       this.port.postMessage({ type: 'creatureInfo', info: creature })
     } catch (err) {

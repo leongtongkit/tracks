@@ -6,7 +6,7 @@ import { expect, openSongsPanel, openStudio, test } from './fixtures'
 // computer is simulated with DawApp.simulateEngineLoad: the voice's audio thread busy-waits on every block.
 
 type Engine = { running: boolean; load: number; rate: number; light: boolean; overloaded: boolean }
-type Win = Window & { __tracksApp: any; __engineLog: { t: number; e: Engine }[] }
+type Win = Window & { __tracksApp: any; __engineLog: { t: number; e: Engine }[]; __heldNote: () => Promise<{ rms: number; hz: number }> }
 
 test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => localStorage.setItem('tracks.welcome.v1', '9'))
@@ -34,11 +34,73 @@ async function voiceTrack(page: Page): Promise<void> {
   })
 }
 
+// the studio's output, kept for its last 3 seconds: __heldNote reads the level and sung pitch of its last half second
+async function tapOutput(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const w = window as unknown as Win
+    const app = w.__tracksApp
+    app.ensureAudio()
+    const ctx: AudioContext = app.audioCtx()
+    const src = `registerProcessor('tail-recorder', class extends AudioWorkletProcessor {
+      constructor() {
+        super()
+        this.chunks = []
+        this.port.onmessage = () => {
+          const out = new Float32Array(this.chunks.length * 128)
+          this.chunks.forEach((c, i) => out.set(c, i * 128))
+          this.port.postMessage(out, [out.buffer])
+        }
+      }
+      process(inputs) {
+        const ch = inputs[0] && inputs[0][0]
+        this.chunks.push(ch ? ch.slice() : new Float32Array(128))
+        if (this.chunks.length > 3 * sampleRate / 128) this.chunks.shift()
+        return true
+      }
+    })`
+    const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))
+    try { await ctx.audioWorklet.addModule(url) } finally { URL.revokeObjectURL(url) }
+    const recorder = new AudioWorkletNode(ctx, 'tail-recorder')
+    const sink = ctx.createGain()
+    sink.gain.value = 0
+    app.song.masterGain.connect(recorder)
+    recorder.connect(sink)
+    sink.connect(ctx.destination)
+    // the pitch by the smallest squared difference, within half an octave of C3 (131 Hz), the key A
+    const pitchHz = (x: Float32Array, rate: number, at: number): number => {
+      let best = 0, bestD = Infinity
+      for (let lag = Math.floor(rate / 185); lag <= Math.ceil(rate / 93); lag++) {
+        let d = 0, e = 0
+        for (let i = 0; i < 1024; i++) { const a = x[at + i], b = x[at + i + lag]; d += (a - b) ** 2; e += a * a + b * b }
+        const n = d / (e || 1)
+        if (n < bestD) { bestD = n; best = lag }
+      }
+      return rate / best
+    }
+    w.__heldNote = () => new Promise(resolve => {
+      recorder.port.onmessage = (e: MessageEvent<Float32Array>) => {
+        const rate = ctx.sampleRate
+        const x = e.data.subarray(Math.max(0, e.data.length - rate / 2))
+        resolve({ rms: Math.sqrt(x.reduce((sum, v) => sum + v * v, 0) / x.length), hz: pitchHz(x, rate, Math.floor(x.length / 2) - 1024) })
+      }
+      recorder.port.postMessage('take')
+    })
+  })
+}
+
+// waits in sound time: a slow computer makes the sound run slower than the clock
+const soundFor = (page: Page, seconds: number) => page.evaluate(s => new Promise<void>(resolve => {
+  const ctx: AudioContext = (window as unknown as Win).__tracksApp.audioCtx()
+  const end = ctx.currentTime + s
+  const id = setInterval(() => { if (ctx.currentTime >= end) { clearInterval(id); resolve() } }, 20)
+}), seconds)
+
 test('a slow computer: the live voice falls back to 32 kHz and says so in plain words', async ({ page }) => {
   test.setTimeout(120_000)
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   await voiceTrack(page)
+  await tapOutput(page)
   const meter = page.locator('.voice-engine-load-meter:visible').first()
   const message = page.locator('.voice-engine-load-message:visible').first()
   // nothing shows before the voice runs
@@ -59,6 +121,13 @@ test('a slow computer: the live voice falls back to 32 kHz and says so in plain 
   await page.waitForFunction(() => (window as unknown as Win).__tracksApp.liveEngine().light, null, { timeout: 30_000 })
   const after = await engine(page)
   expect(after.rate).toBe(32000)
+  // the key is still held: the lighter engine starts empty, and the note sounds on there at the key's pitch,
+  // measured in the output well past the old engine's fade
+  await soundFor(page, 0.7)
+  const held = await page.evaluate(() => (window as unknown as Win).__heldNote())
+  console.log(`held note after the switch: level ${held.rms.toFixed(4)}, pitch ${held.hz.toFixed(1)} Hz`)
+  expect(held.rms).toBeGreaterThan(0.01)
+  expect(Math.abs(1200 * Math.log2(held.hz / 130.81))).toBeLessThan(50)
   await expect(meter).toHaveText(/^Engine load \d+ % · 32 kHz$/, { timeout: 2_000 })
   await expect(message).toBeVisible()
   await expect(message).toContainText('32 kHz')
