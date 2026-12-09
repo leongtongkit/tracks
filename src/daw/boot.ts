@@ -1040,9 +1040,11 @@ bottom.el.appendChild(backupNotice) // sits in the empty right end of the tab ro
 
 window.addEventListener('keydown', e => {
   const target = e.target as HTMLElement | null
-  // a focused button or select answers Enter/Space itself (the browser's
-  // native activation): the global shortcuts must not swallow it
-  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable || target.tagName === 'BUTTON' || target.tagName === 'SELECT' || target.tagName === 'OPTION')) return
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
+  // inside an open dialog or overlay, a focused control answers Enter and
+  // Space itself (the browser's native activation); the studio's global
+  // shortcuts (Space plays, Enter rewinds) rule everywhere else
+  if (target?.closest?.('.help-overlay:not(.hidden), dialog')) return
   const cmd = e.metaKey || e.ctrlKey
   if (e.key === '?') {
     e.preventDefault()
