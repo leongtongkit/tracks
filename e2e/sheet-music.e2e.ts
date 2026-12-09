@@ -16,6 +16,21 @@ function yue2Inspect(file: string): number | null {
   return spawnSync('python3', ['-I', 'e2e/yue2/abc_tools.py', 'inspect', file], { encoding: 'utf8' }).status
 }
 
+type Call = { name: string; props?: Record<string, unknown> }
+const calls = (page: Page): Promise<Call[]> => page.evaluate(() => ((window as unknown as { __calls?: Call[] }).__calls ?? []).slice())
+
+/** counts the tracked events the page sends, and every window.print call (a real print dialog never opens) */
+async function spy(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    localStorage.setItem('jfound_cookie_consent', JSON.stringify({ v: 2, essential: true, analytics: true, savedAt: new Date().toISOString() }))
+    const w = window as unknown as { __calls: Call[]; zaraz: unknown; printed: number }
+    w.__calls = []
+    w.printed = 0
+    w.zaraz = { track: (name: string, props: Record<string, unknown>) => w.__calls.push({ name, props }), ecommerce: () => {}, consent: { APIReady: true } }
+    window.print = () => { w.printed++ }
+  })
+}
+
 async function openEditor(page: Page): Promise<void> {
   await page.goto('/sheet-music')
   await expect(page.locator('.se-view svg')).toBeVisible()
@@ -35,7 +50,10 @@ async function pickFirstNote(page: Page): Promise<void> {
 }
 
 test('edits a YuE2 score note by note, checks it, and saves exactly that change', async ({ page, diag }) => {
+  await spy(page)
   await openEditor(page)
+  expect(await calls(page)).toContainEqual({ name: 'sheet_open', props: expect.objectContaining({ phone: 0 }) })
+  await expect(page.locator('.se-kept')).toBeHidden()
   const original = await openScore(page)
   await expect(page.locator('.se-name')).toHaveText('score.abc · C major · 4/4 · 88 BPM')
 
@@ -48,6 +66,7 @@ test('edits a YuE2 score note by note, checks it, and saves exactly that change'
   // raise it a step with the note buttons
   await page.getByRole('toolbar', { name: 'Note tools' }).getByRole('button', { name: 'Up', exact: true }).click()
   await expect(page.locator('.se-picked')).toHaveText('Vocal part · bar 1 · F4 · eighth note · chord C')
+  await expect(page.locator('.se-kept')).toHaveText('Kept in this browser')
   await expect(page.locator('.se-mirror mark')).toHaveText('F2')
   await expect(page.locator('.se-view .abcjs-note_selected').first()).toBeAttached()
 
@@ -57,7 +76,7 @@ test('edits a YuE2 score note by note, checks it, and saves exactly that change'
   await page.keyboard.press('ArrowLeft')
 
   // save: the file differs from the original by that one note, and YuE2 takes it
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save .abc' }).click()])
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download .abc' }).click()])
   expect(download.suggestedFilename()).toBe('score.abc')
   const path = (await download.path())!
   const saved = await readFile(path, 'utf8')
@@ -67,6 +86,10 @@ test('edits a YuE2 score note by note, checks it, and saves exactly that change'
   expect(changed).toEqual([[FIRST_LINE, RAISED_LINE]])
   expect(yue2Inspect(path)).toBe(0)
   await expect(page.locator('.se-picked')).toHaveText('Saved score.abc.')
+  expect((await calls(page)).filter(c => c.name === 'sheet_save')).toHaveLength(1)
+  // Print comes before Download in the toolbar
+  const labels = await page.locator('.se-files [data-act]').evaluateAll(els => els.map(e => e.getAttribute('data-act')))
+  expect(labels.indexOf('print')).toBeLessThan(labels.indexOf('save'))
 
   // typing redraws the sheet music, and the check finds a bar that's too long
   const renders = (await sheet(page)).renders
@@ -80,7 +103,7 @@ test('edits a YuE2 score note by note, checks it, and saves exactly that change'
   await pickFirstNote(page)
   await page.getByRole('toolbar', { name: 'Note tools' }).getByRole('button', { name: 'Down', exact: true }).click()
   await expect(page.locator('.se-picked')).toContainText('The note buttons work once the score has no problems')
-  const [warned] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save .abc' }).click()])
+  const [warned] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download .abc' }).click()])
   expect(await readFile((await warned.path())!, 'utf8')).toBe(broken)
   await expect(page.locator('.se-picked')).toContainText("with 1 problem left: YuE2 won't take it until it's fixed")
 
@@ -130,7 +153,7 @@ test('plays the score with a moving cursor, and starts new scores from a templat
 
   // print: only the notation goes on the page
   await page.evaluate(() => { const w = window as unknown as { printed: number }; w.printed = 0; window.print = () => { w.printed++ } })
-  await page.getByRole('button', { name: 'Print / PDF' }).click()
+  await page.getByRole('button', { name: 'Print / Save as PDF' }).click()
   expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1)
   await page.emulateMedia({ media: 'print' })
   await expect(page.locator('.se-tools')).toBeHidden()
@@ -179,7 +202,7 @@ test('opens a two-part MIDI file as a YuE2 score, and says plainly when a file h
   await expect(page.locator('.se-view .abcjs-note.abcjs-v0')).toHaveCount(25)
   await expect(page.locator('.se-view .abcjs-note.abcjs-v1')).toHaveCount(13)
 
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save .abc' }).click()])
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download .abc' }).click()])
   expect(download.suggestedFilename()).toBe('two-part.abc')
   const saved = await download.path()
   expect(yue2Inspect(saved!)).toBe(0)
@@ -197,11 +220,13 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
 
   test('views, edits, plays and saves a score', async ({ page, diag }, testInfo) => {
+    await spy(page)
     await openEditor(page)
+    expect(await calls(page)).toContainEqual({ name: 'sheet_open', props: expect.objectContaining({ phone: 1 }) })
     await openScore(page)
     // the studio needs a bigger screen, so the editor says so instead of sending
     await expect(page.getByRole('button', { name: 'Send to studio' })).toBeHidden()
-    await expect(page.locator('.se-phone-note')).toBeVisible()
+    await expect(page.locator('.se-phone-note')).toHaveText('The studio needs a computer or tablet. Your score is kept in this browser; print it or save it as a PDF to take it with you.')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 
     await pickFirstNote(page)
@@ -217,7 +242,7 @@ test.describe('on a phone', () => {
     await play.tap()
     await expect.poll(async () => (await sheet(page)).state, { timeout: 30_000 }).toBe('playing')
     await play.tap()
-    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save .abc' }).tap()])
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download .abc' }).tap()])
     expect(yue2Inspect((await download.path())!)).toBe(0)
     expect(diag.pageErrors).toEqual([])
   })

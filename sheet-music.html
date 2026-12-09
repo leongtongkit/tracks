@@ -46,20 +46,21 @@
     <main class="se">
       <div class="se-intro">
         <h1 data-i18n>Sheet music editor</h1>
-        <p>Edit a score in the ABC format <a data-track="sheet.nav_yue_guide" href="/blog/yue2-sheet-music-tracks" data-i18n>YuE2</a> reads and writes. The sheet music and the text stay in step: click a note to pick it, change it with the buttons or the keyboard, or type in the text. A MIDI file opens too: its Vocal and Ins parts become the score's two parts. Everything stays in your browser.</p>
+        <p>Write sheet music in your browser: click a note to pick it, change it with the buttons or the keys, press Play to hear it, then print it or save it as a PDF. Your score is kept in this browser as you work. It also reads and writes ABC, the text format <a data-track="sheet.nav_yue_guide" href="/blog/yue2-sheet-music-tracks" data-i18n>YuE2</a> uses, and opens MIDI files: their Vocal and Ins parts become the score's two parts.</p>
       </div>
 
       <div class="se-files" role="toolbar" aria-label="Score" data-i18n-attr="aria-label">
         <button data-track="sheet.file_new" type="button" class="se-btn" data-act="new" data-i18n>New score</button>
         <button data-track="sheet.file_open" type="button" class="se-btn" data-act="open" data-i18n>Open .abc / .mid</button>
         <!-- track: none (opened by the open score button) --><input type="file" accept=".abc,.mid,.midi,text/vnd.abc,text/plain,audio/midi,audio/x-midi" hidden />
-        <button data-track="sheet.file_save" type="button" class="se-btn" data-act="save" data-i18n>Save .abc</button>
-        <button data-track="sheet.file_print" type="button" class="se-btn" data-act="print" data-i18n>Print / PDF</button>
+        <button data-track="sheet.file_print" type="button" class="se-btn" data-act="print" data-i18n>Print / Save as PDF</button>
+        <button data-track="sheet.file_save" type="button" class="se-btn" data-act="save" data-i18n>Download .abc</button>
         <button data-track="sheet.file_play" type="button" class="se-btn se-play" data-act="play" data-i18n>Play</button>
         <label class="se-sing" title="Play sings the Vocal part with the lyrics below, one syllable per note" data-i18n-attr="title"><input data-track="sheet.sing_lyrics" type="checkbox" /> <span data-i18n>Sing lyrics</span></label>
         <button data-track="sheet.file_studio" type="button" class="se-btn" data-act="studio" data-i18n>Send to studio</button>
         <button data-track="sheet.file_feedback" type="button" class="se-btn" data-act="feedback" title="Tell us what works, what doesn't, or what you'd like next" data-i18n data-i18n-attr="title">Feedback</button>
         <span class="se-name" aria-live="polite"></span>
+        <span class="se-kept" aria-live="polite"></span>
       </div>
 
       <div class="se-tools" role="toolbar" aria-label="Note tools" data-i18n-attr="aria-label">
@@ -98,7 +99,7 @@
           <button data-track="sheet.note_redo" type="button" class="se-btn" data-op="redo" title="Redo (Ctrl+Shift+Z)" data-i18n data-i18n-attr="title">Redo</button>
         </span>
       </div>
-      <p class="se-phone-note" hidden data-i18n>The studio needs a computer or tablet. Save the score here and open it in the studio there.</p>
+      <p class="se-phone-note" hidden data-i18n>The studio needs a computer or tablet. Your score is kept in this browser; print it or save it as a PDF to take it with you.</p>
       <p class="se-picked" aria-live="polite"></p>
 
       <div class="se-panes">

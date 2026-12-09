@@ -36,6 +36,8 @@
 .se-name { font-size: 0.78rem; color: var(--ink-soft); margin-left: auto; overflow-wrap: anywhere; }
 .se-chord label { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 600; }
 .se-chord input { font: 0.85rem ui-monospace, 'SF Mono', Menlo, Consolas, monospace; width: 6.5rem; padding: 0.4rem 0.45rem; border: 1px solid var(--edge); border-radius: var(--radius-sm); background: #fff; color: var(--ink); }
+.se-kept { font-size: 0.78rem; color: var(--ink-soft); }
+.se-kept:empty { display: none; }
 .se-phone-note { font-size: 0.8rem; color: var(--bone-dim); margin-top: 0.4rem; }
 
 .se-picked { min-height: 1.6em; margin: 0.6rem 0 0.5rem; font-size: 0.85rem; color: var(--body-grey); }

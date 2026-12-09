@@ -24,8 +24,10 @@
 | resume_project | Studio opens a saved song in progress | — |
 | share_link | Studio creates a share link | tracks, left_out, from |
 | shared_open | Shared player opens | device |
+| sheet_download | Studio sheet dialog downloads .abc | from |
 | sheet_edit | Sheet editor edited | — |
-| sheet_open | Sheet editor opens | from |
+| sheet_open | Sheet editor opens | from, phone |
+| sheet_print | Sheet printed or saved as PDF | from |
 | sheet_save | Sheet editor saves | problems, bars |
 | sheet_to_studio | Sheet sent to studio | notes, chords, sings |
 | sheet_view | Studio sheet viewed | notes, chords, clef |

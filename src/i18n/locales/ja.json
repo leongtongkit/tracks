@@ -174,7 +174,6 @@
   "Open this link on a computer to remix it.": "リミックスするには、パソコンでこのリンクを開いてください。",
   "Make your own on Tracks": "Tracks で曲を作る",
   "Could not prepare this song.": "この曲を準備できませんでした。",
-  "Edit a score in the ABC format {yue} reads and writes. The sheet music and the text stay in step: click a note to pick it, change it with the buttons or the keyboard, or type in the text. A MIDI file opens too: its Vocal and Ins parts become the score's two parts. Everything stays in your browser.": "{yue}が読み書きする ABC 形式の楽譜を編集できます。楽譜とテキストは連動します。音符をクリックして選び、ボタンやキーボードで変更するか、テキストを直接入力してください。MIDI ファイルも開けます。Vocal と Ins のパートが楽譜の2つのパートになります。すべてのデータはブラウザ内に保存されます。",
   "Tick {sing}, next to Play, to hear the Vocal part sing them, one syllable per note (the tags aren't sung). Send to studio then brings the Vocal part in as a Singing voice track with these lyrics.": "再生ボタンの横にある{sing}にチェックを入れると、Vocal パートが1音符につき1音節ずつ歌います（タグは歌いません）。「スタジオに送る」で、歌詞付きの Vocal パートを歌声トラックとして取り込めます。",
   "Sing lyrics": "歌詞を歌う",
   "The buttons change the text so that every bar stays the right length and the score stays in YuE2's format. Open a score with Open .abc / .mid, or drop an .abc or MIDI file on the page. MIDI notes snap to the nearest sixteenth note, and where notes overlap the top one is kept. The {guide} shows how to use the score you save.": "ボタンを使うと、各小節の長さが正しく保たれ、楽譜が YuE2 の形式に沿うようにテキストが変更されます。「.abc / .mid を開く」で楽譜を開くか、.abc または MIDI ファイルをページにドロップしてください。MIDI の音符は最も近い16分音符の位置に揃えられ、音符が重なる場合は最も高い音が残ります。保存した楽譜の使い方は{guide}をご覧ください。",
@@ -868,8 +867,6 @@
   "Score": "楽譜",
   "New score": "新規楽譜",
   "Open .abc / .mid": ".abc / .midを開く",
-  "Save .abc": ".abcを保存",
-  "Print / PDF": "印刷 / PDF",
   "Play sings the Vocal part with the lyrics below, one syllable per note": "再生すると、下の歌詞でボーカルパートを1音符につき1音節ずつ歌います",
   "Send to studio": "スタジオに送る",
   "Note tools": "音符ツール",
@@ -915,7 +912,6 @@
   "Undo (Ctrl+Z)": "元に戻す (Ctrl+Z)",
   "Redo": "やり直す",
   "Redo (Ctrl+Shift+Z)": "やり直す (Ctrl+Shift+Z)",
-  "The studio needs a computer or tablet. Save the score here and open it in the studio there.": "スタジオを使うにはパソコンまたはタブレットが必要です。ここで楽譜を保存し、そちらのスタジオで開いてください。",
   "Sheet music: click a note to pick it": "楽譜：音符をクリックして選択",
   "ABC text": "ABC テキスト",
   "Score check": "楽譜チェック",
@@ -1362,5 +1358,8 @@
   "Chance": "確率",
   "Click a lit square to cycle its chance: 100%, 75%, 50%, 25%": "点灯したマスをクリックして確率を切り替え：100%、75%、50%、25%",
   "Fill {label} with an even rhythm": "{label} を均等なリズムで埋める",
-  "Chance {percent}%": "確率 {percent}%"
+  "Chance {percent}%": "確率 {percent}%",
+  "Write sheet music in your browser: click a note to pick it, change it with the buttons or the keys, press Play to hear it, then print it or save it as a PDF. Your score is kept in this browser as you work. It also reads and writes ABC, the text format {yue} uses, and opens MIDI files: their Vocal and Ins parts become the score's two parts.": "ブラウザで楽譜を書けます。音符をクリックして選び、ボタンやキーで変更し、再生を押して聴いてから、印刷するか PDF として保存してください。作業中の楽譜はこのブラウザに保存されます。{yue}が使うテキスト形式の ABC の読み書きにも対応し、MIDI ファイルも開けます。Vocal と Ins のパートが楽譜の2つのパートになります。",
+  "The studio needs a computer or tablet. Your score is kept in this browser; print it or save it as a PDF to take it with you.": "スタジオにはパソコンまたはタブレットが必要です。楽譜はこのブラウザに保存されています。印刷するか PDF として保存して持ち出してください。",
+  "Kept in this browser": "このブラウザに保存済み"
 }

@@ -69,7 +69,7 @@ export function openSheetDialog(ctx: SheetDialogContext): { close(): void; statu
   const follow = (): void => { const label = app.transport.playing ? t('Stop') : t('Play'); if (play.textContent !== label) play.textContent = label; frame = requestAnimationFrame(follow) }
   follow()
   play.addEventListener('click', () => app.togglePlay())
-  print.addEventListener('click', () => window.print())
+  print.addEventListener('click', () => { track('sheet_print', { from: 'studio' }); window.print() })
 
   const show = async (): Promise<void> => {
     drawn?.destroy(); drawn = null
@@ -102,6 +102,7 @@ export function openSheetDialog(ctx: SheetDialogContext): { close(): void; statu
     downloadBlob(new Blob([result.text], { type: 'text/vnd.abc' }), file)
     status.textContent = result.messages.join(' ') || t('Saved {file}.', { file })
     track('abc_export', { notes: result.notes, chords: result.chords, top_note: result.notes_dropped ? 1 : 0 })
+    track('sheet_download', { from: 'studio' })
   })
 
   // the song itself is kept by the studio's save-on-leave, as for any link out

@@ -174,7 +174,6 @@
   "Open this link on a computer to remix it.": "Abra este link em um computador para remixar.",
   "Make your own on Tracks": "Crie sua música no Tracks",
   "Could not prepare this song.": "Não foi possível preparar esta música.",
-  "Edit a score in the ABC format {yue} reads and writes. The sheet music and the text stay in step: click a note to pick it, change it with the buttons or the keyboard, or type in the text. A MIDI file opens too: its Vocal and Ins parts become the score's two parts. Everything stays in your browser.": "Edite uma partitura no formato ABC que o {yue} lê e grava. A partitura e o texto ficam sincronizados: clique em uma nota para selecioná-la, altere-a com os botões ou o teclado, ou digite no texto. Arquivos MIDI também podem ser abertos: suas partes Vocal e Ins viram as duas partes da partitura. Tudo fica no seu navegador.",
   "Tick {sing}, next to Play, to hear the Vocal part sing them, one syllable per note (the tags aren't sung). Send to studio then brings the Vocal part in as a Singing voice track with these lyrics.": "Marque {sing}, ao lado de Reproduzir, para ouvir a parte Vocal cantá-las, uma sílaba por nota (as tags não são cantadas). Enviar ao estúdio leva a parte Vocal como uma faixa de voz cantada com essa letra.",
   "Sing lyrics": "Cantar letra",
   "The buttons change the text so that every bar stays the right length and the score stays in YuE2's format. Open a score with Open .abc / .mid, or drop an .abc or MIDI file on the page. MIDI notes snap to the nearest sixteenth note, and where notes overlap the top one is kept. The {guide} shows how to use the score you save.": "Os botões alteram o texto para que cada compasso mantenha a duração certa e a partitura continue no formato do YuE2. Abra uma partitura com Abrir .abc / .mid ou solte um arquivo .abc ou MIDI na página. As notas MIDI são ajustadas à semicolcheia mais próxima e, onde há sobreposição, a nota mais aguda é mantida. O {guide} mostra como usar a partitura salva.",
@@ -868,8 +867,6 @@
   "Score": "Partitura",
   "New score": "Nova partitura",
   "Open .abc / .mid": "Abrir .abc / .mid",
-  "Save .abc": "Salvar .abc",
-  "Print / PDF": "Imprimir / PDF",
   "Play sings the Vocal part with the lyrics below, one syllable per note": "Reproduzir canta a parte Vocal com a letra abaixo, uma sílaba por nota",
   "Send to studio": "Enviar ao estúdio",
   "Note tools": "Ferramentas de nota",
@@ -915,7 +912,6 @@
   "Undo (Ctrl+Z)": "Desfazer (Ctrl+Z)",
   "Redo": "Refazer",
   "Redo (Ctrl+Shift+Z)": "Refazer (Ctrl+Shift+Z)",
-  "The studio needs a computer or tablet. Save the score here and open it in the studio there.": "O estúdio precisa de um computador ou tablet. Salve a partitura aqui e abra no estúdio nesse dispositivo.",
   "Sheet music: click a note to pick it": "Partitura: clique em uma nota para selecioná-la",
   "ABC text": "Texto ABC",
   "Score check": "Verificação da partitura",
@@ -1362,5 +1358,8 @@
   "Chance": "Chance",
   "Click a lit square to cycle its chance: 100%, 75%, 50%, 25%": "Clique em um quadrado aceso para mudar a chance: 100%, 75%, 50%, 25%",
   "Fill {label} with an even rhythm": "Preencher {label} com um ritmo uniforme",
-  "Chance {percent}%": "Chance {percent}%"
+  "Chance {percent}%": "Chance {percent}%",
+  "Write sheet music in your browser: click a note to pick it, change it with the buttons or the keys, press Play to hear it, then print it or save it as a PDF. Your score is kept in this browser as you work. It also reads and writes ABC, the text format {yue} uses, and opens MIDI files: their Vocal and Ins parts become the score's two parts.": "Escreva partituras no navegador: clique em uma nota para selecioná-la, altere-a com os botões ou as teclas, toque em Reproduzir para ouvir e depois imprima ou salve em PDF. Sua partitura fica guardada neste navegador enquanto você trabalha. O editor também lê e escreve ABC, o formato de texto que o {yue} usa, e abre arquivos MIDI: as partes Vocal e Ins viram as duas partes da partitura.",
+  "The studio needs a computer or tablet. Your score is kept in this browser; print it or save it as a PDF to take it with you.": "O estúdio precisa de um computador ou tablet. Sua partitura fica guardada neste navegador; imprima ou salve em PDF para levá-la com você.",
+  "Kept in this browser": "Guardado neste navegador"
 }
