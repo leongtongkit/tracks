@@ -305,3 +305,41 @@ test('a scene launches every loop in it, loops survive a reload, and leaving sho
   expect(after.slot, 'the loop slot survived the reload').toBe(true)
   expect(after.sample, 'the loop audio survived the reload').toBe(true)
 })
+
+test('a mic overdub records inside the existing loop (mc-4 F)', async ({ page }) => {
+  await emptySong(page)
+  await openLooper(page)
+  await page.locator('.looper-add').first().click()
+  await expect.poll(() => app(page, a => a.project.tracks.some(t => t.kind === 'audio'))).toBe(true)
+  const row = await app(page, a => a.project.tracks.findIndex(t => t.kind === 'audio'))
+  await page.locator('.looper-bars select').selectOption('2')
+  await rec(page, row)
+  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  await expect.poll(() => app(page, a => (a.project.tracks.filter(t => t.kind === 'audio')[0].session[0] ? 1 : 0)), { timeout: 15_000 }).toBe(1)
+  const first = await app(page, a => {
+    const tr = a.project.tracks.filter(t => t.kind === 'audio')[0]
+    const buf = a.song!.samples.get(tr.session[0]!.audio!.sampleId)!
+    const probe = buf.getChannelData(0)[1000]
+    return { length: tr.session[0]!.length, sampleId: tr.session[0]!.audio!.sampleId, frames: buf.length, probe }
+  })
+
+  // overdub with OPEN selected: still a 2-bar pass, the layer stacks into the
+  // same sample (same id — the CONTENT deepens)
+  await page.locator('.looper-bars select').selectOption('0')
+  await rec(page, row)
+  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  await expect.poll(() => page.evaluate(before => {
+    const a = (window as unknown as { __tracksApp: App }).__tracksApp
+    const tr = a.project.tracks.filter(t => t.kind === 'audio')[0]
+    const buf = a.song!.samples.get(tr.session[0]!.audio!.sampleId)
+    const now = buf ? buf.getChannelData(0)[1000] : 0
+    return Math.abs(now - before) > 0.02 ? 1 : 0 // the second layer changed the mix
+  }, first.probe), { timeout: 15_000 }).toBe(1)
+
+  const after = await app(page, a => {
+    const tr = a.project.tracks.filter(t => t.kind === 'audio')[0]
+    return { length: tr.session[0]!.length, frames: a.song!.samples.get(tr.session[0]!.audio!.sampleId)?.length ?? -1 }
+  })
+  expect(after.length).toBe(first.length) // the loop kept its length
+  expect(after.frames).toBe(first.frames) // and its exact frame count
+})

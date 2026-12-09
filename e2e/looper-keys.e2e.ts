@@ -239,3 +239,50 @@ test('mute, the filter sweep and the crossfader are heard from a keys loop (mc-4
   }
   expect(back, `group B back after the crossfade (last ${back})`).toBeGreaterThanOrEqual(0.015)
 })
+
+test('an early note survives with the song loop on and off (mc-4 E)', async ({ page }) => {
+  for (const loopOn of [false, true]) {
+    await emptySong(page)
+    if (loopOn) await app(page, a => { a.project.loop = { on: true, start: 0, end: 32 } })
+    await openLooper(page)
+    await page.locator('.looper-bars select').selectOption('1')
+    await rec(page, 0)
+    await expect.poll(() => page.locator('.looper-rec-armed, .looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+    // play as the bar arrives: a touch early or a touch late must both land
+    await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOn(60, 0.9))
+    await page.waitForTimeout(1400)
+    await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(60))
+    await expect.poll(() => app(page, a => a.project.tracks[0].session[0] ? a.project.tracks[0].session[0]!.notes.length : 0), { timeout: 12_000 }).toBe(1)
+    const clip = await app(page, a => a.project.tracks[0].session[0]!)
+    expect(clip.length).toBe(4)
+    expect(clip.notes[0].start).toBeLessThan(4) // inside the loop, not thrown a loop late
+  }
+})
+
+test('an overdub records inside the existing loop, whatever the selector says (mc-4 F)', async ({ page }) => {
+  await emptySong(page)
+  await openLooper(page)
+  await page.locator('.looper-bars select').selectOption('1')
+  await rec(page, 0)
+  await expect.poll(() => page.locator('.looper-rec-armed, .looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOn(60, 0.8))
+  await page.waitForTimeout(1500)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(60))
+  await expect.poll(() => app(page, a => a.project.tracks[0].session[0] ? a.project.tracks[0].session[0]!.notes.length : 0), { timeout: 12_000 }).toBe(1)
+
+  // overdub with OPEN selected: the pass still records in the 1-bar loop's length
+  await page.locator('.looper-bars select').selectOption('0')
+  await rec(page, 0)
+  await expect.poll(() => page.locator('.looper-rec-armed, .looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOn(67, 0.8))
+  await page.waitForTimeout(1200)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(67))
+  await expect.poll(() => app(page, a => a.project.tracks[0].session[0]?.notes.length ?? 0), { timeout: 12_000 }).toBe(2)
+
+  const state = await app(page, a => {
+    const clip = a.project.tracks[0].session[0]!
+    return { length: clip.length, starts: clip.notes.map(n => n.start) }
+  })
+  expect(state.length).toBe(4) // the loop kept its own length
+  for (const s of state.starts) expect(s).toBeLessThan(4) // and everything lands inside it
+})

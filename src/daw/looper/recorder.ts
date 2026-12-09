@@ -76,20 +76,40 @@ export class LoopRecorder {
   private readonly held = new Map<number, { at: number; vel: number }>()
   private notes: Note[] = []
   private startedAtSec = 0 // audio clock, when the pass began rolling
+  private lastSeenBeat = -Infinity
+  private wrapped = false // the transport has actually jumped back during this pass
 
   constructor(private readonly deps: RecorderDeps) {}
 
-  /** a beat as the pass sees it: a wrapped transport keeps counting forward
-   *  from the pass's start, so notes played just after the song's loop end
-   *  land where they were played instead of collapsing onto beat 0 */
+  /** positionBeat, watching for the backward jump that means the song loop
+   *  wrapped — the only honest signal (a beat before the start is usually a
+   *  note played a moment early, not a wrap) */
+  private observe(): number {
+    const b = this.deps.positionBeat()
+    if (this.lastSeenBeat - b > 1) this.wrapped = true
+    this.lastSeenBeat = b
+    return b
+  }
+
+  /** a beat as the pass sees it: after a wrap, counting continues forward from
+   *  the pass's start; just before a wrap into a pass at the loop's top, a
+   *  slightly early note is early (lands on beat 0), not one loop late */
   private unwrapped(beat: number): number {
     const loop = this.deps.songLoop()
-    if (!loop || beat >= this.startBeat - 1e-9) return beat
+    if (!loop) return beat
     const len = loop.end - loop.start
     if (!(len > 0)) return beat
-    let b = beat
-    while (b < this.startBeat - 1e-9) b += len
-    return b
+    if (this.wrapped && beat < this.startBeat - 1e-9) {
+      let b = beat
+      while (b < this.startBeat - 1e-9) b += len
+      return b
+    }
+    // the pass begins at the loop's top and this beat sits within the count-in
+    // bar under the loop end: it was played just before the wrap — early
+    if (!this.wrapped && this.startBeat - loop.start < 1e-9 && beat > loop.end - this.deps.barBeats()) {
+      return beat - len
+    }
+    return beat
   }
 
   /** press the record button. kind 'mic' prepares capture FIRST (permission
@@ -127,31 +147,34 @@ export class LoopRecorder {
     return this.state // a third press while recording does nothing; finish() ends the pass
   }
 
-  /** the bar line arrived: the pass is officially rolling */
-  begin(): void {
+  /** the bar line arrived: the pass is officially rolling. `atSec` is the
+   *  SCHEDULED bar time — stamping it (not the timeout's fire time) keeps the
+   *  mic cut exact even in a throttled tab */
+  begin(atSec?: number): void {
     if (this.state === 'armed') {
       this.state = 'recording'
-      this.startedAtSec = this.deps.now()
+      this.observe()
+      this.startedAtSec = atSec ?? this.deps.now()
     }
   }
 
   /** second press while recording, open length: the end rounds up to bars */
   requestStop(): void {
     if (this.state !== 'recording' || this.fixedBars) return
-    this.lengthBeats = stopLength(this.unwrapped(this.deps.positionBeat()), this.startBeat, this.deps.barBeats())
+    this.lengthBeats = stopLength(this.unwrapped(this.observe()), this.startBeat, this.deps.barBeats())
   }
 
   /** live note while a notes pass is armed/recording (beat-relative capture) */
   noteOn(pitch: number, vel: number): void {
     if (this.state === 'idle') return
-    this.held.set(pitch, { at: this.unwrapped(this.deps.positionBeat()), vel })
+    this.held.set(pitch, { at: this.unwrapped(this.observe()), vel })
   }
 
   noteOff(pitch: number): void {
     const h = this.held.get(pitch)
     if (!h) return
     this.held.delete(pitch)
-    this.captureNote(pitch, h.at, this.unwrapped(this.deps.positionBeat()), h.vel)
+    this.captureNote(pitch, h.at, this.unwrapped(this.observe()), h.vel)
   }
 
   /** close anything still held at the stop bar */
@@ -165,18 +188,22 @@ export class LoopRecorder {
   private captureNote(pitch: number, fromBeat: number, toBeat: number, vel: number): void {
     const start = Math.max(0, fromBeat - this.startBeat)
     const dur = Math.max(toBeat - fromBeat, 0.05)
-    if (start < 0 || dur <= 0) return
+    if (dur <= 0) return
     // captured RAW: an open pass does not know its length yet, so notes are
-    // never dropped mid-take; finish() clamps to the final loop length
+    // never dropped mid-take; finish() wraps and clamps to the final length
     this.notes.push({ start, dur, pitch, vel })
   }
 
-  /** clamp the raw capture to the loop the stop press chose */
+  /** clamp the raw capture to the loop the stop press chose; notes played
+   *  past the end wrap into it (an overdub of a short loop records what is
+   *  played across its repeats, the usual looper behaviour) */
   private clampNotes(len: number): Note[] {
     const out: Note[] = []
     for (const n of this.notes) {
-      if (n.start >= len) continue
-      out.push(n.start + n.dur <= len ? n : { ...n, dur: len - n.start })
+      const start = len > 0 ? n.start % len : n.start
+      if (start >= len) continue
+      const dur = Math.min(n.dur, len - start)
+      if (dur > 0) out.push({ ...n, start, dur })
     }
     return out
   }

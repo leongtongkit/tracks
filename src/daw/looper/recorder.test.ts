@@ -138,7 +138,7 @@ describe('LoopRecorder — notes pass', () => {
     ])
   })
 
-  it('drops notes that begin before or after the loop window', async () => {
+  it('wraps notes played past the loop window into it (mc-4 F)', async () => {
     const deps = fakeDeps()
     const rec = new LoopRecorder(deps)
     deps.beat = 3.5
@@ -149,13 +149,16 @@ describe('LoopRecorder — notes pass', () => {
     rec.noteOn(60, 0.5)
     deps.beat = 5.5
     rec.noteOff(60)
-    deps.beat = 9 // a note started at 9 is past the 4-beat loop
+    deps.beat = 9 // a note started at 9 is past the 4-beat loop: it wraps in
     rec.noteOn(72, 0.5)
     deps.beat = 9.5
     rec.noteOff(72)
     const pass = rec.finish()!
     if (pass.kind !== 'notes') throw new Error('expected notes pass')
-    expect(pass.notes).toEqual([{ start: 1, dur: 0.5, pitch: 60, vel: 0.5 }])
+    expect(pass.notes).toEqual([
+      { start: 1, dur: 0.5, pitch: 60, vel: 0.5 },
+      { start: 9 % 4, dur: 0.5, pitch: 72, vel: 0.5 },
+    ])
   })
 
   it('cancel clears held state', async () => {
@@ -245,5 +248,80 @@ describe('LoopRecorder — mc-4 staging findings', () => {
     expect(pass.frames).toBe(96000) // 1 bar at 48 kHz
     // frame0 = (100 − 99 − 0)·48000 = 48000, inside the 4 s capture
     expect(pass.layer[0][0]).toBe(tone[0][48000])
+  })
+})
+
+describe('LoopRecorder — mc-4 second round', () => {
+  it('E: a slightly early note is early, with the song loop on and off', async () => {
+    // loop OFF: an early downbeat lands on beat 0 (unchanged behaviour)
+    const off = fakeDeps()
+    const recOff = new LoopRecorder(off)
+    off.beat = 3.93
+    await recOff.press('notes', 1)
+    off.beat = 3.93
+    recOff.noteOn(60, 0.8) // played 50 ms before the bar
+    off.beat = 4
+    recOff.begin()
+    off.beat = 6
+    recOff.noteOff(60)
+    const a = recOff.finish()!
+    if (a.kind !== 'notes') throw new Error('notes')
+    expect(a.notes.map(n => [n.start, n.pitch])).toEqual([[0, 60]])
+
+    // loop ON 0-32, pass mid-song: no wrap has happened, so the early note is
+    // NOT lifted a whole loop late
+    const on = fakeDeps({ songLoop: () => ({ start: 0, end: 32 }) })
+    const recOn = new LoopRecorder(on)
+    on.beat = 3.93
+    await recOn.press('notes', 1)
+    recOn.noteOn(60, 0.8)
+    on.beat = 4
+    recOn.begin()
+    on.beat = 6
+    recOn.noteOff(60)
+    on.beat = 6.1
+    recOn.noteOn(62, 0.8)
+    on.beat = 7
+    recOn.noteOff(62)
+    const b = recOn.finish()!
+    if (b.kind !== 'notes') throw new Error('notes')
+    expect(b.notes.map(n => n.pitch)).toEqual([60, 62]) // both notes survive
+    expect(b.notes[0].start).toBe(0)
+  })
+
+  it('E: a note just before the wrap lands on beat 0 of a pass at the loop top', async () => {
+    const on = fakeDeps({ songLoop: () => ({ start: 0, end: 32 }) })
+    const rec = new LoopRecorder(on)
+    on.beat = 31.2
+    await rec.press('notes', 2) // arms at the loop top (beat 0)
+    expect(rec.loopStart).toBe(0)
+    on.beat = 31.93 // a note played 50 ms before the wrap
+    rec.noteOn(60, 0.8)
+    on.beat = 0.03 // the wrap: the pass begins
+    rec.begin()
+    on.beat = 2
+    rec.noteOff(60)
+    const pass = rec.finish()!
+    if (pass.kind !== 'notes') throw new Error('notes')
+    expect(pass.notes.map(n => [n.start, n.pitch])).toEqual([[0, 60]])
+  })
+
+  it('F: notes played past a one-bar loop wrap into it (the overdub math)', async () => {
+    const deps = fakeDeps()
+    const rec = new LoopRecorder(deps)
+    deps.beat = 3.5
+    await rec.press('notes', 1) // a one-bar loop, like the slot being overdubbed
+    deps.beat = 4
+    rec.begin()
+    for (const [at, pitch] of [[4.52, 62], [9.02, 64]] as const) {
+      deps.beat = at
+      rec.noteOn(pitch, 0.8)
+      deps.beat = at + 0.5
+      rec.noteOff(pitch)
+    }
+    const pass = rec.finish()!
+    if (pass.kind !== 'notes') throw new Error('notes')
+    expect(pass.lengthBeats).toBe(4)
+    expect(pass.notes.map(n => [Math.round(n.start * 100), n.pitch]).sort((x, y) => x[0] - y[0])).toEqual([[52, 62], [102, 64]])
   })
 })

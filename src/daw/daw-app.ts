@@ -497,6 +497,12 @@ export class DawApp {
     const target = this.track(trackId)
     if (!target) return
     const kind = target.kind === 'audio' ? 'mic' : 'notes'
+    // an overdub records in the loop's own length: what is played wraps into
+    // the existing loop instead of being stored past its end, unheard
+    const barBeats = this.project.timeSig.num * 4 / this.project.timeSig.den
+    const existing = target.session[sceneIndex] ?? null
+    const overdubBars = existing ? Math.max(1, Math.round(existing.length / barBeats)) : undefined
+    const bars = overdubBars ?? fixedBars // the loop wins, whatever the selector says
     this.ensureAudio()
     if (!this.transport.playing) this.transport.start()
     this.armTrack(trackId)
@@ -531,7 +537,7 @@ export class DawApp {
       now: () => ctx.currentTime,
     })
     this.looperRec = rec
-    await rec.press(kind, fixedBars)
+    await rec.press(kind, bars)
     if (this.looperRec.state === 'idle') {
       // the mic failed after all
       this.looperRec = null
@@ -543,10 +549,10 @@ export class DawApp {
     // second press
     const barSec = this.nextBeatOccurrence(rec.loopStart)
     const lead = Math.max(0, (barSec - ctx.currentTime) * 1000)
-    const passLenBeats = fixedBars ? fixedBars * (this.project.timeSig.num * 4 / this.project.timeSig.den) : 0
+    const passLenBeats = bars ? bars * barBeats : 0
     window.setTimeout(() => {
       if (this.looperRec !== rec) return
-      rec.begin()
+      rec.begin(barSec)
       this.emit('transport')
       if (passLenBeats > 0) this.scheduleLoopAutoStop(rec, Math.max(0, (this.nextBeatOccurrence(rec.loopStart + passLenBeats) - ctx.currentTime) * 1000))
     }, lead)
