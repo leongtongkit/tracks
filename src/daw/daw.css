@@ -512,6 +512,12 @@
   background: none;
 }
 
+.add-track-row .record-voice {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent-deep, #c93d00);
+}
+
 .transport-rec.rec-live {
   background: var(--accent);
   color: #fff;

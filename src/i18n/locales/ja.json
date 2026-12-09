@@ -1,4 +1,6 @@
 {
+  "Record my voice": "自分の声を録音",
+  "Add an audio track if needed, then count in and record your microphone": "必要に応じてオーディオトラックを追加し、カウントイン後にマイクを録音します",
   "Fix notes": "音程を修正",
   "Hide these tools": "これらのツールを非表示",
   "{name} isn't available on phones.": "{name}はスマートフォンでは利用できません。",

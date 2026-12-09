@@ -520,6 +520,11 @@ export class ArrangeView {
     }
     const add = document.createElement('div')
     add.className = 'add-track-row'
+    const recordVoice = btn(t('Record my voice'), t('Add an audio track if needed, then count in and record your microphone'))
+    recordVoice.dataset.track = 'track.record_voice'
+    recordVoice.classList.add('record-voice')
+    recordVoice.addEventListener('click', () => void this.app.recordVoice())
+    add.appendChild(recordVoice)
     for (const [label, kind, title] of [
       [t('+ Synth'), 'synth', t('Add a synthesizer track')],
       [t('+ Drums'), 'drums', t('Add an 808/909 drum machine track')],
