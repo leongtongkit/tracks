@@ -73,6 +73,22 @@ describe('live legato messages', () => {
     logic.release(50, true, body); logic.release(48, true, body); press(52, 1)
     expect(calls.at(-1).s).toMatchObject({ text: 'hello', onset: [] })
   })
+  it('sends a vibrato change to the held note only, once, and glides on with it', () => {
+    const { logic, messages, press } = setup()
+    const melismas: number[] = []
+    ;(logic as any).plan.melisma = (_midi: number, opts: { vibrato: number; tag: number }) => { melismas.push(opts.vibrato); return [g('pitch', opts.tag + 1)] }
+    logic.setVibrato(80)
+    expect(messages).toEqual([])
+    press(48, 0); press(50, 1)
+    logic.setVibrato(80); logic.setVibrato(80)
+    expect(messages.filter(m => m.type === 'sungVibrato')).toEqual([{ type: 'sungVibrato', cents: 80 }])
+    logic.release(50, false, body)
+    expect(melismas).toEqual([80])
+    logic.release(48, false, body)
+    const before = messages.length
+    logic.setVibrato(10)
+    expect(messages.length).toBe(before)
+  })
 })
 
 import { LoadWatch } from './live-logic'

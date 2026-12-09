@@ -232,7 +232,7 @@ export class LiveSinging {
     if (this.stateOn && this.node) {
       if (this.stateBeat) this.postBeat(this.node, voice, this.humHeld.length > 0)
       else this.postState(this.node, voice, this.statePlay)
-    }
+    } else this.logic?.setVibrato(voice.vibrato)
   }
 
   /** A beatbox pad: its sound as soon as the mouth can make it. */

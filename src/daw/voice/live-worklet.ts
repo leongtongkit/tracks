@@ -9,7 +9,7 @@ declare const sampleRate: number
 declare class AudioWorkletProcessor { readonly port: MessagePort; constructor(options?: unknown) }
 declare function registerProcessor(name: string, processor: typeof AudioWorkletProcessor): void
 type Fn = (...args: number[]) => number
-interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_set_artic: Fn; engine_records: Fn; engine_schedule: Fn; engine_release: Fn; engine_render: Fn; engine_set_gate: Fn; engine_stop_speech: Fn; engine_telemetry: Fn; engine_tele_labels: Fn; engine_beat_hit: Fn; engine_set_creature: Fn; engine_creature_param: Fn; engine_play_call: Fn; engine_stop_call: Fn; engine_creature_telemetry: Fn; chimera_alloc: Fn; chimera_free: Fn; chimera_result_ptr: Fn; chimera_result_len: Fn }
+interface Exports { memory: WebAssembly.Memory; engine_new: Fn; engine_free: Fn; engine_set_body: Fn; engine_values: Fn; engine_set_source: Fn; engine_set_artic: Fn; engine_set_sung_vibrato: Fn; engine_records: Fn; engine_schedule: Fn; engine_release: Fn; engine_render: Fn; engine_set_gate: Fn; engine_stop_speech: Fn; engine_telemetry: Fn; engine_tele_labels: Fn; engine_beat_hit: Fn; engine_set_creature: Fn; engine_creature_param: Fn; engine_play_call: Fn; engine_stop_call: Fn; engine_creature_telemetry: Fn; chimera_alloc: Fn; chimera_free: Fn; chimera_result_ptr: Fn; chimera_result_len: Fn }
 // a sung voice follows `Settings`; a Play or speech voice holds a whole `State`, as the site's engine does
 interface Voice { rate: number; resampler?: Resampler; scratch?: Float32Array; h: number; gain: number; releasing: boolean; state?: State; creature?: CreatureInfo }
 type Play = { source?: Record<string, number>; artic?: Record<string, number> }
@@ -86,6 +86,7 @@ class LiveVoice extends AudioWorkletProcessor {
         }
         return
       }
+      if (m.type === 'sungVibrato') { if (this.voice && !this.voice.state && !this.voice.creature) this.e.engine_set_sung_vibrato(this.voice.h, m.cents); return }
       if (m.type === 'gate') { if (this.voice?.state || this.voice?.creature) this.e.engine_set_gate(this.voice.h, m.level); return }
       if (m.type === 'creature') { this.setCreature(m.id, m.params ?? {}); return }
       if (m.type === 'cparams') {

@@ -63,3 +63,17 @@ describe('live legato planning', () => {
     expect(legato.findIndex(g => g.label === 'ɝ')).toBeGreaterThan(u)
   })
 })
+
+describe('English possessives', () => {
+  const sounds = (word: string) => lyricsToSyllables(word).map(s => s.onset.map(x => x.ipa).join('') + s.nucleus.ipa + s.coda.map(x => x.ipa).join('')).join('')
+  it("sings 's and s' on a dictionary word as the word plus its s, and leaves -ed and -es words as they were", () => {
+    expect(sounds("silicon's")).toBe('sɪləkənz')
+    expect(sounds("memory's")).toBe('mɛmɚiz')
+    expect(sounds("quartz's")).toBe('kwɔɹtsɪz')
+    expect(sounds("cobalt's")).toBe('koʊbɔlts')
+    expect(sounds("womens'")).toBe('wɪmənz')
+    expect(sounds('walked')).toBe('wɔkt')
+    expect(sounds('boxes')).toBe('bɑksəz')
+    expect(sounds('prised')).toBe('pɹaɪsd')
+  })
+})

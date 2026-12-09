@@ -5,9 +5,9 @@ built from a pinned commit so the site build needs no Rust toolchain.
 
 | | |
 |---|---|
-| Upstream commit | `9ce7771455630d616f29a4aa5cf1e152643ddb75` |
+| Upstream commit | `30f0e9377bfe58ef5c90a3efe5e08bbfd3eb04ef` |
 | Rust toolchain | 1.100.1, target `wasm32-unknown-unknown` |
-| `chimera.wasm` | 1,305,063 bytes, sha256 `442526cee0ecd47427dbd5202e23768923700c775173a27707aa620aed15df5b` |
+| `chimera.wasm` | 1,306,807 bytes, sha256 `7051fbebf2f932f99ff98f62320070575b9901a36ab62acefac336ec248fe2e9` |
 | `cmudict.txt.gz` | 868,793 bytes, sha256 `336293a10a93c3ba183483308a22eab8e2b6a5e1ac91262dd0d3d4b85da285b5` |
 | `mandarin.txt.gz` | 207,607 bytes, sha256 `15529cebf851d13def12c14eb94bbc0f088f324c497a120db5cbe0dd0137853d` |
 
