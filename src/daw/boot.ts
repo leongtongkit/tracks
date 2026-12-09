@@ -35,7 +35,7 @@ import { fileBase, hasContent } from './library'
 import { buildTemplate, emptySong, isTemplateId, TEMPLATE_IDS, type TemplateId } from './templates'
 import { buildSongsPanel, songTitle } from './ui/songs-panel'
 import { confirmStart } from './ui/start-confirm'
-import { defaultEqBands, defaultMixer, defaultProject, migrateProject, newId, newTrack, projectEndBeat, type Project } from './project'
+import { defaultEqBands, defaultMixer, defaultProject, migrateProject, newId, newTrack, projectEndBeat, TempoMap, type Project } from './project'
 import { collectEvents } from './transport'
 import { KeepAwake } from './keep-awake'
 import { NowPlaying } from './now-playing'
@@ -510,7 +510,12 @@ const syncMediaState = (): void => {
   // would talk over a state written while it still plays
   if (running) silent.start()
   else silent.stop()
-  nowPlaying.update(songTitle(app.project.name), app.transport.playing)
+  // how long the song is and where it stands: without it an iPhone lock screen
+  // shows the name but no transport
+  const map = new TempoMap(app.project.bpm, app.project.tempoMap)
+  const duration = Math.max(1, map.secAtBeat(projectEndBeat(app.project)))
+  const position = Math.min(duration, Math.max(0, map.secAtBeat(app.transport.positionBeat())))
+  nowPlaying.update(songTitle(app.project.name), app.transport.playing, { duration, playbackRate: 1, position })
   keepAwake.setActive(running)
 }
 syncMediaState()

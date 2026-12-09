@@ -18,7 +18,13 @@ export interface MediaSessionLike {
   metadata: MediaMetadataLike | null
   playbackState: MediaSessionPlaybackState
   setActionHandler(action: MediaAction, handler: (() => void) | null): void
+  // Safari renders the lock-screen transport only when it knows how long the
+  // song is and where it stands (iOS 26 measured: without it, a card with the
+  // name but no buttons)
+  setPositionState?(state: MediaPositionState): void
 }
+
+export type MediaPosition = MediaPositionState
 
 export interface NowPlayingDeps {
   session(): MediaSessionLike | undefined
@@ -35,8 +41,9 @@ export class NowPlaying {
 
   constructor(private readonly deps: NowPlayingDeps) {}
 
-  /** keep the lock screen in step with what's playing: the song's name and whether it is */
-  update(title: string, playing: boolean): void {
+  /** keep the lock screen in step with what's playing: the song's name, whether
+   *  it is, and (when known) how far through it is */
+  update(title: string, playing: boolean, position?: MediaPosition): void {
     const session = this.deps.session()
     if (!session) return
     try {
@@ -46,6 +53,13 @@ export class NowPlaying {
         const metadata = this.deps.makeMetadata(title)
         this.title = title
         session.metadata = metadata
+      }
+      if (position && session.setPositionState) {
+        try {
+          session.setPositionState(position)
+        } catch {
+          // a browser that refuses the numbers still gets the name and the state
+        }
       }
     } catch {
       // the lock screen must never break playback

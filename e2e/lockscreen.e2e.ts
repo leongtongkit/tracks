@@ -11,6 +11,7 @@ interface Probe {
   locks: { type: string; sentinel: { released: boolean; release(): Promise<void> } }[]
   events: { n: string; p?: Record<string, unknown> }[]
   media: { started: number; stopped: number }
+  positions: { duration: number; playbackRate: number; position: number }[]
 }
 
 type Win = Window & { __lockProbe: Probe; __tracksApp: { transport: { playing: boolean; positionBeat(): number } }; __tracksPlayer: { state: string } }
@@ -23,7 +24,7 @@ function probe(context: import('@playwright/test').BrowserContext): Promise<void
       localStorage.setItem('jfound_cookie_consent', JSON.stringify({ v: 2, essential: true, analytics: true, savedAt: new Date().toISOString() }))
       localStorage.setItem('tracks.welcome.v1', '9')
     } catch { /* storage unavailable */ }
-    const probe: Probe = { handlers: {}, locks: [], events: [], media: { started: 0, stopped: 0 } }
+    const probe: Probe = { handlers: {}, locks: [], events: [], media: { started: 0, stopped: 0 }, positions: [] }
     ;(window as unknown as Win).__lockProbe = probe
     // the silent element that makes iOS show lock-screen controls: watched, not heard
     const mediaPlay = HTMLMediaElement.prototype.play
@@ -45,6 +46,13 @@ function probe(context: import('@playwright/test').BrowserContext): Promise<void
               if (handler) probe.handlers[action] = handler
               else delete probe.handlers[action]
               return orig(action as never, handler as never)
+            }
+            if (typeof session.setPositionState === 'function') {
+              const origPos = session.setPositionState.bind(session)
+              session.setPositionState = (state: { duration: number; playbackRate: number; position: number }) => {
+                probe.positions.push({ duration: state.duration, playbackRate: state.playbackRate, position: state.position })
+                return origPos(state)
+              }
             }
           }
           return session
@@ -111,6 +119,9 @@ const events = (page: import('@playwright/test').Page): Promise<{ n: string; p?:
 
 const mediaCounts = (page: import('@playwright/test').Page): Promise<{ started: number; stopped: number }> =>
   page.evaluate(() => (window as unknown as Win).__lockProbe.media)
+
+const positions = (page: import('@playwright/test').Page): Promise<{ duration: number; playbackRate: number; position: number }[]> =>
+  page.evaluate(() => (window as unknown as Win).__lockProbe.positions)
 
 test('lock screen follows the studio transport, and its keys drive it back', async ({ page, context }, testInfo) => {
   test.skip(test.info().project.name.includes('phone'), 'phones get the song player, not the studio')
@@ -185,12 +196,18 @@ test('a browser without the APIs plays on without a word', async ({ page, contex
   expect(diag.pageErrors).toEqual([])
 })
 
-test('a shared song tells its name and takes the keys too', async ({ page, context }) => {
-  await probe(context)
+/** A shared song opened on whatever surface this project gives (phone runs get
+ *  the player card; desktops the same player with remix actions). */
+async function openSharedSong(page: import('@playwright/test').Page, name: string): Promise<void> {
   const song = emptySong()
-  song.name = 'Pocket demo'
+  song.name = name
   await page.goto(TRACKS_URL + '/studio' + (await songToHash(song)))
   await expect.poll(() => playerState(page), undefined, { timeout: 30_000 }).toBe('ready')
+}
+
+test('a shared song tells its name and takes the keys too', async ({ page, context }) => {
+  await probe(context)
+  await openSharedSong(page, 'Pocket demo')
 
   await expect.poll(() => mediaState(page)).toEqual({ title: 'Pocket demo', state: 'paused' })
   await page.getByRole('button', { name: 'Play', exact: true }).click()
@@ -198,6 +215,7 @@ test('a shared song tells its name and takes the keys too', async ({ page, conte
   await expect.poll(() => mediaState(page)).toEqual({ title: 'Pocket demo', state: 'playing' })
   expect(await locks(page)).toEqual([{ type: 'screen', released: false }])
   expect((await mediaCounts(page)).started).toBe(1)
+  await expect.poll(() => positions(page)).toContainEqual(expect.objectContaining({ duration: expect.any(Number) }))
 
   await key(page, 'pause')
   await expect.poll(() => playerState(page)).toBe('ready')
@@ -205,4 +223,31 @@ test('a shared song tells its name and takes the keys too', async ({ page, conte
   expect(await locks(page)).toEqual([{ type: 'screen', released: true }])
   const keys = await events(page)
   expect(keys).toContainEqual({ n: 'media_key', p: { action: 'pause' } })
+})
+
+test('the play key starts a shared song (the phone path runs this too)', async ({ page, context }) => {
+  await probe(context)
+  await openSharedSong(page, 'Key start song')
+  await expect.poll(() => mediaState(page)).toEqual({ title: 'Key start song', state: 'paused' })
+
+  await key(page, 'play')
+  await expect.poll(() => playerState(page)).toBe('playing')
+  await expect.poll(() => mediaState(page)).toEqual({ title: 'Key start song', state: 'playing' })
+  expect(await locks(page)).toEqual([{ type: 'screen', released: false }])
+
+  await key(page, 'pause')
+  await expect.poll(() => playerState(page)).toBe('ready')
+  await expect.poll(() => mediaState(page)).toEqual({ title: 'Key start song', state: 'paused' })
+})
+
+test('a browser without the APIs plays a shared song without a word', async ({ page, context, diag }) => {
+  await noApis(context)
+  await openSharedSong(page, 'Quiet browser song')
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  await expect.poll(() => playerState(page)).toBe('playing')
+  await page.getByRole('button', { name: 'Stop', exact: true }).click()
+  await expect.poll(() => playerState(page)).toBe('ready')
+  expect(await page.evaluate(() => navigator.mediaSession)).toBeUndefined()
+  expect(diag.consoleErrors).toEqual([])
+  expect(diag.pageErrors).toEqual([])
 })

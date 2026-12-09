@@ -128,7 +128,9 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
       // would talk over a state written while it still plays
       if (on) silent.start()
       else silent.stop()
-      nowPlaying.update(song.name, on)
+      // how long the song is (this player restarts from the top, so position 0):
+      // without it an iPhone lock screen shows the name but no transport
+      nowPlaying.update(song.name, on, { duration: buffer.duration, playbackRate: 1, position: 0 })
       keepAwake.setActive(on)
     }
     const startPlayback = (): void => {

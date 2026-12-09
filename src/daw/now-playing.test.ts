@@ -6,16 +6,22 @@ vi.mock('./analytics', () => ({ track: vi.fn() }))
 beforeEach(() => { vi.clearAllMocks() })
 
 // a plain object standing in for navigator.mediaSession
-function fakeSession(quirks: { throwOnAction?: string[] } = {}): MediaSessionLike & { handlers: Map<MediaAction, () => void> } {
+function fakeSession(quirks: { throwOnAction?: string[]; refusePosition?: boolean } = {}): MediaSessionLike & { handlers: Map<MediaAction, () => void>; positions: { duration: number; playbackRate: number; position: number }[] } {
   const handlers = new Map<MediaAction, () => void>()
+  const positions: { duration: number; playbackRate: number; position: number }[] = []
   return {
     handlers,
+    positions,
     metadata: null,
     playbackState: 'none',
     setActionHandler(action, handler) {
       if (quirks.throwOnAction?.includes(action)) throw new Error('unsupported action')
       if (handler) handlers.set(action, handler)
       else handlers.delete(action)
+    },
+    setPositionState(state: { duration: number; playbackRate: number; position: number }) {
+      if (quirks.refusePosition) throw new Error('bad state')
+      positions.push({ ...state })
     },
   }
 }
@@ -109,5 +115,20 @@ describe('now playing (lock-screen controls)', () => {
     np.update('Song', true)
     session.handlers.get('pause')!()
     expect(track).toHaveBeenCalledWith('media_key', { action: 'pause' })
+  })
+
+  test('the song length and position reach the lock screen when known', () => {
+    const { np, session } = harness()
+    np.update('Song', true, { duration: 38, playbackRate: 1, position: 4 })
+    expect(session?.positions).toEqual([{ duration: 38, playbackRate: 1, position: 4 }])
+    np.update('Song', false) // unknown again: nothing new is written
+    expect(session?.positions).toHaveLength(1)
+  })
+
+  test('a browser that refuses the numbers keeps the name and the state', () => {
+    const session = fakeSession({ refusePosition: true })
+    const np = new NowPlaying({ session: () => session, makeMetadata: t => ({ title: t, artist: '' }), act: () => {} })
+    expect(() => np.update('Song', true, { duration: 38, playbackRate: 1, position: 0 })).not.to.throw()
+    expect(session.playbackState).toBe('playing')
   })
 })
