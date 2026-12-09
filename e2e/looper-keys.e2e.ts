@@ -316,16 +316,23 @@ test('a pass at the top of a short song loop keeps bar 2 and its stop length (mc
   // wait for the ROLL (the wrap), not the armed light: every wait below counts
   // from beat 0 of the loop
   await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
-  await page.waitForTimeout(400)
+  // notes and the stop press are placed BY TRANSPORT POSITION, not wall time:
+  // the wrapped 0-8 loop brings each window around every lap
+  const beatIn = (lo: number, hi: number) => page.evaluate(([l, h]) => {
+    const a = (window as unknown as { __tracksApp: App }).__tracksApp
+    const b = a.transport.positionBeat()
+    return b >= l && b < h ? b : -1
+  }, [lo, hi] as const)
+  await expect.poll(() => beatIn(1, 3.5), { timeout: 15_000 }).toBeGreaterThanOrEqual(1)
   await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOn(60, 0.8))
-  await page.waitForTimeout(300)
+  await page.waitForTimeout(250)
   await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(60))
-  await page.waitForTimeout(1900) // into bar 2
+  await expect.poll(() => beatIn(4.3, 7), { timeout: 15_000 }).toBeGreaterThanOrEqual(4.3) // bar 2
   await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOn(64, 0.8))
-  await page.waitForTimeout(300)
+  await page.waitForTimeout(250)
   await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(64))
-  await page.waitForTimeout(300)
-  await rec(page, 0) // stop in bar 2, before the wrap
+  await expect.poll(() => beatIn(5, 7.5), { timeout: 15_000 }).toBeGreaterThanOrEqual(5)
+  await rec(page, 0) // the stop press, in bar 2 before the wrap
   await expect.poll(() => page.locator('.looper-rec-armed, .looper-rec-on').count(), { timeout: 8_000 }).toBe(0)
   const state = await app(page, a => {
     const clip = a.project.tracks[0].session[0]
