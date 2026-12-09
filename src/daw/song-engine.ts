@@ -642,21 +642,35 @@ export class SongEngine {
   private readonly limiterIn: DynamicsCompressorNode
   private readonly destNode: AudioNode
   private masterLive: AudioNode | null = null
+  private masterLiveLast: AudioNode | null = null
 
-  /** performance FX (looper): pass a node to sit between the master fader and
-   *  the speakers (null restores). Meters read pre-insert, unchanged. */
-  insertMasterLive(node: AudioNode | null): void {
+  /** what the speakers hear right now: the live-FX tail when an insert runs,
+   *  else the master fader itself — meters and tests tap this */
+  masterOut(): AudioNode {
+    return this.masterLiveLast ?? this.masterGain
+  }
+
+  /** performance FX (looper): pass a chain (first..last node) to sit between
+   *  the master fader and the speakers (null restores). Meters read
+   *  pre-insert, unchanged. */
+  insertMasterLive(first: AudioNode | null, last?: AudioNode): void {
     if (this.masterLive) {
       try {
         this.masterGain.disconnect(this.masterLive)
-        this.masterLive.disconnect(this.destNode)
+        ;(this.masterLiveLast ?? this.masterLive).disconnect(this.destNode)
       } catch { /* edges already gone */ }
       this.masterLive = null
+      this.masterLiveLast = null
+    } else {
+      try {
+        this.masterGain.disconnect(this.destNode)
+      } catch { /* edge already gone */ }
     }
-    if (node) {
-      this.masterGain.connect(node)
-      node.connect(this.destNode)
-      this.masterLive = node
+    if (first) {
+      this.masterGain.connect(first)
+      ;(last ?? first).connect(this.destNode)
+      this.masterLive = first
+      this.masterLiveLast = last ?? first
     } else {
       this.masterGain.connect(this.destNode)
     }

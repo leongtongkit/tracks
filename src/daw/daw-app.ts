@@ -441,7 +441,7 @@ export class DawApp {
         this.looperFx = new LooperFx({
           ctx: () => this.audioCtx(),
           channel: id => this.song?.channel(id),
-          insertMasterLive: node => this.song?.insertMasterLive(node),
+          insertMasterLive: (first, last) => this.song?.insertMasterLive(first, last),
         })
         this.looperFx.engageMaster()
         this.looperFx.reengage(this.project.tracks.map(tr => tr.id))
@@ -535,6 +535,15 @@ export class DawApp {
       this.looperRecTrack = null
       return
     }
+    // the bar line arrives: the pass is officially rolling
+    const barSec = this.transport.beatToTime(rec.loopStart)
+    const lead = Math.max(0, (barSec - ctx.currentTime) * 1000)
+    window.setTimeout(() => {
+      if (this.looperRec === rec) {
+        rec.begin()
+        this.emit('transport')
+      }
+    }, lead)
     this.emit('transport')
   }
 

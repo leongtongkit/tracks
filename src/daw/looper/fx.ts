@@ -5,7 +5,7 @@
 export interface FxEngineSurface {
   ctx(): BaseAudioContext | null
   channel(trackId: string): { insertLive(dj: BiquadFilterNode, xfade: GainNode): void; removeLive(): void } | undefined
-  insertMasterLive(node: AudioNode | null): void
+  insertMasterLive(first: AudioNode | null, last?: AudioNode): void
 }
 
 interface SlotFx {
@@ -63,14 +63,15 @@ export class LooperFx {
     if (f !== undefined) this.setSlotFilter(trackId, f)
   }
 
-  /** wire the master DJ filter */
+  /** wire the master DJ filter: input → low-pass → high-pass, in series */
   engageMaster(): void {
     const ctx = this.engine.ctx()
     if (!ctx || this.master) return
     const { lp, hp } = this.makeDj()
     const input = ctx.createGain()
     input.connect(lp)
-    this.engine.insertMasterLive(input)
+    lp.connect(hp)
+    this.engine.insertMasterLive(input, hp)
     this.master = { lp, hp, input }
     this.setMasterFilter(0.5)
   }

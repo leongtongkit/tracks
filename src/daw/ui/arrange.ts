@@ -256,6 +256,7 @@ export class ArrangeView {
     bar.appendChild(rowBreak)
     bar.appendChild(spacer)
     bar.appendChild(session)
+    bar.appendChild(looper)
     bar.appendChild(zoomOut)
     bar.appendChild(zoomIn)
     return bar
