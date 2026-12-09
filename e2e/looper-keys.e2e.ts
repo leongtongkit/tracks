@@ -13,7 +13,8 @@ type App = {
     tracks: { id: string; kind: string; clips: SlotClip[]; session: (SlotClip | null)[] }[]
   }
   looperMode: boolean
-  transport: { playing: boolean; setPosition(beat: number): void }
+  isSlotPlaying(trackId: string, scene: number): boolean
+  transport: { playing: boolean; positionBeat(): number; setPosition(beat: number): void; stop(): void }
   liveNoteOn(pitch: number, vel?: number): void
   liveNoteOff(pitch: number): void
 }
@@ -328,4 +329,49 @@ test('a pass at the top of a short song loop keeps bar 2 and its stop length (mc
     expect(start).toBeGreaterThan(0) // where played, not beaten onto 0
     expect(start).toBeLessThan(8)
   }
+})
+
+test('an overdub on a playing loop lands in the loop\'s phase (mc-4 H)', async ({ page }) => {
+  await emptySong(page)
+  await openLooper(page)
+  // a 2-bar loop with a note in each bar
+  await page.locator('.looper-bars select').selectOption('2')
+  await rec(page, 0)
+  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOn(60, 0.8))
+  await page.waitForTimeout(300)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(60))
+  await page.waitForTimeout(2100)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOn(64, 0.8))
+  await page.waitForTimeout(300)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(64))
+  await expect.poll(() => app(page, a => a.project.tracks[0].session[0] ? a.project.tracks[0].session[0]!.notes.length : 0), { timeout: 12_000 }).toBe(2)
+
+  // launch at a known bar (stopped at 20 → the launch quantizes to 20), then
+  // arm the overdub from 22 so it begins at 24 = loop phase 4 (bar 2)
+  await app(page, a => { a.transport.stop(); a.transport.setPosition(20) })
+  await page.locator('.looper-rows > .looper-row').nth(0).locator('.looper-pad').click()
+  await expect.poll(() => app(page, a => a.isSlotPlaying(a.project.tracks[0].id, 0)), { timeout: 8_000 }).toBe(true)
+  await app(page, a => { a.transport.setPosition(22) })
+  await page.locator('.looper-bars select').selectOption('0') // open
+  await rec(page, 0)
+  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  // play the note BY TRANSPORT POSITION (wall time lies under load): the pass
+  // rolls at 24, so anything from 24.1 on is the loop's bar 2
+  await expect.poll(() => app(page, a => a.transport.positionBeat()), { timeout: 10_000 }).toBeGreaterThanOrEqual(24.1)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOn(67, 0.8))
+  await page.waitForTimeout(250)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(67))
+  await page.waitForTimeout(700)
+  await rec(page, 0) // stop, still in the loop's bar 2
+  await expect.poll(() => app(page, a => a.project.tracks[0].session[0]?.notes.length ?? 0), { timeout: 8_000 }).toBe(3)
+
+  const state = await app(page, a => {
+    const clip = a.project.tracks[0].session[0]!
+    return { length: clip.length, notes: clip.notes.map(n => ({ start: n.start, pitch: n.pitch })) }
+  })
+  expect(state.length).toBe(8)
+  const added = state.notes.find(n => n.pitch === 67)!
+  expect(added.start).toBeGreaterThanOrEqual(4) // bar 2, where it was played with the loop
+  expect(added.start).toBeLessThan(8)
 })

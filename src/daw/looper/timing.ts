@@ -82,12 +82,15 @@ export function seamFade(buf: StereoLayer, fade: number): void {
 }
 
 // fold a longer capture into a loop's frame count: everything played across
-// the loop's repeats sums into one lap (the audio face of note wrapping)
-export function foldLayer(layer: StereoLayer, frames: number): StereoLayer {
+// the loop's repeats sums into one lap (the audio face of note wrapping).
+// `offsetFrames` is the loop's playing phase where the pass began — a lap
+// played over the loop's second bar lands in the loop's second bar
+export function foldLayer(layer: StereoLayer, frames: number, offsetFrames = 0): StereoLayer {
   const out: StereoLayer = [new Float32Array(frames), new Float32Array(frames)]
+  const off = ((Math.round(offsetFrames) % frames) + frames) % frames
   for (let ch = 0; ch < 2; ch++) {
     const src = layer[ch]
-    for (let i = 0; i < src.length; i++) out[ch][i % frames] += src[i]
+    for (let i = 0; i < src.length; i++) out[ch][(off + i) % frames] += src[i]
   }
   return out
 }

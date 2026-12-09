@@ -323,9 +323,13 @@ test('a mic overdub records inside the existing loop (mc-4 F)', async ({ page })
     return { length: tr.session[0]!.length, sampleId: tr.session[0]!.audio!.sampleId, frames: buf.length, probe }
   })
 
-  // overdub with OPEN selected: records past the loop's own length until the
-  // second press; the longer capture FOLDS into the loop's frames (same id,
-  // same length — the content deepens)
+  // overdub with OPEN selected, on the LAUNCHED loop, starting from the loop's
+  // bar 2 (a phase offset): the capture folds into the loop's frames rotated
+  // by that phase (same id, same length — the content deepens in place)
+  await app(page, a => { a.transport.stop(); a.transport.setPosition(20) })
+  await page.locator('.looper-rows > .looper-row').nth(row).locator('.looper-pad').click() // launch at 20
+  await expect.poll(() => app(page, a => a.isSlotPlaying(a.project.tracks.filter(t => t.kind === 'audio')[0].id, 0)), { timeout: 8_000 }).toBe(true)
+  await app(page, a => { a.transport.setPosition(22) }) // the overdub begins at 24 = the loop's bar 2
   await page.locator('.looper-bars select').selectOption('0')
   await rec(page, row)
   await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)

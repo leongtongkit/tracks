@@ -358,4 +358,19 @@ describe('LoopRecorder — mc-4 third round', () => {
     expect([...folded[0]]).toEqual([1 + 4 + 7, 2 + 5, 3 + 6]) // 7 frames folded into one 3-frame lap
     expect(folded[0].length).toBe(3)
   })
+
+  it('H: foldLayer rotated by the playing phase lands where it was heard', async () => {
+    const { foldLayer } = await import('./timing')
+    // a 2-bar loop of 8 frames; the overdub began at the loop's bar 2 (phase 4)
+    const layer: StereoLayer = [Float32Array.from([10, 20, 30]), Float32Array.from([0, 0, 0])]
+    const folded = foldLayer(layer, 8, 4)
+    const out = [...folded[0]]
+    expect(out[4]).toBe(10) // the pass's first frame lands at the phase, not at 0
+    expect(out[5]).toBe(20)
+    expect(out[6]).toBe(30)
+    expect(out.slice(0, 4).every(v => v === 0)).toBe(true)
+    // the same capture folded with no phase lands from frame 0
+    const noPhase = foldLayer(layer, 8, 0)
+    expect([...noPhase[0]][0]).toBe(10)
+  })
 })

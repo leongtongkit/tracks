@@ -423,6 +423,7 @@ export class DawApp {
   private looperRec: LoopRecorder | null = null
   private looperRecTrack: string | null = null
   private looperRecScene = 0
+  private looperRecPhase = 0 // beats into the loop where an overdub's pass began
   private looperMic: MicRecorder | null = null
   private looperMicAt = 0
   private looperFx: LooperFx | null = null
@@ -548,6 +549,11 @@ export class DawApp {
     const barSec = this.nextBeatOccurrence(rec.loopStart)
     const lead = Math.max(0, (barSec - ctx.currentTime) * 1000)
     const passLenBeats = bars ? bars * (this.project.timeSig.num * 4 / this.project.timeSig.den) : 0
+    // an overdub on a PLAYING loop must land in the loop's phase: where the
+    // loop itself is at the pass's start bar
+    const active = this.sessionActive.get(trackId)
+    const loopClip = target.session[sceneIndex]
+    this.looperRecPhase = active && loopClip && loopClip.length > 0 ? ((rec.loopStart - active.launchBeat) % loopClip.length + loopClip.length) % loopClip.length : 0
     window.setTimeout(() => {
       if (this.looperRec !== rec) return
       rec.begin(barSec)
@@ -614,11 +620,12 @@ export class DawApp {
         this.track(trackId)!.clips.push(clip)
       } else {
         this.loopUndo.push({ slot: `${trackId}:${sceneIndex}`, notes: { trackId, scene: sceneIndex, notes: clip.notes.map(n => ({ ...n })) } })
-        // an overdub folds into the loop it plays over: the clip keeps its
-        // length, and everything played lands inside it, wrapped
+        // an overdub folds into the loop it plays over, IN ITS PLAYING PHASE:
+        // the clip keeps its length, and everything played lands where the
+        // loop was heard when it was played
         const len = clip.length
         const folded = result.notes.map(n => {
-          const start = len > 0 ? n.start % len : n.start
+          const start = len > 0 ? (this.looperRecPhase + n.start) % len : n.start
           return { ...n, start, dur: Math.min(n.dur, len - start) }
         }).filter(n => n.dur > 0)
         clip.notes = clip.notes.concat(folded)
@@ -635,10 +642,14 @@ export class DawApp {
       let layer = result.layer
       let lengthBeats = result.lengthBeats
       if (existing?.audio) {
-        // the loop keeps its own length; the overdub's audio folds into it
+        // the loop keeps its own length; the overdub's audio folds into it,
+        // rotated to where the loop was in its phase when the pass began
         const exBuf = sampleStore.get(existing.audio.sampleId)
         const exFrames = exBuf?.length ?? 0
-        if (exFrames > 0 && result.frames !== exFrames) layer = foldLayer(result.layer, exFrames)
+        if (exFrames > 0) {
+          const offsetFrames = (this.looperRecPhase / existing.length) * exFrames
+          layer = foldLayer(result.layer, exFrames, offsetFrames)
+        }
         lengthBeats = existing.length
       }
       layers.push(layer)
