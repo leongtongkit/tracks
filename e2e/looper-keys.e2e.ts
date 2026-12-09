@@ -159,11 +159,12 @@ test('mute, the filter sweep and the crossfader are heard from a keys loop (mc-4
   await page.locator('.looper-bars select').selectOption('1')
   await rec(page, 0)
   await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
-  // hold across the whole bar: a sustained loop, so every measurement lands
-  // on sounding audio (a short note leaves gaps the assertions can fall into)
-  await app(page, a => { a.liveNoteOn(48, 1) })
+  // hold a HIGH note across the whole bar: sustained (every measurement lands
+  // on sounding audio) and bright (its harmonics sit where the filter sweep is
+  // measured — a low note's highs can start under the analyser's floor)
+  await app(page, a => { a.liveNoteOn(72, 1) })
   await page.waitForTimeout(1600)
-  await app(page, a => { a.liveNoteOff(48) })
+  await app(page, a => { a.liveNoteOff(72) })
   await expect.poll(() => app(page, a => a.project.tracks[0].session[0] ? a.project.tracks[0].session[0]!.notes.length : 0), { timeout: 12_000 }).toBe(1)
 
   // launch and wait for the sound
@@ -201,7 +202,14 @@ test('mute, the filter sweep and the crossfader are heard from a keys loop (mc-4
     await page.waitForTimeout(250)
   }
   expect(loud, `keys loop audible (last ${loud})`).toBeGreaterThanOrEqual(0.015)
-  const bright = await band()
+  let bright = 0
+  const brightDeadline = Date.now() + 10000
+  while (Date.now() < brightDeadline) {
+    bright = await band()
+    if (bright >= 0.05) break
+    await page.waitForTimeout(250)
+  }
+  expect(bright, `keys loop has measurable highs (last ${bright})`).toBeGreaterThanOrEqual(0.05)
 
   await page.locator('.looper-rows > .looper-row').nth(0).locator('.looper-mute').click()
   await page.waitForTimeout(600)
