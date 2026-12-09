@@ -259,7 +259,7 @@ test('an early note survives with the song loop on and off (mc-4 E)', async ({ p
   }
 })
 
-test('an overdub records inside the existing loop, whatever the selector says (mc-4 F)', async ({ page }) => {
+test('an OPEN overdub records until the second press and folds into the loop (mc-4 F)', async ({ page }) => {
   await emptySong(page)
   await openLooper(page)
   await page.locator('.looper-bars select').selectOption('1')
@@ -270,19 +270,62 @@ test('an overdub records inside the existing loop, whatever the selector says (m
   await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(60))
   await expect.poll(() => app(page, a => a.project.tracks[0].session[0] ? a.project.tracks[0].session[0]!.notes.length : 0), { timeout: 12_000 }).toBe(1)
 
-  // overdub with OPEN selected: the pass still records in the 1-bar loop's length
+  // overdub with OPEN selected: it records until the second press — notes in
+  // bars 1-3, stop in bar 3, and the light never re-arms after the stop
   await page.locator('.looper-bars select').selectOption('0')
   await rec(page, 0)
   await expect.poll(() => page.locator('.looper-rec-armed, .looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  // a note in bar 2 (past the 1-bar loop's end) and one in bar 3
+  await page.waitForTimeout(2600)
   await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOn(67, 0.8))
-  await page.waitForTimeout(1200)
+  await page.waitForTimeout(300)
   await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(67))
-  await expect.poll(() => app(page, a => a.project.tracks[0].session[0]?.notes.length ?? 0), { timeout: 12_000 }).toBe(2)
+  await page.waitForTimeout(2000)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOn(69, 0.8))
+  await page.waitForTimeout(300)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(69))
+  await page.waitForTimeout(600)
+  await rec(page, 0) // the stop press, in bar 3
+  await expect.poll(() => page.locator('.looper-rec-armed, .looper-rec-on').count(), { timeout: 8_000 }).toBe(0) // no new pass armed
+  await expect.poll(() => app(page, a => a.project.tracks[0].session[0]?.notes.length ?? 0), { timeout: 8_000 }).toBe(3)
 
   const state = await app(page, a => {
     const clip = a.project.tracks[0].session[0]!
-    return { length: clip.length, starts: clip.notes.map(n => n.start) }
+    return { length: clip.length, starts: clip.notes.map(n => Math.round(n.start * 10) / 10) }
   })
   expect(state.length).toBe(4) // the loop kept its own length
-  for (const s of state.starts) expect(s).toBeLessThan(4) // and everything lands inside it
+  for (const s of state.starts) expect(s).toBeLessThan(4) // and everything folded inside it
+})
+
+test('a pass at the top of a short song loop keeps bar 2 and its stop length (mc-4 G)', async ({ page }) => {
+  await emptySong(page)
+  await app(page, a => { a.project.loop = { on: true, start: 0, end: 8 } })
+  await app(page, a => { a.transport.setPosition(5.2) })
+  await openLooper(page)
+  await page.locator('.looper-bars select').selectOption('0') // open
+  await rec(page, 0)
+  // wait for the ROLL (the wrap), not the armed light: every wait below counts
+  // from beat 0 of the loop
+  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  await page.waitForTimeout(400)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOn(60, 0.8))
+  await page.waitForTimeout(300)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(60))
+  await page.waitForTimeout(1900) // into bar 2
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOn(64, 0.8))
+  await page.waitForTimeout(300)
+  await page.evaluate(() => (window as unknown as { __tracksApp: App }).__tracksApp.liveNoteOff(64))
+  await page.waitForTimeout(300)
+  await rec(page, 0) // stop in bar 2, before the wrap
+  await expect.poll(() => page.locator('.looper-rec-armed, .looper-rec-on').count(), { timeout: 8_000 }).toBe(0)
+  const state = await app(page, a => {
+    const clip = a.project.tracks[0].session[0]
+    return { length: clip?.length, notes: clip?.notes.map(n => [Math.round(n.start * 10) / 10, 0]) }
+  })
+  expect(state.length).toBeGreaterThanOrEqual(8) // two bars, not collapsed to one
+  expect(state.notes!.length).toBe(2)
+  for (const [start] of state.notes!) {
+    expect(start).toBeGreaterThan(0) // where played, not beaten onto 0
+    expect(start).toBeLessThan(8)
+  }
 })

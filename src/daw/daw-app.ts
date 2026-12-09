@@ -39,7 +39,7 @@ import { settings } from './settings'
 import { SongEngine } from './song-engine'
 import { Transport } from './transport'
 import { track, trackOnce } from './analytics'
-import { clampInto, mixLayers, seamFade, type StereoLayer } from './looper/timing'
+import { clampInto, foldLayer, mixLayers, seamFade, type StereoLayer } from './looper/timing'
 import { LoopRecorder, roundTripLatency } from './looper/recorder'
 import { LooperFx } from './looper/fx'
 import { PerfMonitor } from './perf-monitor'
@@ -497,12 +497,10 @@ export class DawApp {
     const target = this.track(trackId)
     if (!target) return
     const kind = target.kind === 'audio' ? 'mic' : 'notes'
-    // an overdub records in the loop's own length: what is played wraps into
-    // the existing loop instead of being stored past its end, unheard
-    const barBeats = this.project.timeSig.num * 4 / this.project.timeSig.den
-    const existing = target.session[sceneIndex] ?? null
-    const overdubBars = existing ? Math.max(1, Math.round(existing.length / barBeats)) : undefined
-    const bars = overdubBars ?? fixedBars // the loop wins, whatever the selector says
+    // the selector sets how long ANY pass records (Open = until the second
+    // press, N = N bars); what an overdub plays then folds into the existing
+    // loop, which keeps its own length
+    const bars = fixedBars ?? undefined
     this.ensureAudio()
     if (!this.transport.playing) this.transport.start()
     this.armTrack(trackId)
@@ -549,7 +547,7 @@ export class DawApp {
     // second press
     const barSec = this.nextBeatOccurrence(rec.loopStart)
     const lead = Math.max(0, (barSec - ctx.currentTime) * 1000)
-    const passLenBeats = bars ? bars * barBeats : 0
+    const passLenBeats = bars ? bars * (this.project.timeSig.num * 4 / this.project.timeSig.den) : 0
     window.setTimeout(() => {
       if (this.looperRec !== rec) return
       rec.begin(barSec)
@@ -616,6 +614,17 @@ export class DawApp {
         this.track(trackId)!.clips.push(clip)
       } else {
         this.loopUndo.push({ slot: `${trackId}:${sceneIndex}`, notes: { trackId, scene: sceneIndex, notes: clip.notes.map(n => ({ ...n })) } })
+        // an overdub folds into the loop it plays over: the clip keeps its
+        // length, and everything played lands inside it, wrapped
+        const len = clip.length
+        const folded = result.notes.map(n => {
+          const start = len > 0 ? n.start % len : n.start
+          return { ...n, start, dur: Math.min(n.dur, len - start) }
+        }).filter(n => n.dur > 0)
+        clip.notes = clip.notes.concat(folded)
+        this.selectClip(trackId, clip.id)
+        this.emit('clips', 'tracks', 'transport')
+        return
       }
       clip.notes = clip.notes.concat(result.notes)
       this.selectClip(trackId, clip.id)
@@ -623,9 +632,18 @@ export class DawApp {
       const key = `${trackId}:${sceneIndex}`
       const layers = this.loopLayers.get(key) ?? (existing?.audio ? [this.channelsOf(existing)] : [])
       this.loopUndo.push({ slot: key, layers: layers.length })
-      layers.push(result.layer)
+      let layer = result.layer
+      let lengthBeats = result.lengthBeats
+      if (existing?.audio) {
+        // the loop keeps its own length; the overdub's audio folds into it
+        const exBuf = sampleStore.get(existing.audio.sampleId)
+        const exFrames = exBuf?.length ?? 0
+        if (exFrames > 0 && result.frames !== exFrames) layer = foldLayer(result.layer, exFrames)
+        lengthBeats = existing.length
+      }
+      layers.push(layer)
       this.loopLayers.set(key, layers)
-      this.writeLoopSample(trackId, sceneIndex, layers, result.startBeat, result.lengthBeats, existing ?? undefined)
+      this.writeLoopSample(trackId, sceneIndex, layers, result.startBeat, lengthBeats, existing ?? undefined)
     }
     this.emit('clips', 'tracks', 'transport')
   }

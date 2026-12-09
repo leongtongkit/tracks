@@ -92,8 +92,9 @@ export class LoopRecorder {
   }
 
   /** a beat as the pass sees it: after a wrap, counting continues forward from
-   *  the pass's start; just before a wrap into a pass at the loop's top, a
-   *  slightly early note is early (lands on beat 0), not one loop late */
+   *  the pass's start; before the roll, a beat in the count-in bar under the
+   *  loop end (into a pass at the loop's top) is early — once recording, every
+   *  in-loop beat is exactly where it was played */
   private unwrapped(beat: number): number {
     const loop = this.deps.songLoop()
     if (!loop) return beat
@@ -104,9 +105,9 @@ export class LoopRecorder {
       while (b < this.startBeat - 1e-9) b += len
       return b
     }
-    // the pass begins at the loop's top and this beat sits within the count-in
-    // bar under the loop end: it was played just before the wrap — early
-    if (!this.wrapped && this.startBeat - loop.start < 1e-9 && beat > loop.end - this.deps.barBeats()) {
+    // ONLY the count-in can be early: the pass is still armed, begins at the
+    // loop's top, and this beat sits in the bar just under the loop end
+    if (this.state === 'armed' && !this.wrapped && this.startBeat - loop.start < 1e-9 && beat > loop.end - this.deps.barBeats()) {
       return beat - len
     }
     return beat

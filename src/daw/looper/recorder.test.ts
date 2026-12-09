@@ -325,3 +325,37 @@ describe('LoopRecorder — mc-4 second round', () => {
     expect(pass.notes.map(n => [Math.round(n.start * 100), n.pitch]).sort((x, y) => x[0] - y[0])).toEqual([[52, 62], [102, 64]])
   })
 })
+
+describe('LoopRecorder — mc-4 third round', () => {
+  it('G: a pass at the top of a short song loop keeps bar 2 and the stop length', async () => {
+    const deps = fakeDeps({ songLoop: () => ({ start: 0, end: 8 }) })
+    const rec = new LoopRecorder(deps)
+    deps.beat = 5.2 // pressed in bar 2: the wrap is the next bar line
+    await rec.press('notes') // open
+    expect(rec.loopStart).toBe(0)
+    deps.beat = 0.03
+    rec.begin()
+    deps.beat = 1
+    rec.noteOn(60, 0.8)
+    deps.beat = 1.6
+    rec.noteOff(60)
+    deps.beat = 5
+    rec.noteOn(64, 0.8)
+    deps.beat = 5.6
+    rec.noteOff(64)
+    deps.beat = 6.11 // the stop press, still before any wrap
+    rec.requestStop()
+    const pass = rec.finish()!
+    if (pass.kind !== 'notes') throw new Error('notes')
+    expect(pass.lengthBeats).toBe(8) // two bars, not one
+    expect(pass.notes.map(n => [n.start, n.pitch])).toEqual([[1, 60], [5, 64]]) // bar 2 kept
+  })
+
+  it('F: foldLayer sums a long capture into the loop\'s frames', async () => {
+    const { foldLayer } = await import('./timing')
+    const layer: StereoLayer = [Float32Array.from([1, 2, 3, 4, 5, 6, 7]), Float32Array.from([0, 0, 0, 0, 0, 0, 0])]
+    const folded = foldLayer(layer, 3)
+    expect([...folded[0]]).toEqual([1 + 4 + 7, 2 + 5, 3 + 6]) // 7 frames folded into one 3-frame lap
+    expect(folded[0].length).toBe(3)
+  })
+})

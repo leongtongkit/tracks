@@ -323,17 +323,21 @@ test('a mic overdub records inside the existing loop (mc-4 F)', async ({ page })
     return { length: tr.session[0]!.length, sampleId: tr.session[0]!.audio!.sampleId, frames: buf.length, probe }
   })
 
-  // overdub with OPEN selected: still a 2-bar pass, the layer stacks into the
-  // same sample (same id — the CONTENT deepens)
+  // overdub with OPEN selected: records past the loop's own length until the
+  // second press; the longer capture FOLDS into the loop's frames (same id,
+  // same length — the content deepens)
   await page.locator('.looper-bars select').selectOption('0')
   await rec(page, row)
   await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  await page.waitForTimeout(5200) // record ~2.5 laps over the 2-bar loop
+  await rec(page, row) // the stop press
+  await expect.poll(() => page.locator('.looper-rec-armed, .looper-rec-on').count(), { timeout: 8_000 }).toBe(0)
   await expect.poll(() => page.evaluate(before => {
     const a = (window as unknown as { __tracksApp: App }).__tracksApp
     const tr = a.project.tracks.filter(t => t.kind === 'audio')[0]
     const buf = a.song!.samples.get(tr.session[0]!.audio!.sampleId)
     const now = buf ? buf.getChannelData(0)[1000] : 0
-    return Math.abs(now - before) > 0.02 ? 1 : 0 // the second layer changed the mix
+    return Math.abs(now - before) > 0.02 ? 1 : 0 // the folded layer changed the mix
   }, first.probe), { timeout: 15_000 }).toBe(1)
 
   const after = await app(page, a => {
