@@ -224,13 +224,44 @@ export class TrackChannel {
   // or a group bus's input). Sends/meter taps are untouched.
   routeTo(dest: AudioNode): void {
     if (dest === this.outDest) return
+    for (const from of [this.muteGain, this.liveTail]) {
+      if (!from) continue
+      try {
+        from.disconnect(this.outDest)
+      } catch {
+        // edge already gone (e.g. live FX rerouted it, or dest was disposed)
+      }
+    }
+    ;(this.liveTail ?? this.muteGain).connect(dest)
+    this.outDest = dest
+  }
+
+  // performance FX (looper): slot the chain muteGain → …→ given nodes between
+  // the fader and the channel's destination. Passing null restores the direct
+  // wiring. The tail node is what routeTo reconnects while live FX run.
+  private liveTail: GainNode | null = null
+  insertLive(dj: BiquadFilterNode, xfade: GainNode): void {
+    this.removeLive()
     try {
       this.muteGain.disconnect(this.outDest)
-    } catch {
-      // edge already gone (e.g. previous dest was disposed)
-    }
-    this.muteGain.connect(dest)
-    this.outDest = dest
+    } catch { /* edge already gone */ }
+    this.muteGain.connect(dj)
+    dj.connect(xfade)
+    xfade.connect(this.outDest)
+    this.liveTail = xfade
+  }
+
+  removeLive(): void {
+    if (!this.liveTail) return
+    try {
+      this.muteGain.disconnect()
+    } catch { /* nothing to disconnect */ }
+    // sends and the meter tap hang off muteGain too: put them back
+    this.muteGain.connect(this.sendA)
+    this.muteGain.connect(this.sendB)
+    this.muteGain.connect(this.analyser)
+    this.muteGain.connect(this.outDest)
+    this.liveTail = null
   }
 
   trackData(): TrackData {
@@ -553,7 +584,8 @@ export class SongEngine {
     this.masterGain = ctx.createGain()
     this.masterGain.gain.value = opts.neutralMaster ? 1 : 0.9
     limiter.connect(this.masterGain)
-    this.masterGain.connect(dest ?? ctx.destination)
+    this.destNode = dest ?? ctx.destination
+    this.masterGain.connect(this.destNode)
     this.limiterIn = limiter
 
     this.masterAnalyser = ctx.createAnalyser()
@@ -608,6 +640,27 @@ export class SongEngine {
   }
 
   private readonly limiterIn: DynamicsCompressorNode
+  private readonly destNode: AudioNode
+  private masterLive: AudioNode | null = null
+
+  /** performance FX (looper): pass a node to sit between the master fader and
+   *  the speakers (null restores). Meters read pre-insert, unchanged. */
+  insertMasterLive(node: AudioNode | null): void {
+    if (this.masterLive) {
+      try {
+        this.masterGain.disconnect(this.masterLive)
+        this.masterLive.disconnect(this.destNode)
+      } catch { /* edges already gone */ }
+      this.masterLive = null
+    }
+    if (node) {
+      this.masterGain.connect(node)
+      node.connect(this.destNode)
+      this.masterLive = node
+    } else {
+      this.masterGain.connect(this.destNode)
+    }
+  }
 
   masterPeak(): number {
     this.masterAnalyser.getFloatTimeDomainData(this.masterMeterBuf)

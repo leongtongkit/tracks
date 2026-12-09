@@ -41,6 +41,7 @@ import { Transport } from './transport'
 import { track, trackOnce } from './analytics'
 import { clampInto, mixLayers, seamFade, type StereoLayer } from './looper/timing'
 import { LoopRecorder, roundTripLatency } from './looper/recorder'
+import { LooperFx } from './looper/fx'
 import { PerfMonitor } from './perf-monitor'
 import { isLight } from './light-mode'
 import { ensureVoices, syncVoices } from './voice/voice-clips'
@@ -423,15 +424,60 @@ export class DawApp {
   private looperRecScene = 0
   private looperMic: MicRecorder | null = null
   private looperMicAt = 0
+  private looperFx: LooperFx | null = null
   // layer stacks per slot (in-memory; an existing loop overdubs as one base layer)
   private readonly loopLayers = new Map<string, StereoLayer[]>()
   private readonly loopUndo: { slot: string; layers?: number; notes?: { trackId: string; scene: number; notes: Note[] } }[] = []
 
   toggleLooperMode(): void {
     this.looperMode = !this.looperMode
-    if (!this.looperMode) this.cancelLoopPass()
-    else track('looper_open')
+    if (!this.looperMode) {
+      this.cancelLoopPass()
+      this.looperFx?.disengage()
+    } else {
+      track('looper_open')
+      this.ensureAudio()
+      if (this.song && this.ctx) {
+        this.looperFx = new LooperFx({
+          ctx: () => this.audioCtx(),
+          channel: id => this.song?.channel(id),
+          insertMasterLive: node => this.song?.insertMasterLive(node),
+        })
+        this.looperFx.engageMaster()
+        this.looperFx.reengage(this.project.tracks.map(tr => tr.id))
+      }
+    }
     this.emit('transport')
+  }
+
+  /** live FX got unwired by a channel rebuild (track added/removed) — re-apply */
+  private looperFxRefresh(): void {
+    if (this.looperMode) this.looperFx?.reengage(this.project.tracks.map(tr => tr.id))
+  }
+
+  setLooperCrossfade(x: number): void {
+    this.looperFx?.setCrossfade(x)
+    track('crossfade', { to: Math.round(Math.max(0, Math.min(1, x)) * 100) })
+  }
+
+  setLooperSlotFilter(trackId: string, t: number): void {
+    this.looperFx?.setSlotFilter(trackId, t)
+  }
+
+  setLooperMasterFilter(t: number): void {
+    this.looperFx?.setMasterFilter(t)
+  }
+
+  setLooperGroup(trackId: string, group: 'A' | 'B'): void {
+    this.looperFx?.setGroup(trackId, group)
+  }
+
+  looperGroup(trackId: string): 'A' | 'B' {
+    return this.looperFx?.group(trackId) ?? 'A'
+  }
+
+  looperCrossfadeValue(): number {
+    return this.looperFx?.crossfadeValue() ?? 0.5
   }
 
   get looperPass(): { trackId: string; scene: number; state: 'armed' | 'recording' } | null {
@@ -672,6 +718,7 @@ export class DawApp {
     this.project.tracks.push(track)
     this.armedTrackId = track.id // a new track is what you want to play next
     void this.song?.syncTracks(this.project)
+    this.looperFxRefresh()
     this.emit('tracks', 'arm')
     if (kind === 'voice' || kind === 'beatbox' || kind === 'creature') this.emit('selection')
     return track
@@ -685,6 +732,7 @@ export class DawApp {
     if (this.selectedClip?.trackId === id) this.selectedClip = null
     if (this.armedTrackId === id) this.armedTrackId = this.project.tracks[0]?.id ?? null
     void this.song?.syncTracks(this.project)
+    this.looperFxRefresh()
     this.emit('tracks', 'selection')
   }
 
