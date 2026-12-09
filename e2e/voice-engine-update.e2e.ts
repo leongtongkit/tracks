@@ -106,12 +106,19 @@ test('a vibrato change reaches a note that is still held', async ({ page }) => {
       }
       return rate / best
     }
-    // the spread (cents, max - min) of the pitch over the last second
+    // the spread (cents, max - min) of the pitch over the last second; a computer that cannot keep up breaks the
+    // sound up, so only windows that carry the voice count (a quiet window has no pitch to read)
     w.__spread = async (): Promise<number> => {
       const { rate, samples } = await w.__tail()
       const x: Float32Array = samples.subarray(Math.max(0, samples.length - rate))
-      const hz: number[] = []
-      for (let at = 0; at + 1024 + Math.ceil(rate / 93) < x.length; at += 960) hz.push(pitchHz(x, rate, at))
+      const windows: { hz: number; level: number }[] = []
+      for (let at = 0; at + 1024 + Math.ceil(rate / 93) < x.length; at += 960) {
+        let e = 0
+        for (let i = 0; i < 1024; i++) e += x[at + i] ** 2
+        windows.push({ hz: pitchHz(x, rate, at), level: Math.sqrt(e / 1024) })
+      }
+      const loudest = Math.max(...windows.map(v => v.level))
+      const hz = windows.filter(v => v.level > loudest / 4).map(v => v.hz)
       return 1200 * Math.log2(Math.max(...hz) / Math.min(...hz))
     }
     // the slider commits on change, like a release of the pointer
@@ -126,18 +133,35 @@ test('a vibrato change reaches a note that is still held', async ({ page }) => {
   await page.evaluate(() => (window as any).__setVibrato(0))
   await expect.poll(() => page.evaluate(() => (window as any).__tracksApp.project.tracks.find((t: any) => t.kind === 'voice').voice.vibrato)).toBe(0)
 
-  // the first press loads the voice; hold the key and let the sound settle
-  await page.keyboard.down('a')
-  await expect.poll(() => page.evaluate(() => (window as any).__tracksApp.song.masterPeak()), { timeout: 60_000, intervals: [100] }).toBeGreaterThan(0.02)
-  await page.waitForTimeout(1500)
-  const straight = await page.evaluate(() => (window as any).__spread())
-
-  // still holding the key
-  await page.evaluate(() => (window as any).__setVibrato(100))
-  await page.waitForTimeout(1500)
-  const wavering = await page.evaluate(() => (window as any).__spread())
-  await page.keyboard.up('a')
-  console.log(`Held note pitch spread: straight ${straight.toFixed(1)} cents, wavering ${wavering.toFixed(1)} cents`)
+  // waits are in sound time: a slow computer makes the sound slower than the clock, and the last second must be the held note
+  const soundFor = (seconds: number) => page.evaluate(s => new Promise<void>(resolve => {
+    const ctx: AudioContext = (window as any).__tracksApp.audioCtx()
+    const end = ctx.currentTime + s
+    const id = setInterval(() => { if (ctx.currentTime >= end) { clearInterval(id); resolve() } }, 20)
+  }), seconds)
+  const light = () => page.evaluate(() => (window as any).__tracksApp.liveEngine().light as boolean)
+  let straight = 0, wavering = 0
+  for (let attempt = 1; ; attempt++) {
+    const lightBefore = await light()
+    // the first press loads the voice; hold the key and let the sound settle
+    await page.keyboard.down('a')
+    await expect.poll(() => page.evaluate(() => (window as any).__tracksApp.song.masterPeak()), { timeout: 60_000, intervals: [100] }).toBeGreaterThan(0.02)
+    await soundFor(1.5)
+    straight = await page.evaluate(() => (window as any).__spread())
+    // still holding the key
+    await page.evaluate(() => (window as any).__setVibrato(100))
+    await soundFor(1.5)
+    wavering = await page.evaluate(() => (window as any).__spread())
+    await page.keyboard.up('a')
+    const lightAfter = await light()
+    console.log(`Held note pitch spread: straight ${straight.toFixed(1)} cents, wavering ${wavering.toFixed(1)} cents (light ${lightAfter})`)
+    // a computer that cannot keep up falls back to the lighter rate once, a few seconds in, and starts the voice afresh
+    // (the held note stops there): measure again on a fresh note
+    if (lightAfter === lightBefore || attempt === 2) break
+    await page.evaluate(() => (window as any).__setVibrato(0))
+    await expect.poll(() => page.evaluate(() => (window as any).__tracksApp.project.tracks.find((t: any) => t.kind === 'voice').voice.vibrato)).toBe(0)
+    await expect.poll(() => page.evaluate(() => (window as any).__tracksApp.song.masterPeak()), { timeout: 10_000, intervals: [100] }).toBeLessThan(0.002)
+  }
   expect(straight).toBeLessThan(40)
   expect(wavering).toBeGreaterThan(straight + 80)
 })
