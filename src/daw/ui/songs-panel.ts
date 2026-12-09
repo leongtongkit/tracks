@@ -6,6 +6,7 @@ import { t } from '../../i18n/i18n'
 import type { DawApp } from '../daw-app'
 import type { SongLibrary } from '../library'
 import { TEMPLATE_IDS, TEMPLATE_LABELS, type TemplateId } from '../templates'
+import { watchLink } from './help-video'
 import { confirmStart } from './start-confirm'
 
 export interface SongsPanelDeps {
@@ -56,6 +57,7 @@ export function buildSongsPanel(deps: SongsPanelDeps): SongsPanel {
   const title = document.createElement('h2')
   title.textContent = t('Songs')
   card.appendChild(title)
+  card.appendChild(watchLink('saving'))
 
   const heading = (text: string): HTMLElement => {
     const h = document.createElement('h3')

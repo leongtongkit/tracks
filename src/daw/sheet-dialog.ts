@@ -6,6 +6,7 @@ import { t } from '../i18n/i18n'
 import { sendScore } from '../sheet/handoff'
 import { exportAbc } from './abc'
 import { track } from './analytics'
+import { watchLink } from './ui/help-video'
 import type { DawApp } from './daw-app'
 import { fileBase } from './library'
 import { downloadBlob } from './persist'
@@ -28,6 +29,7 @@ export function openSheetDialog(ctx: SheetDialogContext): { close(): void; statu
 <p class="sheet-meta"></p><div class="sheet-score"></div><p class="sheet-note"></p>
 <div class="sheet-io"><h3>${t('Import')}</h3><button class="seg-btn sheet-choose" data-track="sheet.import" type="button">${t('Choose .abc file')}</button><!-- track: none (file picker opened by the import button) --><input type="file" accept=".abc,text/vnd.abc,text/plain" hidden><div class="sheet-drop">${t('or drop an .abc file here')}</div><p>${t("Notes, chords, tempo, time signature and key come in. Lyrics don't.")}</p><h3>${t('Export')}</h3><p>${t('Saves the melody and chords shown above as an .abc file, or opens them in the sheet music editor, where you can edit the score note by note.')}</p><div class="sheet-bar"><button class="seg-btn sheet-download" data-track="sheet.download" type="button">${t('Download .abc')}</button><button class="seg-btn sheet-edit" data-track="sheet.edit" type="button">${t('Edit as sheet music')}</button></div><p role="status"></p><a href="/blog/yue2-sheet-music-tracks" data-track="sheet.guide" target="_blank" rel="noopener">${t('How to use this with YuE2')}</a></div>`
   const $ = <T extends Element>(sel: string): T => card.querySelector<T>(sel)!
+  $('.sheet-head h2').after(watchLink('sheet'))
   const input = $<HTMLInputElement>('input'), melody = $<HTMLSelectElement>('.sheet-bar label:first-child select'), chords = $<HTMLSelectElement>('.sheet-bar label:nth-child(2) select')
   const score = $<HTMLElement>('.sheet-score'), meta = $<HTMLElement>('.sheet-meta'), note = $<HTMLElement>('.sheet-note')
   const play = $<HTMLButtonElement>('.sheet-play'), print = $<HTMLButtonElement>('.sheet-print'), download = $<HTMLButtonElement>('.sheet-download'), editor = $<HTMLButtonElement>('.sheet-edit')

@@ -431,6 +431,7 @@ function openVoiceVideo(opener: HTMLButtonElement): void {
   captions.label = t('English')
   captions.default = true
   video.append(source, captions)
+  video.addEventListener('play', () => analyticsTrack('help_video_play', { video: 'singing', from: 'panel' }), { once: true })
   const close = document.createElement('button')
   close.dataset.track = 'voice.video_close'
   close.type = 'button'

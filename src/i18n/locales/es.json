@@ -1361,5 +1361,6 @@
   "Chance {percent}%": "Azar {percent} %",
   "Write sheet music in your browser: click a note to pick it, change it with the buttons or the keys, press Play to hear it, then print it or save it as a PDF. Your score is kept in this browser as you work. It also reads and writes ABC, the text format {yue} uses, and opens MIDI files: their Vocal and Ins parts become the score's two parts.": "Escribe partituras en tu navegador: haz clic en una nota para seleccionarla, cámbiala con los botones o con las teclas, pulsa Reproducir para oírla y luego imprímela o guárdala como PDF. Tu partitura se conserva en este navegador mientras trabajas. También lee y escribe ABC, el formato de texto que usa {yue}, y abre archivos MIDI: sus partes Vocal e Ins pasan a ser las dos partes de la partitura.",
   "The studio needs a computer or tablet. Your score is kept in this browser; print it or save it as a PDF to take it with you.": "El estudio necesita un ordenador o una tableta. Tu partitura se conserva en este navegador; imprímela o guárdala como PDF para llevártela.",
-  "Kept in this browser": "Guardado en este navegador"
+  "Kept in this browser": "Guardado en este navegador",
+  "How-to video": "Vídeo tutorial"
 }

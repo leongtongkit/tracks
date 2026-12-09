@@ -1361,5 +1361,6 @@
   "Chance {percent}%": "確率 {percent}%",
   "Write sheet music in your browser: click a note to pick it, change it with the buttons or the keys, press Play to hear it, then print it or save it as a PDF. Your score is kept in this browser as you work. It also reads and writes ABC, the text format {yue} uses, and opens MIDI files: their Vocal and Ins parts become the score's two parts.": "ブラウザで楽譜を書けます。音符をクリックして選び、ボタンやキーで変更し、再生を押して聴いてから、印刷するか PDF として保存してください。作業中の楽譜はこのブラウザに保存されます。{yue}が使うテキスト形式の ABC の読み書きにも対応し、MIDI ファイルも開けます。Vocal と Ins のパートが楽譜の2つのパートになります。",
   "The studio needs a computer or tablet. Your score is kept in this browser; print it or save it as a PDF to take it with you.": "スタジオにはパソコンまたはタブレットが必要です。楽譜はこのブラウザに保存されています。印刷するか PDF として保存して持ち出してください。",
-  "Kept in this browser": "このブラウザに保存済み"
+  "Kept in this browser": "このブラウザに保存済み",
+  "How-to video": "使い方の動画"
 }
