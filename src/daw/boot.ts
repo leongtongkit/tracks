@@ -503,19 +503,24 @@ const keepAwake = new KeepAwake({
   lock: () => navigator.wakeLock,
   visible: () => document.visibilityState === 'visible',
 })
-const silent = new SilentTrack()
-const syncMediaState = (): void => {
-  const running = app.transport.playing || app.recording
-  // the element moves first: Safari derives the session's state from it and
-  // would talk over a state written while it still plays
-  if (running) silent.start()
-  else silent.stop()
+// the session is written when the element settles too: engines derive its
+// state from the element on async events and can talk over an earlier write
+const syncSession = (): void => {
   // how long the song is and where it stands: without it an iPhone lock screen
   // shows the name but no transport
   const map = new TempoMap(app.project.bpm, app.project.tempoMap)
   const duration = Math.max(1, map.secAtBeat(projectEndBeat(app.project)))
   const position = Math.min(duration, Math.max(0, map.secAtBeat(app.transport.positionBeat())))
   nowPlaying.update(songTitle(app.project.name), app.transport.playing, { duration, playbackRate: 1, position })
+}
+const silent = new SilentTrack(syncSession)
+const syncMediaState = (): void => {
+  const running = app.transport.playing || app.recording
+  // the element moves first: Safari derives the session's state from it and
+  // would talk over a state written while it still plays
+  if (running) silent.start()
+  else silent.stop()
+  syncSession()
   keepAwake.setActive(running)
 }
 syncMediaState()

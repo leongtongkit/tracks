@@ -8,29 +8,56 @@ export class SilentTrack {
   private el: HTMLAudioElement | null = null
   private started = false
 
+  /** called when the element itself settles (async play/pause events) —
+   *  engines derive the media session's state from the element on those
+   *  events, so the session is written again then; the handler must re-assert
+   *  the surface's own state, not the element's */
+  constructor(private readonly onSettle?: () => void) {}
+
   /** call when the song starts; safe to call again while it plays */
   start(): void {
     try {
       this.el ??= this.make()
       if (!this.started) {
         this.started = true
-        void this.el.play().catch(() => { this.started = false })
+        void this.el.play()
+          .then(() => {
+            // a stop that landed while the element was still loading cancels
+            // the play intent — the engine would start it (and the session)
+            // after the song is already over
+            if (!this.started) this.pauseNow()
+          })
+          .catch(() => { this.started = false })
       }
     } catch {
       // a missing workaround must never break playback
     }
   }
 
+  private pauseNow(): void {
+    try { this.el?.pause() } catch { /* never break playback */ }
+  }
+
   /** call when the song stops */
   stop(): void {
     this.started = false
-    try { this.el?.pause() } catch { /* never break playback */ }
+    this.pauseNow()
   }
 
   private make(): HTMLAudioElement {
     const el = new Audio(URL.createObjectURL(new Blob([silentWavBytes()], { type: 'audio/wav' })))
     el.loop = true
     el.setAttribute('playsinline', '') // iOS plays it without going fullscreen
+    el.addEventListener('play', () => this.onSettle?.())
+    el.addEventListener('pause', () => this.onSettle?.())
+    // an engine can start the element after a stop that landed while it was
+    // still loading (the play intent outlives the pause): kill any late start
+    // the moment it happens, so the session is not held at playing forever
+    for (const late of ['canplay', 'playing']) {
+      el.addEventListener(late, () => {
+        if (!this.started) this.pauseNow()
+      })
+    }
     return el
   }
 }

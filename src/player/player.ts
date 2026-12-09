@@ -98,6 +98,9 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
       time.textContent = '0:00'
       button.textContent = t('Play')
       window.__tracksPlayer.state = 'ready'
+      // engines keep calling the session "playing" while any audio is live, so
+      // the context sleeps when the song does (and wakes on the next play)
+      void context?.suspend().catch(() => {})
       playing(false)
     }
     stopPlayback = () => { if (source) { source.onended = null; source.stop(); reset() } }
@@ -122,15 +125,20 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
       lock: () => navigator.wakeLock,
       visible: () => document.visibilityState === 'visible',
     })
-    const silent = new SilentTrack()
+    // the session is written when the element settles too: engines derive its
+    // state from the element on async events and can talk over an earlier write
+    const syncSession = (): void => {
+      // how long the song is (this player restarts from the top, so position 0):
+      // without it an iPhone lock screen shows the name but no transport
+      nowPlaying.update(song.name, source !== null, { duration: buffer.duration, playbackRate: 1, position: 0 })
+    }
+    const silent = new SilentTrack(syncSession)
     const playing = (on: boolean): void => {
       // the element moves first: Safari derives the session's state from it and
       // would talk over a state written while it still plays
       if (on) silent.start()
       else silent.stop()
-      // how long the song is (this player restarts from the top, so position 0):
-      // without it an iPhone lock screen shows the name but no transport
-      nowPlaying.update(song.name, on, { duration: buffer.duration, playbackRate: 1, position: 0 })
+      syncSession()
       keepAwake.setActive(on)
     }
     const startPlayback = (): void => {
