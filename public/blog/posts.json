@@ -1,5 +1,18 @@
 [
   {
+    "slug": "make-backing-track-to-practice-browser",
+    "title": "How to make a backing track to practice with, in your browser",
+    "dek": "Build a looping chord-and-drum backing track at the right tempo, then practice a solo, an instrument or a vocal over it. Free, in your browser, nothing uploaded.",
+    "date": "2026-12-09",
+    "tags": [
+      "backing-track",
+      "practice",
+      "chords",
+      "drums"
+    ],
+    "readingTime": 6
+  },
+  {
     "slug": "eq-sweep-find-harsh-frequencies",
     "title": "How to find and cut harsh frequencies with a parametric EQ sweep",
     "dek": "Boost a narrow band, sweep it across the spectrum to find the painful, boxy or ringing spot, then cut it by a few dB. A step-by-step method for the parametric EQ in your free browser studio.",
