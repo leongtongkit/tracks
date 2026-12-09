@@ -11,6 +11,7 @@ import { formatBeat } from '../voice/beat-format'
 import { creatureName } from './creature-names'
 import { buildClipBar, clipBarDismissed, shouldShowClipBar } from './clip-bar'
 import { buildSessionGrid } from './session-grid'
+import { buildLooperPanel } from './looper-panel'
 import { sampleStore } from '../samples'
 import { settings } from '../settings'
 import { miniDial } from './mini-dial'
@@ -50,10 +51,12 @@ export class ArrangeView {
   // shows the open song's tempo, time signature and key (another song may be loaded)
   private syncSongFields: () => void = () => {}
   private readonly sessionGrid: { toggle(): void }
+  private readonly looperPanel: { toggle(): void }
 
   constructor(app: DawApp) {
     this.app = app
     this.sessionGrid = buildSessionGrid(app)
+    this.looperPanel = buildLooperPanel(app)
     this.el = document.createElement('div')
     this.el.className = 'arrange'
     this.el.appendChild(this.buildTransportBar())
@@ -218,6 +221,10 @@ export class ArrangeView {
     const session = btn(t('Session'), t('Session view — launch looping clips in a scenes × tracks grid'))
     session.dataset.track = 'toolbar.session'
     session.addEventListener('click', () => this.sessionGrid.toggle())
+
+    const looper = btn(t('Looper'), t('Looper mode — record loops and perform them live'))
+    looper.dataset.track = 'toolbar.looper'
+    looper.addEventListener('click', () => this.looperPanel.toggle())
 
     const zoomOut = btn('-', t('Zoom out'))
     zoomOut.dataset.track = 'toolbar.zoom_out'

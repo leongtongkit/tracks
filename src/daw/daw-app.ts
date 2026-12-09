@@ -451,7 +451,7 @@ export class DawApp {
   }
 
   /** live FX got unwired by a channel rebuild (track added/removed) — re-apply */
-  private looperFxRefresh(): void {
+  looperFxRefresh(): void {
     if (this.looperMode) this.looperFx?.reengage(this.project.tracks.map(tr => tr.id))
   }
 

@@ -295,13 +295,51 @@ async function initDawMidi(): Promise<void> {
   if (midiInitStarted) return
   midiInitStarted = true
   midiSession = await initMidi({
-    noteOn: (n, v) => { app.liveNoteOn(n, v); liveKeys.note('midi') },
+    noteOn: (n, v) => {
+      // looper mode maps the bottom two octaves' worth of pads: 60–67 launch,
+      // 68–75 record (fixed mapping, no learn yet — stated in the panel)
+      if (app.looperMode && n >= 60 && n < 76) {
+        const tracks = app.project.tracks
+        const idx = n >= 68 ? n - 68 : n - 60
+        if (idx < tracks.length) {
+          if (n >= 68) void app.looperRecord(tracks[idx].id)
+          else if (app.isSlotPlaying(tracks[idx].id, app.looperScene)) app.stopSlot(tracks[idx].id)
+          else if (tracks[idx].session[app.looperScene]) app.launchSlot(tracks[idx].id, app.looperScene)
+          return
+        }
+      }
+      app.liveNoteOn(n, v)
+      liveKeys.note('midi')
+    },
     onConnect: () => featureUse('midi', 'connect', 'midi'),
     noteOff: n => app.liveNoteOff(n),
     bend: s => app.liveBend(s),
   })
   midiSession.setActiveInput(settings.midiInput)
 }
+
+// looper performance keys, capture phase: the digits are beat pads on voice
+// tracks, so the looper must see them first while its mode is on
+document.addEventListener('keydown', e => {
+  if (!app.looperMode) return
+  const target = e.target as HTMLElement | null
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable || target.tagName === 'SELECT')) return
+  const slotKeys = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8']
+  const idx = slotKeys.indexOf(e.code)
+  if (idx !== -1) {
+    const tracks = app.project.tracks
+    if (idx >= tracks.length) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    if (e.shiftKey) app.setMixer(tracks[idx].id, { mute: !tracks[idx].mixer.mute })
+    else if (app.isSlotPlaying(tracks[idx].id, app.looperScene)) app.stopSlot(tracks[idx].id)
+    else if (tracks[idx].session[app.looperScene]) app.launchSlot(tracks[idx].id, app.looperScene)
+  } else if (e.code === 'BracketLeft' || e.code === 'BracketRight') {
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    app.setLooperCrossfade(app.looperCrossfadeValue() + (e.code === 'BracketRight' ? 0.05 : -0.05))
+  }
+}, true)
 
 export { bottom }
 
