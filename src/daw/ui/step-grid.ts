@@ -253,10 +253,13 @@ export class StepGrid {
     })
     pop.appendChild(fill)
     this.el.appendChild(pop)
+    // under the button, or above it when the lower rows leave no room; never past the grid's edges
     const a = anchor.getBoundingClientRect()
     const host = this.el.getBoundingClientRect()
-    pop.style.left = `${Math.max(0, a.left - host.left)}px`
-    pop.style.top = `${a.bottom - host.top + 2}px`
+    const w = pop.offsetWidth, h = pop.offsetHeight
+    pop.style.left = `${Math.max(0, Math.min(a.left - host.left, host.width - w))}px`
+    const below = a.bottom - host.top + 2
+    pop.style.top = `${Math.max(0, below + h <= host.height ? below : a.top - host.top - h - 2)}px`
     this.pop = pop
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
@@ -268,11 +271,15 @@ export class StepGrid {
       const target = e.target as Node
       if (!pop.contains(target) && !anchor.contains(target)) this.closePattern()
     }
+    const scroller = this.el.querySelector('.sgrid-scroll')
+    const onScroll = (): void => this.closePattern()
     document.addEventListener('keydown', onKey, true)
     document.addEventListener('pointerdown', onDown, true)
+    scroller?.addEventListener('scroll', onScroll)
     this.popClose = () => {
       document.removeEventListener('keydown', onKey, true)
       document.removeEventListener('pointerdown', onDown, true)
+      scroller?.removeEventListener('scroll', onScroll)
     }
   }
 

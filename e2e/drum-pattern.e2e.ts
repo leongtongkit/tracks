@@ -59,6 +59,21 @@ test('Pattern fills a row, Chance thins a step, and undo and reload keep it righ
   expect(await litSteps(page, 'Snare')).toEqual([4])
   expect((await calls(page)).find(c => c.name === 'drum_pattern_fill')?.props).toEqual({ hits: 3, steps: 8, turn: 0 })
 
+  // the last row's popover opens inside the grid (above its button when there is no room below)
+  const lastPattern = tb(page, 'clip.step_pattern').last()
+  await lastPattern.scrollIntoViewIfNeeded()
+  await lastPattern.click()
+  await expect(pop).toBeVisible()
+  await expect(pop).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => {
+    const p = document.querySelector('.sgrid-pop')!.getBoundingClientRect(), g = document.querySelector('.sgrid')!.getBoundingClientRect()
+    return p.top >= g.top - 0.5 && p.bottom <= g.bottom + 0.5 && p.left >= g.left - 0.5 && p.right <= g.right + 0.5
+  })).toBe(true)
+  await tb(page, 'clip.step_pattern_fill').click({ trial: true })
+  await page.keyboard.press('Escape')
+  await expect(pop).toHaveCount(0)
+  await page.locator('.sgrid-scroll').evaluate(el => { el.scrollTop = 0 })
+
   // a click outside closes the popover
   await tb(page, 'clip.step_pattern').first().click()
   await expect(pop).toBeVisible()
