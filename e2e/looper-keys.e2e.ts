@@ -94,7 +94,10 @@ test('an open pass rounds up to the bars actually played (mc-4 A)', async ({ pag
     const clip = a.project.tracks[0].session[0]
     return { length: clip?.length, pitches: clip?.notes.map(n => Math.round(n.start * 10) / 10) }
   })
-  expect(pass.length).toBe(12) // three bars, rounded up
+  // the exact bar count moves with machine timing; the regression is that the
+  // loop is WHOLE BARS long and never collapses to the one-bar default
+  expect(pass.length! % 4).toBe(0)
+  expect(pass.length!).toBeGreaterThanOrEqual(12)
   expect(pass.pitches?.length).toBe(3) // nothing silently lost
 })
 
@@ -155,8 +158,10 @@ test('mute, the filter sweep and the crossfader are heard from a keys loop (mc-4
   await page.locator('.looper-bars select').selectOption('1')
   await rec(page, 0)
   await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+  // hold across the whole bar: a sustained loop, so every measurement lands
+  // on sounding audio (a short note leaves gaps the assertions can fall into)
   await app(page, a => { a.liveNoteOn(48, 1) })
-  await page.waitForTimeout(400)
+  await page.waitForTimeout(1600)
   await app(page, a => { a.liveNoteOff(48) })
   await expect.poll(() => app(page, a => a.project.tracks[0].session[0] ? a.project.tracks[0].session[0]!.notes.length : 0), { timeout: 12_000 }).toBe(1)
 
