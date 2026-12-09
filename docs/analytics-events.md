@@ -38,7 +38,7 @@
 | ui_cap_reached **NEW** | A visit reached 300 ui_click and feature_use events; nothing more is sent that visit | cap |
 | ui_click **NEW** | A button, tab, menu item or option is clicked in the studio, sheet editor or phone page | control, area, method |
 
-31 distinct names; cap: 31 names. `coffee_click` is retired, replaced by begin_checkout and purchase. Ecommerce sends Checkout Started and Order Completed to Zaraz; purchase also supplies order_id, revenue and total to Zaraz for mapping.
+35 distinct names (Google Analytics allows up to 500). `coffee_click` is retired, replaced by begin_checkout and purchase. Ecommerce sends Checkout Started and Order Completed to Zaraz; purchase also supplies order_id, revenue and total to Zaraz for mapping.
 
 ## Usage events: ui_click and feature_use
 
