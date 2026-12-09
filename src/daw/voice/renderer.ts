@@ -30,7 +30,7 @@ export type VoiceResponse =
   | { id: number; ok: true; syllables?: Syllable[][]; samples?: Float32Array<ArrayBuffer>; tele?: ArrayBuffer; message?: string; creatures?: CreatureInfo[]; preview?: CreatureTelemetry; elapsed?: number; demos?: DemoSong[]; speech?: SpeechReply; pad?: SpeechPlan; vowels?: VowelCatalog; formants?: number[]; transfer?: Transfer; areas?: Areas; head?: HeadFrame }
   | { id: number; ok: false; error: string }
 
-const ENGINE_BUILD = 'chimera-9ce77714' // part of every render's key: a new engine renders afresh
+const ENGINE_BUILD = 'chimera-30f0e937' // part of every render's key: a new engine renders afresh
 
 let worker: Worker | null = null
 let nextId = 1

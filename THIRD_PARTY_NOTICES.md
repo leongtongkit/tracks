@@ -5,7 +5,7 @@ Tracks includes the following third-party software. Each is used under the licen
 ## CHIMERA (singing voice engine)
 
 - Source: https://github.com/jamesondh/chimera-vocal-synth
-- Version: commit 9ce7771455630d616f29a4aa5cf1e152643ddb75
+- Version: commit 30f0e9377bfe58ef5c90a3efe5e08bbfd3eb04ef
 - Files: `src/vendor/chimera/` (the compiled engine and its JavaScript interface), `src/daw/voice/fit.ts` and `src/daw/voice/tunes.ts` (adapted song fitting and tunes)
 
 ```

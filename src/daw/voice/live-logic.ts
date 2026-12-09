@@ -25,7 +25,7 @@ export class SyllableCursor {
 }
 
 type VoiceMessage = { type: 'voice'; pitch: number; female: number; child: number; breathiness: number; vibratoRate?: number; epilarynx?: number; brightness?: number }
-type Message = VoiceMessage | { type: 'release'; tag: number } | { type: 'schedule'; gestures: Gesture[]; lead: number } | { type: 'rest' | 'off' }
+type Message = VoiceMessage | { type: 'sungVibrato'; cents: number } | { type: 'release'; tag: number } | { type: 'schedule'; gestures: Gesture[]; lead: number } | { type: 'rest' | 'off' }
 type Plan = {
   noteOn(syl: Syllable, midi: number, options: { body: BodyMix; vibrato: number; tag: number; legatoFrom?: { syl: Syllable; midi: number } }): Gesture[]
   melisma(midi: number, options: { vibrato: number; tag: number }): Gesture[]
@@ -82,6 +82,13 @@ export class LiveLegato {
       }
     }
     this.send({ type: 'rest' })
+  }
+  /** A vibrato change while a note is held reaches that note (and the notes it glides into), not just the next press. */
+  setVibrato(cents: number): void {
+    const s = this.sounding
+    if (!s || s.vibrato === cents) return
+    s.vibrato = cents
+    this.send({ type: 'sungVibrato', cents })
   }
   stop(): void { this.keys = []; this.sounding = null; this.tails = []; this.exhalesLive = false; this.send({ type: 'off' }) }
 }
