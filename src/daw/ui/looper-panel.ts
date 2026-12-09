@@ -28,6 +28,7 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
   sceneWrap.className = 'looper-scene-pick'
   sceneWrap.append(t('Scene') + ' ')
   const sceneSel = document.createElement('select')
+  sceneSel.dataset.track = 'looper.scene'
   const sceneRefresh = (): void => {
     const n = Math.max(1, app.project.scenes.length, ...app.project.tracks.map(tr => tr.session.length))
     sceneSel.innerHTML = ''
@@ -65,6 +66,7 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
   barsWrap.className = 'looper-bars'
   barsWrap.append(t('Length') + ' ')
   const barsSel = document.createElement('select')
+  barsSel.dataset.track = 'looper.bars'
   for (const b of [0, 1, 2, 4, 8]) {
     const opt = document.createElement('option')
     opt.value = String(b)
@@ -96,6 +98,7 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
   const master = document.createElement('div')
   master.className = 'looper-master'
   const masterKnob = document.createElement('input')
+  masterKnob.dataset.track = 'looper.filter'
   masterKnob.type = 'range'
   masterKnob.min = '0'
   masterKnob.max = '1'
@@ -106,6 +109,7 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
   const djLabel = document.createElement('span')
   djLabel.textContent = t('Filter')
   const fade = document.createElement('input')
+  fade.dataset.track = 'looper.crossfade'
   fade.type = 'range'
   fade.min = '0'
   fade.max = '1'
@@ -189,6 +193,7 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
     row.appendChild(mute)
 
     const vol = document.createElement('input')
+    vol.dataset.track = 'looper.volume'
     vol.type = 'range'
     vol.min = '0'
     vol.max = '1'
@@ -209,6 +214,7 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
     row.appendChild(group)
 
     const echo = document.createElement('input')
+    echo.dataset.track = 'looper.echo'
     echo.type = 'range'
     echo.min = '0'
     echo.max = '1'
@@ -221,6 +227,7 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
     row.appendChild(echo)
 
     const dj = document.createElement('input')
+    dj.dataset.track = 'looper.slot_filter'
     dj.type = 'range'
     dj.min = '0'
     dj.max = '1'
