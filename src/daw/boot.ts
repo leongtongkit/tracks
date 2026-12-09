@@ -1040,7 +1040,9 @@ bottom.el.appendChild(backupNotice) // sits in the empty right end of the tab ro
 
 window.addEventListener('keydown', e => {
   const target = e.target as HTMLElement | null
-  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return
+  // a focused button or select answers Enter/Space itself (the browser's
+  // native activation): the global shortcuts must not swallow it
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable || target.tagName === 'BUTTON' || target.tagName === 'SELECT' || target.tagName === 'OPTION')) return
   const cmd = e.metaKey || e.ctrlKey
   if (e.key === '?') {
     e.preventDefault()
