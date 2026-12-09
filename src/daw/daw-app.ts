@@ -39,6 +39,8 @@ import { settings } from './settings'
 import { SongEngine } from './song-engine'
 import { Transport } from './transport'
 import { track, trackOnce } from './analytics'
+import { clampInto, mixLayers, seamFade, type StereoLayer } from './looper/timing'
+import { LoopRecorder, roundTripLatency } from './looper/recorder'
 import { PerfMonitor } from './perf-monitor'
 import { isLight } from './light-mode'
 import { ensureVoices, syncVoices } from './voice/voice-clips'
@@ -397,6 +399,7 @@ export class DawApp {
   }
 
   launchScene(sceneIndex: number): void {
+    track('scene_launch', { scene: sceneIndex })
     for (const track of this.project.tracks) {
       if (track.session[sceneIndex]) this.launchSlot(track.id, sceneIndex)
       else this.stopSlot(track.id)
@@ -405,6 +408,206 @@ export class DawApp {
 
   stopAllSession(): void {
     for (const id of [...this.sessionActive.keys()]) this.stopSlot(id)
+  }
+
+  // ---------- looper mode ----------
+  // The session view worn as a performance looper: each track is a loop slot,
+  // each scene a launch snapshot. Recorded loops become real clips — the same
+  // clip object sits in the slot and in the arrangement, so loops stay with the
+  // song, show on the timeline and export like any track.
+
+  looperMode = false
+  looperScene = 0 // the scene column new loops record into
+  private looperRec: LoopRecorder | null = null
+  private looperRecTrack: string | null = null
+  private looperRecScene = 0
+  private looperMic: MicRecorder | null = null
+  private looperMicAt = 0
+  // layer stacks per slot (in-memory; an existing loop overdubs as one base layer)
+  private readonly loopLayers = new Map<string, StereoLayer[]>()
+  private readonly loopUndo: { slot: string; layers?: number; notes?: { trackId: string; scene: number; notes: Note[] } }[] = []
+
+  toggleLooperMode(): void {
+    this.looperMode = !this.looperMode
+    if (!this.looperMode) this.cancelLoopPass()
+    else track('looper_open')
+    this.emit('transport')
+  }
+
+  get looperPass(): { trackId: string; scene: number; state: 'armed' | 'recording' } | null {
+    if (!this.looperRec || this.looperRec.state === 'idle') return null
+    return { trackId: this.looperRecTrack!, scene: this.looperRecScene, state: this.looperRec.state }
+  }
+
+  /** press a slot's record button: mic on audio tracks, live keys/MIDI on
+   *  instrument tracks; a second press finishes the loop (open length rounds
+   *  up to whole bars). Fixed bars = 1/2/4/8. */
+  async looperRecord(trackId: string, sceneIndex = this.looperScene, fixedBars?: number): Promise<void> {
+    if (this.looperRec) {
+      if (this.looperRecTrack === trackId && this.looperRecScene === sceneIndex) await this.finishLoopPass()
+      return // a pass on another slot: ignore (the panel disables those buttons)
+    }
+    const target = this.track(trackId)
+    if (!target) return
+    const kind = target.kind === 'audio' ? 'mic' : 'notes'
+    this.ensureAudio()
+    if (!this.transport.playing) this.transport.start()
+    this.armTrack(trackId)
+    const ctx = this.audioCtx()
+    if (!ctx) return
+    if (kind === 'mic') {
+      this.looperMic = new MicRecorder()
+      try {
+        await this.looperMic.start(ctx, false)
+        this.looperMicAt = ctx.currentTime
+      } catch {
+        this.looperMic = null
+        this.micError = t('Microphone unavailable or denied.')
+        this.emit('transport')
+        return
+      }
+    }
+    this.looperRecTrack = trackId
+    this.looperRecScene = sceneIndex
+    const rec = new LoopRecorder({
+      positionBeat: () => this.transport.positionBeat(),
+      beatToTime: b => this.transport.beatToTime(b),
+      bpm: () => this.project.bpm,
+      barBeats: () => this.project.timeSig.num * 4 / this.project.timeSig.den,
+      sampleRate: () => ctx.sampleRate,
+      latency: () => roundTripLatency(ctx),
+      startMic: async () =>
+        this.looperMic
+          ? { startedAt: this.looperMicAt, stop: () => ({ toChannels: () => this.stopLooperMic() }) }
+          : null,
+    })
+    this.looperRec = rec
+    await rec.press(kind, fixedBars)
+    if (this.looperRec.state === 'idle') {
+      // the mic failed after all
+      this.looperRec = null
+      this.looperRecTrack = null
+      return
+    }
+    this.emit('transport')
+  }
+
+  private stopLooperMic(): StereoLayer | null {
+    const buffer = this.looperMic?.stop() ?? null
+    this.looperMic = null
+    if (!buffer) return null
+    return [buffer.getChannelData(0).slice(), buffer.getChannelData(1).slice()]
+  }
+
+  /** the second press (or an outside stop): cut the loop into the slot */
+  async finishLoopPass(): Promise<void> {
+    const rec = this.looperRec
+    if (!rec) return
+    const trackId = this.looperRecTrack!
+    const sceneIndex = this.looperRecScene
+    const result = rec.finish()
+    this.looperRec = null
+    this.looperRecTrack = null
+    if (!result) {
+      this.emit('transport')
+      return
+    }
+    const bars = Math.round(result.lengthBeats / (this.project.timeSig.num * 4 / this.project.timeSig.den))
+    const existing = this.track(trackId)?.session[sceneIndex] ?? null
+    track(existing ? 'loop_overdub' : 'loop_record', { source: result.kind === 'audio' ? 'mic' : 'keys', bars })
+    this.checkpoint(existing ? 'overdub loop' : 'record loop')
+    if (result.kind === 'notes') {
+      let clip = existing
+      if (!clip) {
+        clip = { id: newId(), start: result.startBeat, length: result.lengthBeats, notes: [] }
+        this.track(trackId)!.session[sceneIndex] = clip
+        this.track(trackId)!.clips.push(clip)
+      } else {
+        this.loopUndo.push({ slot: `${trackId}:${sceneIndex}`, notes: { trackId, scene: sceneIndex, notes: clip.notes.map(n => ({ ...n })) } })
+      }
+      clip.notes = clip.notes.concat(result.notes)
+      this.selectClip(trackId, clip.id)
+    } else {
+      const key = `${trackId}:${sceneIndex}`
+      const layers = this.loopLayers.get(key) ?? (existing?.audio ? [this.channelsOf(existing)] : [])
+      this.loopUndo.push({ slot: key, layers: layers.length })
+      layers.push(result.layer)
+      this.loopLayers.set(key, layers)
+      this.writeLoopSample(trackId, sceneIndex, layers, result.startBeat, result.lengthBeats, existing ?? undefined)
+    }
+    this.emit('clips', 'tracks', 'transport')
+  }
+
+  /** mix layers → seam fade → clamp → sample, and bind it to the slot's clip */
+  private writeLoopSample(trackId: string, sceneIndex: number, layers: StereoLayer[], startBeat: number, lengthBeats: number, existing?: Clip): void {
+    const mix = mixLayers(layers)
+    if (!mix) return
+    const ctx = this.audioCtx()
+    const trackData = this.track(trackId)
+    if (!ctx || !trackData) return
+    seamFade(mix, Math.round(ctx.sampleRate * 0.003)) // 3 ms: the seam dips through zero inaudibly
+    const buffer = new AudioBuffer({ length: mix[0].length, numberOfChannels: 2, sampleRate: ctx.sampleRate })
+    clampInto(buffer.getChannelData(0), mix[0])
+    clampInto(buffer.getChannelData(1), mix[1])
+    const prior = existing?.audio?.sampleId
+    const id = prior ?? newId()
+    const n = Object.keys(this.project.samples).length + 1
+    sampleStore.put(id, t('Loop {n}', { n }), buffer)
+    this.project.samples[id] = { name: t('Loop {n}', { n }), duration: buffer.duration }
+    const region = { sampleId: id, offsetSec: 0, gain: 1, warp: 'repitch' as const, origBpm: this.project.bpm, fadeIn: 0, fadeOut: 0 }
+    let clip = existing
+    if (!clip) {
+      clip = { id: newId(), start: startBeat, length: lengthBeats, notes: [], audio: region }
+      trackData.session[sceneIndex] = clip
+      trackData.clips.push(clip)
+    } else {
+      clip.audio = region
+      clip.length = lengthBeats
+    }
+    this.selectClip(trackId, clip.id)
+  }
+
+  private channelsOf(clip: Clip): StereoLayer {
+    const buffer = clip.audio ? sampleStore.get(clip.audio.sampleId) : null
+    if (!buffer) return [new Float32Array(0), new Float32Array(0)]
+    return [buffer.getChannelData(0).slice(), buffer.getChannelData(1).slice()]
+  }
+
+  /** undo the last layer: audio rebuilds bit for bit, notes restore the saved copy */
+  looperUndoLast(): void {
+    const snap = this.loopUndo.pop()
+    if (!snap) return
+    if (snap.notes) {
+      const clip = this.track(snap.notes.trackId)?.session[snap.notes.scene]
+      if (clip) clip.notes = snap.notes.notes
+      this.selectClip(snap.notes.trackId, clip?.id ?? '')
+    } else if (snap.layers !== undefined) {
+      const layers = this.loopLayers.get(snap.slot)
+      if (layers) {
+        layers.length = snap.layers
+        const [trackId, sceneStr] = snap.slot.split(':')
+        const scene = Number(sceneStr)
+        const clip = this.track(trackId)?.session[scene]
+        if (clip && layers.length > 0) this.writeLoopSample(trackId, scene, layers, clip.start, clip.length, clip)
+        else if (clip) this.clearSlot(trackId, scene)
+      }
+    }
+    this.emit('clips', 'tracks', 'transport')
+  }
+
+  cancelLoopPass(): void {
+    this.looperRec?.cancel()
+    this.looperRec = null
+    this.looperRecTrack = null
+    this.stopLooperMic()
+    this.emit('transport')
+  }
+
+  // live keys feed the loop pass while one runs on the armed track
+  private looperNoteTap(pitch: number, vel: number, on: boolean): void {
+    if (!this.looperRec || this.looperRec.state === 'idle' || this.looperRecTrack !== this.armedTrackId) return
+    if (on) this.looperRec.noteOn(pitch, vel)
+    else this.looperRec.noteOff(pitch)
   }
 
   // book the looped session clips due in [from, to) (called from the transport pump)
@@ -986,6 +1189,7 @@ export class DawApp {
     if (this.recording && this.transport.playing) {
       this.heldRec.set(pitch, { startBeat: this.transport.positionBeat(), vel: vel ?? 1 })
     }
+    this.looperNoteTap(pitch, vel ?? 1, true)
   }
 
   /** The clip a voice track's keys play: the selected one on that track, else its first. */
@@ -1024,6 +1228,7 @@ export class DawApp {
       this.heldRec.delete(pitch)
       this.commitRecordedNote(pitch, held.startBeat, this.transport.positionBeat(), held.vel)
     }
+    this.looperNoteTap(pitch, 0, false)
   }
 
   liveBend(semitones: number): void {
