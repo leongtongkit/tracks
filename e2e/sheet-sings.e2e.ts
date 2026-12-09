@@ -52,7 +52,7 @@ test('sings the Vocal part of a two-part MIDI file, saves a score YuE2 takes, an
   expect(levels.filter(l => l > 0.01).length).toBeGreaterThan(4)
 
   // the saved score has no lyric lines (YuE2 refuses them) and YuE2's checker takes it
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save .abc' }).click()])
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download .abc' }).click()])
   const file = join(await mkdtemp(join(tmpdir(), 'sheet-sings-')), 'two-part.abc')
   await download.saveAs(file)
   expect(await readFile(file, 'utf8')).not.toMatch(/^w:/m)

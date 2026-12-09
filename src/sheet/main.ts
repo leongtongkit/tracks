@@ -15,7 +15,7 @@ import { check, edit, locate, newScore, noteName, unitsOf, type Op, type Score, 
 
 translateDom()
 const intro = document.querySelector<HTMLElement>('.se-intro p')!
-intro.innerHTML = t("Edit a score in the ABC format {yue} reads and writes. The sheet music and the text stay in step: click a note to pick it, change it with the buttons or the keyboard, or type in the text. A MIDI file opens too: its Vocal and Ins parts become the score's two parts. Everything stays in your browser.", { yue: intro.querySelector('a')!.outerHTML })
+intro.innerHTML = t("Write sheet music in your browser: click a note to pick it, change it with the buttons or the keys, press Play to hear it, then print it or save it as a PDF. Your score is kept in this browser as you work. It also reads and writes ABC, the text format {yue} uses, and opens MIDI files: their Vocal and Ins parts become the score's two parts.", { yue: intro.querySelector('a')!.outerHTML })
 const lyricsHelp = document.querySelectorAll<HTMLElement>('.se-lyrics p')[1]
 lyricsHelp.innerHTML = t("Tick {sing}, next to Play, to hear the Vocal part sing them, one syllable per note (the tags aren't sung). Send to studio then brings the Vocal part in as a Singing voice track with these lyrics.", { sing: `<strong>${t('Sing lyrics')}</strong>` })
 const keyHelp = document.querySelectorAll<HTMLElement>('.se-help p')[1]
@@ -70,6 +70,7 @@ const picked = $<HTMLElement>('.se-picked')
 const verdict = $<HTMLElement>('.se-verdict')
 const problemList = $<HTMLElement>('.se-problems')
 const nameEl = $<HTMLElement>('.se-name')
+const keptEl = $<HTMLElement>('.se-kept')
 const fileInput = $<HTMLInputElement>('.se-files input[type=file]')
 // the "how was it?" card as a desktop visitor leaves, only once they have edited or played
 const leaving = watchLeave('sheet')
@@ -342,7 +343,7 @@ function edited(): void {
 
 function store(): void {
   clearTimeout(storeTimer)
-  try { localStorage.setItem(STORE, JSON.stringify({ text, name, lyrics: lyrics.value, sing: singBox.checked })) } catch { /* storage full or blocked */ }
+  try { localStorage.setItem(STORE, JSON.stringify({ text, name, lyrics: lyrics.value, sing: singBox.checked })); keptEl.textContent = t('Kept in this browser') } catch { /* storage full or blocked */ }
 }
 function remember(): void {
   clearTimeout(storeTimer)
@@ -499,7 +500,7 @@ const act: Record<string, () => void> = {
     else tell(t('Saved {name}.', { name }))
     track('sheet_save', { problems: n, bars: score.bars.Vocal.length })
   },
-  print: () => window.print(),
+  print: () => { track('sheet_print', { from: 'editor' }); window.print() },
   play: () => { void play() },
   studio: () => {
     if (!sendScore('studio', { text, name, ...(singBox.checked ? { lyrics: lyrics.value } : {}) })) { say(t("This browser wouldn't hand the score over. Save it, then open it in the studio.")); return }
@@ -675,6 +676,6 @@ function start(): void {
     tell(had ? t('Opened {name} from the studio. Undo brings back the score you had here.', { name: incoming.name.replace(/\.abc$/i, '') }) : t('Opened {name} from the studio.', { name: incoming.name.replace(/\.abc$/i, '') }))
   } else refresh()
   if (isPhone()) { studioBtn.hidden = true; $<HTMLElement>('.se-phone-note').hidden = false }
-  track('sheet_open', { from })
+  track('sheet_open', { from, phone: isPhone() ? 1 : 0 })
 }
 start()

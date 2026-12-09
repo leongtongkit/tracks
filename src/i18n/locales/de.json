@@ -174,7 +174,6 @@
   "Open this link on a computer to remix it.": "Öffne diesen Link auf einem Computer, um den Song zu remixen.",
   "Make your own on Tracks": "Erstelle deinen eigenen Song auf Tracks",
   "Could not prepare this song.": "Dieser Song konnte nicht vorbereitet werden.",
-  "Edit a score in the ABC format {yue} reads and writes. The sheet music and the text stay in step: click a note to pick it, change it with the buttons or the keyboard, or type in the text. A MIDI file opens too: its Vocal and Ins parts become the score's two parts. Everything stays in your browser.": "Bearbeite eine Partitur im ABC-Format, das {yue} liest und schreibt. Noten und Text bleiben synchron: Klicke auf eine Note, um sie auszuwählen, ändere sie mit den Schaltflächen oder der Tastatur oder bearbeite den Text. Du kannst auch eine MIDI-Datei öffnen: Ihre Vocal- und Ins-Stimmen werden zu den beiden Stimmen der Partitur. Alles bleibt in deinem Browser.",
   "Tick {sing}, next to Play, to hear the Vocal part sing them, one syllable per note (the tags aren't sung). Send to studio then brings the Vocal part in as a Singing voice track with these lyrics.": "Aktiviere {sing} neben „Abspielen“, um die Vocal-Stimme den Liedtext singen zu hören, eine Silbe pro Note (die Markierungen werden nicht gesungen). Mit „An Studio senden“ wird die Vocal-Stimme samt Liedtext als Gesangsstimme ins Studio übernommen.",
   "Sing lyrics": "Liedtext singen",
   "The buttons change the text so that every bar stays the right length and the score stays in YuE2's format. Open a score with Open .abc / .mid, or drop an .abc or MIDI file on the page. MIDI notes snap to the nearest sixteenth note, and where notes overlap the top one is kept. The {guide} shows how to use the score you save.": "Die Schaltflächen ändern den Text so, dass jeder Takt die richtige Länge behält und die Partitur im YuE2-Format bleibt. Öffne eine Partitur mit „.abc / .mid öffnen“ oder ziehe eine .abc- oder MIDI-Datei auf die Seite. MIDI-Noten werden auf die nächste Sechzehntelnote quantisiert; bei überlappenden Noten bleibt die oberste erhalten. Die {guide} zeigt, wie du die gespeicherte Partitur verwendest.",
@@ -868,8 +867,6 @@
   "Score": "Partitur",
   "New score": "Neue Partitur",
   "Open .abc / .mid": ".abc / .mid öffnen",
-  "Save .abc": ".abc speichern",
-  "Print / PDF": "Drucken / PDF",
   "Play sings the Vocal part with the lyrics below, one syllable per note": "Die Wiedergabe singt die Vocal-Stimme mit dem Liedtext unten, eine Silbe pro Note",
   "Send to studio": "An Studio senden",
   "Note tools": "Notenwerkzeuge",
@@ -915,7 +912,6 @@
   "Undo (Ctrl+Z)": "Rückgängig (Ctrl+Z)",
   "Redo": "Wiederholen",
   "Redo (Ctrl+Shift+Z)": "Wiederholen (Ctrl+Shift+Z)",
-  "The studio needs a computer or tablet. Save the score here and open it in the studio there.": "Das Studio benötigt einen Computer oder ein Tablet. Speichere die Partitur hier und öffne sie dort im Studio.",
   "Sheet music: click a note to pick it": "Noten: Klicke auf eine Note, um sie auszuwählen",
   "ABC text": "ABC-Text",
   "Score check": "Partiturprüfung",
@@ -1354,5 +1350,8 @@
   "No words: the keys sing “ah”": "Kein Text: Die Tasten singen „ah“",
   "This is a starter beat: change it, or clear it.": "Das ist ein Starter-Beat: Ändere oder leere ihn.",
   "Clear tracks": "Spuren leeren",
-  "Hide this tip": "Tipp ausblenden"
+  "Hide this tip": "Tipp ausblenden",
+  "Write sheet music in your browser: click a note to pick it, change it with the buttons or the keys, press Play to hear it, then print it or save it as a PDF. Your score is kept in this browser as you work. It also reads and writes ABC, the text format {yue} uses, and opens MIDI files: their Vocal and Ins parts become the score's two parts.": "Schreibe Noten direkt im Browser: Klicke auf eine Note, um sie auszuwählen, ändere sie mit den Schaltflächen oder den Tasten, drücke Wiedergabe, um sie zu hören, und drucke sie dann oder speichere sie als PDF. Deine Partitur bleibt während der Arbeit in diesem Browser gespeichert. Der Editor liest und schreibt auch ABC, das Textformat von {yue}, und öffnet MIDI-Dateien: Ihre Vocal- und Ins-Stimmen werden zu den beiden Stimmen der Partitur.",
+  "The studio needs a computer or tablet. Your score is kept in this browser; print it or save it as a PDF to take it with you.": "Das Studio benötigt einen Computer oder ein Tablet. Deine Partitur bleibt in diesem Browser gespeichert; drucke sie oder speichere sie als PDF, um sie mitzunehmen.",
+  "Kept in this browser": "In diesem Browser gespeichert"
 }
