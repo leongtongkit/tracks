@@ -57,9 +57,19 @@ async function importClip(page: Page): Promise<void> {
 }
 
 const bar = (page: Page) => page.locator('.clip-bar')
+// the bar stays inside the lanes' visible box: it never covers the clip panel's tabs below them
+const expectInsideLanes = async (page: Page): Promise<void> => {
+  await expect.poll(() => page.evaluate(() => {
+    const b = document.querySelector('.clip-bar')!.getBoundingClientRect()
+    const l = document.querySelector('.lane-scroll')!.getBoundingClientRect()
+    return b.top >= l.top - 0.5 && b.bottom <= l.bottom + 0.5 && b.left >= l.left - 0.5 && b.right <= l.right + 0.5
+  })).toBe(true)
+  await tb(page, 'clip.panel.instrument').click({ trial: true, timeout: 5_000 })
+}
 const tool = async (page: Page, id: string): Promise<void> => {
   await expect(bar(page)).toBeVisible({ timeout: 15_000 })
   await expect(bar(page)).toBeInViewport({ ratio: 1 })
+  await expectInsideLanes(page)
   await tb(page, `clip.bar_${id}`).click()
   await expect(bar(page)).toHaveCount(0)
   await expect.poll(() => calls(page)).toContainEqual(expect.objectContaining({ name: 'clip_tool', props: expect.objectContaining({ tool: id, from: 'clip-bar' }) }))
@@ -116,6 +126,7 @@ test('× hides the bar for good, and a recording also ends with the bar', async 
   await tb(page, 'toolbar.record').click()
   await expect(bar(page)).toBeVisible({ timeout: 15_000 })
   await expect(bar(page)).toBeInViewport({ ratio: 1 })
+  await expectInsideLanes(page)
 
   await tb(page, 'clip.bar_dismiss').click()
   await expect(bar(page)).toHaveCount(0)

@@ -78,6 +78,8 @@ export class ArrangeView {
 
     this.scroller.addEventListener('scroll', () => this.positionClipBar())
     window.addEventListener('resize', () => this.positionClipBar())
+    // the clip panel opening or a drag of the divider shrinks the lanes without a window resize
+    new ResizeObserver(() => this.positionClipBar()).observe(this.scroller)
     this.renderAll()
     this.tickPlayhead()
   }
@@ -817,11 +819,16 @@ export class ArrangeView {
     const viewport = this.scroller.getBoundingClientRect()
     bar.hidden = rect.right < viewport.left || rect.left > viewport.right || rect.bottom < viewport.top || rect.top > viewport.bottom
     if (bar.hidden) return
+    // stay inside the lanes' visible box, so the bar never covers the clip panel or the toolbar
+    const top = Math.max(8, viewport.top), bottom = Math.min(window.innerHeight - 8, viewport.bottom)
+    const left = Math.max(8, viewport.left), right = Math.min(window.innerWidth - 8, viewport.right)
+    bar.style.maxWidth = `${Math.max(0, right - left)}px`
     const width = bar.offsetWidth
     const height = bar.offsetHeight
-    bar.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`
-    const below = rect.bottom + 4
-    bar.style.top = `${Math.max(8, Math.min(below + height <= window.innerHeight - 8 ? below : rect.top - height - 4, window.innerHeight - height - 8))}px`
+    bar.style.left = `${Math.max(left, Math.min(rect.left, right - width))}px`
+    const below = rect.bottom + 4, above = rect.top - height - 4
+    const y = below + height <= bottom ? below : above >= top ? above : bottom - height
+    bar.style.top = `${Math.max(top, Math.min(y, bottom - height))}px`
   }
 
   private clipEl(track: TrackData, clip: Clip): HTMLElement {
