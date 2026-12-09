@@ -1347,5 +1347,8 @@
   "This computer can't keep up, so live singing breaks up or goes silent. Plugging in, or closing other tabs, may help.": "Este computador não está dando conta, então o canto ao vivo falha ou fica em silêncio. Conectar à tomada ou fechar outras abas pode ajudar.",
   "This computer couldn't keep up, so live singing now runs at a lighter {rate} kHz: a little duller. Reload the page to try full quality again.": "Este computador não deu conta, então o canto ao vivo agora usa {rate} kHz para reduzir a carga e fica um pouco mais abafado. Recarregue a página para tentar a qualidade máxima novamente.",
   "breath": "respiração",
-  "No words: the keys sing “ah”": "Sem letra: as teclas cantam “ah”"
+  "No words: the keys sing “ah”": "Sem letra: as teclas cantam “ah”",
+  "This is a starter beat: change it, or clear it.": "Este é um ritmo inicial: altere ou apague.",
+  "Clear tracks": "Limpar faixas",
+  "Hide this tip": "Ocultar esta dica"
 }

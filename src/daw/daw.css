@@ -2247,3 +2247,28 @@
 .mic-error-notice { position: absolute; right: 0; top: 100%; white-space: nowrap; margin: 4px 0 0; pointer-events: none; }
 .voice-video-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .voice-video-row .voice-video-note { margin: 0; }
+
+/* The starter explanation sits between transport and tracks. */
+.arrange:has(> .starter-hint) { grid-template-rows: auto auto minmax(0, 1fr); }
+.starter-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em 0.7em;
+  padding: 5px 12px;
+  background: var(--body-grey);
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.starter-hint button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.starter-hint button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

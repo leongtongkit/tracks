@@ -175,3 +175,62 @@ test('a dismissed tip stays absent', async ({ page }) => {
   await page.locator('#scrim').click({ position: { x: 5, y: 5 } })
   await expect(page.locator('.first-visit-tip')).toHaveCount(0)
 })
+
+test('starter tracks can be cleared and restored in one undo', async ({ page }) => {
+  await prepare(page)
+  await open(page)
+  await page.getByRole('button', { name: 'Start with a beat' }).click()
+  const original = await songState(page)
+  expect(original.noteCount).toBeGreaterThan(0)
+  const hint = page.locator('.starter-hint')
+  await expect(hint).toBeVisible()
+  await hint.getByRole('button', { name: 'Clear tracks' }).click()
+  expect((await songState(page)).noteCount).toBe(0)
+  await expect(hint).toHaveCount(0)
+  await expect.poll(() => calls(page)).toContainEqual(expect.objectContaining({ name: 'starter_clear' }))
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z')
+  expect((await songState(page)).noteCount).toBe(original.noteCount)
+})
+
+test('starter hint does not return after reload', async ({ page }) => {
+  await prepare(page)
+  await open(page)
+  await page.getByRole('button', { name: 'Start with a beat' }).click()
+  await expect(page.locator('.starter-hint')).toBeVisible()
+  await page.reload()
+  await page.waitForFunction(() => Boolean((window as unknown as { __tracksApp?: unknown }).__tracksApp))
+  await expect(page.locator('.starter-hint')).toHaveCount(0)
+})
+
+
+test('dismissing the starter hint records the dismissal', async ({ page }) => {
+  await prepare(page)
+  await open(page)
+  await page.getByRole('button', { name: 'Start with a beat' }).click()
+  const hint = page.locator('.starter-hint')
+  await expect(hint).toBeVisible()
+  await hint.getByRole('button', { name: 'Hide this tip' }).click()
+  await expect(hint).toHaveCount(0)
+  await expect.poll(() => calls(page)).toContainEqual(expect.objectContaining({ name: 'starter_hint_dismiss' }))
+})
+
+test('editing the song hides the starter hint', async ({ page }) => {
+  await prepare(page)
+  await open(page)
+  await page.getByRole('button', { name: 'Start with a beat' }).click()
+  const hint = page.locator('.starter-hint')
+  await expect(hint).toBeVisible()
+  await page.evaluate(() => {
+    const app = (window as unknown as { __tracksApp: { project: { bpm: number }; setBpm: (bpm: number) => void } }).__tracksApp
+    app.setBpm(app.project.bpm + 1)
+  })
+  await expect(hint).toHaveCount(0)
+})
+
+test('a template opened by URL has no starter hint', async ({ page }) => {
+  await prepare(page)
+  await page.goto(TRACKS_URL + '/studio?template=lofi')
+  await page.waitForFunction(() => Boolean((window as unknown as { __tracksApp?: unknown }).__tracksApp))
+  await expect.poll(() => calls(page)).toContainEqual(expect.objectContaining({ name: 'template_open', props: expect.objectContaining({ template: 'lofi' }) }))
+  await expect(page.locator('.starter-hint')).toHaveCount(0)
+})

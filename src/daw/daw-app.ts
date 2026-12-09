@@ -80,6 +80,7 @@ export class DawApp {
   // notes copied in the piano roll (Cmd/Ctrl+C with notes selected); a clip copied after them takes over
   copiedNotes: Note[] | null = null
   private readonly listeners = new Map<DawEvent, Set<() => void>>()
+  readonly editListeners = new Set<() => void>()
 
   constructor() {
     this.transport = new Transport({
@@ -142,6 +143,7 @@ export class DawApp {
 
   // take an undo snapshot before a mutation; same-label calls coalesce
   checkpoint(label: string, coalesce = true): void {
+    for (const listener of this.editListeners) listener()
     this.history.checkpoint(label, coalesce)
   }
 

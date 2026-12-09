@@ -55,6 +55,7 @@ import { ArrangeView } from './ui/arrange'
 import { BottomPanel } from './ui/bottom'
 import { buildHelpOverlay } from './ui/help'
 import { isFirstVisit, showFirstVisitTip } from './ui/first-visit'
+import { showStarterHint } from './ui/starter-hint'
 import { confirmReplace } from './ui/replace-confirm'
 import { takeScore } from '../sheet/handoff'
 import { buildSettingsPanel } from './ui/settings-panel'
@@ -324,9 +325,12 @@ window.addEventListener('hashchange', () => {
 // ---------- songs: new, templates, my songs ----------
 
 let closeShow: (() => void) | null = null
+let hideStarterHint: (() => void) | null = null
 
 // swap the open song for another; `kept` is its entry in the song list, if any
 function loadSong(project: Project, kept: string | null): Promise<void> {
+  hideStarterHint?.()
+  hideStarterHint = null
   closeShow?.()
   closeShow = null
   app.transport.stop()
@@ -1037,7 +1041,9 @@ if (firstVisit) {
     const ctx = app.audioCtx()
     const resumed = ctx && ctx.state !== 'running' ? ctx.resume() : Promise.resolve()
     startTemplate('lofi', 'first-visit', ready => {
-      void Promise.all([ready, resumed]).then(() => { app.rewind(); app.togglePlay() })
+      let cleared = false
+      hideStarterHint = showStarterHint(app, arrange.el, () => { cleared = true })
+      void Promise.all([ready, resumed]).then(() => { if (!cleared) { app.rewind(); app.togglePlay() } })
     })
   })
   const empty = document.createElement('button')
