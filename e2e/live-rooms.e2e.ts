@@ -1,5 +1,5 @@
 import type { Browser, BrowserContext, Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { expect, firefox, test } from '@playwright/test'
 
 // Live rooms (go-live): one performer in the studio, listeners on /live/<code>.
 // Runs against the local wrangler dev (the room DO runs locally) and on staging
@@ -200,28 +200,34 @@ test.describe.serial('a live set', () => {
       setInterval(() => w.__perf.push([Date.now(), a.transport.positionBeat()]), 250)
     })
     let seed: { barClock: { doNow: number; beat: number; bpm: number } } | null = null
-    let offset: number | null = null
+    const pongs: number[] = []
+    const medianOffset = (): number | null => {
+      // median of the raw pong estimates (skipping the first ramp-up ones):
+      // accurate and free of settling tails, so the reading shows only real
+      // clock divergence
+      const raws = pongs.slice(2)
+      if (!raws.length) return null
+      raws.sort((a, b) => a - b)
+      return raws[Math.floor(raws.length / 2)]
+    }
     const ws = new WebSocket(performer!.url.replace(/^http/, 'ws'))
     ws.onmessage = (event) => {
       const m = JSON.parse(String(event.data)) as { type: string; t?: number; doNow?: number; barClock?: { doNow: number; beat: number; bpm: number } }
       if (m.type === 'seed' && m.barClock) seed = { barClock: m.barClock }
-      if (m.type === 'pong' && typeof m.doNow === 'number' && typeof m.t === 'number') {
-        const raw = m.doNow - (m.t + Date.now()) / 2
-        offset = offset === null ? raw : offset * 0.8 + raw * 0.2
-      }
+      if (m.type === 'pong' && typeof m.doNow === 'number' && typeof m.t === 'number') pongs.push(m.doNow - (m.t + Date.now()) / 2)
     }
     await new Promise<void>((resolve, reject) => {
       ws.onopen = () => resolve()
       ws.onerror = () => reject(new Error('drift probe socket failed'))
     })
     ws.send(JSON.stringify({ type: 'hello' }))
-    for (const delay of [0, 250, 500, 1000, 2000, 4000]) setTimeout(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }, delay)
-    const keepAlive = setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }, 20_000)
-    await new Promise<void>((resolve) => setTimeout(resolve, 15_000)) // let the offset filter settle
+    for (const delay of [0, 250, 500, 1000, 2000, 4000, 8000]) setTimeout(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }, delay)
+    const keepAlive = setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }, 15_000)
+    await new Promise<void>((resolve) => setTimeout(resolve, 10_000)) // gather a few pongs before sampling
     const lisSamples: [number, number][] = []
     const sampler = setInterval(() => {
       if (!seed) return
-      const off = offset ?? seed.barClock.doNow - Date.now()
+      const off = medianOffset() ?? seed.barClock.doNow - Date.now()
       lisSamples.push([Date.now(), seed.barClock.beat + ((Date.now() + off) - seed.barClock.doNow) * seed.barClock.bpm / 60000])
     }, 2000)
     await performer!.page.waitForTimeout(70_000)
@@ -285,6 +291,83 @@ test('the 101st listener is told the room is full', async ({ browser, browserNam
   await expect(extra.locator('.badge')).toBeHidden()
   for (const ws of sockets) ws.close()
   await phone.close()
+  await set.page.getByRole('button', { name: 'End live', exact: true }).click().catch(() => { /* the room may have ended on its own */ })
+  await set.context.close()
+})
+
+// A decoder can hand back a longer buffer than the music (Firefox keeps AAC
+// priming; Chromium trims it), and a listener that loops on the decoded length
+// walks off the beat pass by pass. A WebKit performer sends M4A; the listener
+// page runs in Firefox and the drift is read from THAT PAGE's own source loop
+// against its own room clock — a Node-derived clock cannot see decode bugs.
+test('a Firefox listener stays on the beat through a Safari performer loop', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'webkit', 'needs the WebKit performer for the M4A path; the Firefox listener is launched directly')
+  test.setTimeout(300_000)
+  const set = await performerSet(browser) // WebKit: navigator.vendor is Apple, so loops go out as M4A
+  const gecko = await firefox.launch({ firefoxUserPrefs: { 'media.autoplay.default': 0, 'media.autoplay.blocking-webaudio': false, 'media.autoplay.enabled.user-gestures-needed': false } })
+  try {
+    const listener = await openListener(set.url, gecko)
+    await listener.addInitScript(() => {
+      type Probe = { seed: { doNow: number; beat: number; bpm: number } | null, pongs: number[], loopBeats: number, src: { ctx: BaseAudioContext, t0: number, rate: number, off0: number, loopStart: number, span: number } | null, samples: [number, number, number][] }
+      const probe = (window as unknown as { __probe: Probe }).__probe = { seed: null, pongs: [], loopBeats: 0, src: null, samples: [] }
+      const desc = Object.getOwnPropertyDescriptor(WebSocket.prototype, 'onmessage')!
+      Object.defineProperty(WebSocket.prototype, 'onmessage', {
+        set(fn) {
+          desc.set.call(this, (e: MessageEvent) => {
+            try {
+              const m = JSON.parse(String(e.data)) as { type?: string; doNow?: number; t?: number; barClock?: { doNow: number; beat: number; bpm: number }, lengthBeats?: number, loops?: { lengthBeats?: number }[] }
+              if (m.type === 'seed' && m.barClock) {
+                probe.seed = m.barClock
+                for (const loop of m.loops ?? []) if (typeof loop.lengthBeats === 'number' && loop.lengthBeats > 0) probe.loopBeats = loop.lengthBeats
+              }
+              if (m.type === 'loop' && typeof m.lengthBeats === 'number') probe.loopBeats = m.lengthBeats
+              if (m.type === 'pong' && typeof m.doNow === 'number' && typeof m.t === 'number') probe.pongs.push(m.doNow - (m.t + Date.now()) / 2)
+            } catch { /* not ws json */ }
+            fn?.(e)
+          })
+        },
+        get() { return desc.get.call(this) },
+        configurable: true,
+      })
+      const start = AudioBufferSourceNode.prototype.start
+      AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, when?: number, offset?: number, ...rest: unknown[]) {
+        const span = this.loopEnd > this.loopStart ? this.loopEnd - this.loopStart : this.buffer?.duration ?? 0
+        probe.src = { ctx: this.context, t0: when ?? this.context.currentTime, rate: this.playbackRate.value, off0: offset ?? 0, loopStart: this.loopStart, span }
+        return start.call(this, when, offset, ...(rest as []))
+      }
+      setInterval(() => {
+        const s = probe.src, seed = probe.seed
+        if (!s || !seed || !probe.loopBeats) return
+        const raws = probe.pongs.slice(2).sort((a, b) => a - b)
+        const off = raws.length ? raws[Math.floor(raws.length / 2)] : seed.doNow - Date.now()
+        const roomBeat = seed.beat + ((Date.now() + off) - seed.doNow) * seed.bpm / 60000
+        const roomPhaseMs = (roomBeat % probe.loopBeats) * 60000 / seed.bpm
+        const elapsed = s.ctx.currentTime - s.t0
+        const srcPos = (elapsed * s.rate + s.off0 - s.loopStart)
+        const srcPhaseMs = ((srcPos % s.span + s.span) % s.span) * 1000
+        const passMs = probe.loopBeats * 60000 / seed.bpm
+        const diff = ((roomPhaseMs - srcPhaseMs + passMs / 2) % passMs + passMs) % passMs - passMs / 2
+        probe.samples.push([Date.now(), diff, srcPhaseMs])
+      }, 2000)
+    })
+    // the probe init script must run before the page scripts: reload the
+    // listener with it installed, then press Play again on the fresh page
+    await listener.reload()
+    await listener.waitForTimeout(1200)
+    await listener.getByRole('button', { name: /^play$/i }).click()
+    expect(await waitAudible(listener), 'the Firefox listener hears the M4A loop').toBe(true)
+    await listener.waitForTimeout(8_000) // settle on a playing source
+    const t0 = Date.now()
+    await listener.waitForTimeout(60_000)
+    const samples = await listener.evaluate((since: number) => (window as unknown as { __probe: { samples: [number, number, number][] } }).__probe.samples.filter((s) => s[0] >= since), t0)
+    const diffs = samples.map((s) => s[1])
+    expect(diffs.length, 'decode-drift samples collected').toBeGreaterThanOrEqual(20)
+    const spread = Math.max(...diffs) - Math.min(...diffs)
+    expect(spread, `source loop vs room clock over 60 s: spread ${spread.toFixed(1)} ms over ${diffs.length} samples [${diffs.map((d) => d.toFixed(0)).join(', ')}]`).toBeLessThanOrEqual(30)
+    await listener.context().close()
+  } finally {
+    await gecko.close()
+  }
   await set.page.getByRole('button', { name: 'End live', exact: true }).click().catch(() => { /* the room may have ended on its own */ })
   await set.context.close()
 })

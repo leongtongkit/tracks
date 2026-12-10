@@ -6,6 +6,7 @@ translateDom()
 const root = document.querySelector<HTMLElement>('#live-root')!
 const song = document.querySelector<HTMLElement>('#song')!
 const badge = document.querySelector<HTMLElement>('.badge')!
+const label = document.querySelector<HTMLElement>('.label')!
 const audience = document.querySelector<HTMLElement>('.audience')!
 const count = document.querySelector<HTMLElement>('#count')!
 count.textContent = t('Listening: {n}', { n: 0 })
@@ -107,10 +108,19 @@ function tick(): void {
       const current = nowBeat(), startBeat = Math.max(current, slot.launch)
       if (slot.stop !== undefined && startBeat >= slot.stop) { slot.cursor = undefined; return }
       const phase = ((startBeat - slot.launch) % loop.lengthBeats + loop.lengthBeats) % loop.lengthBeats
-      const source = ctx!.createBufferSource(); source.buffer = buffer; source.loop = true; source.playbackRate.value = bpm / loop.origBpm
+      // loop on the MUSICAL length, never the decoded buffer length: some
+      // decoders keep AAC priming (Firefox decodes the same M4A ~19 ms longer
+      // than Chromium), and looping on buffer.duration would run every pass
+      // long and walk the listener off the beat
+      const passSeconds = loop.lengthBeats * 60 / loop.origBpm
+      const head = Math.max(0, buffer.duration - passSeconds - 0.0005) // AAC priming sits at the head
+      const span = Math.min(buffer.duration - head, passSeconds)
+      const source = ctx!.createBufferSource(); source.buffer = buffer; source.loop = true
+      source.loopStart = head; source.loopEnd = head + span
+      source.playbackRate.value = bpm / loop.origBpm
       source.connect(channelFor(slot).input); slot.audio = source; slot.nodes.add(source)
       source.onended = () => { slot.nodes.delete(source); if (slot.audio === source) slot.audio = undefined }
-      source.start(Math.max(ctx!.currentTime, audioTime(startBeat)), phase / loop.lengthBeats * buffer.duration)
+      source.start(Math.max(ctx!.currentTime, audioTime(startBeat)), head + phase / loop.lengthBeats * span)
       if (slot.stop !== undefined) source.stop(Math.max(ctx!.currentTime, audioTime(slot.stop)))
     }).catch(error => { console.error('Live loop playback failed', { slot: loop.slot, seq: loop.seq, error }); if (slot.generation === generation) { clearSlot(slot); slot.cursor = slot.launch } })
   }
@@ -140,7 +150,7 @@ function finish(reason: string, full = false): void {
   ended = true; playing = false; clearInterval(pingTimer); clearInterval(scheduler); clearTimeout(retry)
   for (const slot of slots.values()) clearSlot(slot)
   socket?.close(); play.disabled = true
-  badge.style.display = 'none'; audience.style.display = 'none' // no LIVE dot or listener count once the room is over (inline beats the stylesheet)
+  badge.style.display = 'none'; audience.style.display = 'none'; label.style.display = 'none'; play.textContent = t('Play') // nothing still claims to be playing once the room is over
   state.textContent = full ? t('This room is full.') : t('This live session has ended.')
   if (!full) track('live_end', { reason })
 }
