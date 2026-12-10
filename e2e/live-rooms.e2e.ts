@@ -119,7 +119,9 @@ async function openListener(url: string, browser: Browser): Promise<Page> {
     }
   })
   await page.goto(url)
-  await page.waitForTimeout(1200)
+  // the Play button stays disabled until the room's seed arrives - wait for
+  // it, so a slow runner never swallows the click
+  await expect(page.getByRole('button', { name: /^play$/i })).toBeEnabled({ timeout: 15_000 })
   await page.getByRole('button', { name: /^play$/i }).click()
   return page
 }
@@ -239,19 +241,32 @@ test.describe.serial('a live set', () => {
     // bpm x wall time): the sampling skew then cancels exactly instead of
     // leaking into the reading as milliseconds of fake drift
     const bpm = await app(performer!.page, (a) => a.project.bpm)
-    const deltas: number[] = []
+    const pairs: [number, number][] = [] // [pair time, delta in ms]
     for (const [tp, perf] of perfSamples) {
       let best: [number, number] | undefined
       for (const s of lisSamples) if (!best || Math.abs(s[0] - tp) < Math.abs(best[0] - tp)) best = s
       if (best && Math.abs(best[0] - tp) <= 1_500) {
         const lisAtPerf = best[1] - (best[0] - tp) * bpm / 60000
-        deltas.push((lisAtPerf - perf) * 60000 / bpm)
+        pairs.push([tp, (lisAtPerf - perf) * 60000 / bpm])
       }
     }
-    expect(deltas.length, 'clock sample pairs collected').toBeGreaterThanOrEqual(10)
-    const spread = Math.max(...deltas) - Math.min(...deltas)
+    expect(pairs.length, 'clock sample pairs collected').toBeGreaterThanOrEqual(10)
+    // each pair carries audio-clock quantum noise (tens of ms steps on a busy
+    // runner's audio thread), so reduce over 10 s buckets: the bucket MEDIAN
+    // kills the per-sample noise and the spread of the medians is the drift
+    const buckets = new Map<number, number[]>()
+    for (const [t, d] of pairs) {
+      const b = Math.floor(t / 10_000)
+      const list = buckets.get(b) ?? []
+      list.push(d)
+      buckets.set(b, list)
+    }
+    const median = (values: number[]): number => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
+    const medians = [...buckets.entries()].sort(([a], [b]) => a - b).map(([, list]) => median(list))
+    expect(medians.length, 'drift buckets collected').toBeGreaterThanOrEqual(5)
+    const spread = Math.max(...medians) - Math.min(...medians)
     const seedBpm = seed ? seed.barClock.bpm : 0
-    expect(spread, `listener clock vs performer over 70 s: spread ${spread.toFixed(1)} ms over ${deltas.length} samples, seed bpm ${seedBpm} vs app ${bpm} [${deltas.map((d) => d.toFixed(0)).join(', ')}]`).toBeLessThanOrEqual(30)
+    expect(spread, `listener clock vs performer over 70 s: bucket-median spread ${spread.toFixed(1)} ms over ${medians.length} buckets, seed bpm ${seedBpm} vs app ${bpm} [${medians.map((d) => d.toFixed(0)).join(', ')}]`).toBeLessThanOrEqual(30)
   })
 
   test('ending the room tells the listener in plain words', async ({ browser }) => {
@@ -366,9 +381,18 @@ test('a Firefox listener stays on the beat through a Safari performer loop', asy
     // the probe init script must run before the page scripts: reload the
     // listener with it installed, then press Play again on the fresh page
     await listener.reload()
-    await listener.waitForTimeout(1200)
+    await expect(listener.getByRole('button', { name: /^play$/i })).toBeEnabled({ timeout: 15_000 })
     await listener.getByRole('button', { name: /^play$/i }).click()
-    expect(await waitAudible(listener), 'the Firefox listener hears the M4A loop').toBe(true)
+    const heard = await waitAudible(listener, 20_000)
+    const diag = await listener.evaluate(() => {
+      const p = (window as unknown as { __probe: { seed?: unknown, src?: { ctx: { state: string } } | null, decode?: { onset: number } | null } }).__probe
+      return {
+        state: document.querySelector('#state')?.textContent ?? '',
+        playDisabled: (document.querySelector('#play') as HTMLButtonElement | null)?.disabled ?? null,
+        seeded: Boolean(p?.seed), source: Boolean(p?.src), ctxState: p?.src?.ctx.state ?? 'none', decodeOnset: p?.decode?.onset ?? null,
+      }
+    })
+    expect(heard, `the Firefox listener hears the M4A loop: ${JSON.stringify(diag)}`).toBe(true)
     await listener.waitForTimeout(8_000) // settle on a playing source
     const t0 = Date.now()
     await listener.waitForTimeout(60_000)
