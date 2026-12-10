@@ -150,7 +150,7 @@ jobs:
           ( while true; do echo "MEMWATCH $(date -u +%H:%M:%SZ) mem $(free -m | awk '/^Mem:/ {print $3"/"$2}')MB disk $(df -h / | awk 'END{print $5}')"; sleep 30; done ) &
           MW=$!
           trap 'kill $MW 2>/dev/null || true' EXIT
-          npx playwright test --project=firefox-live --project=webkit-live
+          npx playwright test --project=firefox-live --project=webkit-live --workers=1
         env:
           TRACKS_URL: ${{ needs.staging.outputs.tracks_url }}
           SYNTH_URL: ${{ needs.staging.outputs.synth_url }}
