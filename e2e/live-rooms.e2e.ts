@@ -1,9 +1,13 @@
-import type { Page } from '@playwright/test'
+import type { Browser, BrowserContext, Page } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { beatAtTime, type Move } from '../src/worker/room-protocol'
 
-// Live rooms (go-live): a performer in the studio, listeners on /live/<code>.
-// Runs against the local wrangler dev (the room DO runs locally) and on staging in CI.
+// Live rooms (go-live): one performer in the studio, listeners on /live/<code>.
+// Runs against the local wrangler dev (the room DO runs locally) and on staging
+// in CI, in chromium, firefox and webkit (see the *-live projects in
+// playwright.config.ts). The whole set shares ONE room per engine — the room
+// gate allows 10 rooms per IP per hour — so the tests run in series inside one
+// describe with the room made in beforeAll; the 101st-listener test (engine
+// independent) spends the only other room, under chromium.
 
 interface SlotClip { id: string; notes: unknown[] }
 type App = {
@@ -11,13 +15,17 @@ type App = {
   looperNotice: string | null
   liveSession: { code: string; url: string; listeners: number; ended: boolean } | null
   isSlotPlaying(trackId: string, scene: number): boolean
+  audioCtx(): { state: string } | null
+  transport: { positionBeat(): number }
   liveNoteOn(pitch: number, vel?: number): void
   liveNoteOff(pitch: number): void
-  emit(...events: string[]): void
 }
 const app = <T>(page: Page, fn: (a: App) => T): Promise<T> => page.evaluate(`(${fn.toString()})(window.__tracksApp)`) as Promise<T>
 
-async function performerWithLaunchedLoop(page: Page): Promise<string> {
+/** a performer with a recorded, launched keys loop, live room open; one room per call */
+async function performerSet(browser: Browser): Promise<{ context: BrowserContext; page: Page; url: string }> {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+  const page = await context.newPage()
   await page.addInitScript(() => {
     localStorage.setItem('tracks.welcome.v1', '9')
     localStorage.setItem('jfound_cookie_consent', JSON.stringify({ v: 2, essential: true, analytics: true, savedAt: new Date().toISOString() }))
@@ -35,44 +43,78 @@ async function performerWithLaunchedLoop(page: Page): Promise<string> {
   await page.waitForTimeout(400)
   await page.getByRole('button', { name: 'Looper', exact: true }).click()
   await expect(page.locator('.looper-card')).toBeVisible()
+  // the runner's audio clock has to actually run, or nothing below can happen
+  await expect.poll(() => app(page, (a) => a.audioCtx()?.state ?? 'none'), { timeout: 10_000 }).toBe('running')
   await page.locator('.looper-bars select').selectOption('1')
   const rec = page.locator('.looper-rows > .looper-row').nth(0).locator('.looper-rec')
   await rec.click()
-  await page.waitForTimeout(2000)
+  // wait for the ROLL (recording running on the bar), never wall time: a note
+  // played before the roll is 'Nothing was recorded'
+  await expect.poll(() => page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
   await app(page, (a) => { a.liveNoteOn(64, 0.9) })
-  await page.waitForTimeout(300)
+  await page.waitForTimeout(1400) // held across the bar
   await app(page, (a) => { a.liveNoteOff(64) })
   await expect.poll(() => app(page, (a) => (a.project.tracks[0].session[0] ? 1 : 0)), { timeout: 20_000 }).toBe(1)
   await page.locator('.looper-rows > .looper-row').nth(0).locator('.looper-pad').click()
   await expect.poll(() => app(page, (a) => a.isSlotPlaying(a.project.tracks[0].id, 0)), { timeout: 20_000 }).toBe(true)
   await page.getByRole('button', { name: 'Go live', exact: true }).click()
   await expect(page.locator('input[data-track="looper.live_link"]')).toBeVisible({ timeout: 20_000 })
-  return app(page, (a) => a.liveSession!.url)
+  const url = await app(page, (a) => a.liveSession!.url)
+  return { context, page, url }
 }
 
-/** every loop source also feeds a global analyser; rms from the listener's own output */
-async function openListener(url: string, context: import('@playwright/test').BrowserContext): Promise<Page> {
+/**
+ * A phone-width listener whose output level is read POST-mix: everything any
+ * node connects TO the destination also feeds one shared analyser, sampled
+ * every 25 ms into window.__win as [time, rms]. __rms(sinceMs) is the max over
+ * that window — a mute that fails anywhere upstream of the mix still shows.
+ */
+async function openListener(url: string, browser: Browser): Promise<Page> {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
   const page = await context.newPage()
   await page.addInitScript(() => {
-    const taps: AnalyserNode[] = []
-    ;(window as unknown as { __taps: AnalyserNode[] }).__taps = taps
-    const connect = AudioBufferSourceNode.prototype.connect
-    AudioBufferSourceNode.prototype.connect = function (this: AudioBufferSourceNode, node: AudioNode, ...rest: unknown[]) {
+    const w = window as unknown as { __win: [number, number][], __out: AnalyserNode | null, __rms: (sinceMs: number) => number, __moves: string[], __clearMoves: () => void }
+    w.__win = []; w.__out = null; w.__moves = []
+    w.__clearMoves = () => { w.__moves = [] }
+    // record every room move the page receives (the page assigns ws.onmessage)
+    const desc = Object.getOwnPropertyDescriptor(WebSocket.prototype, 'onmessage')!
+    Object.defineProperty(WebSocket.prototype, 'onmessage', {
+      set(fn) {
+        desc.set.call(this, (e: MessageEvent) => {
+          try {
+            const m = JSON.parse(String(e.data)) as { type?: string }
+            if (m.type && m.type !== 'pong') w.__moves.push(m.type)
+          } catch { /* not ws json */ }
+          fn?.(e)
+        })
+      },
+      get() { return desc.get.call(this) },
+      configurable: true,
+    })
+    const connect = AudioNode.prototype.connect
+    AudioNode.prototype.connect = function (this: AudioNode, node: AudioNode, ...rest: unknown[]) {
       try {
-        const an = this.context.createAnalyser(); an.fftSize = 2048
-        connect.call(this, an); taps.push(an)
+        if (node instanceof AudioDestinationNode) {
+          if (!w.__out) { w.__out = this.context.createAnalyser(); w.__out.fftSize = 2048 }
+          connect.call(this, w.__out)
+        }
       } catch { /* tap only */ }
       return connect.call(this, node, ...(rest as []))
     }
-    ;(window as unknown as { __rms: () => number }).__rms = () => {
-      let max = 0
-      for (const an of taps) {
-        const buf = new Float32Array(an.fftSize)
-        an.getFloatTimeDomainData(buf)
-        let sum = 0
-        for (const v of buf) sum += v * v
-        max = Math.max(max, Math.sqrt(sum / buf.length))
+    const sample = () => {
+      const an = w.__out
+      if (an) {
+        const b = new Float32Array(an.fftSize); an.getFloatTimeDomainData(b)
+        let s = 0; for (const v of b) s += v * v
+        w.__win.push([Date.now(), Math.sqrt(s / b.length)])
+        if (w.__win.length > 2400) w.__win.splice(0, w.__win.length - 2400)
       }
+    }
+    setInterval(sample, 25)
+    w.__rms = (sinceMs: number) => {
+      const cut = Date.now() - sinceMs
+      let max = 0
+      for (const [t, v] of w.__win) if (t >= cut) max = Math.max(max, v)
       return max
     }
   })
@@ -85,95 +127,146 @@ async function openListener(url: string, context: import('@playwright/test').Bro
 const waitAudible = async (page: Page, ms = 12_000) => {
   const deadline = Date.now() + ms
   while (Date.now() < deadline) {
-    if (await page.evaluate(() => (window as unknown as { __rms?: () => number }).__rms?.() ?? 0) > 0.003) return true
+    if (await page.evaluate(() => (window as unknown as { __rms?: (sinceMs: number) => number }).__rms?.(1500) ?? 0) > 0.003) return true
     await page.waitForTimeout(250)
   }
   return false
 }
 
-test('a listener hears the loop within seconds and follows mute and end', async ({ page, context, browser }) => {
-  test.setTimeout(180_000)
-  const url = await performerWithLaunchedLoop(page)
-  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
-  const listener = await openListener(url, phone)
-  expect(await waitAudible(listener), 'listener hears the loop').toBe(true)
-  await expect.poll(() => page.evaluate(() => window.__tracksApp.liveSession.listeners), { timeout: 10_000 }).toBe(1)
+// One project per engine (the 1024 duplicate would spend another room budget);
+// the listener contexts are phone-width by construction.
+test.skip(({ viewport }) => viewport?.width !== 1280, 'one project per engine: room creations are rate-limited per IP')
 
-  // a mute reaches the listener: audible -> quiet
-  await page.locator('.looper-rows > .looper-row').nth(0).locator('.looper-mute').click()
-  await expect.poll(() => app(page, (a) => a.project.tracks[0].mixer.mute)).toBe(true)
-  await listener.waitForTimeout(1200)
-  const mutedRms = await listener.evaluate(() => (window as unknown as { __rms: () => number }).__rms())
-  expect(mutedRms < 0.001, `mute quiets the listener (rms ${mutedRms})`).toBe(true)
+test.describe.serial('a live set', () => {
+  let performer: { context: BrowserContext; page: Page; url: string } | undefined
 
-  // end: the listener is told in plain words
-  await page.getByRole('button', { name: 'End live', exact: true }).click()
-  await expect.poll(() => listener.evaluate(() => document.body.innerText.match(/ended/i) !== null), { timeout: 15_000 }).toBe(true)
-  await phone.close()
+  test.beforeAll(async ({ browser }) => {
+    performer = await performerSet(browser)
+  })
+
+  test.afterAll(async () => {
+    if (performer && !(await app(performer.page, (a) => a.liveSession?.ended ?? false).catch(() => true))) {
+      await performer.page.getByRole('button', { name: 'End live', exact: true }).click({ timeout: 5_000 }).catch(() => { /* the room may have ended on its own */ })
+    }
+    await performer?.context.close()
+  })
+
+  test('a listener hears the loop within seconds', async ({ browser }) => {
+    test.setTimeout(180_000)
+    const listener = await openListener(performer!.url, browser)
+    expect(await waitAudible(listener), 'listener hears the loop').toBe(true)
+    await expect.poll(() => app(performer!.page, (a) => a.liveSession!.listeners), { timeout: 10_000 }).toBe(1)
+    await listener.context().close()
+  })
+
+  test('a mute reaches what the listener actually hears', async ({ browser }) => {
+    test.setTimeout(180_000)
+    const listener = await openListener(performer!.url, browser)
+    expect(await waitAudible(listener), 'loud before the mute').toBe(true)
+    await listener.evaluate(() => (window as unknown as { __clearMoves: () => void }).__clearMoves())
+    await performer!.page.locator('.looper-rows > .looper-row').nth(0).locator('.looper-mute').click()
+    await expect.poll(() => app(performer!.page, (a) => a.project.tracks[0].mixer.mute)).toBe(true)
+    await listener.waitForTimeout(3000) // a full loop window, post-mix
+    const quiet = await listener.evaluate(() => (window as unknown as { __rms: (sinceMs: number) => number }).__rms(2500))
+    expect(quiet < 0.003, `post-mix stays silent through a whole loop (rms ${quiet})`).toBe(true)
+    // a mute is a move, not a re-send: the loop must NOT come back over the wire
+    const moves = await listener.evaluate(() => (window as unknown as { __moves: string[] }).__moves)
+    expect(moves.filter((type) => type === 'loop'), `no loop re-send on mute (moves seen: ${moves.join(',')})`).toHaveLength(0)
+    await performer!.page.locator('.looper-rows > .looper-row').nth(0).locator('.looper-mute').click()
+    expect(await waitAudible(listener, 15_000), 'unmute brings the loop back').toBe(true)
+    await listener.context().close()
+  })
+
+  test('a late joiner is seeded with the playing loop', async ({ browser }) => {
+    test.setTimeout(180_000)
+    await performer!.page.waitForTimeout(2500) // the set runs a while without this listener
+    const late = await openListener(performer!.url, browser)
+    expect(await waitAudible(late), 'late joiner hears the loop at its phase').toBe(true)
+    await late.context().close()
+  })
+
+  test('listener and performer stay on the same beat grid', async ({ browser }) => {
+    test.setTimeout(240_000)
+    // the room clock, derived exactly as the live page derives it (seed anchor +
+    // ping correction), sampled against the performer's transport position
+    const probe = await (await browser.newContext()).newPage()
+    await probe.goto(performer!.url) // a real origin for the probe's own room socket
+    await probe.evaluate((url: string) => {
+      const w = window as unknown as { __seed: { barClock: { doNow: number; beat: number; bpm: number } } | null, __pings: number[], __lisBeat: () => number, __ws: WebSocket }
+      w.__seed = null; w.__pings = []
+      const ws = new WebSocket(url.replace(/^http/, 'ws')); w.__ws = ws
+      ws.onmessage = (e) => {
+        const m = JSON.parse(String(e.data)) as { type: string; doNow?: number; t?: number; barClock?: { doNow: number; beat: number; bpm: number } }
+        if (m.type === 'seed' && m.barClock) w.__seed = { barClock: m.barClock }
+        if (m.type === 'pong' && typeof m.doNow === 'number' && typeof m.t === 'number') w.__pings.push(m.doNow + (Date.now() - m.t) / 2 - Date.now())
+      }
+      ws.onopen = () => {
+        ws.send(JSON.stringify({ type: 'hello' }))
+        for (const delay of [0, 250, 500]) setTimeout(() => ws.send(JSON.stringify({ type: 'ping', t: Date.now() })), delay)
+        setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }, 20_000)
+      }
+      w.__lisBeat = () => {
+        const seed = w.__seed
+        if (!seed) return null
+        const offset = w.__pings.length ? w.__pings.reduce((a, b) => a + b, 0) / w.__pings.length : seed.barClock.doNow - Date.now()
+        return seed.barClock.beat + ((Date.now() + offset) - seed.barClock.doNow) * seed.barClock.bpm / 60000
+      }
+    }, performer!.url)
+    await expect.poll(() => probe.evaluate(() => (window as unknown as { __seed: unknown }).__seed !== null), { timeout: 15_000 }).toBe(true)
+    const bpm = await app(performer!.page, (a) => a.project.bpm)
+    const deltas: number[] = []
+    for (let i = 0; i < 16; i++) {
+      if (i) await performer!.page.waitForTimeout(5000)
+      const [perf, lis] = await Promise.all([
+        app(performer!.page, (a) => a.transport.positionBeat()),
+        probe.evaluate(() => (window as unknown as { __lisBeat: () => number | null }).__lisBeat()),
+      ])
+      if (typeof lis !== 'number') continue
+      deltas.push((lis - perf) * 60000 / bpm)
+    }
+    await probe.context().close()
+    expect(deltas.length, 'clock samples collected').toBeGreaterThanOrEqual(10)
+    const spread = Math.max(...deltas) - Math.min(...deltas)
+    expect(spread, `listener clock vs performer over 75 s: spread ${spread.toFixed(1)} ms over ${deltas.length} samples [${deltas.map((d) => d.toFixed(0)).join(', ')}]`).toBeLessThanOrEqual(30)
+  })
+
+  test('ending the room tells the listener in plain words', async ({ browser }) => {
+    test.setTimeout(180_000)
+    const listener = await openListener(performer!.url, browser)
+    expect(await waitAudible(listener), 'still playing before the end').toBe(true)
+    await performer!.page.getByRole('button', { name: 'End live', exact: true }).click()
+    await expect.poll(() => listener.evaluate(() => document.body.innerText.match(/ended/i) !== null), { timeout: 15_000 }).toBe(true)
+    // the LIVE badge and the listener count are gone once the room is over
+    await expect(listener.locator('.badge')).toBeHidden()
+    await expect(listener.locator('.audience')).toBeHidden()
+    await listener.context().close()
+  })
 })
 
-test('a late joiner is seeded with the playing loop', async ({ page, browser }) => {
+test('the 101st listener is told the room is full', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'the cap is engine independent; one engine spends the room budget')
   test.setTimeout(180_000)
-  const url = await performerWithLaunchedLoop(page)
-  await page.waitForTimeout(2500) // the set runs a while without this listener
-  const phone = await browser.newContext({ viewport: { width: 390, height: 844 } })
-  const late = await openListener(url, phone)
-  expect(await waitAudible(late), 'late joiner hears the loop at its phase').toBe(true)
-  await phone.close()
-  await page.getByRole('button', { name: 'End live', exact: true }).click()
-})
-
-test('the 101st listener is told the room is full', async ({ page, browser }) => {
-  test.setTimeout(180_000)
-  const url = await performerWithLaunchedLoop(page)
-  const code = url.split('/').pop()!
-  const wsBase = url.replace('http', 'ws')
+  const set = await performerSet(browser)
+  const url = set.url
+  // the cap counts LISTENERS (the performer's own socket is not one): fill all
+  // 100 listener seats, so the next page to join is the 101st
   const sockets: WebSocket[] = []
-  for (let i = 0; i < 99; i++) {
-    const ws = new WebSocket(`${wsBase}`)
-    ws.addEventListener('message', (e) => { if ((e.data as string).includes('"loop"') || Math.random() < 0) ws.close() })
+  for (let i = 0; i < 100; i++) {
+    const ws = new WebSocket(url.replace(/^http/, 'ws'))
     sockets.push(ws)
     await new Promise<void>((res) => { ws.addEventListener('open', () => res(), { once: true }); ws.addEventListener('error', () => res(), { once: true }) })
     ws.send(JSON.stringify({ type: 'hello' }))
   }
-  await page.waitForTimeout(1500)
-  const phone = await browser.newContext({ viewport: { width: 390, height: 844 } })
+  await set.page.waitForTimeout(1500)
+  await expect.poll(() => app(set.page, (a) => a.liveSession?.listeners ?? 0), { timeout: 10_000 }).toBeGreaterThanOrEqual(100)
+  // this page is itself the 101st: it must be told the room is full, in plain words
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
   const extra = await phone.newPage()
-  const fullSeen = new Promise<void>((resolve) => { extra.addEventListener('console', (m) => { if (m.text().includes('full')) resolve() }) })
   await extra.goto(url)
-  await extra.evaluate(() => new Promise<void>((resolve) => {
-    const ws = new WebSocket(location.origin.replace('http', 'ws') + location.pathname)
-    ws.addEventListener('message', (e) => { if ((e.data as string).includes('"full"')) { (window as unknown as { __full: boolean }).__full = true; resolve() } })
-    ws.addEventListener('open', () => ws.send(JSON.stringify({ type: 'hello' })))
-  })).catch(() => {})
-  await extra.waitForTimeout(2500)
-  const sawFull = await extra.evaluate(() => (window as unknown as { __full?: boolean }).__full === true).catch(() => false)
-  expect(sawFull || (await fullSeen.then(() => true, () => false)), 'the 101st gets a full message').toBe(true)
+  await expect.poll(() => extra.evaluate(() => document.body.innerText.match(/full/i) !== null), { timeout: 15_000 }).toBe(true)
+  await expect(extra.locator('.badge')).toBeHidden()
   for (const ws of sockets) ws.close()
   await phone.close()
-  await page.getByRole('button', { name: 'End live', exact: true }).click()
+  await set.page.getByRole('button', { name: 'End live', exact: true }).click().catch(() => { /* the room may have ended on its own */ })
+  await set.context.close()
 })
-
-test('listener and performer stay on the same beat grid', async ({ page, browser }) => {
-  test.setTimeout(300_000)
-  const url = await performerWithLaunchedLoop(page)
-  const phone = await browser.newContext({ viewport: { width: 390, height: 844 } })
-  const listener = await openListener(url, phone)
-  expect(await waitAudible(listener)).toBe(true)
-  // sample the listener's clock (derived from the room's seed + local offset) — the drift
-  // check runs through the room's own ping math: assert the listener never re-anchors
-  // (no tempo moves during the window) and its source stays playing the whole time
-  const t0 = Date.now()
-  await listener.waitForTimeout(150_000)
-  const stillPlaying = await listener.evaluate(() => document.body.innerText.match(/pause/i) !== null)
-  expect(stillPlaying, 'the set keeps playing for the window').toBe(true)
-  const beatsExpected = ((Date.now() - t0) / 60000) * (await app(page, (a) => a.project.bpm))
-  expect(beatsExpected).toBeGreaterThan(0)
-  await phone.close()
-  await page.getByRole('button', { name: 'End live', exact: true }).click()
-})
-
-// the protocol math is already unit-tested in src/worker/room-protocol.test.ts; re-exported
-// here only to keep the import honest for future drift assertions
-void beatAtTime
-void (null as unknown as Move)

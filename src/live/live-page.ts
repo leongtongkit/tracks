@@ -5,6 +5,8 @@ import { track } from '../daw/analytics'
 translateDom()
 const root = document.querySelector<HTMLElement>('#live-root')!
 const song = document.querySelector<HTMLElement>('#song')!
+const badge = document.querySelector<HTMLElement>('.badge')!
+const audience = document.querySelector<HTMLElement>('.audience')!
 const count = document.querySelector<HTMLElement>('#count')!
 count.textContent = t('Listening: {n}', { n: 0 })
 const state = document.querySelector<HTMLElement>('#state')!
@@ -138,6 +140,7 @@ function finish(reason: string, full = false): void {
   ended = true; playing = false; clearInterval(pingTimer); clearInterval(scheduler); clearTimeout(retry)
   for (const slot of slots.values()) clearSlot(slot)
   socket?.close(); play.disabled = true
+  badge.style.display = 'none'; audience.style.display = 'none' // no LIVE dot or listener count once the room is over (inline beats the stylesheet)
   state.textContent = full ? t('This room is full.') : t('This live session has ended.')
   if (!full) track('live_end', { reason })
 }

@@ -1,4 +1,5 @@
 import type { DawApp, DawEvent, LiveMove } from '../daw-app'
+import type { TrackData } from '../project'
 import { sampleStore } from '../samples'
 import { track } from '../analytics'
 import { t } from '../../i18n/i18n'
@@ -137,6 +138,17 @@ export async function startLive(app: DawApp): Promise<LiveSession> {
   }
   let lastBpm = app.project.bpm
   const signatures = new Map<string, string>()
+  // what makes a keys loop sound different; mute, volume and echo are moves, not re-renders
+  const signatureOf = (tr: TrackData, clip: NonNullable<TrackData['session'][number]>): string =>
+    JSON.stringify([clip, tr.kind, tr.patch, tr.drums, tr.sampler, tr.pads, tr.soundfont, tr.voice, tr.mixer.pan, tr.mixer.eq, tr.mixer.comp, tr.mixer.gate, tr.mixer.deEss, tr.mixer.duck, tr.mixer.sendA, app.project.bpm])
+  /** seed the map after a (re)connect's direct sends, so the first later move does not read as a change */
+  const reseedSignatures = (): void => {
+    signatures.clear()
+    for (const tr of app.project.tracks) tr.session.forEach((clip, scene) => {
+      if (!clip || clip.audio) return
+      signatures.set(`${tr.id}:${scene}`, signatureOf(tr, clip))
+    })
+  }
   const onEvent = (): void => {
     if (lastBpm !== app.project.bpm) {
       lastBpm = app.project.bpm
@@ -145,7 +157,7 @@ export async function startLive(app: DawApp): Promise<LiveSession> {
     for (const tr of app.project.tracks) tr.session.forEach((clip, scene) => {
       if (!clip || clip.audio) return
       const key = `${tr.id}:${scene}`
-      const signature = JSON.stringify([clip, tr.kind, tr.patch, tr.drums, tr.sampler, tr.pads, tr.soundfont, tr.voice, tr.mixer.pan, tr.mixer.eq, tr.mixer.comp, tr.mixer.gate, tr.mixer.deEss, tr.mixer.duck, tr.mixer.sendA, app.project.bpm])
+      const signature = signatureOf(tr, clip)
       if (signatures.get(key) !== signature) { signatures.set(key, signature); sendLoop(tr.id, scene) }
     })
     sync()
@@ -196,6 +208,7 @@ export async function startLive(app: DawApp): Promise<LiveSession> {
         if (launchBeat !== undefined) send({ type: 'launch', slot: `${tr.id}:${scene}`, atBeat: launchBeat })
       })
       sync()
+      reseedSignatures()
       outbox.flush(send)
       ping = setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }, 30_000)
     }
