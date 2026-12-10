@@ -1,5 +1,5 @@
 import type { Browser, BrowserContext, Page } from '@playwright/test'
-import { expect, firefox, test } from '@playwright/test'
+import { chromium, expect, firefox, test } from '@playwright/test'
 
 // Live rooms (go-live): one performer in the studio, listeners on /live/<code>.
 // Runs against the local wrangler dev (the room DO runs locally) and on staging
@@ -308,8 +308,8 @@ test('a Firefox listener stays on the beat through a Safari performer loop', asy
   try {
     const listener = await openListener(set.url, gecko)
     await listener.addInitScript(() => {
-      type Probe = { seed: { doNow: number; beat: number; bpm: number } | null, pongs: number[], loopBeats: number, src: { ctx: BaseAudioContext, t0: number, rate: number, off0: number, loopStart: number, span: number } | null, samples: [number, number, number][] }
-      const probe = (window as unknown as { __probe: Probe }).__probe = { seed: null, pongs: [], loopBeats: 0, src: null, samples: [] }
+      type Probe = { seed: { doNow: number; beat: number; bpm: number } | null, pongs: number[], loopBeats: number, src: { ctx: BaseAudioContext, t0: number, rate: number, off0: number, loopStart: number, span: number } | null, samples: [number, number, number][], decode: { onset: number } | null }
+      const probe = (window as unknown as { __probe: Probe }).__probe = { seed: null, pongs: [], loopBeats: 0, src: null, samples: [], decode: null }
       const desc = Object.getOwnPropertyDescriptor(WebSocket.prototype, 'onmessage')!
       Object.defineProperty(WebSocket.prototype, 'onmessage', {
         set(fn) {
@@ -334,6 +334,19 @@ test('a Firefox listener stays on the beat through a Safari performer loop', asy
         const span = this.loopEnd > this.loopStart ? this.loopEnd - this.loopStart : this.buffer?.duration ?? 0
         probe.src = { ctx: this.context, t0: when ?? this.context.currentTime, rate: this.playbackRate.value, off0: offset ?? 0, loopStart: this.loopStart, span }
         return start.call(this, when, offset, ...(rest as []))
+      }
+      // where does the MUSIC start in this decoder's buffer? (alignment proof)
+      const onsetOf = (buffer: AudioBuffer): number => {
+        const data = buffer.getChannelData(0)
+        for (let i = 0; i < data.length; i++) if (Math.abs(data[i]) > 0.01) return i / buffer.sampleRate
+        return -1
+      }
+      const decode = AudioContext.prototype.decodeAudioData
+      AudioContext.prototype.decodeAudioData = function (this: AudioContext, data: ArrayBuffer, ...rest: unknown[]) {
+        return decode.call(this, data, ...(rest as [])).then((buffer: AudioBuffer) => {
+          ;(window as unknown as { __probe: { decode: { onset: number } } }).__probe.decode = { onset: onsetOf(buffer) }
+          return buffer
+        })
       }
       setInterval(() => {
         const s = probe.src, seed = probe.seed
@@ -364,6 +377,39 @@ test('a Firefox listener stays on the beat through a Safari performer loop', asy
     expect(diffs.length, 'decode-drift samples collected').toBeGreaterThanOrEqual(20)
     const spread = Math.max(...diffs) - Math.min(...diffs)
     expect(spread, `source loop vs room clock over 60 s: spread ${spread.toFixed(1)} ms over ${diffs.length} samples [${diffs.map((d) => d.toFixed(0)).join(', ')}]`).toBeLessThanOrEqual(30)
+    // ALIGNMENT: the music the page plays at beat 0 must be the clip's own
+    // sample 0. The Firefox page's decode onset, measured from loopStart, has
+    // to match a Chromium decode of the same bytes (the trim decoder) within
+    // 1 ms — a wrong-end trim shows up as the whole loop shifted ~18 ms.
+    const [decodeInfo, srcInfo] = await listener.evaluate(() => {
+      const p = (window as unknown as { __probe: { decode: { onset: number } | null, src: { loopStart: number } | null } }).__probe
+      return [p.decode, p.src] as const
+    })
+    expect(decodeInfo, 'the listener decoded the loop').not.toBeNull()
+    expect(srcInfo, 'a loop source is playing').not.toBeNull()
+    const b64 = await new Promise<string>((resolve, reject) => {
+      const ws = new WebSocket(set.url.replace(/^http/, 'ws'))
+      ws.onmessage = (event) => {
+        const m = JSON.parse(String(event.data)) as { type?: string, loops?: { b64?: string }[] }
+        if (m.type === 'seed' && m.loops?.[0]?.b64) { ws.close(); resolve(m.loops[0].b64) }
+      }
+      ws.onopen = () => ws.send(JSON.stringify({ type: 'hello' }))
+      ws.onerror = () => reject(new Error('alignment reference socket failed'))
+    })
+    const reference = await chromium.launch()
+    const refPage = await reference.newPage()
+    const refOnset = await refPage.evaluate(async (payload: string) => {
+      const raw = atob(payload), bytes = new Uint8Array(raw.length)
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+      const ctx = new AudioContext()
+      const buffer = await ctx.decodeAudioData(bytes.buffer.slice(0))
+      const data = buffer.getChannelData(0)
+      for (let i = 0; i < data.length; i++) if (Math.abs(data[i]) > 0.01) return i / buffer.sampleRate
+      return -1
+    }, b64)
+    await reference.close()
+    const aligned = (decodeInfo!.onset - srcInfo!.loopStart) - refOnset
+    expect(Math.abs(aligned), `beat 0 plays the clip's own sample 0 (listener onset ${decodeInfo!.onset.toFixed(4)} s from loopStart ${srcInfo!.loopStart.toFixed(4)} s vs chromium ${refOnset.toFixed(4)} s)`).toBeLessThanOrEqual(0.001)
     await listener.context().close()
   } finally {
     await gecko.close()

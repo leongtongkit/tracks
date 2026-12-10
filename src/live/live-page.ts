@@ -108,19 +108,19 @@ function tick(): void {
       const current = nowBeat(), startBeat = Math.max(current, slot.launch)
       if (slot.stop !== undefined && startBeat >= slot.stop) { slot.cursor = undefined; return }
       const phase = ((startBeat - slot.launch) % loop.lengthBeats + loop.lengthBeats) % loop.lengthBeats
-      // loop on the MUSICAL length, never the decoded buffer length: some
-      // decoders keep AAC priming (Firefox decodes the same M4A ~19 ms longer
-      // than Chromium), and looping on buffer.duration would run every pass
-      // long and walk the listener off the beat
+      // loop on the MUSICAL length, never the decoded length: Firefox decodes
+      // an M4A with the encoder's padding still attached as silent tail (~19 ms
+      // longer than the music) while other decoders trim it — the music starts
+      // at sample 0 everywhere, so loop [0, musical length] and the extra tail
+      // never plays
       const passSeconds = loop.lengthBeats * 60 / loop.origBpm
-      const head = Math.max(0, buffer.duration - passSeconds - 0.0005) // AAC priming sits at the head
-      const span = Math.min(buffer.duration - head, passSeconds)
+      const span = Math.min(buffer.duration, passSeconds)
       const source = ctx!.createBufferSource(); source.buffer = buffer; source.loop = true
-      source.loopStart = head; source.loopEnd = head + span
+      source.loopStart = 0; source.loopEnd = span
       source.playbackRate.value = bpm / loop.origBpm
       source.connect(channelFor(slot).input); slot.audio = source; slot.nodes.add(source)
       source.onended = () => { slot.nodes.delete(source); if (slot.audio === source) slot.audio = undefined }
-      source.start(Math.max(ctx!.currentTime, audioTime(startBeat)), head + phase / loop.lengthBeats * span)
+      source.start(Math.max(ctx!.currentTime, audioTime(startBeat)), phase / loop.lengthBeats * span)
       if (slot.stop !== undefined) source.stop(Math.max(ctx!.currentTime, audioTime(slot.stop)))
     }).catch(error => { console.error('Live loop playback failed', { slot: loop.slot, seq: loop.seq, error }); if (slot.generation === generation) { clearSlot(slot); slot.cursor = slot.launch } })
   }
