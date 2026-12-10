@@ -139,11 +139,13 @@ jobs:
       - run: npx playwright install --with-deps firefox webkit
       # Firefox refuses to run an AudioContext without an audio device, which
       # would suspend the live-room performer's clock; give the runner a sink.
-      # The codec libs are for AAC/M4A decode in the test Firefox build.
+      # No libavcodec extras: with them installed, Firefox's capability probe
+      # reports AAC as decodable but the decode itself runaway-allocates
+      # (measured 1.9 -> 10 GB in 30 s); without them the probe says no and the
+      # decode test skips in seconds. That decode leg is covered on staging.
       - run: |
           sudo apt-get install -y pulseaudio
           pulseaudio -D --exit-idle-time=-1
-          sudo apt-get install -y libavcodec-extra59 || sudo apt-get install -y libavcodec-extra || true
       - name: Browser suite (firefox and webkit live rooms)
         run: |
           free -m; df -h / | tail -1
