@@ -1,3 +1,6 @@
+import { sha256 } from './src/worker/room-protocol.ts'
+export { LiveRoom } from './src/worker/live-room.ts'
+export { LiveGate } from './src/worker/live-gate.ts'
 import { handleFeedback } from './feedback-api.js'
 import { handleCoffeeOrder, handleCoffeeWebhook } from './coffee-api.js'
 import { redirectFor } from './site-redirect.js'
@@ -18,9 +21,42 @@ export function pageHeaders(path, contentType) {
 // current sites, tagging eligible direct visits to the old hosts.
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url)
+    // Host canonicalisation first (old hosts 301 onward, same path+query), so a
+    // live room is only ever served from its canonical host; the ws:// handshake
+    // follows the redirect with its query (the token) intact.
     const redirect = redirectFor(request.url, request.headers.get('Referer'), request.headers.get('User-Agent'))
     if (redirect) return new Response(null, { status: redirect.status, headers: { Location: redirect.location, ...redirect.headers } })
-    const url = new URL(request.url)
+    const live = /^\/live\/([0-9A-HJKMNP-TV-Z]{8})$/.exec(url.pathname)
+    if (live && request.headers.get('Upgrade')?.toLowerCase() === 'websocket') {
+      return env.LIVE_ROOM.get(env.LIVE_ROOM.idFromName(live[1])).fetch(request)
+    }
+    if (url.pathname === '/api/live/room' && request.method === 'POST') {
+      const origin = request.headers.get('Origin')
+      if (origin && origin !== url.origin) return new Response('Forbidden', { status: 403 })
+      const ipHash = await sha256(request.headers.get('CF-Connecting-IP') || 'unknown')
+      const gate = await env.LIVE_GATE.get(env.LIVE_GATE.idFromName(ipHash)).fetch('https://live-gate/check')
+      if (!gate.ok) return gate
+      const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+      const bytes = crypto.getRandomValues(new Uint8Array(24))
+      const code = Array.from(bytes.slice(0, 8), b => alphabet[b & 31]).join('')
+      const token = Array.from(bytes.slice(8), b => b.toString(16).padStart(2, '0')).join('')
+      const init = await env.LIVE_ROOM.get(env.LIVE_ROOM.idFromName(code)).fetch('https://live-room/init', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tokenHash: await sha256(token) }),
+      })
+      if (!init.ok) return new Response('room initialization failed', { status: 503 })
+      return Response.json({ code, token }, { headers: { 'Cache-Control': 'no-store' } })
+    }
+    if (live && request.method === 'GET') {
+      const assetUrl = new URL(request.url)
+      assetUrl.pathname = '/live'
+      assetUrl.search = ''
+      const response = await env.ASSETS.fetch(new Request(assetUrl, request))
+      const rewritten = new HTMLRewriter().on('#live-root', { element(element) { element.setAttribute('data-code', live[1]) } }).transform(response)
+      const headers = new Headers(rewritten.headers)
+      for (const [name, value] of Object.entries(pageHeaders(url.pathname, headers.get('content-type')))) headers.set(name, value)
+      return new Response(rewritten.body, { status: rewritten.status, statusText: rewritten.statusText, headers })
+    }
     if (url.pathname === '/api/feedback') return handleFeedback(request, env)
     if (url.pathname === '/api/coffee/webhook') return handleCoffeeWebhook(request, env)
     if (url.pathname === '/api/coffee/order') return handleCoffeeOrder(request, env)
