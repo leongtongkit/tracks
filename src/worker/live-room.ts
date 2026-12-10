@@ -13,6 +13,8 @@ export class LiveRoom {
   constructor(private state: State) {}
   private async schedule(room: Room) { await this.state.storage.setAlarm(nextDeadline(room.created, room.goneAt)) }
   private broadcast(value: unknown) { for (const ws of this.state.getWebSockets()) if (ws.deserializeAttachment()?.role === 'listener') send(ws, value) }
+  // listener-count changes go to EVERY socket (the performer shows the count too)
+  private liveCount() { const n = this.listeners(); for (const ws of this.state.getWebSockets()) send(ws, { type: 'listeners', n }) }
   private listeners() { return this.state.getWebSockets().filter(ws => ws.deserializeAttachment()?.role === 'listener').length }
   private async end(reason: string) {
     for (const ws of this.state.getWebSockets()) { send(ws, { type: 'ended', reason }); try { ws.close(1000, reason.slice(0, 123)) } catch { /* already closed */ } }
@@ -71,7 +73,7 @@ export class LiveRoom {
       const now = Date.now(); const clock = room.clock
       const loops = [...(await this.state.storage.list<Move>({ prefix: 'loop:' })).values()]
       send(ws, { type: 'seed', stateSnapshot: room.snapshot, loops, barClock: { doNow: now, beat: beatAtTime(now, clock.anchorTime, clock.anchorBeat, clock.bpm), bpm: clock.bpm }, roomEndsAt: room.created + HARD_CAP_MS })
-      this.broadcast({ type: 'listeners', n: this.listeners() }); return
+      this.liveCount(); return
     }
     if (!['loop', 'launch', 'stop', 'mute', 'volume', 'xfade', 'filter', 'tempo', 'meta', 'end'].includes(message.type) || typeof message.seq !== 'number' || !Number.isSafeInteger(message.seq) || message.seq <= room.seq) return
     if (message.type === 'loop') {
@@ -103,7 +105,7 @@ export class LiveRoom {
     const role = ws.deserializeAttachment()?.role
     try { ws.close(safeCloseCode(code)) } catch { /* already closed */ }
     ws.serializeAttachment({ role: 'pending' })
-    if (role === 'listener') this.broadcast({ type: 'listeners', n: this.listeners() })
+    if (role === 'listener') this.liveCount()
     if (role === 'performer') {
       const room = await this.state.storage.get<Room>('room')
       if (room && !this.state.getWebSockets().some(s => s !== ws && s.deserializeAttachment()?.role === 'performer')) { room.goneAt = Date.now(); await this.state.storage.put('room', room); await this.schedule(room) }
