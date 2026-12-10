@@ -1094,8 +1094,11 @@ window.addEventListener('keydown', e => {
     app.togglePlay()
       featureUse('shortcut', 'play_stop', 'key')
   } else if (e.code === 'Enter') {
-    if (overlayFocused) return // the focused overlay control takes Enter itself
-    e.preventDefault() // rewind only, never a second firing of the control
+    // inside an overlay the focused control takes Enter (and the song must
+    // not jump to the start mid-performance); outside, the studio's Enter
+    // rewinds AND the browser's own activation stands (toolbar buttons open
+    // from the keyboard that way)
+    if (overlayFocused) return
     app.rewind()
       featureUse('shortcut', 'rewind', 'key')
   } else if (e.code === 'Delete' || e.code === 'Backspace') {
