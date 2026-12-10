@@ -318,8 +318,30 @@ test('the 101st listener is told the room is full', async ({ browser, browserNam
 test('a Firefox listener stays on the beat through a Safari performer loop', async ({ browser, browserName }) => {
   test.skip(browserName !== 'webkit', 'needs the WebKit performer for the M4A path; the Firefox listener is launched directly')
   test.setTimeout(300_000)
-  const set = await performerSet(browser) // WebKit: navigator.vendor is Apple, so loops go out as M4A
+  // Capability FIRST, before any room or render: a Firefox build that cannot
+  // decode AAC must never attempt the M4A decode at all — on the CI build the
+  // unsupported path can runaway-allocate (measured: 5.2 -> 15.9 GB in 30 s,
+  // which the runner does not survive). Where Firefox decodes AAC (real
+  // Firefox, and the mac lane), the full proof runs.
   const gecko = await firefox.launch({ firefoxUserPrefs: { 'media.autoplay.default': 0, 'media.autoplay.blocking-webaudio': false, 'media.autoplay.enabled.user-gestures-needed': false } })
+  const capability = await (async () => {
+    const context = await gecko.newContext()
+    try {
+      const page = await context.newPage()
+      return await page.evaluate(() => navigator.mediaCapabilities.decodingInfo({
+        type: 'file',
+        audio: { contentType: 'audio/mp4; codecs="mp4a.40.2"', bitrate: 96000, samplerate: 48000 },
+      }).then(info => ({ supported: info.supported, smooth: info.smooth, powerEfficient: info.powerEfficient })))
+    } finally {
+      await context.close()
+    }
+  })().catch(() => ({ supported: false, smooth: false, powerEfficient: false }))
+  if (!capability.supported) {
+    await gecko.close()
+    console.log(`DECODE-SKIP: this Firefox build reports no AAC/MP4 decode capability (${JSON.stringify(capability)}); the alignment proof runs where Firefox decodes AAC`)
+    test.skip(true, `this runner's Firefox cannot decode the M4A loop (capability probe: ${JSON.stringify(capability)}); seed ok, no source`)
+  }
+  const set = await performerSet(browser) // WebKit: navigator.vendor is Apple, so loops go out as M4A
   const pageErrors: string[] = []
   try {
     const listener = await openListener(set.url, gecko)
