@@ -58,15 +58,14 @@ export default defineConfig({
     baseURL: tracksUrl,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    // Local network checks would stop the embed test's made-up public page from
-    // framing a local wrangler dev server; real embeds are public to public.
-    launchOptions: { args: ['--autoplay-policy=no-user-gesture-required', '--disable-features=LocalNetworkAccessChecks'] },
     serviceWorkers: 'block',
   },
   webServer,
   projects: [
-    { name: 'chromium-1280', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } } },
-    { name: 'chromium-1024', use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 768 } } },
+    // the autoplay/local-network args are chromium flags: webkit and firefox
+    // fail to launch with them ("Unknown option"), so they stay chromium-only
+    { name: 'chromium-1280', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, launchOptions: { args: ['--autoplay-policy=no-user-gesture-required', '--disable-features=LocalNetworkAccessChecks'] } } },
+    { name: 'chromium-1024', use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 768 }, launchOptions: { args: ['--autoplay-policy=no-user-gesture-required', '--disable-features=LocalNetworkAccessChecks'] } } },
     // the live rooms run everywhere a listener can: firefox and webkit projects
     // carry ONLY that spec (the rest of the suite is chromium-tuned), each at
     // the 1280 width the spec's project guard expects
