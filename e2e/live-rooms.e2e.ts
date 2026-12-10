@@ -403,9 +403,11 @@ test('a Firefox listener stays on the beat through a Safari performer loop', asy
       await listener.context().close()
       await set.page.getByRole('button', { name: 'End live', exact: true }).click().catch(() => { /* the room may have ended on its own */ })
       await set.context.close()
+      console.log(`DECODE-SKIP: this runner's Firefox cannot decode the M4A loop (${pageErrors.slice(0, 2).join(' | ') || 'no decode resolved'}); seed ok, no source`)
       test.skip(true, `this runner's Firefox cannot decode the M4A loop (${pageErrors.slice(0, 2).join(' | ') || 'no decode resolved'}); seed ok, no source`)
     }
     expect(heard, `the Firefox listener hears the M4A loop: ${JSON.stringify(diag)}`).toBe(true)
+    console.log('DECODE-RAN: full path - spread and alignment asserted')
     await listener.waitForTimeout(8_000) // settle on a playing source
     const t0 = Date.now()
     await listener.waitForTimeout(60_000)
