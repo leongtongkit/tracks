@@ -1,4 +1,4 @@
-import { HARD_CAP_MS, beatAtTime, canWrite, deadlineReason, hashesMatch, listenerFull, nextDeadline, sha256, timeAtBeat, type Move, type Role } from './room-protocol'
+import { HARD_CAP_MS, beatAtTime, canWrite, deadlineReason, hashesMatch, listenerFull, nextDeadline, sha256, type Move, type Role } from './room-protocol'
 
 type Attachment = { role: Role }
 interface Socket extends WebSocket { serializeAttachment(value: Attachment): void; deserializeAttachment(): Attachment | null }
@@ -89,7 +89,10 @@ export class LiveRoom {
     if (message.type === 'xfade' && (typeof message.pos !== 'number' || !Number.isFinite(message.pos))) return
     if (message.type === 'tempo') {
       if (typeof message.bpm !== 'number' || !Number.isFinite(message.bpm) || message.bpm <= 0 || typeof message.beat !== 'number' || !Number.isFinite(message.beat)) return
-      room.clock = { anchorTime: timeAtBeat(message.beat, room.clock.anchorTime, room.clock.anchorBeat, room.clock.bpm), anchorBeat: message.beat, bpm: message.bpm }
+      // v1.3: a tempo event means "at receipt my position is `beat` and the tempo is now
+      // `bpm`" - anchor at DO receipt time. Anchoring the beat under the OLD clock breaks
+      // a Go-live started mid-session (the room clock was still at its init 0/120).
+      room.clock = { anchorTime: Date.now(), anchorBeat: message.beat, bpm: message.bpm }
     }
     if (message.type === 'meta') { if (typeof message.songName !== 'string') return; message.songName = message.songName.slice(0, 200); message.listenersCap = 100 }
     room.seq = message.seq
