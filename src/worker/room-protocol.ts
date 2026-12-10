@@ -2,11 +2,11 @@
 
 export type Slot = string | number
 export type Move =
-  | { type: 'loop'; slot: Slot; clipId: string; kind: 'keys'; lengthBeats: number; notes: unknown[]; seq: number }
-  | { type: 'loop'; slot: Slot; clipId: string; kind: 'audio'; lengthBeats: number; origBpm: number; opusB64: string; seq: number }
+  | { type: 'loop'; slot: Slot; clipId: string; lengthBeats: number; origBpm: number; format: 'opus' | 'm4a'; b64: string; seq: number }
   | { type: 'launch' | 'stop'; slot: Slot; atBeat: number; seq: number }
   | { type: 'mute'; slot: Slot; on: boolean; seq: number }
   | { type: 'volume'; slot: Slot; v: number; seq: number }
+  | { type: 'echo'; slot: Slot; send: number; seq: number }
   | { type: 'xfade'; pos: number; seq: number }
   | { type: 'filter'; slot: Slot; params: Record<string, unknown>; seq: number }
   | { type: 'tempo'; bpm: number; beat: number; seq: number }

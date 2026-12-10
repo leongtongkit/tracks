@@ -1392,5 +1392,15 @@
   "Share link": "Link teilen",
   "Listeners: {n}": "Zuhörer: {n}",
   "Too many rooms. Try later.": "Zu viele Räume. Später erneut versuchen.",
-  "Could not go live.": "Live-Start fehlgeschlagen."
+  "Could not go live.": "Live-Start fehlgeschlagen.",
+  "Tracks Live": "Tracks Live",
+  "Live": "Live",
+  "NOW PLAYING": "LÄUFT GERADE",
+  "Live session": "Live-Session",
+  "Listening: {n}": "Zuhörende: {n}",
+  "This loop is too long to share live.": "Diese Schleife ist zu lang, um sie live zu teilen.",
+  "Connecting…": "Verbindung wird hergestellt…",
+  "This room is full.": "Dieser Raum ist voll.",
+  "This live session has ended.": "Diese Live-Session ist beendet.",
+  "Pause": "Pause"
 }

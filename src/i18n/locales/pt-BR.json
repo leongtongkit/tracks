@@ -1392,5 +1392,15 @@
   "Share link": "Link para compartilhar",
   "Listeners: {n}": "Ouvintes: {n}",
   "Too many rooms. Try later.": "Muitas salas. Tente mais tarde.",
-  "Could not go live.": "Não foi possível entrar ao vivo."
+  "Could not go live.": "Não foi possível entrar ao vivo.",
+  "Tracks Live": "Tracks Live",
+  "Live": "Ao vivo",
+  "NOW PLAYING": "TOCANDO AGORA",
+  "Live session": "Sessão ao vivo",
+  "Listening: {n}": "Ouvindo: {n}",
+  "This loop is too long to share live.": "Este loop é longo demais para compartilhar ao vivo.",
+  "Connecting…": "Conectando…",
+  "This room is full.": "Esta sala está cheia.",
+  "This live session has ended.": "Esta sessão ao vivo terminou.",
+  "Pause": "Pausar"
 }

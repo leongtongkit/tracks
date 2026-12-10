@@ -1392,5 +1392,15 @@
   "Share link": "共有リンク",
   "Listeners: {n}": "リスナー: {n}",
   "Too many rooms. Try later.": "ルームが多すぎます。後でお試しください。",
-  "Could not go live.": "ライブを開始できませんでした。"
+  "Could not go live.": "ライブを開始できませんでした。",
+  "Tracks Live": "Tracks Live",
+  "Live": "ライブ",
+  "NOW PLAYING": "再生中",
+  "Live session": "ライブセッション",
+  "Listening: {n}": "視聴中: {n}",
+  "This loop is too long to share live.": "このループは長すぎるためライブで共有できません。",
+  "Connecting…": "接続中…",
+  "This room is full.": "このルームは満員です。",
+  "This live session has ended.": "このライブセッションは終了しました。",
+  "Pause": "一時停止"
 }

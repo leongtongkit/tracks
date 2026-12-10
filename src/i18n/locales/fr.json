@@ -1392,5 +1392,15 @@
   "Share link": "Lien à partager",
   "Listeners: {n}": "Auditeurs : {n}",
   "Too many rooms. Try later.": "Trop de salles. Réessayez plus tard.",
-  "Could not go live.": "Impossible de passer en direct."
+  "Could not go live.": "Impossible de passer en direct.",
+  "Tracks Live": "Tracks Live",
+  "Live": "En direct",
+  "NOW PLAYING": "EN COURS",
+  "Live session": "Session en direct",
+  "Listening: {n}": "À l’écoute : {n}",
+  "This loop is too long to share live.": "Cette boucle est trop longue pour être partagée en direct.",
+  "Connecting…": "Connexion…",
+  "This room is full.": "Cette salle est pleine.",
+  "This live session has ended.": "Cette session en direct est terminée.",
+  "Pause": "Pause"
 }

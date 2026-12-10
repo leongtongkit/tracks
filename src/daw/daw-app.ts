@@ -328,6 +328,10 @@ export class DawApp {
 
   // tracks with a launched session clip → { clip, launchBeat (quantised) }
   private readonly sessionActive = new Map<string, { clip: Clip; launchBeat: number }>()
+  liveLaunchBeat(trackId: string, scene: number): number | undefined {
+    const active = this.sessionActive.get(trackId)
+    return active && this.track(trackId)?.session[scene]?.id === active.clip.id ? active.launchBeat : undefined
+  }
 
   isSlotPlaying(trackId: string, sceneIndex: number): boolean {
     const a = this.sessionActive.get(trackId)
@@ -403,7 +407,7 @@ export class DawApp {
     const previousScene = previous ? this.track(trackId)?.session.findIndex(item => item?.id === previous.clip.id) ?? -1 : -1
     if (previousScene >= 0 && previousScene !== sceneIndex) this.liveMove({ type: 'stop', slot: `${trackId}:${previousScene}`, atBeat })
     this.sessionActive.set(trackId, { clip, launchBeat })
-    this.liveMove({ type: 'launch', slot: `${trackId}:${sceneIndex}`, atBeat })
+    this.liveMove({ type: 'launch', slot: `${trackId}:${sceneIndex}`, atBeat: launchBeat })
     if (!this.transport.playing) this.transport.start()
     this.emit('tracks', 'transport')
   }

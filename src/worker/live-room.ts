@@ -75,17 +75,16 @@ export class LiveRoom {
       send(ws, { type: 'seed', stateSnapshot: room.snapshot, loops, barClock: { doNow: now, beat: beatAtTime(now, clock.anchorTime, clock.anchorBeat, clock.bpm), bpm: clock.bpm }, roomEndsAt: room.created + HARD_CAP_MS })
       this.liveCount(); return
     }
-    if (!['loop', 'launch', 'stop', 'mute', 'volume', 'xfade', 'filter', 'tempo', 'meta', 'end'].includes(message.type) || typeof message.seq !== 'number' || !Number.isSafeInteger(message.seq) || message.seq <= room.seq) return
+    if (!['loop', 'launch', 'stop', 'mute', 'volume', 'echo', 'xfade', 'filter', 'tempo', 'meta', 'end'].includes(message.type) || typeof message.seq !== 'number' || !Number.isSafeInteger(message.seq) || message.seq <= room.seq) return
     if (message.type === 'loop') {
-      if ((typeof message.slot !== 'string' && typeof message.slot !== 'number') || (message.kind !== 'keys' && message.kind !== 'audio')) return
-      if (message.kind === 'audio') {
-        if (typeof message.opusB64 !== 'string' || message.opusB64.length > 1_398_104) return
-        try { if (atob(message.opusB64).length > 1_048_576) return } catch { return }
-      } else if (!Array.isArray(message.notes) || new TextEncoder().encode(JSON.stringify(message.notes)).length > 1_048_576) return
+      if (Object.keys(message).some(key => !['type', 'slot', 'clipId', 'lengthBeats', 'origBpm', 'format', 'b64', 'seq'].includes(key))) return
+      if ((typeof message.slot !== 'string' && typeof message.slot !== 'number') || typeof message.clipId !== 'string' || typeof message.lengthBeats !== 'number' || !Number.isFinite(message.lengthBeats) || message.lengthBeats <= 0 || typeof message.origBpm !== 'number' || !Number.isFinite(message.origBpm) || message.origBpm <= 0 || (message.format !== 'opus' && message.format !== 'm4a') || typeof message.b64 !== 'string' || message.b64.length > 1_398_104 || 'kind' in message || 'notes' in message || 'opusB64' in message) return
+      try { if (atob(message.b64).length > 1_048_576) return } catch { return }
       await this.state.storage.put(`loop:${message.slot}`, message)
     }
     if ((message.type === 'launch' || message.type === 'stop') && (typeof message.atBeat !== 'number' || !Number.isFinite(message.atBeat))) return
     if (message.type === 'volume' && (typeof message.v !== 'number' || !Number.isFinite(message.v))) return
+    if (message.type === 'echo' && (typeof message.send !== 'number' || !Number.isFinite(message.send))) return
     if (message.type === 'xfade' && (typeof message.pos !== 'number' || !Number.isFinite(message.pos))) return
     if (message.type === 'tempo') {
       if (typeof message.bpm !== 'number' || !Number.isFinite(message.bpm) || message.bpm <= 0 || typeof message.beat !== 'number' || !Number.isFinite(message.beat)) return
@@ -98,7 +97,7 @@ export class LiveRoom {
     room.seq = message.seq
     if (message.type === 'end') { await this.end(typeof message.reason === 'string' ? message.reason : 'performer ended'); return }
     if (message.type !== 'loop') {
-      const key = ['launch', 'stop'].includes(message.type) ? `play:${message.slot}` : ['mute', 'volume', 'filter'].includes(message.type) ? `${message.type}:${message.slot}` : message.type
+      const key = ['launch', 'stop'].includes(message.type) ? `play:${message.slot}` : ['mute', 'volume', 'filter', 'echo'].includes(message.type) ? `${message.type}:${message.slot}` : message.type
       room.snapshot[key] = message
     }
     await this.state.storage.put('room', room)
