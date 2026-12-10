@@ -317,12 +317,24 @@ test('the 101st listener is told the room is full', async ({ browser, browserNam
 // against its own room clock — a Node-derived clock cannot see decode bugs.
 test('a Firefox listener stays on the beat through a Safari performer loop', async ({ browser, browserName }) => {
   test.skip(browserName !== 'webkit', 'needs the WebKit performer for the M4A path; the Firefox listener is launched directly')
+  // CI's Linux Firefox must never touch the M4A at all. Measured both ways:
+  // with system AAC libs the capability probe says "supported" while the
+  // decode runaway-allocates (1.9 -> 10 GB in 30 s, run 48665060047 — the
+  // probe lied, the skip only fired after the damage); without them the
+  // runaway still happens (2.3 -> 15.7 GB, runner died, run 48674610517).
+  // Linux Firefox is broken on this input in both directions, so the decode
+  // proof runs ONLY where a lane positively opts in with E2E_FIREFOX_AAC=1
+  // (the mac lane, where Firefox genuinely decodes AAC); the staging leg is
+  // covered by hand. This skip is the first path: nothing launches, nothing
+  // decodes, no memory moves.
+  if (process.env.E2E_FIREFOX_AAC !== '1') {
+    console.log('DECODE-SKIP: this lane\'s Firefox never attempts the M4A decode (E2E_FIREFOX_AAC unset; Linux Firefox runaway-allocates on it with and without system codec libs — runs 48665060047, 48674610517); seed ok, no source')
+    test.skip(true, 'lane opted out of the M4A decode leg (E2E_FIREFOX_AAC unset)')
+  }
   test.setTimeout(300_000)
-  // Capability FIRST, before any room or render: a Firefox build that cannot
-  // decode AAC must never attempt the M4A decode at all — on the CI build the
-  // unsupported path can runaway-allocate (measured: 5.2 -> 15.9 GB in 30 s,
-  // which the runner does not survive). Where Firefox decodes AAC (real
-  // Firefox, and the mac lane), the full proof runs.
+  // Belt for opted-in lanes: probe capability before any room or render; a
+  // Firefox build that reports no AAC decode must not attempt the decode.
+  const gecko = await firefox.launch({ firefoxUserPrefs: { 'media.autoplay.default': 0, 'media.autoplay.blocking-webaudio': false, 'media.autoplay.enabled.user-gestures-needed': false } })
   const gecko = await firefox.launch({ firefoxUserPrefs: { 'media.autoplay.default': 0, 'media.autoplay.blocking-webaudio': false, 'media.autoplay.enabled.user-gestures-needed': false } })
   const capability = await (async () => {
     const context = await gecko.newContext()
