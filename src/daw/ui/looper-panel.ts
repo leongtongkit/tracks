@@ -136,7 +136,7 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
   const syncNotice = (): void => {
     const msg = app.looperNotice
     notice.textContent = msg ?? ''
-    notice.classList.toggle('hidden', !msg)
+    notice.classList.toggle('looper-notice-empty', !msg) // space stays reserved: no control ever moves
   }
 
   const hint = document.createElement('p')

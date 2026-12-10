@@ -2521,5 +2521,8 @@
 
 .looper-add:hover { color: var(--accent); border-color: var(--accent); }
 
-.looper-notice.hidden { display: none; }
-.looper-notice { margin: 0; color: var(--ink); }
+/* the notice's box is reserved ALWAYS: showing or clearing it must not move a
+   control under a performer's press (2 lines at the hint's 0.68rem/1.6 cover
+   every translation; overflow shows without shifting anything) */
+.looper-notice { margin: 0; color: var(--ink); height: 2.2em; overflow: visible; }
+.looper-notice-empty { visibility: hidden; }

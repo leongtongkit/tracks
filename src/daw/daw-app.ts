@@ -106,6 +106,7 @@ export class DawApp {
       },
     })
     this.on('transport', () => this.transport.playing ? this.perf.start() : this.perf.stop())
+    this.on('project', () => this.rebindSessionClips())
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => this.perf.visibilityChanged())
     if (typeof window !== 'undefined') window.addEventListener('pagehide', () => this.perf.report())
     this.history = new History(this)
@@ -409,6 +410,21 @@ export class DawApp {
 
   stopAllSession(): void {
     for (const id of [...this.sessionActive.keys()]) this.stopSlot(id)
+  }
+
+  /** an undo/redo or a song load replaces every clip object; a launched slot
+   * must keep pointing at its surviving clip (matched by id) so the pad keeps
+   * telling the truth about what is sounding. A slot whose clip the change
+   * removed stops — undoing a recording stops its own loop. */
+  private rebindSessionClips(): void {
+    for (const [trackId, a] of this.sessionActive) {
+      const fresh = this.track(trackId)?.session.find(s => s?.id === a.clip.id)
+      if (fresh) a.clip = fresh
+      else {
+        this.sessionActive.delete(trackId)
+        this.song?.channel(trackId)?.allNotesOff()
+      }
+    }
   }
 
   // ---------- looper mode ----------
