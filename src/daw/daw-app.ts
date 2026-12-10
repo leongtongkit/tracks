@@ -48,6 +48,8 @@ import { ensureVoices, syncVoices } from './voice/voice-clips'
 import { fitMatches, hasVoice } from './voice/clip-checks'
 import { voiceMelody } from './voice/melody'
 
+export type LiveMove = { type: 'launch' | 'stop'; slot: string; atBeat: number } | { type: 'loop'; trackId: string; scene: number } | { type: 'fx' }
+
 export type DawEvent = 'project' | 'tracks' | 'clips' | 'selection' | 'transport' | 'mixer' | 'arm' | 'syllable'
 
 const TRACK_PRESETS = ['Fat Saw', 'EP Glow', 'Retro Solo', 'Warm Pad', 'Pop Pluck', 'FM Bell', 'Synth Brass', 'Dub Wob']
@@ -84,6 +86,13 @@ export class DawApp {
   // notes copied in the piano roll (Cmd/Ctrl+C with notes selected); a clip copied after them takes over
   copiedNotes: Note[] | null = null
   private readonly listeners = new Map<DawEvent, Set<() => void>>()
+  readonly liveMoveListeners = new Set<(move: LiveMove) => void>()
+  liveConnection: import('./looper/live-client').LiveSession | null = null
+  get liveSession(): { code: string; url: string; listeners: number; ended: boolean } | null {
+    const session = this.liveConnection
+    return session ? { code: session.code, url: session.url, listeners: session.listeners(), ended: session.ended } : null
+  }
+  private liveMove(move: LiveMove): void { for (const fn of this.liveMoveListeners) fn(move) }
   readonly editListeners = new Set<() => void>()
 
   constructor() {
@@ -379,6 +388,7 @@ export class DawApp {
 
   // launch a slot: it loops on its track from the next bar, overriding the arrangement
   launchSlot(trackId: string, sceneIndex: number): void {
+    const atBeat = this.transport.positionBeat()
     const clip = this.track(trackId)?.session[sceneIndex]
     if (!clip) {
       this.stopSlot(trackId)
@@ -388,14 +398,22 @@ export class DawApp {
     // register the override BEFORE (re)starting the transport, so the first
     // pump books the session clip instead of the arrangement on this track
     const bar = beatsPerBar(this.project.timeSig)
-    const launchBeat = quantizeLaunch(this.transport.positionBeat(), bar)
+    const launchBeat = quantizeLaunch(atBeat, bar)
+    const previous = this.sessionActive.get(trackId)
+    const previousScene = previous ? this.track(trackId)?.session.findIndex(item => item?.id === previous.clip.id) ?? -1 : -1
+    if (previousScene >= 0 && previousScene !== sceneIndex) this.liveMove({ type: 'stop', slot: `${trackId}:${previousScene}`, atBeat })
     this.sessionActive.set(trackId, { clip, launchBeat })
+    this.liveMove({ type: 'launch', slot: `${trackId}:${sceneIndex}`, atBeat })
     if (!this.transport.playing) this.transport.start()
     this.emit('tracks', 'transport')
   }
 
   stopSlot(trackId: string): void {
-    if (!this.sessionActive.delete(trackId)) return
+    const atBeat = this.transport.positionBeat()
+    const active = this.sessionActive.get(trackId)
+    if (!active || !this.sessionActive.delete(trackId)) return
+    const scene = this.track(trackId)?.session.findIndex(clip => clip?.id === active.clip.id) ?? -1
+    if (scene >= 0) this.liveMove({ type: 'stop', slot: `${trackId}:${scene}`, atBeat })
     this.song?.channel(trackId)?.allNotesOff()
     this.emit('tracks', 'transport')
   }
@@ -443,6 +461,7 @@ export class DawApp {
   private looperMic: MicRecorder | null = null
   private looperMicAt = 0
   private looperFx: LooperFx | null = null
+  looperMasterFilter = 0.5
   // layer stacks per slot (in-memory; an existing loop overdubs as one base layer)
   private readonly loopLayers = new Map<string, StereoLayer[]>()
   private readonly loopUndo: { slot: string; layers?: number; notes?: { trackId: string; scene: number; notes: Note[] } }[] = []
@@ -475,24 +494,31 @@ export class DawApp {
 
   setLooperCrossfade(x: number): void {
     this.looperFx?.setCrossfade(x)
+    this.liveMove({ type: 'fx' })
     track('crossfade', { to: Math.round(Math.max(0, Math.min(1, x)) * 100) })
   }
 
   setLooperSlotFilter(trackId: string, t: number): void {
     this.looperFx?.setSlotFilter(trackId, t)
+    this.liveMove({ type: 'fx' })
   }
 
   setLooperMasterFilter(t: number): void {
     this.looperFx?.setMasterFilter(t)
+    this.looperMasterFilter = t
+    this.liveMove({ type: 'fx' })
   }
 
   setLooperGroup(trackId: string, group: 'A' | 'B'): void {
     this.looperFx?.setGroup(trackId, group)
+    this.liveMove({ type: 'fx' })
   }
 
   looperGroup(trackId: string): 'A' | 'B' {
     return this.looperFx?.group(trackId) ?? 'A'
   }
+
+  looperSlotFilter(trackId: string): number { return this.looperFx?.slotFilter(trackId) ?? 0.5 }
 
   looperCrossfadeValue(): number {
     return this.looperFx?.crossfadeValue() ?? 0.5
@@ -646,6 +672,7 @@ export class DawApp {
         }).filter(n => n.dur > 0)
         clip.notes = clip.notes.concat(folded)
         this.selectClip(trackId, clip.id)
+        this.liveMove({ type: 'loop', trackId, scene: sceneIndex })
         this.emit('clips', 'tracks', 'transport')
         return
       }
@@ -672,6 +699,7 @@ export class DawApp {
       this.loopLayers.set(key, layers)
       this.writeLoopSample(trackId, sceneIndex, layers, result.startBeat, lengthBeats, existing ?? undefined)
     }
+    this.liveMove({ type: 'loop', trackId, scene: sceneIndex })
     this.emit('clips', 'tracks', 'transport')
   }
 

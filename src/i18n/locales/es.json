@@ -1386,5 +1386,11 @@
   "{name} filter": "Filtro de {name}",
   "Master filter (LP ← → HP)": "Filtro general (LP ← → HP)",
   "Crossfade A ↔ B": "Fundido A ↔ B",
-  "Press a slot’s ● to record from the mic (audio track) or your keys (instrument track); recording starts and stops on the bar. Press the pad to launch or stop. Audio loops follow tempo changes by re-pitching. Keys 1–8 launch, Shift+1–8 mute, [ ] crossfade. Loops are saved with the song.": "Pulsa el ● de un espacio para grabar con el micrófono (pista de audio) o el teclado (pista de instrumento); la grabación empieza y termina en el compás. Pulsa el pad para lanzar o detener. Los bucles de audio siguen los cambios de tempo re-entonando. Teclas 1–8 lanzan, Shift+1–8 silencian, [ ] fundido. Los bucles se guardan con la canción."
+  "Press a slot’s ● to record from the mic (audio track) or your keys (instrument track); recording starts and stops on the bar. Press the pad to launch or stop. Audio loops follow tempo changes by re-pitching. Keys 1–8 launch, Shift+1–8 mute, [ ] crossfade. Loops are saved with the song.": "Pulsa el ● de un espacio para grabar con el micrófono (pista de audio) o el teclado (pista de instrumento); la grabación empieza y termina en el compás. Pulsa el pad para lanzar o detener. Los bucles de audio siguen los cambios de tempo re-entonando. Teclas 1–8 lanzan, Shift+1–8 silencian, [ ] fundido. Los bucles se guardan con la canción.",
+  "Go live": "En directo",
+  "End live": "Finalizar",
+  "Share link": "Enlace para compartir",
+  "Listeners: {n}": "Oyentes: {n}",
+  "Too many rooms. Try later.": "Demasiadas salas. Inténtalo más tarde.",
+  "Could not go live.": "No se pudo iniciar el directo."
 }

@@ -1386,5 +1386,11 @@
   "{name} filter": "Filtro de {name}",
   "Master filter (LP ← → HP)": "Filtro geral (LP ← → HP)",
   "Crossfade A ↔ B": "Crossfade A ↔ B",
-  "Press a slot’s ● to record from the mic (audio track) or your keys (instrument track); recording starts and stops on the bar. Press the pad to launch or stop. Audio loops follow tempo changes by re-pitching. Keys 1–8 launch, Shift+1–8 mute, [ ] crossfade. Loops are saved with the song.": "Toque no ● de um espaço para gravar pelo microfone (faixa de áudio) ou pelo teclado (faixa de instrumento); a gravação começa e termina no compasso. Toque no pad para tocar ou parar. Loops de áudio acompanham mudanças de andamento reafinando. Teclas 1–8 tocam, Shift+1–8 silenciam, [ ] crossfade. Os loops ficam salvos com a música."
+  "Press a slot’s ● to record from the mic (audio track) or your keys (instrument track); recording starts and stops on the bar. Press the pad to launch or stop. Audio loops follow tempo changes by re-pitching. Keys 1–8 launch, Shift+1–8 mute, [ ] crossfade. Loops are saved with the song.": "Toque no ● de um espaço para gravar pelo microfone (faixa de áudio) ou pelo teclado (faixa de instrumento); a gravação começa e termina no compasso. Toque no pad para tocar ou parar. Loops de áudio acompanham mudanças de andamento reafinando. Teclas 1–8 tocam, Shift+1–8 silenciam, [ ] crossfade. Os loops ficam salvos com a música.",
+  "Go live": "Ao vivo",
+  "End live": "Encerrar",
+  "Share link": "Link para compartilhar",
+  "Listeners: {n}": "Ouvintes: {n}",
+  "Too many rooms. Try later.": "Muitas salas. Tente mais tarde.",
+  "Could not go live.": "Não foi possível entrar ao vivo."
 }
