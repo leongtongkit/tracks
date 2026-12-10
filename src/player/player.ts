@@ -6,6 +6,7 @@ import { KeepAwake } from '../daw/keep-awake'
 import { NowPlaying } from '../daw/now-playing'
 import { SilentTrack } from '../daw/silent-audio'
 import { setPendingSong } from './pending'
+import type { Project } from '../daw/project'
 import './player.css'
 
 type PlayerState = { state: 'loading' | 'ready' | 'playing' | 'error'; peak: number; durationSec: number }
@@ -25,6 +26,17 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
     return
   }
   track('shared_open', { device })
+  await playSong(song, device)
+}
+
+/** play a loaded song (share link or an opened file) in this page */
+export async function playSong(song: Project, device: 'phone' | 'desktop' | 'embed'): Promise<void> {
+  const root = document.getElementById('app')!
+  root.replaceChildren()
+  const card = document.createElement('section')
+  card.className = `shared-player ${device === 'embed' ? 'compact' : ''}`
+  root.appendChild(card)
+  window.__tracksPlayer = { state: 'loading', peak: 0, durationSec: 0 }
   const label = document.createElement('div')
   label.className = 'player-label'
   const title = document.createElement('h1')
