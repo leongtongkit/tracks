@@ -244,7 +244,8 @@ test.describe.serial('a live set', () => {
     }
     expect(deltas.length, 'clock sample pairs collected').toBeGreaterThanOrEqual(10)
     const spread = Math.max(...deltas) - Math.min(...deltas)
-    expect(spread, `listener clock vs performer over 70 s: spread ${spread.toFixed(1)} ms over ${deltas.length} samples [${deltas.map((d) => d.toFixed(0)).join(', ')}]`).toBeLessThanOrEqual(30)
+    const seedBpm = seed ? seed.barClock.bpm : 0
+    expect(spread, `listener clock vs performer over 70 s: spread ${spread.toFixed(1)} ms over ${deltas.length} samples, seed bpm ${seedBpm} vs app ${bpm} [${deltas.map((d) => d.toFixed(0)).join(', ')}]`).toBeLessThanOrEqual(30)
   })
 
   test('ending the room tells the listener in plain words', async ({ browser }) => {
