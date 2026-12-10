@@ -38,7 +38,7 @@
 | ui_cap_reached **NEW** | A visit reached 300 ui_click and feature_use events; nothing more is sent that visit | cap |
 | ui_click **NEW** | A button, tab, menu item or option is clicked in the studio, sheet editor or phone page | control, area, method |
 
-35 distinct names (Google Analytics allows up to 500). `coffee_click` is retired, replaced by begin_checkout and purchase. Ecommerce sends Checkout Started and Order Completed to Zaraz; purchase also supplies order_id, revenue and total to Zaraz for mapping.
+39 distinct names (Google Analytics allows up to 500). Four NEW live-room events below (go-live rooms). `coffee_click` is retired, replaced by begin_checkout and purchase. Ecommerce sends Checkout Started and Order Completed to Zaraz; purchase also supplies order_id, revenue and total to Zaraz for mapping.
 
 ## Usage events: ui_click and feature_use
 
@@ -655,3 +655,7 @@ Sent as `feature_use` with `feature`, `action` and `method`, plus `control` and 
 | `tempo` | match, none, silent, too_short, too_long, load_failed, failed, half, double | click | Audio clip editor, "Match tempo": the outcome once it finishes (match = the song tempo was set); half and double = one of the two tempos it offers after a match was chosen |
 | `bars` | lined_up, none, off_tempo, silent, load_failed, failed | click | Audio clip editor, "Line up bars": the outcome once it finishes (lined_up = the clip moved onto the bar lines, and the time signature changed if its bars hold another number of beats; off_tempo = its bars are not a whole number of the song's beats) |
 | `zoom` | in, out | click, key | Arrangement zoom buttons |
+| `live_start` |  | click | NEW Go-live: the performer starts a live room from the looper |
+| `live_join` | late | click | NEW A listener opens the live page and joins; late = the set had already started |
+| `live_listeners` | max | auto | NEW The listener count reached a new max for this listener's view |
+| `live_end` | reason | click, auto | NEW The live session ended (performer ended, performer disconnected, room expired, or the listener's side saw it end) |
