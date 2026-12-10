@@ -1386,5 +1386,10 @@
   "{name} filter": "{name}のフィルター",
   "Master filter (LP ← → HP)": "マスターフィルター（LP ← → HP）",
   "Crossfade A ↔ B": "クロスフェード A ↔ B",
-  "Press a slot’s ● to record from the mic (audio track) or your keys (instrument track); recording starts and stops on the bar. Press the pad to launch or stop. Audio loops follow tempo changes by re-pitching. Keys 1–8 launch, Shift+1–8 mute, [ ] crossfade. Loops are saved with the song.": "スロットの●を押すと、マイク（オーディオトラック）または鍵盤（インストトラック）から録音できます。録音は小節に合わせて開始・終了します。パッドを押すと再生・停止。オーディオループはテンポ変更にピッチ変更で追従します。1–8キーで再生、Shift+1–8でミュート、[ ]でクロスフェード。ループは曲と一緒に保存されます。"
+  "Press a slot’s ● to record from the mic (audio track) or your keys (instrument track); recording starts and stops on the bar. Press the pad to launch or stop. Audio loops follow tempo changes by re-pitching. Keys 1–8 launch, Shift+1–8 mute, [ ] crossfade. Loops are saved with the song.": "スロットの●を押すと、マイク（オーディオトラック）または鍵盤（インストトラック）から録音できます。録音は小節に合わせて開始・終了します。パッドを押すと再生・停止。オーディオループはテンポ変更にピッチ変更で追従します。1–8キーで再生、Shift+1–8でミュート、[ ]でクロスフェード。ループは曲と一緒に保存されます。",
+  "Open a song file": "曲のファイルを開く",
+  "This file isn’t a Tracks song.": "このファイルはTracksの曲ではありません。",
+  "This song file is damaged.": "この曲ファイルは壊れています。",
+  "This song file is too big for a phone.": "この曲ファイルは大きすぎて、スマートフォンでは開けません。",
+  "Saved to {name}. Keep it in iCloud Drive or Google Drive to play it on your phone.": "{name} に保存しました。iCloud Drive や Google Drive に置いておくと、スマートフォンで再生できます。"
 }

@@ -1386,5 +1386,10 @@
   "{name} filter": "Filtre de {name}",
   "Master filter (LP ← → HP)": "Filtre général (LP ← → HP)",
   "Crossfade A ↔ B": "Fondu A ↔ B",
-  "Press a slot’s ● to record from the mic (audio track) or your keys (instrument track); recording starts and stops on the bar. Press the pad to launch or stop. Audio loops follow tempo changes by re-pitching. Keys 1–8 launch, Shift+1–8 mute, [ ] crossfade. Loops are saved with the song.": "Appuyez sur le ● d’un emplacement pour enregistrer au micro (piste audio) ou au clavier (piste instrument) ; l’enregistrement démarre et s’arrête sur la mesure. Appuyez sur le pad pour lancer ou arrêter. Les boucles audio suivent les changements de tempo par re-pitch. Touches 1–8 : lancer, Maj+1–8 : muet, [ ] : fondu. Les boucles sont enregistrées avec le morceau."
+  "Press a slot’s ● to record from the mic (audio track) or your keys (instrument track); recording starts and stops on the bar. Press the pad to launch or stop. Audio loops follow tempo changes by re-pitching. Keys 1–8 launch, Shift+1–8 mute, [ ] crossfade. Loops are saved with the song.": "Appuyez sur le ● d’un emplacement pour enregistrer au micro (piste audio) ou au clavier (piste instrument) ; l’enregistrement démarre et s’arrête sur la mesure. Appuyez sur le pad pour lancer ou arrêter. Les boucles audio suivent les changements de tempo par re-pitch. Touches 1–8 : lancer, Maj+1–8 : muet, [ ] : fondu. Les boucles sont enregistrées avec le morceau.",
+  "Open a song file": "Ouvrir un fichier de chanson",
+  "This file isn’t a Tracks song.": "Ce fichier n’est pas une chanson Tracks.",
+  "This song file is damaged.": "Ce fichier de chanson est endommagé.",
+  "This song file is too big for a phone.": "Ce fichier de chanson est trop volumineux pour un téléphone.",
+  "Saved to {name}. Keep it in iCloud Drive or Google Drive to play it on your phone.": "Enregistré sous {name}. Gardez-le dans iCloud Drive ou Google Drive pour l’écouter sur votre téléphone."
 }

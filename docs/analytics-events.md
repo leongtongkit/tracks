@@ -575,6 +575,7 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `help.video_close` | Studio: close the how-to video player |
 | `phone.demo` | Phone: demo |
 | `phone.navigation` | Phone: navigation |
+| `phone.open_file` | Phone: open a song file from the person's own Drive |
 | `phone.open_studio` | Phone: open studio |
 | `phone.play_stop` | Phone: play stop |
 | `phone.remix` | Phone: remix |
@@ -655,3 +656,5 @@ Sent as `feature_use` with `feature`, `action` and `method`, plus `control` and 
 | `tempo` | match, none, silent, too_short, too_long, load_failed, failed, half, double | click | Audio clip editor, "Match tempo": the outcome once it finishes (match = the song tempo was set); half and double = one of the two tempos it offers after a match was chosen |
 | `bars` | lined_up, none, off_tempo, silent, load_failed, failed | click | Audio clip editor, "Line up bars": the outcome once it finishes (lined_up = the clip moved onto the bar lines, and the time signature changed if its bars hold another number of beats; off_tempo = its bars are not a whole number of the song's beats) |
 | `zoom` | in, out | click, key | Arrangement zoom buttons |
+| `phone_open_file` | 1, 0 | click | Phone page, "Open a song file": the outcome of opening a picked `.tracks.json`. `ok` = 1 with `mb` (file size) when the song loads and plays; `ok` = 0 with `reason` (`big`, `shape`, or a short error text) when it does not |
+| `save_to_same_file` | 1 | click | Desktop Save through the file picker (Chrome and Edge): the song was written to the file the person chose, which stays current across saves |

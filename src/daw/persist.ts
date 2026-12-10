@@ -79,6 +79,32 @@ export function downloadProjectJson(app: DawApp): void {
   downloadBlob(blob, `${fileBase(app.project.name)}.tracks.json`)
 }
 
+// Files over this size switch their embedded audio from WAV to compressed
+// audio, so a phone can still open a long recorded song (readers take both).
+export const SONG_FILE_COMPRESS_MB = 25
+
+/**
+ * File export: WAV-embedded by default, but a long song with recordings would
+ * weigh tens of MB, so past SONG_FILE_COMPRESS_MB every sample is stored as
+ * compressed audio instead. Old files (WAV) open exactly as before.
+ */
+export async function serializeProjectForFile(app: DawApp): Promise<string> {
+  const base = serializeProjectWithSamples(app)
+  if (base.length <= SONG_FILE_COMPRESS_MB * 1_048_576) return base
+  const out = JSON.parse(base) as Project & { samples: Record<string, { name: string; duration: number; wav?: string; fmt?: string; b64?: string }> }
+  const { encodeCompressed } = await import('./compressed-export')
+  for (const [id, meta] of Object.entries(out.samples)) {
+    const buffer = sampleStore.get(id)
+    if (!buffer || typeof meta.wav !== 'string') continue
+    const blob = await encodeCompressed(buffer, 'opus', 96_000)
+    const bytes = new Uint8Array(await blob.arrayBuffer())
+    meta.fmt = 'opus'
+    meta.b64 = bufToB64(bytes.buffer as ArrayBuffer)
+    delete meta.wav
+  }
+  return JSON.stringify(out)
+}
+
 function bufToB64(buf: ArrayBuffer): string {
   const bytes = new Uint8Array(buf)
   let s = ''
@@ -107,7 +133,64 @@ export function downloadBlob(blob: Blob, filename: string): void {
 }
 
 export async function importProjectJson(file: File): Promise<Project> {
-  return importProjectText(await file.text())
+  return importProjectTextCompressed(await file.text())
+}
+
+// A file "looks like" a song when it carries a track list or a project
+// version; any other JSON is simply not our format (a config file, someone
+// else's export), whatever its name says.
+export function looksLikeSongFile(raw: unknown): boolean {
+  if (typeof raw !== 'object' || raw === null) return false
+  const p = raw as Record<string, unknown>
+  return Array.isArray(p.tracks) || p.v !== undefined
+}
+
+// File import with compressed-audio samples: they decode into the store
+// first, so the shared sync loader below finds them present and skips their
+// (absent) WAV data. Share links never carry compressed audio and stay on
+// the sync path.
+export async function importProjectTextCompressed(text: string): Promise<Project> {
+  const raw = JSON.parse(text) as Record<string, unknown>
+  const samples = raw && typeof raw === 'object' ? (raw.samples as Record<string, { name?: string; fmt?: string; b64?: string }> | undefined) : undefined
+  if (samples && typeof samples === 'object') {
+    const context = new AudioContext()
+    try {
+      for (const [id, meta] of Object.entries(samples)) {
+        if (sampleStore.has(id) || meta?.fmt !== 'opus' || typeof meta.b64 !== 'string') continue
+        try {
+          const bytes = new Uint8Array(b64ToBuf(meta.b64))
+          // Safari has no Opus decoder of its own; mediabunny reads it there
+          const buffer = await context.decodeAudioData(bytes.buffer.slice(0)).catch(async () => {
+            const { Input, BufferSource, AudioBufferSink, OGG } = await import('mediabunny')
+            const input = new Input({ source: new BufferSource(bytes.buffer.slice(0)), formats: [OGG] })
+            try {
+              const audio = await input.getPrimaryAudioTrack()
+              if (!audio) throw new Error('no audio track')
+              const chunks: AudioBuffer[] = []
+              for await (const { buffer: chunk } of new AudioBufferSink(audio).buffers()) chunks.push(chunk)
+              if (!chunks.length) throw new Error('no audio decoded')
+              const first = chunks[0], length = chunks.reduce((sum, chunk) => sum + chunk.length, 0)
+              const joined = new AudioBuffer({ length, numberOfChannels: first.numberOfChannels, sampleRate: first.sampleRate })
+              let position = 0
+              for (const chunk of chunks) {
+                for (let ch = 0; ch < first.numberOfChannels; ch++) joined.copyToChannel(chunk.getChannelData(ch), ch, position)
+                position += chunk.length
+              }
+              return joined
+            } finally {
+              input.dispose()
+            }
+          })
+          sampleStore.put(id, typeof meta.name === 'string' ? meta.name : 'sample', buffer)
+        } catch {
+          // corrupt sample; the clip opens silent rather than failing the song
+        }
+      }
+    } finally {
+      void context.close().catch(() => {})
+    }
+  }
+  return importProjectText(text)
 }
 
 // shared by file import and share-link loading

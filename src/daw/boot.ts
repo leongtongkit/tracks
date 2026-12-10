@@ -25,7 +25,6 @@ import type { CompressedFormat } from './compressed-export'
 import {
   demoSong,
   downloadBlob,
-  downloadProjectJson,
   importProjectJson,
   library,
   loadSession,
@@ -750,8 +749,38 @@ saveBtn.type = 'button'
 saveBtn.className = 'seg-btn'
 saveBtn.textContent = t('Save')
 saveBtn.title = t('Download the project as a file')
-const saveProject = (): void => {
-  downloadProjectJson(app)
+// Chrome and Edge keep writing to the file the person picked once, so a file
+// in a synced Drive folder stays current; every other browser downloads.
+declare global {
+  interface Window {
+    showSaveFilePicker?: (options?: { suggestedName?: string; types?: { description?: string; accept: Record<string, string[]> }[] }) => Promise<FileSystemFileHandle>
+  }
+}
+let songFileHandle: FileSystemFileHandle | null = null
+const saveProject = async (): Promise<void> => {
+  const { serializeProjectForFile } = await import('./persist')
+  const text = await serializeProjectForFile(app)
+  const filename = `${fileBase(app.project.name)}.tracks.json`
+  if (typeof window.showSaveFilePicker === 'function') {
+    try {
+      if (!songFileHandle) songFileHandle = await window.showSaveFilePicker({
+        suggestedName: filename,
+        types: [{ description: 'Tracks song', accept: { 'application/json': ['.tracks.json'] } }],
+      })
+      const handle = songFileHandle
+      const writable = await handle.createWritable()
+      await writable.write(new Blob([text], { type: 'application/json' }))
+      await writable.close()
+      track('save_to_same_file', { ok: 1 })
+      saveNote.textContent = t('Saved to {name}. Keep it in iCloud Drive or Google Drive to play it on your phone.', { name: handle.name })
+      nudge.save(Date.now(), library.currentId(), document.visibilityState === 'visible')
+      return
+    } catch (error) {
+      if ((error as DOMException)?.name === 'AbortError') return // the person closed the picker
+      songFileHandle = null // fall back to a download
+    }
+  }
+  downloadBlob(new Blob([text], { type: 'application/json' }), filename)
   track('project_save')
   nudge.save(Date.now(), library.currentId(), document.visibilityState === 'visible')
 }
@@ -759,6 +788,10 @@ const nudgeLine = document.createElement('div')
 nudgeLine.className = 'backup-nudge'
 nudgeLine.hidden = true
 nudgeLine.innerHTML = t('Keep a copy: {backup} {close}', { backup: `<button data-track="toolbar.backup" type="button">${t('download a backup.')}</button>`, close: `<button data-track="toolbar.backup_reminder_close" type="button" aria-label="${t('Close backup reminder')}">×</button>` })
+const saveNote = document.createElement('p')
+saveNote.className = 'save-note'
+saveNote.setAttribute('aria-live', 'polite')
+nudgeLine.append(saveNote)
 arrange.el.prepend(nudgeLine)
 const nudge = new BackupNudge(localStorage, Date.now(), document.visibilityState === 'visible', () => {
   nudgeLine.hidden = false

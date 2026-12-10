@@ -7,6 +7,7 @@ import { t } from './i18n/i18n'
 // mistaken for a phone.
 
 import { installUiTracking } from './daw/ui-tracking'
+import { track } from './daw/analytics'
 
 export function isPhone(): boolean {
   try {
@@ -15,6 +16,40 @@ export function isPhone(): boolean {
     return coarse && minSide < 600
   } catch {
     return false
+  }
+}
+
+// A saved song file (".tracks.json") holds everything a set needs — the phone
+// plays it straight from the person's own Drive, nothing is uploaded anywhere.
+const MAX_SONG_MB = 150
+
+async function openSongFile(file: File, status: HTMLElement, block: HTMLElement): Promise<void> {
+  const fail = (message: string, reason: string): void => {
+    track('phone_open_file', { ok: 0, reason })
+    status.textContent = message
+  }
+  const mb = file.size / 1_048_576
+  if (mb > MAX_SONG_MB) { fail(t('This song file is too big for a phone.'), 'big'); return }
+  try {
+    const { importProjectTextCompressed, looksLikeSongFile } = await import('./daw/persist')
+    const text = await file.text()
+    let raw: unknown
+    try {
+      raw = JSON.parse(text)
+    } catch {
+      // bytes that don't even parse: the file broke on its way here
+      fail(t('This song file is damaged.'), 'bytes'); return
+    }
+    if (!looksLikeSongFile(raw)) { fail(t('This file isn’t a Tracks song.'), 'shape'); return }
+    const project = await importProjectTextCompressed(text)
+    if (!Array.isArray(project.tracks)) { fail(t('This file isn’t a Tracks song.'), 'shape'); return }
+    block.remove()
+    const { playSong } = await import('./player/player')
+    track('phone_open_file', { ok: 1, mb: Math.round(mb * 10) / 10 })
+    await playSong(project, 'phone')
+  } catch (error) {
+    track('phone_open_file', { ok: 0, reason: String((error as Error)?.message ?? error).slice(0, 80) })
+    status.textContent = t('This song file is damaged.')
   }
 }
 
@@ -40,11 +75,24 @@ export function renderMobileBlock(name: string, links: BlockLink[], studio = fal
       ${studio ? `<div class="mb-actions">
         <a data-track="phone.sheet" href="/sheet-music" data-choice="sheet">${t('Open the sheet music editor')}</a>
         <button data-track="phone.demo" type="button" data-choice="demo">${t('Play a demo song')}</button>
+        <button data-track="phone.open_file" type="button" data-choice="openfile">${t('Open a song file')}</button>
         <button data-track="phone.send_link" type="button" data-choice="send">${t('Send this link to my computer')}</button>
         <p class="mb-status" aria-live="polite"></p>
+        <input type="file" accept=".tracks.json,application/json" hidden>
       </div>` : ''}
       <div class="mb-links">${linkHtml}</div>
     </div>`
   document.body.appendChild(el)
+  if (studio) {
+    const status = el.querySelector<HTMLElement>('.mb-status')!
+    const picker = el.querySelector<HTMLInputElement>('input[type=file]')!
+    const openBtn = el.querySelector<HTMLButtonElement>('[data-choice=openfile]')!
+    openBtn.addEventListener('click', () => picker.click())
+    picker.addEventListener('change', () => {
+      const file = picker.files?.[0]
+      picker.value = ''
+      if (file) void openSongFile(file, status, el)
+    })
+  }
   return el
 }
