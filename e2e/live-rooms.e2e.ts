@@ -185,49 +185,66 @@ test.describe.serial('a live set', () => {
     await late.context().close()
   })
 
-  test('listener and performer stay on the same beat grid', async ({ browser }) => {
+  test('listener and performer stay on the same beat grid', async () => {
     test.setTimeout(240_000)
-    // the room clock, derived exactly as the live page derives it (seed anchor +
-    // ping correction), sampled against the performer's transport position
-    const probe = await (await browser.newContext()).newPage()
-    await probe.goto(performer!.url) // a real origin for the probe's own room socket
-    await probe.evaluate((url: string) => {
-      const w = window as unknown as { __seed: { barClock: { doNow: number; beat: number; bpm: number } } | null, __pings: number[], __lisBeat: () => number, __ws: WebSocket }
-      w.__seed = null; w.__pings = []
-      const ws = new WebSocket(url.replace(/^http/, 'ws')); w.__ws = ws
-      ws.onmessage = (e) => {
-        const m = JSON.parse(String(e.data)) as { type: string; doNow?: number; t?: number; barClock?: { doNow: number; beat: number; bpm: number } }
-        if (m.type === 'seed' && m.barClock) w.__seed = { barClock: m.barClock }
-        if (m.type === 'pong' && typeof m.doNow === 'number' && typeof m.t === 'number') w.__pings.push(m.doNow + (Date.now() - m.t) / 2 - Date.now())
+    // The performer SELF-samples (time, positionBeat) on an interval — measured
+    // exact even in webkit (slope 2.0000 beats/s) — and the listener clock is
+    // derived in Node from a raw room socket with the live page's own filter
+    // (seed anchor + smoothOffset EMA over pongs). A page-based probe would
+    // have its pongs DELAYED by background-tab message throttling in some
+    // engines, smearing its own clock; Node sees every pong the moment it lands.
+    await performer!.page.evaluate(() => {
+      const a = (window as unknown as { __tracksApp: App }).__tracksApp
+      const w = window as unknown as { __perf: [number, number][] }
+      w.__perf = []
+      setInterval(() => w.__perf.push([Date.now(), a.transport.positionBeat()]), 250)
+    })
+    let seed: { barClock: { doNow: number; beat: number; bpm: number } } | null = null
+    let offset: number | null = null
+    const ws = new WebSocket(performer!.url.replace(/^http/, 'ws'))
+    ws.onmessage = (event) => {
+      const m = JSON.parse(String(event.data)) as { type: string; t?: number; doNow?: number; barClock?: { doNow: number; beat: number; bpm: number } }
+      if (m.type === 'seed' && m.barClock) seed = { barClock: m.barClock }
+      if (m.type === 'pong' && typeof m.doNow === 'number' && typeof m.t === 'number') {
+        const raw = m.doNow - (m.t + Date.now()) / 2
+        offset = offset === null ? raw : offset * 0.8 + raw * 0.2
       }
-      ws.onopen = () => {
-        ws.send(JSON.stringify({ type: 'hello' }))
-        for (const delay of [0, 250, 500]) setTimeout(() => ws.send(JSON.stringify({ type: 'ping', t: Date.now() })), delay)
-        setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }, 20_000)
-      }
-      w.__lisBeat = () => {
-        const seed = w.__seed
-        if (!seed) return null
-        const offset = w.__pings.length ? w.__pings.reduce((a, b) => a + b, 0) / w.__pings.length : seed.barClock.doNow - Date.now()
-        return seed.barClock.beat + ((Date.now() + offset) - seed.barClock.doNow) * seed.barClock.bpm / 60000
-      }
-    }, performer!.url)
-    await expect.poll(() => probe.evaluate(() => (window as unknown as { __seed: unknown }).__seed !== null), { timeout: 15_000 }).toBe(true)
+    }
+    await new Promise<void>((resolve, reject) => {
+      ws.onopen = () => resolve()
+      ws.onerror = () => reject(new Error('drift probe socket failed'))
+    })
+    ws.send(JSON.stringify({ type: 'hello' }))
+    for (const delay of [0, 250, 500, 1000, 2000, 4000]) setTimeout(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }, delay)
+    const keepAlive = setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }, 20_000)
+    await new Promise<void>((resolve) => setTimeout(resolve, 15_000)) // let the offset filter settle
+    const lisSamples: [number, number][] = []
+    const sampler = setInterval(() => {
+      if (!seed) return
+      const off = offset ?? seed.barClock.doNow - Date.now()
+      lisSamples.push([Date.now(), seed.barClock.beat + ((Date.now() + off) - seed.barClock.doNow) * seed.barClock.bpm / 60000])
+    }, 2000)
+    await performer!.page.waitForTimeout(70_000)
+    clearInterval(sampler); clearInterval(keepAlive)
+    ws.close()
+    const perfSamples = await performer!.page.evaluate(() => (window as unknown as { __perf: [number, number][] }).__perf)
+    // pair each performer sample with the listener sample nearest in time,
+    // projected to the same instant on the listener's own clock (seed beat +
+    // bpm x wall time): the sampling skew then cancels exactly instead of
+    // leaking into the reading as milliseconds of fake drift
     const bpm = await app(performer!.page, (a) => a.project.bpm)
     const deltas: number[] = []
-    for (let i = 0; i < 16; i++) {
-      if (i) await performer!.page.waitForTimeout(5000)
-      const [perf, lis] = await Promise.all([
-        app(performer!.page, (a) => a.transport.positionBeat()),
-        probe.evaluate(() => (window as unknown as { __lisBeat: () => number | null }).__lisBeat()),
-      ])
-      if (typeof lis !== 'number') continue
-      deltas.push((lis - perf) * 60000 / bpm)
+    for (const [tp, perf] of perfSamples) {
+      let best: [number, number] | undefined
+      for (const s of lisSamples) if (!best || Math.abs(s[0] - tp) < Math.abs(best[0] - tp)) best = s
+      if (best && Math.abs(best[0] - tp) <= 1_500) {
+        const lisAtPerf = best[1] - (best[0] - tp) * bpm / 60000
+        deltas.push((lisAtPerf - perf) * 60000 / bpm)
+      }
     }
-    await probe.context().close()
-    expect(deltas.length, 'clock samples collected').toBeGreaterThanOrEqual(10)
+    expect(deltas.length, 'clock sample pairs collected').toBeGreaterThanOrEqual(10)
     const spread = Math.max(...deltas) - Math.min(...deltas)
-    expect(spread, `listener clock vs performer over 75 s: spread ${spread.toFixed(1)} ms over ${deltas.length} samples [${deltas.map((d) => d.toFixed(0)).join(', ')}]`).toBeLessThanOrEqual(30)
+    expect(spread, `listener clock vs performer over 70 s: spread ${spread.toFixed(1)} ms over ${deltas.length} samples [${deltas.map((d) => d.toFixed(0)).join(', ')}]`).toBeLessThanOrEqual(30)
   })
 
   test('ending the room tells the listener in plain words', async ({ browser }) => {
