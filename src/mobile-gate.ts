@@ -46,7 +46,7 @@ async function openSongFile(file: File, status: HTMLElement, block: HTMLElement)
     block.remove()
     const { playSong } = await import('./player/player')
     track('phone_open_file', { ok: 1, mb: Math.round(mb * 10) / 10 })
-    await playSong(project, 'phone')
+    await playSong(project, 'phone', { fromFile: true })
   } catch (error) {
     track('phone_open_file', { ok: 0, reason: String((error as Error)?.message ?? error).slice(0, 80) })
     status.textContent = t('This song file is damaged.')

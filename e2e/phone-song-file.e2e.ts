@@ -201,6 +201,7 @@ test('saving twice writes the same file, and the note says where it went', async
   const second = await savedText(page)
   expect(second, 'the second save wrote new content').not.toBe(writes[0])
   expect(JSON.parse(second).name, 'the second save carries the change').toBe('Second name')
+  await expect(page.locator('.save-note')).toBeVisible()
   await expect(page.locator('.save-note')).toContainText('my set.tracks.json')
 })
 

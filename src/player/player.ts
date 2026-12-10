@@ -30,7 +30,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
 }
 
 /** play a loaded song (share link or an opened file) in this page */
-export async function playSong(song: Project, device: 'phone' | 'desktop' | 'embed'): Promise<void> {
+export async function playSong(song: Project, device: 'phone' | 'desktop' | 'embed', opts: { fromFile?: boolean } = {}): Promise<void> {
   const root = document.getElementById('app')!
   root.replaceChildren()
   const card = document.createElement('section')
@@ -78,7 +78,9 @@ export async function playSong(song: Project, device: 'phone' | 'desktop' | 'emb
     studio.textContent = t('Open the studio')
     actions.append(remix, studio)
   } else if (device === 'phone') {
-    actions.textContent = t('Open this link on a computer to remix it.')
+    actions.textContent = opts.fromFile
+      ? t('Open the same song file in the studio on a computer to remix it.')
+      : t('Open this link on a computer to remix it.')
   } else {
     const link = document.createElement('a')
     link.dataset.track = 'phone.open_studio'

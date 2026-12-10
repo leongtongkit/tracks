@@ -172,6 +172,7 @@
   "Song progress": "曲の再生位置",
   "Remix this": "リミックス",
   "Open this link on a computer to remix it.": "リミックスするには、パソコンでこのリンクを開いてください。",
+  "Open the same song file in the studio on a computer to remix it.": "リミックスするには、同じ曲のファイルをパソコンのスタジオで開いてください。",
   "Make your own on Tracks": "Tracks で曲を作る",
   "Could not prepare this song.": "この曲を準備できませんでした。",
   "Tick {sing}, next to Play, to hear the Vocal part sing them, one syllable per note (the tags aren't sung). Send to studio then brings the Vocal part in as a Singing voice track with these lyrics.": "再生ボタンの横にある{sing}にチェックを入れると、Vocal パートが1音符につき1音節ずつ歌います（タグは歌いません）。「スタジオに送る」で、歌詞付きの Vocal パートを歌声トラックとして取り込めます。",

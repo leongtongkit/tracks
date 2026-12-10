@@ -773,6 +773,9 @@ const saveProject = async (): Promise<void> => {
       await writable.close()
       track('save_to_same_file', { ok: 1 })
       saveNote.textContent = t('Saved to {name}. Keep it in iCloud Drive or Google Drive to play it on your phone.', { name: handle.name })
+      // the note sits in the backup-reminder line, which starts hidden — a
+      // successful save is exactly when the person should see it
+      nudgeLine.hidden = false
       nudge.save(Date.now(), library.currentId(), document.visibilityState === 'visible')
       return
     } catch (error) {
