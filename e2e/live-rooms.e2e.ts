@@ -335,7 +335,6 @@ test('a Firefox listener stays on the beat through a Safari performer loop', asy
   // Belt for opted-in lanes: probe capability before any room or render; a
   // Firefox build that reports no AAC decode must not attempt the decode.
   const gecko = await firefox.launch({ firefoxUserPrefs: { 'media.autoplay.default': 0, 'media.autoplay.blocking-webaudio': false, 'media.autoplay.enabled.user-gestures-needed': false } })
-  const gecko = await firefox.launch({ firefoxUserPrefs: { 'media.autoplay.default': 0, 'media.autoplay.blocking-webaudio': false, 'media.autoplay.enabled.user-gestures-needed': false } })
   const capability = await (async () => {
     const context = await gecko.newContext()
     try {
