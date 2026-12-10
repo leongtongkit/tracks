@@ -93,6 +93,11 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: sudo apt-get install -y ffmpeg # the recorded-video test probes its file with ffprobe
+      # Firefox refuses to run an AudioContext without an audio device, which
+      # would suspend the live-room performer's clock; give the runner a sink
+      - run: |
+          sudo apt-get install -y pulseaudio
+          pulseaudio -D --exit-idle-time=-1
       - run: npx playwright test
         env:
           TRACKS_URL: ${{ needs.staging.outputs.tracks_url }}
