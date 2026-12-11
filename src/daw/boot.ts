@@ -765,17 +765,35 @@ let songFileHandle: FileSystemFileHandle | null = null
 // it did not, with the plain words already on screen — the replace-confirm flow
 // only swaps the song after a true
 const saveProject = async (): Promise<boolean> => {
-  // serializeProjectForFile is imported statically, so the CURRENT song is read
-  // before any await; the confirm card cannot swap it out mid-save any more
-  const text = await serializeProjectForFile(app)
   const filename = `${fileBase(app.project.name)}.tracks.json`
-  if (typeof window.showSaveFilePicker === 'function') {
+  // pick FIRST, while the click's user gesture is still warm: serializing a
+  // long song (the opus encode of a 25 MB+ take) can outlast Chrome's ~5s
+  // gesture window, and a picker called after it throws SecurityError — the
+  // save would silently fall back to a download and never write the person's
+  // Drive file, which is the point of the feature
+  let handle = songFileHandle
+  if (!handle && typeof window.showSaveFilePicker === 'function') {
     try {
-      if (!songFileHandle) songFileHandle = await window.showSaveFilePicker({
+      handle = songFileHandle = await window.showSaveFilePicker({
         suggestedName: filename,
         types: [{ description: 'Tracks song', accept: { 'application/json': ['.tracks.json'] } }],
       })
-      const handle = songFileHandle
+    } catch (error) {
+      if ((error as DOMException)?.name === 'AbortError') {
+        // a cancelled picker and a browser that blocks file dialogs both land
+        // here — either way nothing was saved, and the person must hear that
+        saveNote.textContent = t('Not saved.')
+        nudgeLine.hidden = false
+        return false
+      }
+      handle = songFileHandle = null // a blocked picker falls back to a download
+    }
+  }
+  // serializeProjectForFile is imported statically, so the CURRENT song is read
+  // before any await; the confirm card cannot swap it out mid-save any more
+  const text = await serializeProjectForFile(app)
+  if (handle) {
+    try {
       const writable = await handle.createWritable()
       await writable.write(new Blob([text], { type: 'application/json' }))
       await writable.close()
@@ -786,14 +804,7 @@ const saveProject = async (): Promise<boolean> => {
       nudgeLine.hidden = false
       nudge.save(Date.now(), library.currentId(), document.visibilityState === 'visible')
       return true
-    } catch (error) {
-      if ((error as DOMException)?.name === 'AbortError') {
-        // a cancelled picker and a browser that blocks file dialogs both land
-        // here — either way nothing was saved, and the person must hear that
-        saveNote.textContent = t('Not saved.')
-        nudgeLine.hidden = false
-        return false
-      }
+    } catch {
       songFileHandle = null // fall back to a download
     }
   }

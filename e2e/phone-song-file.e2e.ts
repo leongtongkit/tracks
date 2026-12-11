@@ -538,3 +538,66 @@ test('the studio says so when this browser cannot decode the opened song’s rec
   await expect(page.locator('.toast').last()).toContainText(/could not play the recordings/i)
   await expect.poll(() => page.evaluate(() => (window as unknown as { __tracksApp?: { project: { tracks: { session: unknown[] }[] } } }).__tracksApp?.project.tracks.some(t => t.session.length > 0) ? 1 : 0)).toBe(1)
 })
+
+test('the file is picked before the encode starts on a first save', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium' || (test.info().project.name !== 'chromium-1280'), 'one chromium project covers the picker order')
+  test.setTimeout(240_000)
+  await page.addInitScript(() => {
+    localStorage.setItem('tracks.welcome.v1', '9')
+    localStorage.setItem('jfound_cookie_consent', JSON.stringify({ v: 2, essential: true, analytics: true, savedAt: new Date().toISOString() }))
+    // record the order the save path does things: picker vs encoder
+    const order: string[] = (window as unknown as { __order: string[] }).__order = []
+    class FakeWritable {
+      constructor(private chunks: unknown[]) {}
+      async write(chunk: unknown): Promise<void> { this.chunks.push(chunk) }
+      async close(): Promise<void> { ((window as unknown as { __writes: string[] }).__writes ??= []).push('w') }
+    }
+    class FakeHandle {
+      name = 'long take.tracks.json'
+      async createWritable(): Promise<FakeWritable> { return new FakeWritable((window as unknown as { __lastChunks: unknown[] }).__lastChunks = []) }
+    }
+    ;(window as unknown as { showSaveFilePicker: () => Promise<FakeHandle> }).showSaveFilePicker = async () => {
+      order.push('pick')
+      return new FakeHandle()
+    }
+    if (typeof AudioEncoder !== 'undefined') {
+      const orig = AudioEncoder.isConfigSupported.bind(AudioEncoder)
+      AudioEncoder.isConfigSupported = async (config: AudioEncoderConfig) => {
+        order.push('encoder')
+        return orig(config)
+      }
+    }
+  })
+  await page.goto('/studio')
+  await page.waitForFunction(() => Boolean((window as unknown as { __tracksApp?: unknown }).__tracksApp))
+  const scrim = page.locator('#scrim')
+  if (await scrim.isVisible()) await scrim.click({ position: { x: 5, y: 5 } })
+  await page.getByRole('button', { name: 'Songs', exact: true }).click()
+  await page.getByRole('button', { name: 'New empty song', exact: true }).click()
+  await page.waitForTimeout(400)
+  await page.evaluate(() => {
+    const a = (window as unknown as { __tracksApp: { project: { bpm: number, samples: Record<string, { name: string, duration: number }>, tracks: { session: unknown[], clips: unknown[] }[] }, song: { samples: { put(id: string, name: string, buffer: AudioBuffer): void } } | null } }).__tracksApp
+    const rate = 48000
+    const buffer = new AudioBuffer({ length: 180 * rate, numberOfChannels: 2, sampleRate: rate })
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buffer.getChannelData(ch)
+      for (let i = 0; i < data.length; i++) data[i] = Math.sin((i / rate) * 2 * Math.PI * 220) * 0.3
+    }
+    const id = `probe-${Date.now()}`
+    a.song?.samples.put(id, 'probe take', buffer)
+    a.project.samples[id] = { name: 'probe take', duration: buffer.duration }
+    const track = a.project.tracks[0]
+    const clip = { id: `clip-${id}`, start: 0, length: 4 * 180, audio: { sampleId: id, fadeIn: 0, fadeOut: 0, offsetSec: 0, origBpm: a.project.bpm, gain: 1 } }
+    track.session[0] = clip
+    track.clips.push(clip)
+  })
+  // the toolbar's own capability probes call the encoder at boot; only the
+  // save's own calls matter, so start the record when Save is pressed
+  await page.evaluate(() => { ((window as unknown as { __order: string[] }).__order).length = 0 })
+  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __writes?: string[] }).__writes?.length ?? 0), { timeout: 120_000 }).toBe(1)
+  const order = await page.evaluate(() => (window as unknown as { __order?: string[] }).__order ?? [])
+  console.log(`SAVE-ORDER: ${order.join(' -> ')}`)
+  expect(order[0], 'the picker opens before the encoder starts').toBe('pick')
+  expect(order.indexOf('pick'), 'the encoder only starts once a file is picked').toBeLessThan(order.indexOf('encoder'))
+})

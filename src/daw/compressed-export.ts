@@ -10,8 +10,11 @@ export type CompressedFormat = 'm4a' | 'opus'
 
 // WebKit's Opus encoder cuts the bass (5 dB at 40-80 Hz) and starts the sound
 // early, whatever it is asked — the same call boot.ts's export buttons make
-// this check for; song files must not store degraded recordings either
-export const withholdsOpus = navigator.vendor.startsWith('Apple')
+// this check for; song files must not store degraded recordings either.
+// Read lazily: this module also loads in node (vitest), where navigator.vendor
+// does not exist.
+export const withholdsOpus = (): boolean =>
+  typeof navigator !== 'undefined' && (navigator.vendor ?? '').startsWith('Apple')
 
 /**
  * True only where the export path would trust the browser's Opus encoder: a
@@ -20,7 +23,7 @@ export const withholdsOpus = navigator.vendor.startsWith('Apple')
  * stay WAV-embedded (readers take both).
  */
 export async function trustedOpusEncoder(): Promise<boolean> {
-  if (withholdsOpus) return false
+  if (withholdsOpus()) return false
   if (typeof AudioEncoder === 'undefined') return false
   try {
     const status = await AudioEncoder.isConfigSupported({ codec: 'opus', sampleRate: 48_000, numberOfChannels: 2 })
