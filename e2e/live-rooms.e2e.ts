@@ -187,8 +187,31 @@ test.describe.serial('a live set', () => {
     await late.context().close()
   })
 
-  test('listener and performer stay on the same beat grid', async () => {
-    test.setTimeout(240_000)
+  test('listener and performer stay on the same beat grid', async ({ browser }) => {
+    test.setTimeout(360_000)
+    // A stillborn WebKit context comes up state=running with a clock that
+    // never advances (measured: pinned at 0.044s forever, ~1 in 3 contexts,
+    // fresh context on the same runner fine). Recover BEFORE measuring: probe
+    // the clock for 1s; if it has not moved, log AUDIO-NULLHOST and rebuild
+    // the performer on a fresh context, at most 2 tries, then hard-fail.
+    // A recovered run counts only with the attempt line in the log and the
+    // drift measured first try - the recovery must not hide a real freeze.
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const probe = await performer!.page.evaluate(async () => {
+        const a = (window as unknown as { __tracksApp: App }).__tracksApp
+        const first = a.audioCtx()?.currentTime ?? -1
+        await new Promise<void>(resolve => setTimeout(resolve, 1000))
+        return { state: a.audioCtx()?.state ?? 'none', first, second: a.audioCtx()?.currentTime ?? -1 }
+      })
+      if (probe.state !== 'running' || probe.second - probe.first > 0.05) break
+      console.log(`AUDIO-NULLHOST attempt ${attempt} state=${probe.state} currentTime ${probe.first.toFixed(3)} -> ${probe.second.toFixed(3)} in 1s - rebuilding the performer on a fresh context`)
+      if (attempt === 3) {
+        expect(probe.second - probe.first, `performer audio clock stillborn after ${attempt} attempts (state=${probe.state}, ${probe.first.toFixed(3)} -> ${probe.second.toFixed(3)}): the runner cannot host the drift measurement`).toBeGreaterThan(0.05)
+      }
+      await performer!.page.getByRole('button', { name: 'End live', exact: true }).click({ timeout: 5_000 }).catch(() => { /* the room may have ended on its own */ })
+      await performer!.context.close()
+      performer = await performerSet(browser)
+    }
     // The performer SELF-samples (time, positionBeat) on an interval — measured
     // exact even in webkit (slope 2.0000 beats/s) — and the listener clock is
     // derived in Node from a raw room socket with the live page's own filter
