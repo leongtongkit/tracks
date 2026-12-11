@@ -59,13 +59,21 @@ function findChords(mono: Float32Array, rate: number, onProgress: (stage: ChordS
   return { promise, cancel: () => w.postMessage({ id, type: 'cancel' } satisfies ChordRequest) }
 }
 
+/** A run is over (or never started) with nothing to draw: say it in the lane
+ *  itself, where the progress was, so a press from the clip bar never looks
+ *  like nothing happened — and hand the same words back for the status line. */
+function sayOutcome(clipId: string, sourceName: string, message: string): string {
+  setChords({ clipId, sourceName, segments: [], key: null, running: null, outcome: message })
+  return message
+}
+
 /** Runs the chord finder on `clip` and fills the lane above the timeline.
  *  `show` gets the button's progress text; the returned text is the plain
  *  outcome for the status line. */
 export async function showChords(app: DawApp, clip: Clip, show: (text: string) => void): Promise<string> {
   const region = clip.audio
   const buffer = region && sampleStore.get(region.sampleId)
-  if (!region || !buffer) return t('Sample missing (it was not embedded in this project file).')
+  if (!region || !buffer) return sayOutcome(clip.id, sampleStore.name(clip.audio?.sampleId ?? '') ?? 'audio', t('Sample missing (it was not embedded in this project file).'))
   const spb = 60 / new TempoMap(app.project.bpm, app.project.tempoMap).bpmAtBeat(clip.start)
   const rate = warpRate(region, app.project.bpm)
   const i0 = Math.floor(region.offsetSec * buffer.sampleRate)
@@ -94,7 +102,7 @@ export async function showChords(app: DawApp, clip: Clip, show: (text: string) =
     return t('{count} chords found. They are shown above the timeline.', { count: shown.segments.length })
   }
   if ((i1 - i0) / buffer.sampleRate > MAX_MINUTES * 60) {
-    return t('Too long: chords can be found in clips of up to {minutes} minutes. Trim this one first.', { minutes: MAX_MINUTES })
+    return sayOutcome(clip.id, sourceName, t('Too long: chords can be found in clips of up to {minutes} minutes. Trim this one first.', { minutes: MAX_MINUTES }))
   }
   const mono = new Float32Array(Math.max(0, i1 - i0))
   let peak = 0
@@ -103,7 +111,7 @@ export async function showChords(app: DawApp, clip: Clip, show: (text: string) =
     for (let i = 0; i < mono.length; i++) mono[i] += ch[i0 + i]! / buffer.numberOfChannels
   }
   for (const v of mono) peak = Math.max(peak, Math.abs(v))
-  if (peak < 1e-4) return t('This clip is silent, so it has no chords.')
+  if (peak < 1e-4) return sayOutcome(clip.id, sourceName, t('This clip is silent, so it has no chords.'))
 
   const started = Date.now()
   setChords({ clipId: clip.id, sourceName, segments: [], key: null, running: { stage: 'model', frac: 0 } })
@@ -123,7 +131,7 @@ export async function showChords(app: DawApp, clip: Clip, show: (text: string) =
       .map(c => ({ start: clip.start + c.start / rate / spb, end: clip.start + c.end / rate / spb, chord: c.chord }))
       .filter(c => c.end > c.start)
     if (!segments.length) {
-      if (chords()?.clipId === clip.id) setChords(null)
+      if (chords()?.clipId === clip.id) sayOutcome(clip.id, sourceName, t('No chords found. It works best on a song you can hear clearly.'))
       return t('No chords found. It works best on a song you can hear clearly.')
     }
     if (!chords() || chords()?.clipId === clip.id) // a newer clip's run owns the lane: this result steps aside
@@ -131,14 +139,15 @@ export async function showChords(app: DawApp, clip: Clip, show: (text: string) =
     track('chords_show', { seconds: Math.max(1, Math.round((Date.now() - started) / 1000)) })
     return t('{count} chords found. They are shown above the timeline.', { count: segments.length })
   } catch (e) {
-    // only the run that still owns the lane may take it away (a cancelled
-    // older clip's abort must not wipe a newer run's state)
-    if (chords()?.clipId === clip.id) setChords(null)
-    return (e as Error).message === 'abort'
+    // only the run that still owns the lane may retell it (a cancelled older
+    // clip's abort must not wipe or speak over a newer run's state)
+    const message = (e as Error).message === 'abort'
       ? t('Stopped.')
       : (e as Error).message === 'load'
         ? t('The chord finder could not load. Check your connection and try again.')
         : t('Finding the chords went wrong. Try again.')
+    if (chords()?.clipId === clip.id) sayOutcome(clip.id, sourceName, message)
+    return message
   } finally {
     setChordsCancel(null)
   }

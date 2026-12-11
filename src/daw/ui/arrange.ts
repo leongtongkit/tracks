@@ -833,6 +833,7 @@ export class ArrangeView {
     const state = chords()!
     const lane = document.createElement('div')
     lane.className = 'chord-lane'
+    const said = !state.running && !state.segments.length ? state.outcome : null
     if (state.running) {
       const status = document.createElement('span')
       status.className = 'chord-progress'
@@ -840,6 +841,13 @@ export class ArrangeView {
         ? t('Loading…')
         : t('Finding chords {percent}%', { percent: chordsPercent(state.running.stage, state.running.frac) })
       lane.appendChild(status)
+    } else if (said) {
+      // the outcome sits where the progress was: a press that ends with
+      // nothing to draw still says so on screen
+      const message = document.createElement('span')
+      message.className = 'chord-outcome'
+      message.textContent = said
+      lane.appendChild(message)
     } else {
       for (const seg of state.segments) {
         const block = document.createElement('span')
@@ -863,6 +871,8 @@ export class ArrangeView {
       stop.textContent = t('Stop')
       stop.addEventListener('click', cancelChords)
       inner.appendChild(stop)
+    } else if (said) {
+      inner.appendChild(this.chordHideButton())
     } else {
       const key = document.createElement('span')
       key.className = 'chord-key'
@@ -878,18 +888,23 @@ export class ArrangeView {
       add.addEventListener('click', () => {
         void import('../chords/show-chords').then(m => toast(m.addChordTrack(this.app)), () => toast(t('The chord track could not be added. Try again.')))
       })
-      const hide = document.createElement('button')
-      hide.type = 'button'
-      hide.className = 'seg-btn chord-hide'
-      hide.dataset.track = 'clip.chords_hide'
-      hide.textContent = '×'
-      hide.title = t('Hide the chords')
-      hide.setAttribute('aria-label', t('Hide the chords'))
-      hide.addEventListener('click', () => setChords(null))
-      inner.append(key, add, hide)
+      inner.append(key, add, this.chordHideButton())
     }
     controls.appendChild(inner)
     return [lane, controls]
+  }
+
+  /** The × that takes the chord lane (or its outcome message) away. */
+  private chordHideButton(): HTMLButtonElement {
+    const hide = document.createElement('button')
+    hide.type = 'button'
+    hide.className = 'seg-btn chord-hide'
+    hide.dataset.track = 'clip.chords_hide'
+    hide.textContent = '×'
+    hide.title = t('Hide the chords')
+    hide.setAttribute('aria-label', t('Hide the chords'))
+    hide.addEventListener('click', () => setChords(null))
+    return hide
   }
 
   /** The chords changed (or the lanes were redrawn): the lane appears above

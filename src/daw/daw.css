@@ -2563,6 +2563,15 @@
   color: var(--ink-dim, #9a948a);
   pointer-events: none;
 }
+/* a terminal outcome with nothing to draw: said where the progress was, in
+   the normal ink so it reads as an answer, not a label */
+.chord-outcome {
+  position: sticky;
+  left: 8px;
+  top: 4px;
+  font-size: 11px;
+  color: #d8d2c2;
+}
 /* the lane's controls sit in their OWN row under the blocks, pinned like the
    lane, so no button can ever cover a chord block */
 .chord-controls {

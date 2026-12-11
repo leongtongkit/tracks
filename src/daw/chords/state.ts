@@ -11,6 +11,10 @@ export interface ChordLaneState {
   segments: { start: number; end: number; chord: string }[]
   key: { rootName: string; mode: 'major' | 'minor' } | null
   running: { stage: ChordStage; frac: number } | null
+  /** a terminal outcome with nothing to draw (silent clip, stopped, failed
+   *  load): said in the lane itself, where the progress was, so a press from
+   *  the clip bar never looks like nothing happened */
+  outcome?: string | null
 }
 
 export type ChordStage = 'model' | 'tuning' | 'cqt' | 'inference' | 'decoding' | 'complete'

@@ -27,10 +27,10 @@ function wav(samples: Float32Array, rate: number): Buffer {
   return b
 }
 
-function probeAudio(rate = 22050): Float32Array {
-  const pcm = new Float32Array(Math.ceil(PROBES.length * 2 * BAR * rate))
+function sequenceAudio(probes: [string, number[]][], rate = 22050): Float32Array {
+  const pcm = new Float32Array(Math.ceil(probes.length * 2 * BAR * rate))
   let pos = 0
-  for (const [, freqs] of PROBES) {
+  for (const [, freqs] of probes) {
     const len = Math.floor(2 * BAR * rate)
     for (let i = 0; i < len && pos + i < pcm.length; i++) {
       const t = i / rate
@@ -42,6 +42,16 @@ function probeAudio(rate = 22050): Float32Array {
   }
   return pcm
 }
+
+const probeAudio = (rate = 22050): Float32Array => sequenceAudio(PROBES, rate)
+// a second, distinct progression (the same four proven voicings, rotated), so
+// one clip's chords can never pass for another's
+const PROBES_B: [string, number[]][] = [
+  ['Am', [110.0, 130.81, 164.81, 220.0]],
+  ['F', [87.31, 110.0, 130.81, 174.61]],
+  ['C', [130.81, 164.81, 196.0, 261.63]],
+  ['G', [98.0, 123.47, 146.83, 196.0]],
+]
 
 type Call = { name: string; props?: Record<string, unknown> }
 const calls = (page: Page): Promise<Call[]> => page.evaluate(() => ((window as unknown as { __calls?: Call[] }).__calls ?? []).slice())
@@ -158,6 +168,11 @@ test('Show chords names an imported song\'s chords, loads only when asked, and t
   await expect(lane.locator('.chord-progress')).toBeVisible()
   await page.locator('[data-track="clip.chords_stop"]').click()
   await expect(status).toHaveText('Stopped.', { timeout: 60_000 })
+  // the stop is said IN the lane too, on screen, where the progress was
+  const outcome = page.locator('.chord-outcome')
+  await expect(outcome).toHaveText('Stopped.')
+  await expect(outcome).toBeInViewport()
+  await page.locator('[data-track="clip.chords_hide"]').click()
   await expect(lane).toHaveCount(0)
   expect(problems, 'the chord flow logs no console or page errors').toEqual([])
 })
@@ -172,6 +187,12 @@ test('a silent clip has no chords, and the section says so plainly', async ({ pa
   await bar.getByRole('button', { name: 'Show chords' }).click()
   const status = page.locator('[data-track="clip.show_chords"] ~ [role=status]')
   await expect(status).toHaveText('This clip is silent, so it has no chords.', { timeout: 30_000 })
+  // the lane itself says it, on screen, where the progress was
+  const outcome = page.locator('.chord-outcome')
+  await expect(outcome).toHaveText('This clip is silent, so it has no chords.')
+  await expect(outcome).toBeInViewport()
+  await expect(page.locator('.chord-lane .chord-block')).toHaveCount(0)
+  await page.locator('[data-track="clip.chords_hide"]').click()
   await expect(page.locator('.chord-lane')).toHaveCount(0)
   expect(problems, 'the silent clip logs no console or page errors').toEqual([])
 })
@@ -188,7 +209,11 @@ test('a failed model download says so plainly, and the button works again', asyn
   await bar.getByRole('button', { name: 'Show chords' }).click()
   const status = page.locator('[data-track="clip.show_chords"] ~ [role=status]')
   await expect(status).toHaveText('The chord finder could not load. Check your connection and try again.', { timeout: 60_000 })
-  await expect(page.locator('.chord-lane')).toHaveCount(0)
+  // the lane says it too, on screen, where the progress was
+  const outcome = page.locator('.chord-outcome')
+  await expect(outcome).toHaveText('The chord finder could not load. Check your connection and try again.')
+  await expect(outcome).toBeInViewport()
+  await expect(page.locator('.chord-lane .chord-block')).toHaveCount(0)
   // …and with the network back, the same button finds the chords
   await page.unroute(/lv_chordia/)
   await page.locator('[data-track="clip.show_chords"]').click()
@@ -196,4 +221,42 @@ test('a failed model download says so plainly, and the button works again', asyn
   await expect(page.locator('.chord-lane .chord-block')).toHaveText(['C', 'G', 'Am', 'F'])
   // the aborted download itself is allowed its one console line; nothing else
   expect(problems.filter(p => !/net::ERR_FAILED|NS_ERROR|lv_chordia|Failed to load resource/i.test(p))).toEqual([])
+})
+
+test('a second clip\'s chords replace the first\'s, and a run they interrupt stays interrupted', async ({ page }) => {
+  test.setTimeout(240_000)
+  const problems = watchPageErrors(page)
+  await emptySong(page)
+  // clip A: C-G-Am-F
+  await importClip(page, 'a-c-g-am-f.wav', wav(probeAudio(), 22050))
+  const barA = page.locator('.clip-bar')
+  await expect(barA).toBeVisible({ timeout: 15_000 })
+  await barA.getByRole('button', { name: 'Show chords' }).click()
+  const lane = page.locator('.chord-lane')
+  await expect(lane.locator('.chord-block')).toHaveText(['C', 'G', 'Am', 'F'], { timeout: 180_000 })
+  // importing B must not resurrect A's analysis; B's press answers with B's
+  // own chords, and nothing flips the lane back to A's afterwards
+  await importClip(page, 'b-am-f-c-g.wav', wav(sequenceAudio(PROBES_B), 22050))
+  const barB = page.locator('.clip-bar')
+  await expect(barB).toBeVisible({ timeout: 15_000 })
+  await barB.getByRole('button', { name: 'Show chords' }).click()
+  await expect(lane.locator('.chord-block')).toHaveText(['Am', 'F', 'C', 'G'], { timeout: 180_000 })
+  await page.waitForTimeout(2_000) // a resurrected A would land and flip the lane
+  await expect(lane.locator('.chord-block')).toHaveText(['Am', 'F', 'C', 'G'])
+
+  // now press B while A is still running: A makes way, the lane ends with B's
+  await page.locator('[data-track="clip.chords_hide"]').click()
+  await expect(lane).toHaveCount(0)
+  await page.locator('.lane .clip').first().click() // A, the first clip in the lane
+  await page.locator('[data-track="clip.panel.clip"]').click()
+  await page.locator('[data-track="clip.show_chords"]').click()
+  await expect(lane.locator('.chord-progress')).toBeVisible({ timeout: 30_000 })
+  const clips = page.locator('.lane .clip')
+  await clips.nth(1).click() // B
+  await page.locator('[data-track="clip.panel.clip"]').click()
+  await page.locator('[data-track="clip.show_chords"]').click()
+  await expect(lane.locator('.chord-block')).toHaveText(['Am', 'F', 'C', 'G'], { timeout: 180_000 })
+  await page.waitForTimeout(1_000) // A's cancelled run must not speak after B's
+  await expect(lane.locator('.chord-block')).toHaveText(['Am', 'F', 'C', 'G'])
+  expect(problems, 'the two-clip flow logs no console or page errors').toEqual([])
 })

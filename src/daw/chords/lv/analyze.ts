@@ -55,7 +55,16 @@ export function createAnalyzer(ort: typeof ortTypes, artifacts: { model: Asset, 
 } {
   interface Ready { session: ortTypes.InferenceSession, loadPlan: (binIndex: number) => Promise<HydratedPlan>, template: ChordTemplateEntry[] }
   let ready: Promise<Ready> | null = null
-  let busy = false
+  // one analysis at a time, but a request that arrives while another unwinds
+  // WAITS its turn instead of failing: a cancelled predecessor releases at its
+  // next abort checkpoint, then the queued run proceeds
+  let tail: Promise<void> = Promise.resolve()
+  const exclusive = <T>(fn: () => Promise<T>): Promise<T> => {
+    const previous = tail
+    let release: () => void
+    tail = new Promise<void>(resolve => (release = resolve))
+    return previous.then(fn, fn).finally(() => release!())
+  }
   const load = (signal: AbortSignal | undefined, progress?: Progress): Promise<Ready> => {
     progress?.('model', 0)
     const opened = (async () => {
@@ -94,15 +103,14 @@ export function createAnalyzer(ort: typeof ortTypes, artifacts: { model: Asset, 
     async preload(signal?: AbortSignal, progress?: Progress): Promise<void> {
       await (ready ??= load(signal, progress))
     },
-    async analyze(pcm, { signal, onProgress: progress } = {}) {
-      if (busy) throw new Error('The chord analyzer is busy; serialize analyze and dispose calls')
+    analyze(pcm, { signal, onProgress: progress } = {}) {
       if (!(pcm instanceof Float32Array) || pcm.length < 2) throw new TypeError('Expected nonempty mono float32 PCM at 22050 Hz')
-      checkAbort(signal)
       for (const value of pcm) if (!Number.isFinite(value)) throw new TypeError('PCM must be finite')
-      busy = true
-      let input: ortTypes.Tensor | undefined
-      const outputs: ortTypes.Tensor[] = []
-      try {
+      return exclusive(async () => {
+        checkAbort(signal) // cancelled while waiting your turn: stop here
+        let input: ortTypes.Tensor | undefined
+        const outputs: ortTypes.Tensor[] = []
+        try {
         const opened = (ready ??= load(signal, progress))
         const loaded = await opened
         const { session, loadPlan, template } = loaded
@@ -142,19 +150,17 @@ export function createAnalyzer(ort: typeof ortTypes, artifacts: { model: Asset, 
           durationSeconds: pcm.length / SAMPLE_RATE,
           analyzedDurationSeconds: rows * FRAME_SECONDS,
         }
-      } finally {
-        input?.dispose()
-        for (const tensor of new Set(outputs)) tensor.dispose()
-        busy = false
-      }
+        } finally {
+          input?.dispose()
+          for (const tensor of new Set(outputs)) tensor.dispose()
+        }
+      })
     },
-    async dispose() {
-      if (busy) throw new Error('The chord analyzer is busy; await the current operation first')
-      busy = true
+    dispose: () => exclusive(async () => {
       const previous = ready
       ready = null
       const held = await previous
-      try { await held?.session.release() } finally { busy = false }
-    },
+      await held?.session.release()
+    }),
   }
 }
