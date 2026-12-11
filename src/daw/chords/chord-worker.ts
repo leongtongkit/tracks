@@ -64,9 +64,14 @@ self.onmessage = async (e: MessageEvent<ChordRequest>) => {
   let made: ReturnType<typeof createAnalyzer>
   try {
     made = await getAnalyzer()
+    // load the model here, in the load phase: a download failure must say
+    // "could not load", not "went wrong"
+    await made.preload(controller.signal, (stage, frac) => reply({ id, type: 'progress', stage, frac }))
   } catch (err) {
     running.delete(id)
-    reply({ id, type: 'error', stage: 'load', message: String(err) })
+    const aborted = controller.signal.aborted || (err instanceof DOMException && err.name === 'AbortError')
+    if (aborted) reply({ id, type: 'aborted', stage: 'run', message: 'abort' })
+    else reply({ id, type: 'error', stage: 'load', message: String(err) })
     return
   }
   try {

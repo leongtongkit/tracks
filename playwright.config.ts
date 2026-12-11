@@ -67,9 +67,10 @@ export default defineConfig({
     { name: 'chromium-1280', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 }, launchOptions: { args: ['--autoplay-policy=no-user-gesture-required', '--disable-features=LocalNetworkAccessChecks'] } } },
     { name: 'chromium-1024', use: { ...devices['Desktop Chrome'], viewport: { width: 1024, height: 768 }, launchOptions: { args: ['--autoplay-policy=no-user-gesture-required', '--disable-features=LocalNetworkAccessChecks'] } } },
     // the live rooms run everywhere a listener can: firefox and webkit projects
+    // (the chord finder too: tablets reach the studio and iPad is webkit)
     // carry only the specs that need those engines (the rest of the suite is
     // chromium-tuned), each at the 1280 width the spec's project guard expects
-    { name: 'firefox-live', use: { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: { 'media.autoplay.default': 0, 'media.autoplay.blocking-webaudio': false, 'media.autoplay.enabled.user-gestures-needed': false } } }, testMatch: /(live-rooms|phone-engines)\.e2e\.ts/ },
-    { name: 'webkit-live', use: { ...devices['Desktop Safari'] }, testMatch: /(live-rooms|phone-engines)\.e2e\.ts/ },
+    { name: 'firefox-live', use: { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: { 'media.autoplay.default': 0, 'media.autoplay.blocking-webaudio': false, 'media.autoplay.enabled.user-gestures-needed': false } } }, testMatch: /(live-rooms|phone-engines|show-chords)\.e2e\.ts/ },
+    { name: 'webkit-live', use: { ...devices['Desktop Safari'] }, testMatch: /(live-rooms|phone-engines|show-chords)\.e2e\.ts/ },
   ],
 })

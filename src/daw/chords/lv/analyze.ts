@@ -47,6 +47,9 @@ const downsample = (input: Float32Array): Float32Array => {
 const nextTask = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0))
 
 export function createAnalyzer(ort: typeof ortTypes, artifacts: { model: Asset, dspIndex: Asset, chords: Asset, plans: Map<string, Asset> }): {
+  /** Loads the model and its tables now, so a download failure is a load
+   *  failure (with the "check your connection" message), not a run failure. */
+  preload: (signal?: AbortSignal, progress?: Progress) => Promise<void>
   analyze: (pcm: Float32Array, opts?: { signal?: AbortSignal, onProgress?: Progress }) => Promise<AnalyzeResult>
   dispose: () => Promise<void>
 } {
@@ -88,6 +91,9 @@ export function createAnalyzer(ort: typeof ortTypes, artifacts: { model: Asset, 
     return opened
   }
   return {
+    async preload(signal?: AbortSignal, progress?: Progress): Promise<void> {
+      await (ready ??= load(signal, progress))
+    },
     async analyze(pcm, { signal, onProgress: progress } = {}) {
       if (busy) throw new Error('The chord analyzer is busy; serialize analyze and dispose calls')
       if (!(pcm instanceof Float32Array) || pcm.length < 2) throw new TypeError('Expected nonempty mono float32 PCM at 22050 Hz')

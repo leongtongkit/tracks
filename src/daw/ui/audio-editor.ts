@@ -9,6 +9,7 @@ import { autotuneChannel, normalizeChannels, reverseChannels } from '../dsp/auto
 import { detectOnsets } from '../dsp/onsets'
 import { extractStems } from '../dsp/stems'
 import { newId, newTrack, TempoMap, warpRate, type Clip } from '../project'
+import { chords } from '../chords/state'
 import { sampleStore } from '../samples'
 import { audioSegments } from '../transport'
 import { miniDial } from './mini-dial'
@@ -349,9 +350,11 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   const ch = finderSection(root, t('Chords'), t('Play a song: its chords appear above the timeline, ready to become a chord track.'),
     'clip.show_chords', t('Show chords'), t('Find the chords in this clip and show them above the timeline'))
   ch.button.addEventListener('click', () => showClipChords(app, clip, ch))
-  // a redraw after the clip bar asked for chords runs them here (an analysis
-  // already on show, or one already running, returns at once)
-  if (chordsShownFor === clip.id) showClipChords(app, clip, ch)
+  // the clip bar's press hands off here (one-shot); a redraw while this clip's
+  // analysis is running, or after it finished, re-attaches to it — both return
+  // at once inside. Nothing else may start a run on its own
+  if (chordsShownFor === clip.id) { chordsShownFor = ''; showClipChords(app, clip, ch) }
+  else if (chords()?.clipId === clip.id) showClipChords(app, clip, ch)
 
   // ---------- stem extraction ----------
 
@@ -561,9 +564,11 @@ export function turnClipIntoNotes(app: DawApp, clip: Clip, section = detachedSec
 
 export function showClipChords(app: DawApp, clip: Clip, section?: FinderSection): void {
   hideClipBarAfterTool(app, clip)
-  chordsShownFor = clip.id
-  // from the clip bar: open the clip panel, whose Chords section runs this
+  // from the clip bar: open the clip panel, whose Chords section runs this.
+  // The flag is the one-shot handoff: only the bar's press sets it, only the
+  // section build consumes it — so no later redraw can resurrect a run
   if (!section) {
+    chordsShownFor = clip.id
     const panelButton = document.querySelector<HTMLButtonElement>('[data-track="clip.panel.clip"]')
     if (panelButton) { panelButton.click(); return }
   }

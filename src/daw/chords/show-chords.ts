@@ -10,7 +10,7 @@ import type { DawApp } from '../daw-app'
 import { newId, newTrack, TempoMap, warpRate, type Clip, type Note } from '../project'
 import { sampleStore } from '../samples'
 import { chordNotes, estimateKey } from './chord-names'
-import { chords, chordsPercent, onChords, setChords, setChordsCancel, type ChordStage } from './state'
+import { cancelChords, chords, chordsPercent, onChords, setChords, setChordsCancel, type ChordStage } from './state'
 import type { ChordSegment } from './lv/analyze'
 
 export const MAX_MINUTES = 10
@@ -72,9 +72,9 @@ export async function showChords(app: DawApp, clip: Clip, show: (text: string) =
   const i1 = Math.min(buffer.length, i0 + Math.ceil(clip.length * spb * rate * buffer.sampleRate))
   const sourceName = (sampleStore.name(region.sampleId) ?? 'audio').replace(/ \(.*\)$/, '').replace(/\.[a-z0-9]{2,5}$/i, '')
   const shown = chords()
-  if (shown?.running) {
-    // a run is already on (a rebuilt panel asked again): this section waits
-    // for the same outcome the running one will report
+  if (shown?.running && shown.clipId === clip.id) {
+    // this clip's run is already on (a rebuilt panel asked again): the section
+    // waits for the same outcome the running one will report
     show(t('Already finding the chords of this clip.'))
     return new Promise<string>(resolve => {
       const off = onChords(() => {
@@ -88,6 +88,7 @@ export async function showChords(app: DawApp, clip: Clip, show: (text: string) =
       if (!chords()?.running) { off(); resolve(chords()?.segments.length ? t('{count} chords found. They are shown above the timeline.', { count: chords()!.segments.length }) : t('Stopped.')) }
     })
   }
+  if (shown?.running) cancelChords() // another clip's run: the lane is one, so it makes way
   if (shown?.clipId === clip.id && shown.segments.length) {
     // the panel rebuilt after a finished run: the lane still has them
     return t('{count} chords found. They are shown above the timeline.', { count: shown.segments.length })
@@ -108,8 +109,9 @@ export async function showChords(app: DawApp, clip: Clip, show: (text: string) =
   setChords({ clipId: clip.id, sourceName, segments: [], key: null, running: { stage: 'model', frac: 0 } })
   show(t('Loading…'))
   const run = findChords(mono, buffer.sampleRate, (stage, frac) => {
-    if (!chords()?.running) return
-    setChords({ ...chords()!, running: { stage, frac } })
+    const state = chords()
+    if (state?.clipId !== clip.id || !state.running) return // another clip's run owns the lane now
+    setChords({ ...state, running: { stage, frac } })
     show(stage === 'model' ? t('Loading…') : t('Finding chords {percent}%', { percent: chordsPercent(stage, frac) }))
   })
   setChordsCancel(run.cancel)
@@ -121,14 +123,17 @@ export async function showChords(app: DawApp, clip: Clip, show: (text: string) =
       .map(c => ({ start: clip.start + c.start / rate / spb, end: clip.start + c.end / rate / spb, chord: c.chord }))
       .filter(c => c.end > c.start)
     if (!segments.length) {
-      setChords(null)
+      if (chords()?.clipId === clip.id) setChords(null)
       return t('No chords found. It works best on a song you can hear clearly.')
     }
-    setChords({ clipId: clip.id, sourceName, segments, key: estimateKey(segments), running: null })
+    if (!chords() || chords()?.clipId === clip.id) // a newer clip's run owns the lane: this result steps aside
+      setChords({ clipId: clip.id, sourceName, segments, key: estimateKey(segments), running: null })
     track('chords_show', { seconds: Math.max(1, Math.round((Date.now() - started) / 1000)) })
     return t('{count} chords found. They are shown above the timeline.', { count: segments.length })
   } catch (e) {
-    setChords(null)
+    // only the run that still owns the lane may take it away (a cancelled
+    // older clip's abort must not wipe a newer run's state)
+    if (chords()?.clipId === clip.id) setChords(null)
     return (e as Error).message === 'abort'
       ? t('Stopped.')
       : (e as Error).message === 'load'

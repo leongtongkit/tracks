@@ -46,6 +46,14 @@ function probeAudio(rate = 22050): Float32Array {
 type Call = { name: string; props?: Record<string, unknown> }
 const calls = (page: Page): Promise<Call[]> => page.evaluate(() => ((window as unknown as { __calls?: Call[] }).__calls ?? []).slice())
 
+/** Collects console errors and page errors; a chord test ends with none. */
+function watchPageErrors(page: Page): string[] {
+  const problems: string[] = []
+  page.on('console', m => { if (m.type() === 'error') problems.push(`console: ${m.text()}`) })
+  page.on('pageerror', e => problems.push(`pageerror: ${e.message}`))
+  return problems
+}
+
 async function emptySong(page: Page): Promise<void> {
   await page.addInitScript(() => {
     localStorage.setItem('tracks.welcome.v1', '9')
@@ -71,6 +79,7 @@ async function importClip(page: Page, name: string, buffer: Buffer): Promise<voi
 
 test('Show chords names an imported song\'s chords, loads only when asked, and turns them into a track', async ({ page, context }) => {
   test.setTimeout(300_000)
+  const problems = watchPageErrors(page)
   const fetched: string[] = []
   context.on('request', r => { if (CHORD_FINDER.test(r.url())) fetched.push(r.url()) })
   await emptySong(page)
@@ -90,7 +99,19 @@ test('Show chords names an imported song\'s chords, loads only when asked, and t
   const lane = page.locator('.chord-lane')
   await expect(lane).toBeVisible()
   await expect(lane.locator('.chord-block')).toHaveText(['C', 'G', 'Am', 'F'])
-  await expect(lane.locator('.chord-key')).toHaveText('C major')
+  await expect(page.locator('.chord-key')).toHaveText('C major')
+  // nothing may cover a block: each block's centre hit-tests into the lane
+  // (the controls live in their own row beneath, so no cluster floats over)
+  const covered = await lane.locator('.chord-block').evaluateAll(blocks => {
+    const bad: string[] = []
+    for (const b of blocks) {
+      const r = b.getBoundingClientRect()
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      if (!hit || !hit.closest('.chord-lane')) bad.push(b.textContent ?? '?')
+    }
+    return bad
+  })
+  expect(covered, 'every chord block is uncovered').toEqual([])
 
   // Add a chord track: a new instrument track playing them
   const tracksBefore = await page.evaluate(() => window.__tracksApp.project.tracks.length)
@@ -122,19 +143,22 @@ test('Show chords names an imported song\'s chords, loads only when asked, and t
   await page.locator('[data-track="clip.chords_hide"]').click()
   await expect(lane).toHaveCount(0)
 
-  // back on the audio clip, its clip panel section runs the finder again — and
-  // Stop cancels: the lane goes, plainly stopped
+  // back on the audio clip, its Chords section runs the finder again when
+  // pressed — and Stop cancels: the lane goes, plainly stopped
   await page.locator('.lane .clip').first().click()
   await page.locator('[data-track="clip.panel.clip"]').click()
+  await page.locator('[data-track="clip.show_chords"]').click()
   await expect(lane).toBeVisible()
   await expect(lane.locator('.chord-progress')).toBeVisible()
   await page.locator('[data-track="clip.chords_stop"]').click()
   await expect(status).toHaveText('Stopped.', { timeout: 60_000 })
   await expect(lane).toHaveCount(0)
+  expect(problems, 'the chord flow logs no console or page errors').toEqual([])
 })
 
 test('a silent clip has no chords, and the section says so plainly', async ({ page }) => {
   test.setTimeout(120_000)
+  const problems = watchPageErrors(page)
   await emptySong(page)
   await importClip(page, 'quiet.wav', wav(new Float32Array(22050 * 2), 22050))
   const bar = page.locator('.clip-bar')
@@ -143,4 +167,27 @@ test('a silent clip has no chords, and the section says so plainly', async ({ pa
   const status = page.locator('[data-track="clip.show_chords"] ~ [role=status]')
   await expect(status).toHaveText('This clip is silent, so it has no chords.', { timeout: 30_000 })
   await expect(page.locator('.chord-lane')).toHaveCount(0)
+  expect(problems, 'the silent clip logs no console or page errors').toEqual([])
+})
+
+test('a failed model download says so plainly, and the button works again', async ({ page }) => {
+  test.setTimeout(180_000)
+  const problems = watchPageErrors(page)
+  await emptySong(page)
+  await importClip(page, 'c-g-am-f.wav', wav(probeAudio(), 22050))
+  // the model's download fails on the first press…
+  await page.route(/lv_chordia/, route => route.abort())
+  const bar = page.locator('.clip-bar')
+  await expect(bar).toBeVisible({ timeout: 15_000 })
+  await bar.getByRole('button', { name: 'Show chords' }).click()
+  const status = page.locator('[data-track="clip.show_chords"] ~ [role=status]')
+  await expect(status).toHaveText('The chord finder could not load. Check your connection and try again.', { timeout: 60_000 })
+  await expect(page.locator('.chord-lane')).toHaveCount(0)
+  // …and with the network back, the same button finds the chords
+  await page.unroute(/lv_chordia/)
+  await page.locator('[data-track="clip.show_chords"]').click()
+  await expect(status).toHaveText('4 chords found. They are shown above the timeline.', { timeout: 180_000 })
+  await expect(page.locator('.chord-lane .chord-block')).toHaveText(['C', 'G', 'Am', 'F'])
+  // the aborted download itself is allowed its one console line; nothing else
+  expect(problems.filter(p => !/net::ERR_FAILED|NS_ERROR|lv_chordia|Failed to load resource/i.test(p))).toEqual([])
 })

@@ -83,10 +83,10 @@ export class ArrangeView {
     app.on('transport', () => this.renderTransport())
     onChords(() => this.renderChordLane())
 
-    this.scroller.addEventListener('scroll', () => { this.positionClipBar(); this.positionChordBar() })
-    window.addEventListener('resize', () => { this.positionClipBar(); this.positionChordBar() })
+    this.scroller.addEventListener('scroll', () => { this.positionClipBar() })
+    window.addEventListener('resize', () => { this.positionClipBar() })
     // the clip panel opening or a drag of the divider shrinks the lanes without a window resize
-    new ResizeObserver(() => { this.positionClipBar(); this.positionChordBar() }).observe(this.scroller)
+    new ResizeObserver(() => { this.positionClipBar() }).observe(this.scroller)
     this.renderAll()
     this.tickPlayhead()
   }
@@ -820,14 +820,16 @@ export class ArrangeView {
     this.lanes.appendChild(this.laneSpacer)
     this.renderChordLane()
     this.scheduleScrollLayout()
-    requestAnimationFrame(() => { this.positionClipBar(); this.positionChordBar() })
+    requestAnimationFrame(() => { this.positionClipBar() })
     this.renderRuler()
   }
 
-  /** The chord lane: a strip above the tracks with each chord at its time, the
-   *  song's key, and the buttons that act on the chords. Rebuilt from the
-   *  shared state whenever that changes; null state takes it away. */
-  private buildChordLane(): HTMLElement {
+  /** The chord lane: a strip above the tracks with each chord at its time, and
+   *  a controls row under it (key, Add a chord track, hide — or Stop while
+   *  running). The controls own a row, so nothing ever floats over a block.
+   *  Rebuilt from the shared state whenever that changes; null state takes it
+   *  away. Returns the two rows. */
+  private buildChordLane(): [HTMLElement, HTMLElement] {
     const state = chords()!
     const lane = document.createElement('div')
     lane.className = 'chord-lane'
@@ -849,9 +851,10 @@ export class ArrangeView {
         lane.appendChild(block)
       }
     }
-    const bar = document.createElement('div')
-    bar.className = 'chord-bar'
-    bar.style.visibility = 'hidden' // placed by positionChordBar, one frame later
+    const controls = document.createElement('div')
+    controls.className = 'chord-controls'
+    const inner = document.createElement('div')
+    inner.className = 'chord-controls-in'
     if (state.running) {
       const stop = document.createElement('button')
       stop.type = 'button'
@@ -859,7 +862,7 @@ export class ArrangeView {
       stop.dataset.track = 'clip.chords_stop'
       stop.textContent = t('Stop')
       stop.addEventListener('click', cancelChords)
-      bar.appendChild(stop)
+      inner.appendChild(stop)
     } else {
       const key = document.createElement('span')
       key.className = 'chord-key'
@@ -883,37 +886,23 @@ export class ArrangeView {
       hide.title = t('Hide the chords')
       hide.setAttribute('aria-label', t('Hide the chords'))
       hide.addEventListener('click', () => setChords(null))
-      bar.append(key, add, hide)
+      inner.append(key, add, hide)
     }
-    lane.appendChild(bar)
-    return lane
+    controls.appendChild(inner)
+    return [lane, controls]
   }
 
   /** The chords changed (or the lanes were redrawn): the lane appears above
-   *  every track, updates, or goes away. The lane's own DOM is the record —
-   *  nothing is cached between calls, so a redraw can never leave a stale,
-   *  invisible control bar behind. */
+   *  every track, updates, or goes away. The lanes' own DOM is the record —
+   *  nothing is cached between calls, so a redraw can never leave a stale
+   *  control row behind. */
   private renderChordLane(): void {
     this.lanes.querySelector('.chord-lane')?.remove()
+    this.lanes.querySelector('.chord-controls')?.remove()
     if (!chords()) return
-    this.lanes.prepend(this.buildChordLane())
-    requestAnimationFrame(() => this.positionChordBar())
-  }
-
-  /** The chord lane's buttons float over the lane's right end, inside the
-   *  visible part of the timeline, and hide when the lane is scrolled away. */
-  private positionChordBar(): void {
-    const lane = this.lanes.querySelector<HTMLElement>('.chord-lane')
-    const bar = lane?.querySelector<HTMLElement>('.chord-bar')
-    if (!bar || !lane) return
-    const rect = lane.getBoundingClientRect()
-    const viewport = this.scroller.getBoundingClientRect()
-    bar.hidden = rect.bottom < viewport.top || rect.top > viewport.bottom
-    bar.style.visibility = bar.hidden ? 'hidden' : ''
-    if (bar.hidden) return
-    const width = bar.offsetWidth
-    bar.style.left = `${Math.max(8, Math.min(rect.right - width - 8, viewport.right - width - 8))}px`
-    bar.style.top = `${Math.max(8, Math.min(rect.top + (rect.height - bar.offsetHeight) / 2, window.innerHeight - bar.offsetHeight - 8))}px`
+    const [lane, controls] = this.buildChordLane()
+    this.lanes.prepend(controls)
+    this.lanes.prepend(lane)
   }
 
   private positionClipBar(): void {

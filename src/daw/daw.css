@@ -2563,20 +2563,24 @@
   color: var(--ink-dim, #9a948a);
   pointer-events: none;
 }
-.chord-bar {
-  position: fixed;
-  z-index: 20;
-  display: flex;
+/* the lane's controls sit in their OWN row under the blocks, pinned like the
+   lane, so no button can ever cover a chord block */
+.chord-controls {
+  position: sticky;
+  top: 50px; /* the ruler's 26px + the lane's 24px */
+  z-index: 2;
+  height: 28px;
+  background: #1d1d20;
+  border-bottom: 1px solid #26262a;
+}
+.chord-controls-in {
+  position: sticky;
+  left: 8px;
+  display: inline-flex;
   gap: 4px;
   align-items: center;
-  padding: 3px;
-  background: var(--well);
-  border: 1px solid var(--well-edge);
-  border-radius: 4px;
-  box-shadow: 0 3px 12px #0008;
 }
-.chord-bar[hidden] { display: none; }
-.chord-bar .seg-btn { white-space: nowrap; }
+.chord-controls-in .seg-btn { white-space: nowrap; }
 .chord-key {
   padding: 0 6px;
   font-size: 11px;
