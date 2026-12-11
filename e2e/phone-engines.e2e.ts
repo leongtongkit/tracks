@@ -17,6 +17,7 @@ async function openAndPlay(enginePage: import('@playwright/test').Page): Promise
   await expect(open).toBeVisible({ timeout: 15_000 })
   await enginePage.setInputFiles('input[type=file]', SONG)
   await expect(enginePage.getByRole('button', { name: /^play$/i })).toBeEnabled({ timeout: 30_000 })
+  await expect(enginePage.locator('.player-label p')).toContainText('From your song file')
   await enginePage.getByRole('button', { name: /^play$/i }).click()
 }
 

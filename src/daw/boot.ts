@@ -374,6 +374,8 @@ function loadSong(project: Project, kept: string | null): Promise<void> {
   // the picked save file belongs to the song being replaced, never the next
   // one — without this, Save after a switch writes over the previous song's file
   songFileHandle = null
+  // and the next song does not inherit the previous one's decode warning
+  decodeNote.hidden = true
   hideStarterHint?.()
   hideStarterHint = null
   closeShow?.()
@@ -828,6 +830,19 @@ saveNote.className = 'save-note'
 saveNote.setAttribute('aria-live', 'polite')
 nudgeLine.append(saveNote)
 arrange.el.prepend(nudgeLine)
+// a recording the browser cannot decode is a warning that must outlive the
+// toast (which faded under the knobs) and the backup nudge's own show/hide
+// cycle — this line stays until another song is opened
+const decodeNote = document.createElement('div')
+decodeNote.className = 'decode-warning'
+decodeNote.hidden = true
+decodeNote.setAttribute('role', 'status')
+decodeNote.textContent = ''
+arrange.el.prepend(decodeNote)
+const showDecodeWarning = (): void => {
+  decodeNote.textContent = t('This browser could not play the recordings in this song; update it or open the song in another browser.')
+  decodeNote.hidden = false
+}
 const nudge = new BackupNudge(localStorage, Date.now(), document.visibilityState === 'visible', () => {
   nudgeLine.hidden = false
   track('backup_nudge_shown')
@@ -945,10 +960,7 @@ fileInput.addEventListener('change', () => {
       const replace = (): void => {
         loadSong(project, null)
         track('project_open', { file: isMidi ? 'midi' : 'project' })
-        if (report.decodeFailed) {
-          // the song opened, but this browser could not decode its recordings
-          toast(t('This browser could not play the recordings in this song; update it or open the song in another browser.'))
-        }
+        if (report.decodeFailed) showDecodeWarning()
       }
       // the same check as the Songs window: a new, empty song opens the file without a question
       if (hasContent(app.project)) confirmReplace(saveProject, replace)

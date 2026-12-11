@@ -94,6 +94,7 @@ test('a saved song file opens and plays on a phone, with nothing sent anywhere',
     await openOnPhoneSongFile(listener, file)
     // the file plays: the player card appears, Play is pressed, output rings
     await expect(listener.getByRole('button', { name: /^play$/i })).toBeEnabled({ timeout: 30_000 })
+    await expect(listener.locator('.player-label p')).toContainText('From your song file')
     await listener.getByRole('button', { name: /^play$/i }).click()
     expect(await waitAudible(listener), 'the phone plays the saved song').toBe(true)
     await expect.poll(() => listener.evaluate(() => (window as unknown as { __tracksPlayer?: { state: string } }).__tracksPlayer?.state)).toBe('playing')
@@ -525,7 +526,7 @@ test('a long song on a browser without a trusted Opus encoder saves as WAV and r
   }
 })
 
-test('the studio says so when this browser cannot decode the opened song’s recordings', async ({ page, browserName }) => {
+test('the studio keeps a readable warning when this browser cannot decode the opened song’s recordings', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium' || (test.info().project.name !== 'chromium-1280'), 'one chromium project covers the studio note')
   test.setTimeout(180_000)
   await page.addInitScript(() => {
@@ -543,7 +544,11 @@ test('the studio says so when this browser cannot decode the opened song’s rec
   const card = page.locator('.replace-card')
   await expect(card).toBeVisible({ timeout: 30_000 })
   await card.getByRole('button', { name: 'Replace', exact: true }).click()
-  await expect(page.locator('.toast').last()).toContainText(/could not play the recordings/i)
+  await expect(page.locator('.decode-warning')).toContainText(/could not play the recordings/i)
+  // the warning stays put instead of fading away with the toast
+  await page.waitForTimeout(10_000)
+  await expect(page.locator('.decode-warning')).toBeVisible()
+  await expect(page.locator('.decode-warning')).toContainText(/could not play the recordings/i)
   await expect.poll(() => page.evaluate(() => (window as unknown as { __tracksApp?: { project: { tracks: { session: unknown[] }[] } } }).__tracksApp?.project.tracks.some(t => t.session.length > 0) ? 1 : 0)).toBe(1)
 })
 

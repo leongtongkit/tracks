@@ -42,7 +42,8 @@ export async function playSong(song: Project, device: 'phone' | 'desktop' | 'emb
   const title = document.createElement('h1')
   title.textContent = song.name
   const subtitle = document.createElement('p')
-  subtitle.textContent = t('Shared from Tracks')
+  // a share link is something someone else sent; a file is the person's own
+  subtitle.textContent = opts.fromFile ? t('From your song file') : t('Shared from Tracks')
   label.append(title, subtitle)
   const button = document.createElement('button')
   button.dataset.track = 'phone.play_stop'
