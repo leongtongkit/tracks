@@ -165,5 +165,8 @@ for (const [engine, project] of [['chromium', 'chromium-1280'], ['firefox', 'fir
     await page.waitForTimeout(10_000)
     await expect(page.locator('.decode-warning')).toBeVisible()
     await expect(page.locator('.decode-warning')).toContainText(/could not play the recordings/i)
+    // the data-loss guard: even undecodable, the song KEEPS its recordings
+    // (the clip is there, silent, not dropped from the project)
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __tracksApp?: { project: { tracks: { session: unknown[] }[] } } }).__tracksApp?.project.tracks.some(t => t.session.length > 0) ? 1 : 0)).toBe(1)
   })
 }
