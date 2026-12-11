@@ -11,6 +11,15 @@ import * as path from 'node:path'
 
 const PHONE = { viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
 
+// the phone pages these tests drive are opened outside the fixtures' watched
+// context (own engines, own contexts), so each page carries its own collector
+const watchConsole = (page: Page): string[] => {
+  const errors: string[] = []
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+  page.on('pageerror', e => errors.push(String(e)))
+  return errors
+}
+
 async function studioWithSavedSong(page: Page, pickerWrites: string[]): Promise<void> {
   await page.addInitScript(() => {
     localStorage.setItem('tracks.welcome.v1', '9')
@@ -112,7 +121,7 @@ async function openOnPhoneSongFile(enginePage: Page, file: string): Promise<void
   await enginePage.setInputFiles('input[type=file]', file)
 }
 
-test('a saved song file opens and plays on a phone, in every engine, with nothing sent anywhere', async ({ page, browser, browserName }) => {
+test('a saved song file opens and plays on a phone, in every engine, with nothing sent anywhere', async ({ page, browser, diag, browserName }) => {
   test.skip(browserName !== 'chromium' || (test.info().project.name !== 'chromium-1280'), 'one chromium project drives; the phone contexts launch each engine itself')
   test.setTimeout(300_000)
   const writes: string[] = []
@@ -135,6 +144,7 @@ test('a saved song file opens and plays on a phone, in every engine, with nothin
       try {
         const phone = await engine.newContext(PHONE)
         const listener = await phone.newPage()
+        const consoleErrors = watchConsole(listener)
         const leaks: string[] = []
         listener.on('request', request => { if (request.method() === 'POST') leaks.push(request.postData() ?? '') })
         await openOnPhoneSongFile(listener, file)
@@ -144,11 +154,14 @@ test('a saved song file opens and plays on a phone, in every engine, with nothin
         expect(await waitAudible(listener), `[${name}] the phone plays the saved song`).toBe(true)
         await expect.poll(() => listener.evaluate(() => (window as unknown as { __tracksPlayer?: { state: string } }).__tracksPlayer?.state)).toBe('playing')
         expect(leaks.every(body => !body.includes('phone-song')), `[${name}] no request carries the song data`).toBe(true)
+        expect(consoleErrors, `[${name}] the phone page logs no console errors`).toEqual([])
         await phone.close()
       } finally {
         await engine.close()
       }
     }
+    expect(diag.consoleErrors, 'the studio side of the save logs no console errors').toEqual([])
+    expect(diag.pageErrors).toEqual([])
   } finally {
     fs.rmSync(file, { force: true })
   }
@@ -159,6 +172,7 @@ test('a file that is not a Tracks song says so in plain words', async ({ page, b
   void page
   const phone = await browser.newContext(PHONE)
   const listener = await phone.newPage()
+  const consoleErrors = watchConsole(listener)
   await listener.goto(TRACKS_URL + '/studio')
   const file = path.join(os.tmpdir(), `not-a-song-${Date.now()}.json`)
   fs.writeFileSync(file, '{"hello": "world"}')
@@ -166,6 +180,7 @@ test('a file that is not a Tracks song says so in plain words', async ({ page, b
     await expect(listener.locator('[data-choice=openfile]')).toBeVisible({ timeout: 15_000 })
     await listener.setInputFiles('input[type=file]', file)
     await expect(listener.locator('.mb-status')).toContainText(/isn’t a Tracks song/i)
+    expect(consoleErrors, 'the not-a-song page logs no console errors').toEqual([])
   } finally {
     fs.rmSync(file, { force: true })
     await phone.close()
@@ -177,6 +192,7 @@ test('a damaged song file says so in plain words', async ({ page, browser, brows
   void page
   const phone = await browser.newContext(PHONE)
   const listener = await phone.newPage()
+  const consoleErrors = watchConsole(listener)
   await listener.goto(TRACKS_URL + '/studio')
   const file = path.join(os.tmpdir(), `damaged-${Date.now()}.tracks.json`)
   fs.writeFileSync(file, '{"tracks": [{"clips": null}], "samples": 5}')
@@ -184,13 +200,14 @@ test('a damaged song file says so in plain words', async ({ page, browser, brows
     await expect(listener.locator('[data-choice=openfile]')).toBeVisible({ timeout: 15_000 })
     await listener.setInputFiles('input[type=file]', file)
     await expect(listener.locator('.mb-status')).toContainText(/damaged/i)
+    expect(consoleErrors, 'the damaged-file page logs no console errors').toEqual([])
   } finally {
     fs.rmSync(file, { force: true })
     await phone.close()
   }
 })
 
-test('saving twice writes the same file, and the note says where it went', async ({ page, browserName }) => {
+test('saving twice writes the same file, and the note says where it went', async ({ page, diag, browserName }) => {
   test.skip(browserName !== 'chromium' || (test.info().project.name !== 'chromium-1280'), 'one chromium project covers the save flow')
   test.setTimeout(180_000)
   const writes: string[] = []
@@ -203,9 +220,11 @@ test('saving twice writes the same file, and the note says where it went', async
   expect(JSON.parse(second).name, 'the second save carries the change').toBe('Second name')
   await expect(page.locator('.save-note')).toBeVisible()
   await expect(page.locator('.save-note')).toContainText('my set.tracks.json')
+  expect(diag.consoleErrors, 'the studio save flow logs no console errors').toEqual([])
+  expect(diag.pageErrors).toEqual([])
 })
 
-test('a long recorded song saves compressed, measures its size, and opens back with its audio', async ({ page, browserName }) => {
+test('a long recorded song saves compressed, measures its size, and opens back with its audio', async ({ page, diag, browserName }) => {
   test.skip(browserName !== 'chromium' || (test.info().project.name !== 'chromium-1280'), 'one chromium project covers the sizes')
   test.setTimeout(240_000)
   await page.addInitScript(() => {
@@ -266,6 +285,8 @@ test('a long recorded song saves compressed, measures its size, and opens back w
       const a = (window as unknown as { __tracksApp: { project: { tracks: { session: { audio?: { sampleId: string } }[] }[] }, song: { samples: { has(id: string): boolean } } | null } }).__tracksApp
       return a.project.tracks.some(t => t.session.some(s => s?.audio?.sampleId === id)) && (a.song?.samples.has(id) ?? false) ? 1 : 0
     }, probe.id), { timeout: 60_000 }).toBe(1)
+    expect(diag.consoleErrors, 'the compressed save and reopen logs no console errors').toEqual([])
+    expect(diag.pageErrors).toEqual([])
   } finally {
     fs.rmSync(file, { force: true })
   }
