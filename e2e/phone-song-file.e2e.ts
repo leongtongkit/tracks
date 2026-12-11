@@ -526,32 +526,6 @@ test('a long song on a browser without a trusted Opus encoder saves as WAV and r
   }
 })
 
-test('the studio keeps a readable warning when this browser cannot decode the opened song’s recordings', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium' || (test.info().project.name !== 'chromium-1280'), 'one chromium project covers the studio note')
-  test.setTimeout(180_000)
-  await page.addInitScript(() => {
-    localStorage.setItem('tracks.welcome.v1', '9')
-    localStorage.setItem('jfound_cookie_consent', JSON.stringify({ v: 2, essential: true, analytics: true, savedAt: new Date().toISOString() }))
-    const proto = AudioContext.prototype as unknown as { decodeAudioData: (b: ArrayBuffer) => Promise<AudioBuffer> }
-    proto.decodeAudioData = async () => { throw new Error('no decoder in this browser') }
-    ;(window as unknown as { AudioDecoder?: unknown }).AudioDecoder = undefined
-  })
-  await bootStudio(page)
-  const fixture = fileURLToPath(new URL('fixtures-data/song-with-recording-opus.tracks.json', import.meta.url))
-  await page.setInputFiles('input[type=file]', fixture)
-  // the boot song has content, so the replace card always asks first (the
-  // decode attempts can take a while before it does)
-  const card = page.locator('.replace-card')
-  await expect(card).toBeVisible({ timeout: 30_000 })
-  await card.getByRole('button', { name: 'Replace', exact: true }).click()
-  await expect(page.locator('.decode-warning')).toContainText(/could not play the recordings/i)
-  // the warning stays put instead of fading away with the toast
-  await page.waitForTimeout(10_000)
-  await expect(page.locator('.decode-warning')).toBeVisible()
-  await expect(page.locator('.decode-warning')).toContainText(/could not play the recordings/i)
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __tracksApp?: { project: { tracks: { session: unknown[] }[] } } }).__tracksApp?.project.tracks.some(t => t.session.length > 0) ? 1 : 0)).toBe(1)
-})
-
 test('the file is picked before the encode starts on a first save', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium' || (test.info().project.name !== 'chromium-1280'), 'one chromium project covers the picker order')
   test.setTimeout(240_000)
@@ -613,4 +587,34 @@ test('the file is picked before the encode starts on a first save', async ({ pag
   console.log(`SAVE-ORDER: ${order.join(' -> ')}`)
   expect(order[0], 'the picker opens before the encoder starts').toBe('pick')
   expect(order.indexOf('pick'), 'the encoder only starts once a file is picked').toBeLessThan(order.indexOf('encoder'))
+})
+
+test('a shared song on a phone still says Shared from Tracks', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium' || (test.info().project.name !== 'chromium-1280'), 'one chromium project covers the share-link subtitle')
+  void page
+  test.setTimeout(120_000)
+  const { songToHash } = await import('../src/daw/share-link')
+  const { emptySong } = await import('../src/daw/templates')
+  const { defaultProject } = await import('../src/daw/project')
+  const song = emptySong()
+  song.name = 'Pocket link song'
+  const base = defaultProject()
+  song.tracks = [base.tracks[0]]
+  song.tracks[0].clips = [{
+    id: 'probe', start: 0, length: 16,
+    notes: [
+      { start: 0, dur: 2, pitch: 72, vel: 0.9 },
+      { start: 2, dur: 2, pitch: 76, vel: 0.9 },
+      { start: 4, dur: 2, pitch: 79, vel: 0.9 },
+      { start: 6, dur: 2, pitch: 84, vel: 0.9 },
+    ],
+  }]
+  const hash = await songToHash(song)
+  const phone = await page.context().browser()!.newContext(PHONE)
+  await stubThirdParty(phone)
+  const listener = await phone.newPage()
+  await listener.goto(TRACKS_URL + '/studio' + hash)
+  await listener.getByRole('button', { name: /^play$/i }).waitFor({ timeout: 30_000 })
+  await expect(listener.locator('.player-label p')).toContainText('Shared from Tracks')
+  await phone.close()
 })

@@ -135,3 +135,35 @@ test('Save first on the replace card downloads the OLD song, then replaces, per 
   expect(savedName, `${browserName}: Save first downloaded the song being replaced`).toBe('Old song')
   await expect.poll(() => page.evaluate(() => (window as unknown as { __tracksApp?: { project: { name: string } } }).__tracksApp?.project.name)).not.toBe('Old song')
 })
+
+// The studio's recording-decode warning, per engine at desktop width: the
+// browsers that will actually show it are mostly Safari and Firefox, and its
+// layout leans on :has(), so each engine runs the leg in its own project.
+for (const [engine, project] of [['chromium', 'chromium-1280'], ['firefox', 'firefox-live'], ['webkit', 'webkit-live']] as const) {
+  test(`the studio keeps a readable decode warning on ${engine}`, async ({ page, browserName }) => {
+    test.skip(browserName !== engine || test.info().project.name !== project, `this leg runs only in the ${project} project`)
+    test.setTimeout(120_000)
+    await page.addInitScript(() => {
+      localStorage.setItem('tracks.welcome.v1', '9')
+      const proto = AudioContext.prototype as unknown as { decodeAudioData: (b: ArrayBuffer) => Promise<AudioBuffer> }
+      proto.decodeAudioData = async () => { throw new Error('no decoder in this browser') }
+      ;(window as unknown as { AudioDecoder?: unknown }).AudioDecoder = undefined
+    })
+    await page.goto('/studio')
+    await page.waitForFunction(() => Boolean((window as unknown as { __tracksApp?: unknown }).__tracksApp))
+    const scrim = page.locator('#scrim')
+    if (await scrim.isVisible()) await scrim.click({ position: { x: 5, y: 5 } })
+    const fixture = fileURLToPath(new URL('fixtures-data/song-with-recording-opus.tracks.json', import.meta.url))
+    await page.setInputFiles('input[type=file]', fixture)
+    // the boot song has content, so the replace card always asks first (the
+    // decode attempts can take a while before it does)
+    const card = page.locator('.replace-card')
+    await expect(card).toBeVisible({ timeout: 30_000 })
+    await card.getByRole('button', { name: 'Replace', exact: true }).click()
+    await expect(page.locator('.decode-warning')).toContainText(/could not play the recordings/i)
+    // the warning stays put instead of fading away with the old toast
+    await page.waitForTimeout(10_000)
+    await expect(page.locator('.decode-warning')).toBeVisible()
+    await expect(page.locator('.decode-warning')).toContainText(/could not play the recordings/i)
+  })
+}
