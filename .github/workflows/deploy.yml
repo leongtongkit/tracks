@@ -149,7 +149,7 @@ jobs:
       - name: Browser suite (firefox and webkit live rooms)
         run: |
           free -m; df -h / | tail -1
-          ( while true; do echo "MEMWATCH $(date -u +%H:%M:%SZ) mem $(free -m | awk '/^Mem:/ {print $3"/"$2}')MB disk $(df -h / | awk 'END{print $5}')"; sleep 30; done ) &
+          ( while true; do pulse="ok"; pulseaudio --check -q 2>/dev/null || pulse="DEAD"; echo "MEMWATCH $(date -u +%H:%M:%SZ) mem $(free -m | awk '/^Mem:/ {print $3"/"$2}')MB disk $(df -h / | awk 'END{print $5}') pulse:$pulse"; sleep 30; done ) &
           MW=$!
           trap 'kill $MW 2>/dev/null || true' EXIT
           npx playwright test --project=firefox-live --project=webkit-live --workers=1

@@ -197,11 +197,12 @@ test.describe.serial('a live set', () => {
     // engines, smearing its own clock; Node sees every pong the moment it lands.
     await performer!.page.evaluate(() => {
       const a = (window as unknown as { __tracksApp: App }).__tracksApp
-      const w = window as unknown as { __perf: [number, number, number][] }
+      const w = window as unknown as { __perf: [number, number, number, string][] }
       w.__perf = []
-      // third column: the audio clock itself, so the reading can tell app
-      // drift from a runner whose audio stack is degraded
-      setInterval(() => w.__perf.push([Date.now(), a.transport.positionBeat(), a.audioCtx()?.currentTime ?? -1]), 250)
+      // columns: wall ms, beat, the audio clock itself, and the context
+      // state — a frozen clock with a live transport is a different bug
+      // from a suspended context, and the reading must say which it saw
+      setInterval(() => w.__perf.push([Date.now(), a.transport.positionBeat(), a.audioCtx()?.currentTime ?? -1, a.audioCtx()?.state ?? 'none']), 250)
     })
     let seed: { barClock: { doNow: number; beat: number; bpm: number } } | null = null
     const pongs: number[] = []
@@ -237,16 +238,31 @@ test.describe.serial('a live set', () => {
     await performer!.page.waitForTimeout(70_000)
     clearInterval(sampler); clearInterval(keepAlive)
     ws.close()
-    const perfSamples = await performer!.page.evaluate(() => (window as unknown as { __perf: [number, number, number][] }).__perf)
-    // the drift reading is only meaningful where the performer's audio clock
-    // advances like wall time: a degraded runner audio stack (measured twice:
-    // the clock ran at ~0.65x wall, spread "64 s") is an infra fault, not app
-    // drift — say so and skip rather than fail the grid assertion on it
+    const perfSamples = await performer!.page.evaluate(() => (window as unknown as { __perf: [number, number, number, string][] }).__perf)
+    // the drift reading needs the performer's audio clock advancing like
+    // wall time. Two distinct failure shapes, measured across all samples:
+    //  - FROZEN clock (slope ~0): the context stopped advancing — what a
+    //    real Safari user hits on an interrupted context the app does not
+    //    resume. That is never an infra skip: it FAILS, with the context
+    //    state and a fresh clock probe in the message.
+    //  - running-but-slow (0.05-0.9x): a degraded runner audio stack; the
+    //    grid check cannot run meaningfully there, so it skips with the
+    //    numbers in the log.
     const clockFirst = perfSamples.find(([, , c]) => c >= 0)
     const clockLast = [...perfSamples].reverse().find(([, , c]) => c >= 0)
     const clockSlope = clockFirst && clockLast && clockLast !== clockFirst
       ? (clockLast[2] - clockFirst[2]) / ((clockLast[0] - clockFirst[0]) / 1000)
       : null
+    const beatsSlope = clockFirst && clockLast && clockLast !== clockFirst
+      ? (clockLast[1] - clockFirst[1]) / ((clockLast[0] - clockFirst[0]) / 1000)
+      : null
+    const statesSeen = [...new Set(perfSamples.map(([, , , s]) => s))]
+    const freshClock = await performer!.page.evaluate(async () => {
+      const a = (window as unknown as { __tracksApp: App }).__tracksApp
+      const first = a.audioCtx()?.currentTime ?? -1
+      await new Promise<void>(resolve => setTimeout(resolve, 1000))
+      return { state: a.audioCtx()?.state ?? 'none', first, second: a.audioCtx()?.currentTime ?? -1 }
+    })
     // pair each performer sample with the listener sample nearest in time,
     // projected to the same instant on the listener's own clock (seed beat +
     // bpm x wall time): the sampling skew then cancels exactly instead of
@@ -277,11 +293,20 @@ test.describe.serial('a live set', () => {
     expect(medians.length, 'drift buckets collected').toBeGreaterThanOrEqual(5)
     const spread = Math.max(...medians) - Math.min(...medians)
     const seedBpm = seed ? seed.barClock.bpm : 0
-    if (clockSlope !== null && (clockSlope < 0.9 || clockSlope > 1.1)) {
-      console.log(`AUDIO-DEGRADED: performer audio clock ran at ${clockSlope.toFixed(3)}x wall time (spread ${spread.toFixed(0)} ms is infra, not app drift) - drift grid check skipped on this runner`)
-      test.skip(true, `runner audio stack degraded (clock slope ${clockSlope.toFixed(3)}); the grid assertion needs a sane clock`)
+    if (clockSlope !== null && clockSlope < 0.05) {
+      // frozen: this is a bug until proven otherwise — a suspended or
+      // interrupted context the app (or the harness) failed to resume
+      expect(clockSlope, `FROZEN performer audio clock: slope ${clockSlope.toFixed(4)}x wall, ctx states seen [${statesSeen.join(',')}], fresh probe state=${freshClock.state} currentTime ${freshClock.first.toFixed(3)} -> ${freshClock.second.toFixed(3)} in 1s, beats slope ${beatsSlope?.toFixed(4)} beats/s (bpm ${bpm}), spread ${spread.toFixed(0)} ms - a frozen context is what a real listener hits when the app does not resume it`).toBeGreaterThan(0.05)
     }
-    expect(spread, `listener clock vs performer over 70 s: bucket-median spread ${spread.toFixed(1)} ms over ${medians.length} buckets, seed bpm ${seedBpm} vs app ${bpm} [${medians.map((d) => d.toFixed(0)).join(', ')}], clock slope ${clockSlope?.toFixed(4)}`).toBeLessThanOrEqual(30)
+    if (clockSlope !== null && clockSlope < 0.9 && clockSlope >= 0.05) {
+      console.log(`AUDIO-DEGRADED: performer audio clock ran at ${clockSlope.toFixed(3)}x wall time, ctx states [${statesSeen.join(',')}] (running but slow - runner audio stack degraded, not app drift); drift grid check skipped on this runner`)
+      test.skip(true, `runner audio stack degraded (clock slope ${clockSlope.toFixed(3)}, states ${statesSeen.join(',')}); the grid assertion needs a sane clock`)
+    }
+    if (clockSlope !== null && clockSlope > 1.1) {
+      console.log(`AUDIO-DEGRADED: performer audio clock ran at ${clockSlope.toFixed(3)}x wall time, ctx states [${statesSeen.join(',')}] (fast - runner audio stack degraded, not app drift); drift grid check skipped on this runner`)
+      test.skip(true, `runner audio stack degraded (clock slope ${clockSlope.toFixed(3)}, states ${statesSeen.join(',')}); the grid assertion needs a sane clock`)
+    }
+    expect(spread, `listener clock vs performer over 70 s: bucket-median spread ${spread.toFixed(1)} ms over ${medians.length} buckets, seed bpm ${seedBpm} vs app ${bpm} [${medians.map((d) => d.toFixed(0)).join(', ')}], clock slope ${clockSlope?.toFixed(4)}, states [${statesSeen.join(',')}]`).toBeLessThanOrEqual(30)
   })
 
   test('ending the room tells the listener in plain words', async ({ browser }) => {
