@@ -344,6 +344,15 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   // a redraw after a move shows the notes again, at once, so the moved note keeps the keys
   if (notesShownFor === clip.id) void (notePitch ? notePitch.showNotes(app, clip, np, localSpb) : notes())
 
+  // ---------- chords (the chord finder loads only when pressed) ----------
+
+  const ch = finderSection(root, t('Chords'), t('Play a song: its chords appear above the timeline, ready to become a chord track.'),
+    'clip.show_chords', t('Show chords'), t('Find the chords in this clip and show them above the timeline'))
+  ch.button.addEventListener('click', () => showClipChords(app, clip, ch))
+  // a redraw after the clip bar asked for chords runs them here (an analysis
+  // already on show, or one already running, returns at once)
+  if (chordsShownFor === clip.id) showClipChords(app, clip, ch)
+
   // ---------- stem extraction ----------
 
   const ext = document.createElement('div')
@@ -490,6 +499,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
 
 let tempoLoaded = false
 let notesShownFor = '' // the clip whose notes are on show
+let chordsShownFor = '' // the clip whose chords the chord lane is on show for
 let notePitch: typeof import('../pitch/note-pitch') | undefined
 
 function hideClipBarAfterTool(app: DawApp, clip: Clip): void {
@@ -546,6 +556,30 @@ export function turnClipIntoNotes(app: DawApp, clip: Clip, section = detachedSec
       else toast(text)
       section.button.textContent = section.label
       section.button.disabled = false
+    })
+}
+
+export function showClipChords(app: DawApp, clip: Clip, section?: FinderSection): void {
+  hideClipBarAfterTool(app, clip)
+  chordsShownFor = clip.id
+  // from the clip bar: open the clip panel, whose Chords section runs this
+  if (!section) {
+    const panelButton = document.querySelector<HTMLButtonElement>('[data-track="clip.panel.clip"]')
+    if (panelButton) { panelButton.click(); return }
+  }
+  const sec = section ?? detachedSection(t('Show chords'))
+  sec.button.disabled = true
+  sec.status.textContent = ''
+  void import('../chords/show-chords')
+    .then(m => m.showChords(app, clip, text => (sec.button.textContent = text)))
+    .catch(() => t('The chord finder could not load. Check your connection and try again.'))
+    .then(text => {
+      if (text) {
+        if (sec.status.isConnected) sec.status.textContent = text
+        else toast(text)
+      }
+      sec.button.textContent = sec.label
+      sec.button.disabled = false
     })
 }
 

@@ -6,6 +6,9 @@ export default defineConfig({
   worker: { format: 'es' },
   build: {
     target: 'es2022',
+    // the chord model's small DSP-plan files stay files (served and cached one
+    // at a time), not base64 data URIs packed into the worker chunk
+    assetsInlineLimit: filePath => (filePath.includes('lv-chordia') ? false : undefined),
     rollupOptions: {
       output: { entryFileNames: chunk => chunk.name === 'coffee-site' ? 'assets/coffee-site.js' : 'assets/[name]-[hash].js' },
       input: {

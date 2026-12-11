@@ -1,10 +1,13 @@
 import { t } from '../../i18n/i18n'
+import { toast } from '../../ui/toast'
 import { frameDue } from '../light-mode'
 import { featureUse } from '../analytics'
 // Arrangement view: transport bar, track headers with mixer, beat-ruler with
 // loop region, the clip grid with drag/move/resize, and the playhead.
 
 import { AUTO_TARGETS, autoTargetMeta } from '../automation-targets'
+import { displayChord } from '../chords/chord-names'
+import { cancelChords, chords, chordsPercent, onChords, setChords } from '../chords/state'
 import type { DawApp } from '../daw-app'
 import { beatsPerBar, projectEndBeat, TempoMap, warpRate, type AutoTarget, type Clip, type TrackData } from '../project'
 import { formatBeat } from '../voice/beat-format'
@@ -78,11 +81,12 @@ export class ArrangeView {
       this.renderLanes()
     })
     app.on('transport', () => this.renderTransport())
+    onChords(() => this.renderChordLane())
 
-    this.scroller.addEventListener('scroll', () => this.positionClipBar())
-    window.addEventListener('resize', () => this.positionClipBar())
+    this.scroller.addEventListener('scroll', () => { this.positionClipBar(); this.positionChordBar() })
+    window.addEventListener('resize', () => { this.positionClipBar(); this.positionChordBar() })
     // the clip panel opening or a drag of the divider shrinks the lanes without a window resize
-    new ResizeObserver(() => this.positionClipBar()).observe(this.scroller)
+    new ResizeObserver(() => { this.positionClipBar(); this.positionChordBar() }).observe(this.scroller)
     this.renderAll()
     this.tickPlayhead()
   }
@@ -814,9 +818,102 @@ export class ArrangeView {
     })
     this.laneSpacer = document.createElement('div')
     this.lanes.appendChild(this.laneSpacer)
+    this.renderChordLane()
     this.scheduleScrollLayout()
-    requestAnimationFrame(() => this.positionClipBar())
+    requestAnimationFrame(() => { this.positionClipBar(); this.positionChordBar() })
     this.renderRuler()
+  }
+
+  /** The chord lane: a strip above the tracks with each chord at its time, the
+   *  song's key, and the buttons that act on the chords. Rebuilt from the
+   *  shared state whenever that changes; null state takes it away. */
+  private buildChordLane(): HTMLElement {
+    const state = chords()!
+    const lane = document.createElement('div')
+    lane.className = 'chord-lane'
+    if (state.running) {
+      const status = document.createElement('span')
+      status.className = 'chord-progress'
+      status.textContent = state.running.stage === 'model'
+        ? t('Loading…')
+        : t('Finding chords {percent}%', { percent: chordsPercent(state.running.stage, state.running.frac) })
+      lane.appendChild(status)
+    } else {
+      for (const seg of state.segments) {
+        const block = document.createElement('span')
+        block.className = 'chord-block'
+        block.style.left = `${seg.start * this.ppb}px`
+        block.style.width = `${Math.max(10, (seg.end - seg.start) * this.ppb)}px`
+        block.textContent = displayChord(seg.chord)
+        block.title = `${displayChord(seg.chord)} (${seg.chord})`
+        lane.appendChild(block)
+      }
+    }
+    const bar = document.createElement('div')
+    bar.className = 'chord-bar'
+    bar.style.visibility = 'hidden' // placed by positionChordBar, one frame later
+    if (state.running) {
+      const stop = document.createElement('button')
+      stop.type = 'button'
+      stop.className = 'seg-btn'
+      stop.dataset.track = 'clip.chords_stop'
+      stop.textContent = t('Stop')
+      stop.addEventListener('click', cancelChords)
+      bar.appendChild(stop)
+    } else {
+      const key = document.createElement('span')
+      key.className = 'chord-key'
+      key.textContent = state.key
+        ? t(state.key.mode === 'major' ? '{key} major' : '{key} minor', { key: state.key.rootName })
+        : ''
+      const add = document.createElement('button')
+      add.type = 'button'
+      add.className = 'seg-btn'
+      add.dataset.track = 'clip.chords_add'
+      add.textContent = t('Add a chord track')
+      add.title = t('Put these chords on a new instrument track')
+      add.addEventListener('click', () => {
+        void import('../chords/show-chords').then(m => toast(m.addChordTrack(this.app)), () => toast(t('The chord track could not be added. Try again.')))
+      })
+      const hide = document.createElement('button')
+      hide.type = 'button'
+      hide.className = 'seg-btn chord-hide'
+      hide.dataset.track = 'clip.chords_hide'
+      hide.textContent = '×'
+      hide.title = t('Hide the chords')
+      hide.setAttribute('aria-label', t('Hide the chords'))
+      hide.addEventListener('click', () => setChords(null))
+      bar.append(key, add, hide)
+    }
+    lane.appendChild(bar)
+    return lane
+  }
+
+  /** The chords changed (or the lanes were redrawn): the lane appears above
+   *  every track, updates, or goes away. The lane's own DOM is the record —
+   *  nothing is cached between calls, so a redraw can never leave a stale,
+   *  invisible control bar behind. */
+  private renderChordLane(): void {
+    this.lanes.querySelector('.chord-lane')?.remove()
+    if (!chords()) return
+    this.lanes.prepend(this.buildChordLane())
+    requestAnimationFrame(() => this.positionChordBar())
+  }
+
+  /** The chord lane's buttons float over the lane's right end, inside the
+   *  visible part of the timeline, and hide when the lane is scrolled away. */
+  private positionChordBar(): void {
+    const lane = this.lanes.querySelector<HTMLElement>('.chord-lane')
+    const bar = lane?.querySelector<HTMLElement>('.chord-bar')
+    if (!bar || !lane) return
+    const rect = lane.getBoundingClientRect()
+    const viewport = this.scroller.getBoundingClientRect()
+    bar.hidden = rect.bottom < viewport.top || rect.top > viewport.bottom
+    bar.style.visibility = bar.hidden ? 'hidden' : ''
+    if (bar.hidden) return
+    const width = bar.offsetWidth
+    bar.style.left = `${Math.max(8, Math.min(rect.right - width - 8, viewport.right - width - 8))}px`
+    bar.style.top = `${Math.max(8, Math.min(rect.top + (rect.height - bar.offsetHeight) / 2, window.innerHeight - bar.offsetHeight - 8))}px`
   }
 
   private positionClipBar(): void {

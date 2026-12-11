@@ -1,5 +1,6 @@
 import { t } from '../i18n/i18n'
 import { shareableSong, songToHash } from './share-link'
+import { clearChords } from './chords/state'
 import { pendingSong } from '../player/pending'
 import { toast } from '../ui/toast'
 import { watchLink } from './ui/help-video'
@@ -387,6 +388,8 @@ function loadSong(project: Project, kept: string | null): Promise<void> {
   app.history.clear()
   app.project = project
   app.selectedClip = null
+  // the chord lane belonged to the previous song's clip
+  clearChords()
   app.armedTrackId = project.tracks[0]?.id ?? null
   library.setCurrent(kept)
   const ready = app.song?.syncTracks(project) ?? Promise.resolve()

@@ -2526,3 +2526,62 @@
    every translation; overflow shows without shifting anything) */
 .looper-notice { margin: 0; color: var(--ink); height: 2.2em; overflow: visible; }
 .looper-notice-empty { visibility: hidden; }
+
+/* Chord lane: the strip above the tracks where an analysed song's chords are
+   shown at their times, with the song key and the lane's own buttons. It pins
+   under the ruler, so it stays in view like the ruler does. */
+.chord-lane {
+  position: sticky;
+  top: 26px;
+  z-index: 2;
+  height: 24px;
+  border-bottom: 1px solid #26262a;
+  background: #1d1d20;
+}
+.chord-block {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: #d8d2c2;
+  background: rgba(239, 234, 218, 0.07);
+  border-left: 1px solid rgba(239, 234, 218, 0.35);
+  border-radius: 0 3px 3px 0;
+  pointer-events: none;
+}
+.chord-progress {
+  position: sticky;
+  left: 8px;
+  top: 4px;
+  font-size: 11px;
+  color: var(--ink-dim, #9a948a);
+  pointer-events: none;
+}
+.chord-bar {
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  padding: 3px;
+  background: var(--well);
+  border: 1px solid var(--well-edge);
+  border-radius: 4px;
+  box-shadow: 0 3px 12px #0008;
+}
+.chord-bar[hidden] { display: none; }
+.chord-bar .seg-btn { white-space: nowrap; }
+.chord-key {
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #d8d2c2;
+  white-space: nowrap;
+}
+.chord-hide { padding: 2px 7px; }
