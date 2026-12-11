@@ -14,6 +14,7 @@ export default defineConfig({
         studio: resolve(__dirname, 'studio.html'),
         embed: resolve(__dirname, 'embed.html'),
         synth: resolve(__dirname, 'synth.html'),
+        live: resolve(__dirname, 'live.html'),
         styletile: resolve(__dirname, 'styletile.html'),
         sheet: resolve(__dirname, 'sheet-music.html'),
         feedback: resolve(__dirname, 'feedback.html'),

@@ -1,0 +1,75 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('../i18n/i18n', () => ({ t: (value: string) => value, translateDom: () => {} }))
+vi.mock('../daw/analytics', () => ({ track: () => {} }))
+
+const media = vi.hoisted(() => ({ fail: false }))
+vi.mock('mediabunny', () => ({
+  MP4: {}, OGG: {}, BufferSource: class {},
+  Input: class { async getPrimaryAudioTrack() { return {} }; dispose() {} },
+  AudioBufferSink: class { async *buffers() { if (media.fail) throw new Error('fallback failed'); yield { buffer: { length: 200, numberOfChannels: 1, sampleRate: 100, getChannelData: () => new Float32Array(200) } } } },
+}))
+
+let ws: { onmessage: (event: { data: string }) => void }
+let click: () => void
+let starts: ReturnType<typeof vi.fn>
+let nativeDecode: ReturnType<typeof vi.fn>
+const param = () => ({ value: 0, setTargetAtTime: () => {} })
+const node = () => ({ connect: () => {}, disconnect: () => {}, gain: param(), frequency: param(), Q: param(), delayTime: param() })
+
+beforeEach(async () => {
+  vi.resetModules(); vi.useFakeTimers(); vi.setSystemTime(10000); media.fail = false
+  starts = vi.fn(); nativeDecode = vi.fn().mockResolvedValue({ duration: 2 })
+  const elements: Record<string, Record<string, unknown>> = {}
+  for (const id of ['live-root', 'song', 'count', 'state', 'play', 'volume']) elements[id] = { dataset: {}, value: '1', addEventListener: (name: string, fn: () => void) => { if (id === 'play' && name === 'click') click = fn } }
+  vi.stubGlobal('document', { querySelector: (selector: string) => elements[selector.slice(1)] })
+  vi.stubGlobal('location', { protocol: 'https:', host: 'example.test' })
+  vi.stubGlobal('WebSocket', class { static OPEN = 1; readyState = 1; onmessage = () => {}; constructor() { ws = this }; send() {}; close() {} })
+  vi.stubGlobal('AudioContext', class {
+    state = 'running'; currentTime = 1; destination = node()
+    createGain = node; createBiquadFilter = node; createDelay = node
+    createBufferSource() { return { connect: () => {}, start: starts, stop: () => {}, playbackRate: { value: 1 } } }
+    createBuffer(_channels: number, length: number, rate: number) { return { duration: length / rate, copyToChannel: () => {} } }
+    decodeAudioData = nativeDecode
+    resume() { return Promise.resolve() }
+  })
+  await import('./live-page')
+})
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
+const receive = (message: unknown) => ws.onmessage({ data: JSON.stringify(message) })
+const flush = async () => { await vi.dynamicImportSettled(); for (let i = 0; i < 30; i++) await Promise.resolve() }
+async function join() {
+  receive({ type: 'seed', loops: [], stateSnapshot: { play: { type: 'launch', slot: 'a', atBeat: 0, seq: 1 } }, barClock: { doNow: 10000, beat: 10, bpm: 120 } })
+  click(); await flush()
+}
+describe('late live loops', () => {
+  it('starts a loop supplied with a launch in the seed', async () => {
+    receive({ type: 'seed', loops: [{ type: 'loop', slot: 'a', clipId: 'x', lengthBeats: 4, origBpm: 120, format: 'opus', b64: 'AA==', seq: 2 }], stateSnapshot: { play: { type: 'launch', slot: 'a', atBeat: 0, seq: 1 } }, barClock: { doNow: 10000, beat: 10, bpm: 120 } })
+    click(); await flush()
+    expect(nativeDecode).toHaveBeenCalledOnce()
+    expect(starts).toHaveBeenCalledWith(1, 1)
+  })
+  it.each([[4, 1], [32, 5]])('starts a %i beat loop at its current phase', async (lengthBeats, offset) => {
+    await join()
+    nativeDecode.mockResolvedValue({ duration: lengthBeats / 2 })
+    receive({ type: 'loop', slot: 'a', clipId: 'x', lengthBeats, origBpm: 120, format: 'opus', b64: 'AA==', seq: 2 })
+    await flush()
+    expect(starts).toHaveBeenCalledOnce()
+    expect(starts).toHaveBeenCalledWith(1, offset)
+  })
+  it('logs native decode rejection and starts using the fallback', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    nativeDecode.mockRejectedValue(new Error('native failed'))
+    await join(); receive({ type: 'loop', slot: 'a', clipId: 'x', lengthBeats: 4, origBpm: 120, format: 'opus', b64: 'AA==', seq: 2 }); await flush()
+    expect(log).toHaveBeenCalledWith('Live loop decodeAudioData failed', expect.objectContaining({ slot: 'a' }))
+    expect(starts).toHaveBeenCalledWith(1, 1)
+  })
+  it('logs fallback failure without retrying it every tick', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    nativeDecode.mockRejectedValue(new Error('native failed')); media.fail = true
+    await join(); receive({ type: 'loop', slot: 'a', clipId: 'x', lengthBeats: 4, origBpm: 120, format: 'opus', b64: 'AA==', seq: 2 }); await flush()
+    vi.advanceTimersByTime(500); await flush()
+    expect(log).toHaveBeenCalledWith('Live loop decode failed', expect.objectContaining({ slot: 'a' }))
+    expect(nativeDecode).toHaveBeenCalledOnce(); expect(starts).not.toHaveBeenCalled()
+  })
+})

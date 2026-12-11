@@ -1,5 +1,31 @@
 [
   {
+    "slug": "write-lyrics-to-a-beat-browser",
+    "title": "How to write lyrics to a beat, using your browser as a notebook and booth",
+    "dek": "Loop a beat, count the syllables per bar, draft lines to the groove, then record and comp your best take. Free, in your browser, nothing uploaded.",
+    "date": "2026-12-11",
+    "tags": [
+      "lyrics",
+      "songwriting",
+      "vocals",
+      "recording"
+    ],
+    "readingTime": 6
+  },
+  {
+    "slug": "make-dream-pop-shoegaze-browser",
+    "title": "How to make dream pop and shoegaze in your browser",
+    "dek": "Build a wall of hazy, washed-out layers: detuned synths, big reverb and delay, soft saturation and a vocal tucked into the mix. Free, in your browser, nothing uploaded.",
+    "date": "2026-12-10",
+    "tags": [
+      "dream-pop",
+      "shoegaze",
+      "reverb",
+      "genre"
+    ],
+    "readingTime": 7
+  },
+  {
     "slug": "make-backing-track-to-practice-browser",
     "title": "How to make a backing track to practice with, in your browser",
     "dek": "Build a looping chord-and-drum backing track at the right tempo, then practice a solo, an instrument or a vocal over it. Free, in your browser, nothing uploaded.",

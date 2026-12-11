@@ -1,0 +1,199 @@
+import { beatAtTime, smoothOffset, timeAtBeat, type Move, type RoomMessage } from '../worker/room-protocol'
+import { t, translateDom } from '../i18n/i18n'
+import { track } from '../daw/analytics'
+
+translateDom()
+const root = document.querySelector<HTMLElement>('#live-root')!
+const song = document.querySelector<HTMLElement>('#song')!
+const badge = document.querySelector<HTMLElement>('.badge')!
+const label = document.querySelector<HTMLElement>('.label')!
+const audience = document.querySelector<HTMLElement>('.audience')!
+const count = document.querySelector<HTMLElement>('#count')!
+count.textContent = t('Listening: {n}', { n: 0 })
+const state = document.querySelector<HTMLElement>('#state')!
+const play = document.querySelector<HTMLButtonElement>('#play')!
+const volume = document.querySelector<HTMLInputElement>('#volume')!
+type Loop = Extract<Move, { type: 'loop' }>
+type Channel = { input: GainNode; lp: BiquadFilterNode; hp: BiquadFilterNode; gain: GainNode; send: GainNode }
+type SlotState = { loop?: Loop; launch?: number; stop?: number; mute: boolean; volume: number; filter: number; echo: number; group: 'A' | 'B'; channel?: Channel; cursor?: number; audio?: AudioBufferSourceNode; nodes: Set<AudioScheduledSourceNode>; generation: number }
+const slots = new Map<string, SlotState>()
+const buffers = new Map<string, Promise<AudioBuffer>>()
+let ctx: AudioContext | undefined, master: Channel | undefined, output: GainNode | undefined, echoBus: GainNode | undefined
+let playing = false, ended = false, seeded = false, offset: number | null = null, maxListeners = 0
+let anchorTime = Date.now(), anchorBeat = 0, bpm = 120, crossfade = 0.5, masterFilter = 0.5
+let socket: WebSocket | undefined, pingTimer: ReturnType<typeof setInterval> | undefined, scheduler: ReturnType<typeof setInterval> | undefined, retry: ReturnType<typeof setTimeout> | undefined
+const slotFor = (id: string | number): SlotState => {
+  const key = String(id)
+  let slot = slots.get(key)
+  if (!slot) { slot = { mute: false, volume: 1, filter: 0.5, echo: 0, group: 'A', nodes: new Set(), generation: 0 }; slots.set(key, slot) }
+  return slot
+}
+const nowBeat = () => beatAtTime(Date.now() + (offset ?? 0), anchorTime, anchorBeat, bpm)
+const audioTime = (beat: number) => ctx!.currentTime + (timeAtBeat(beat, anchorTime, anchorBeat, bpm) - (Date.now() + (offset ?? 0))) / 1000
+function makeChannel(destination: AudioNode): Channel {
+  const input = ctx!.createGain(), lp = ctx!.createBiquadFilter(), hp = ctx!.createBiquadFilter(), gain = ctx!.createGain()
+  lp.type = 'lowpass'; hp.type = 'highpass'; lp.Q.value = hp.Q.value = 0.71
+  input.connect(lp); lp.connect(hp); hp.connect(gain); gain.connect(destination)
+  const send = ctx!.createGain(); send.gain.value = 0; gain.connect(send); if (echoBus) send.connect(echoBus)
+  return { input, lp, hp, gain, send }
+}
+function filter(channel: Channel, value: number): void {
+  const x = Math.max(0, Math.min(1, value))
+  channel.lp.frequency.setTargetAtTime(x >= 0.5 ? 20000 : 20000 * Math.pow(120 / 20000, (0.5 - x) * 2), ctx!.currentTime, 0.01)
+  channel.hp.frequency.setTargetAtTime(x <= 0.5 ? 20 : 20 * Math.pow(8000 / 20, (x - 0.5) * 2), ctx!.currentTime, 0.01)
+}
+function updateSlot(slot: SlotState): void {
+  if (!slot.channel) return
+  filter(slot.channel, slot.filter)
+  slot.channel.send.gain.setTargetAtTime(Math.max(0, slot.echo), ctx!.currentTime, 0.02)
+  const x = Math.max(0, Math.min(1, crossfade))
+  const fade = slot.group === 'B' ? Math.sin(x * Math.PI / 2) : Math.cos(x * Math.PI / 2)
+  slot.channel.gain.gain.setTargetAtTime(slot.mute ? 0 : Math.max(0, slot.volume) * fade, ctx!.currentTime, 0.01)
+}
+function channelFor(slot: SlotState): Channel {
+  if (!slot.channel) { slot.channel = makeChannel(master!.input); updateSlot(slot) }
+  return slot.channel
+}
+function clearSlot(slot: SlotState): void {
+  slot.generation++
+  for (const node of slot.nodes) { try { node.stop() } catch { /* already stopped */ } }
+  slot.nodes.clear(); slot.audio = undefined; slot.cursor = undefined
+}
+function decode(loop: Loop): Promise<AudioBuffer> {
+  const key = `${loop.slot}:${loop.seq}`
+  let result = buffers.get(key)
+  if (!result) {
+    result = Promise.resolve().then(() => {
+      const raw = atob(loop.b64), bytes = new Uint8Array(raw.length)
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+      return ctx!.decodeAudioData(bytes.buffer.slice(0)).catch(async error => {
+        console.error('Live loop decodeAudioData failed', { slot: loop.slot, seq: loop.seq, format: loop.format, error })
+        const { Input, BufferSource, AudioBufferSink, MP4, OGG } = await import('mediabunny')
+        const input = new Input({ source: new BufferSource(bytes.buffer), formats: [MP4, OGG] })
+        try {
+          const track = await input.getPrimaryAudioTrack()
+          if (!track) throw new Error('Live loop has no audio track')
+          const chunks: AudioBuffer[] = []
+          for await (const { buffer } of new AudioBufferSink(track).buffers()) chunks.push(buffer)
+          if (!chunks.length) throw new Error('Live loop decoded no audio')
+          const first = chunks[0], length = chunks.reduce((sum, chunk) => sum + chunk.length, 0)
+          const decoded = ctx!.createBuffer(first.numberOfChannels, length, first.sampleRate)
+          let position = 0
+          for (const chunk of chunks) {
+            if (chunk.sampleRate !== first.sampleRate || chunk.numberOfChannels !== first.numberOfChannels) throw new Error('Live loop audio format changed during decode')
+            for (let ch = 0; ch < first.numberOfChannels; ch++) decoded.copyToChannel(chunk.getChannelData(ch), ch, position)
+            position += chunk.length
+          }
+          return decoded
+        } finally { input.dispose() }
+      })
+    })
+    result = result.catch(error => { console.error('Live loop decode failed', { slot: loop.slot, seq: loop.seq, format: loop.format, error }); throw error })
+    buffers.set(key, result)
+  }
+  return result
+}
+function tick(): void {
+  if (!playing || !ctx || ctx.state !== 'running') return
+  const beat = nowBeat()
+  for (const slot of slots.values()) {
+    const loop = slot.loop
+    if (!loop || !(loop.lengthBeats > 0) || slot.launch === undefined) continue
+    if (slot.stop !== undefined && beat >= slot.stop) { clearSlot(slot); slot.launch = undefined; continue }
+    if (slot.audio || slot.cursor !== undefined) continue
+    const expected = loop, generation = slot.generation
+    slot.cursor = slot.launch
+    void decode(loop).then(buffer => {
+      if (!playing || slot.generation !== generation || slot.loop !== expected || slot.launch === undefined || slot.audio || slot.cursor === undefined) return
+      const current = nowBeat(), startBeat = Math.max(current, slot.launch)
+      if (slot.stop !== undefined && startBeat >= slot.stop) { slot.cursor = undefined; return }
+      const phase = ((startBeat - slot.launch) % loop.lengthBeats + loop.lengthBeats) % loop.lengthBeats
+      // loop on the MUSICAL length, never the decoded length: Firefox decodes
+      // an M4A with the encoder's padding still attached as silent tail (~19 ms
+      // longer than the music) while other decoders trim it — the music starts
+      // at sample 0 everywhere, so loop [0, musical length] and the extra tail
+      // never plays
+      const passSeconds = loop.lengthBeats * 60 / loop.origBpm
+      const span = Math.min(buffer.duration, passSeconds)
+      const source = ctx!.createBufferSource(); source.buffer = buffer; source.loop = true
+      source.loopStart = 0; source.loopEnd = span
+      source.playbackRate.value = bpm / loop.origBpm
+      source.connect(channelFor(slot).input); slot.audio = source; slot.nodes.add(source)
+      source.onended = () => { slot.nodes.delete(source); if (slot.audio === source) slot.audio = undefined }
+      source.start(Math.max(ctx!.currentTime, audioTime(startBeat)), phase / loop.lengthBeats * span)
+      if (slot.stop !== undefined) source.stop(Math.max(ctx!.currentTime, audioTime(slot.stop)))
+    }).catch(error => { console.error('Live loop playback failed', { slot: loop.slot, seq: loop.seq, error }); if (slot.generation === generation) { clearSlot(slot); slot.cursor = slot.launch } })
+  }
+}
+function apply(message: Move): void {
+  if (message.type === 'tempo') {
+    anchorTime = Date.now() + (offset ?? 0); anchorBeat = message.beat; bpm = message.bpm
+    for (const slot of slots.values()) clearSlot(slot)
+  } else if (message.type === 'meta') song.textContent = message.songName || t('Live session')
+  else if (message.type === 'xfade') { crossfade = message.pos; for (const slot of slots.values()) updateSlot(slot) }
+  else if (message.type === 'filter' && message.slot === 'master') { masterFilter = Number(message.params.value); if (master && Number.isFinite(masterFilter)) filter(master, masterFilter) }
+  else if ('slot' in message) {
+    const slot = slotFor(message.slot)
+    if (message.type === 'loop') { clearSlot(slot); slot.loop = message }
+    else if (message.type === 'launch') { clearSlot(slot); slot.launch = message.atBeat; slot.stop = undefined }
+    else if (message.type === 'stop') { slot.stop = message.atBeat; if (slot.audio && ctx) { try { slot.audio.stop(Math.max(ctx.currentTime, audioTime(message.atBeat))) } catch { /* already stopped */ } } }
+    else if (message.type === 'mute') slot.mute = message.on
+    else if (message.type === 'volume') slot.volume = message.v
+    else if (message.type === 'echo') slot.echo = message.send
+    else if (message.type === 'filter') { if (typeof message.params.value === 'number') slot.filter = message.params.value; slot.group = message.params.group === 'B' ? 'B' : 'A' }
+    updateSlot(slot)
+  }
+  tick()
+}
+function finish(reason: string, full = false): void {
+  if (ended) return
+  ended = true; playing = false; clearInterval(pingTimer); clearInterval(scheduler); clearTimeout(retry)
+  for (const slot of slots.values()) clearSlot(slot)
+  socket?.close(); play.disabled = true
+  badge.style.display = 'none'; audience.style.display = 'none'; label.style.display = 'none'; play.textContent = t('Play') // nothing still claims to be playing once the room is over
+  state.textContent = full ? t('This room is full.') : t('This live session has ended.')
+  if (!full) track('live_end', { reason })
+}
+function connect(): void {
+  if (ended) return
+  state.textContent = t('Connecting…')
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/live/${encodeURIComponent(root.dataset.code ?? '')}`)
+  socket = ws
+  const ping = () => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }
+  ws.onopen = () => { ws.send(JSON.stringify({ type: 'hello' })); ping(); setTimeout(ping, 250); setTimeout(ping, 500); pingTimer = setInterval(ping, 30_000) }
+  ws.onmessage = event => {
+    let message: RoomMessage
+    try { message = JSON.parse(String(event.data)) as RoomMessage } catch (error) { console.error('Live message decode failed', error); return }
+    if (message.type === 'pong') offset = smoothOffset(offset, message.t, Date.now(), message.doNow)
+    else if (message.type === 'seed') {
+      for (const slot of slots.values()) { clearSlot(slot); slot.channel?.input.disconnect() }
+      slots.clear(); anchorTime = message.barClock.doNow; anchorBeat = message.barClock.beat; bpm = message.barClock.bpm
+      if (offset === null) offset = message.barClock.doNow - Date.now()
+      for (const loop of message.loops) if (loop.type === 'loop') apply(loop)
+      const moves = Object.values(message.stateSnapshot) as Move[]
+      for (const move of moves) if (move.type !== 'tempo') apply(move)
+      track('live_join', { late: moves.some(move => move.type === 'launch') ? 1 : 0 })
+      seeded = true; state.textContent = ''; play.disabled = false; tick()
+    } else if (message.type === 'listeners') { count.textContent = t('Listening: {n}', { n: message.n }); if (message.n > maxListeners) { maxListeners = message.n; track('live_listeners', { max: maxListeners }) } }
+    else if (message.type === 'full') finish('full', true)
+    else if (message.type === 'ended') finish(message.reason)
+    else apply(message)
+  }
+  ws.onclose = () => { clearInterval(pingTimer); if (!ended) { state.textContent = t('Connecting…'); retry = setTimeout(connect, 2000) } }
+}
+play.disabled = true
+play.addEventListener('click', () => {
+  if (!seeded || ended) return
+  if (!ctx) {
+    ctx = new AudioContext(); output = ctx.createGain(); output.gain.value = Number(volume.value); output.connect(ctx.destination)
+    master = makeChannel(output); filter(master, masterFilter)
+    echoBus = ctx.createGain(); const delay = ctx.createDelay(2), damp = ctx.createBiquadFilter(), feedback = ctx.createGain()
+    delay.delayTime.value = 0.32; damp.type = 'lowpass'; damp.frequency.value = 4200; feedback.gain.value = 0.38
+    echoBus.connect(delay); delay.connect(damp); damp.connect(feedback); feedback.connect(delay); damp.connect(master.input)
+  }
+  if (playing) { playing = false; for (const slot of slots.values()) clearSlot(slot); play.textContent = t('Play') }
+  else { playing = true; void ctx.resume().then(tick).catch(error => { console.error('Live audio resume failed', error) }); play.textContent = t('Pause') }
+})
+volume.addEventListener('input', () => { if (output) output.gain.value = Number(volume.value) })
+scheduler = setInterval(tick, 50)
+connect()

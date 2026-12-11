@@ -319,8 +319,10 @@ test('a mic overdub records inside the existing loop (mc-4 F)', async ({ page })
   const first = await app(page, a => {
     const tr = a.project.tracks.filter(t => t.kind === 'audio')[0]
     const buf = a.song!.samples.get(tr.session[0]!.audio!.sampleId)!
-    const probe = buf.getChannelData(0)[1000]
-    return { length: tr.session[0]!.length, sampleId: tr.session[0]!.audio!.sampleId, frames: buf.length, probe }
+    const data = buf.getChannelData(0), window = Math.min(20_000, data.length)
+    const windowSamples = new Float32Array(window)
+    windowSamples.set(data.subarray(0, window))
+    return { length: tr.session[0]!.length, sampleId: tr.session[0]!.audio!.sampleId, frames: buf.length, window: Array.from(windowSamples) }
   })
 
   // overdub with OPEN selected, on the LAUNCHED loop, starting from the loop's
@@ -340,9 +342,14 @@ test('a mic overdub records inside the existing loop (mc-4 F)', async ({ page })
     const a = (window as unknown as { __tracksApp: App }).__tracksApp
     const tr = a.project.tracks.filter(t => t.kind === 'audio')[0]
     const buf = a.song!.samples.get(tr.session[0]!.audio!.sampleId)
-    const now = buf ? buf.getChannelData(0)[1000] : 0
-    return Math.abs(now - before) > 0.02 ? 1 : 0 // the folded layer changed the mix
-  }, first.probe), { timeout: 15_000 }).toBe(1)
+    if (!buf) return 0
+    // the folded layer deepened the mix SOMEWHERE in the first lap - a single
+    // frame can land on the rotation's silent stretch, so count the span
+    const data = buf.getChannelData(0), span = Math.min(20_000, data.length)
+    let changed = 0
+    for (let i = 0; i < span; i++) if (Math.abs(data[i] - before[i]) > 0.02) changed++
+    return changed > 50 ? 1 : 0
+  }, first.window), { timeout: 15_000 }).toBe(1)
 
   const after = await app(page, a => {
     const tr = a.project.tracks.filter(t => t.kind === 'audio')[0]

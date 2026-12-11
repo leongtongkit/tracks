@@ -8,7 +8,7 @@ import { isWords, placeholders, scanHtmlKeys, scanKeys, scanUntranslated } from 
 // Every language has every text the app shows, and no label reaches the screen in English only.
 
 /** The pages whose words are translated (the synth and the embed player stay in English). */
-const PAGES = ['studio.html', 'sheet-music.html', 'feedback.html', 'thanks.html']
+const PAGES = ['studio.html', 'live.html', 'sheet-music.html', 'feedback.html', 'thanks.html']
 /** Source that runs in a worker or worklet, or only reads source, never shows text. */
 const NOT_UI = /(\.test\.ts|worker\.ts|worklet\.ts|track-coverage\.ts|i18n\/keys\.ts)$/
 /** Where people read the app's words. */

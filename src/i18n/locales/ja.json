@@ -1392,5 +1392,21 @@
   "This file isn’t a Tracks song.": "このファイルはTracksの曲ではありません。",
   "This song file is damaged.": "この曲ファイルは壊れています。",
   "This song file is too big for a phone.": "この曲ファイルは大きすぎて、スマートフォンでは開けません。",
-  "Saved to {name}. Keep it in iCloud Drive or Google Drive to play it on your phone.": "{name} に保存しました。iCloud Drive や Google Drive に置いておくと、スマートフォンで再生できます。"
+  "Saved to {name}. Keep it in iCloud Drive or Google Drive to play it on your phone.": "{name} に保存しました。iCloud Drive や Google Drive に置いておくと、スマートフォンで再生できます。",
+  "Go live": "ライブ開始",
+  "End live": "ライブ終了",
+  "Share link": "共有リンク",
+  "Listeners: {n}": "リスナー: {n}",
+  "Too many rooms. Try later.": "ルームが多すぎます。後でお試しください。",
+  "Could not go live.": "ライブを開始できませんでした。",
+  "Tracks Live": "Tracks Live",
+  "Live": "ライブ",
+  "NOW PLAYING": "再生中",
+  "Live session": "ライブセッション",
+  "Listening: {n}": "視聴中: {n}",
+  "This loop is too long to share live.": "このループは長すぎるためライブで共有できません。",
+  "Connecting…": "接続中…",
+  "This room is full.": "このルームは満員です。",
+  "This live session has ended.": "このライブセッションは終了しました。",
+  "Pause": "一時停止"
 }

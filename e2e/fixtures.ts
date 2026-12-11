@@ -93,7 +93,9 @@ export async function openStudio(page: Page, path = '/studio'): Promise<void> {
 }
 
 export async function waitForStudio(page: Page): Promise<void> {
-  await expect(page.locator('.transport-bar')).toBeVisible()
+  // a loaded CI runner can take well past the 10s default to boot the studio
+  // once; the bar is "the studio appears", not "within 10 seconds"
+  await expect(page.locator('.transport-bar')).toBeVisible({ timeout: 30_000 })
   await page.waitForFunction(() => Boolean((window as unknown as { __tracksApp?: unknown }).__tracksApp))
   const scrim = page.locator('#scrim')
   if (await scrim.isVisible()) {

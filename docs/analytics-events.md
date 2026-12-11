@@ -38,7 +38,7 @@
 | ui_cap_reached **NEW** | A visit reached 300 ui_click and feature_use events; nothing more is sent that visit | cap |
 | ui_click **NEW** | A button, tab, menu item or option is clicked in the studio, sheet editor or phone page | control, area, method |
 
-35 distinct names (Google Analytics allows up to 500). `coffee_click` is retired, replaced by begin_checkout and purchase. Ecommerce sends Checkout Started and Order Completed to Zaraz; purchase also supplies order_id, revenue and total to Zaraz for mapping.
+39 distinct names (Google Analytics allows up to 500). Four NEW live-room events below (go-live rooms). `coffee_click` is retired, replaced by begin_checkout and purchase. Ecommerce sends Checkout Started and Order Completed to Zaraz; purchase also supplies order_id, revenue and total to Zaraz for mapping.
 
 ## Usage events: ui_click and feature_use
 
@@ -658,3 +658,7 @@ Sent as `feature_use` with `feature`, `action` and `method`, plus `control` and 
 | `zoom` | in, out | click, key | Arrangement zoom buttons |
 | `phone_open_file` | 1, 0 | click | Phone page, "Open a song file": the outcome of opening a picked `.tracks.json`. `ok` = 1 with `mb` (file size) when the song loads and plays; `ok` = 0 with `reason` (`big`, `shape`, or a short error text) when it does not |
 | `save_to_same_file` | 1 | click | Desktop Save through the file picker (Chrome and Edge): the song was written to the file the person chose, which stays current across saves |
+| `live_start` |  | click | NEW Go-live: the performer starts a live room from the looper |
+| `live_join` | late | click | NEW A listener opens the live page and joins; late = the set had already started |
+| `live_listeners` | max | auto | NEW The listener count reached a new max for this listener's view |
+| `live_end` | reason | click, auto | NEW The live session ended (performer ended, performer disconnected, room expired, or the listener's side saw it end) |

@@ -14,6 +14,18 @@ binding = "FEEDBACK_DB"
 database_name = "tracks-feedback"
 database_id = "55d085b2-f6a7-49a0-b1eb-c62595102622"
 
+[[durable_objects.bindings]]
+name = "LIVE_ROOM"
+class_name = "LiveRoom"
+
+[[durable_objects.bindings]]
+name = "LIVE_GATE"
+class_name = "LiveGate"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LiveRoom", "LiveGate"]
+
 [env.staging]
 name = "tracks-jfound-staging"
 main = "staging-worker.js"
@@ -28,3 +40,11 @@ run_worker_first = true
 binding = "FEEDBACK_DB"
 database_name = "tracks-feedback-staging"
 database_id = "32bc9bbb-5afa-4f86-badc-4251cab7197a"
+
+[[env.staging.durable_objects.bindings]]
+name = "LIVE_ROOM"
+class_name = "LiveRoom"
+
+[[env.staging.durable_objects.bindings]]
+name = "LIVE_GATE"
+class_name = "LiveGate"

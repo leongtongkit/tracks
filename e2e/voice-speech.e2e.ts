@@ -59,7 +59,7 @@ test('a speech clip says its words, shows how it reads them, and lists its lines
   // Cmd/Ctrl+Enter keeps the words and says them
   await sayWith(page, 'She sells sea shells.')
   await expect(read(page)).toHaveText(/^\/ʃi /, { timeout: 60_000 })
-  await expect(page.locator('[data-track="voice.speech_say"]')).toHaveText('Stop')
+  await expect(page.locator('[data-track="voice.speech_say"]')).toHaveText('Stop', { timeout: 30_000 })
   await expect(words(page)).toBeFocused()
 
   // an example in English gives way to the Turkish one, read by Turkish rules

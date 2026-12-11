@@ -1,5 +1,6 @@
 import { t } from '../../i18n/i18n'
 import type { DawApp } from '../daw-app'
+import { startLive } from '../looper/live-client'
 
 // Looper mode's performance surface: one row per track (a loop slot), scenes
 // as launch snapshots, and the DJ controls — per-slot filter, echo send, A/B
@@ -50,6 +51,7 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
       app.looperScene = app.project.scenes.length - 1
     } else app.looperScene = Number(sceneSel.value)
     render()
+    app.emit('transport')
   })
   sceneWrap.appendChild(sceneSel)
   head.appendChild(sceneWrap)
@@ -84,6 +86,53 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
   undo.textContent = t('Undo layer')
   undo.addEventListener('click', () => app.looperUndoLast())
   head.appendChild(undo)
+
+  const liveStart = document.createElement('button')
+  liveStart.type = 'button'
+  liveStart.className = 'seg-btn'
+  liveStart.dataset.track = 'looper.go_live'
+  liveStart.textContent = t('Go live')
+  const liveEnd = document.createElement('button')
+  liveEnd.type = 'button'
+  liveEnd.className = 'seg-btn'
+  liveEnd.dataset.track = 'looper.go_live_end'
+  liveEnd.textContent = t('End live')
+  liveEnd.hidden = true
+  const liveLink = document.createElement('input')
+  liveLink.dataset.track = 'looper.live_link'
+  liveLink.readOnly = true
+  liveLink.hidden = true
+  liveLink.setAttribute('aria-label', t('Share link'))
+  liveLink.addEventListener('click', () => liveLink.select())
+  const liveCount = document.createElement('span')
+  liveCount.hidden = true
+  liveStart.addEventListener('click', () => {
+    liveStart.disabled = true
+    void startLive(app).then(session => {
+      liveStart.hidden = true
+      liveEnd.hidden = false
+      liveLink.value = session.url
+      liveLink.hidden = false
+      liveCount.hidden = false
+      const update = (): void => {
+        const label = t('Listeners: {n}', { n: session.listeners() })
+        if (liveCount.textContent !== label) liveCount.textContent = label
+        if (session.ended) {
+          liveStart.hidden = false
+          liveEnd.hidden = true
+          liveLink.hidden = true
+          liveCount.hidden = true
+        }
+      }
+      session.onChange(update)
+      update()
+    }).catch(error => {
+      app.looperNotice = error instanceof Error && error.message === 'rate' ? t('Too many rooms. Try later.') : t('Could not go live.')
+      syncNotice()
+    }).finally(() => { liveStart.disabled = false })
+  })
+  liveEnd.addEventListener('click', () => app.liveConnection?.end())
+  head.append(liveStart, liveEnd, liveLink, liveCount)
 
   const done = document.createElement('button')
   done.type = 'button'
@@ -135,8 +184,8 @@ export function buildLooperPanel(app: DawApp): { toggle(): void } {
   card.appendChild(notice)
   const syncNotice = (): void => {
     const msg = app.looperNotice
-    notice.textContent = msg ?? ''
-    notice.classList.toggle('hidden', !msg)
+    if (notice.textContent !== (msg ?? '')) notice.textContent = msg ?? ''
+    if (notice.classList.contains('looper-notice-empty') !== !msg) notice.classList.toggle('looper-notice-empty', !msg) // space stays reserved: no control ever moves
   }
 
   const hint = document.createElement('p')

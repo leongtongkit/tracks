@@ -82,7 +82,13 @@ jobs:
             if [ "$matched" != true ]; then echo "Build mismatch: $url"; exit 1; fi
           done
 
-  e2e:
+  # The browser suite runs as two parallel shards - the chromium projects
+  # (the bulk of the suite) and the firefox/webkit live-room projects - so each
+  # runner carries fewer engines and a shorter tail. Coverage is identical to
+  # the previous single job; every project still gates `live`. A memory/disk
+  # watch interleaves into each suite log (MEMWATCH lines) so a runner death
+  # leaves evidence either way.
+  e2e-chromium:
     needs: staging
     runs-on: ubuntu-latest
     steps:
@@ -93,7 +99,13 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get install -y ffmpeg # the recorded-video test probes its file with ffprobe
-      - run: npx playwright test
+      - name: Browser suite (chromium projects)
+        run: |
+          free -m; df -h / | tail -1
+          ( while true; do echo "MEMWATCH $(date -u +%H:%M:%SZ) mem $(free -m | awk '/^Mem:/ {print $3"/"$2}')MB disk $(df -h / | awk 'END{print $5}')"; sleep 30; done ) &
+          MW=$!
+          trap 'kill $MW 2>/dev/null || true' EXIT
+          npx playwright test --project=chromium-1280 --project=chromium-1024
         env:
           TRACKS_URL: ${{ needs.staging.outputs.tracks_url }}
           SYNTH_URL: ${{ needs.staging.outputs.synth_url }}
@@ -110,13 +122,60 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-results
+          name: playwright-results-chromium
+          path: |
+            playwright-report/
+            test-results/
+
+  e2e-engines:
+    needs: staging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps firefox webkit
+      # Firefox refuses to run an AudioContext without an audio device, which
+      # would suspend the live-room performer's clock; give the runner a sink.
+      # No libavcodec extras: with them installed, Firefox's capability probe
+      # reports AAC as decodable but the decode itself runaway-allocates
+      # (measured 1.9 -> 10 GB in 30 s); without them the probe says no and the
+      # decode test skips in seconds. That decode leg is covered on staging.
+      - run: |
+          sudo apt-get install -y pulseaudio
+          pulseaudio -D --exit-idle-time=-1
+      - name: Browser suite (firefox and webkit live rooms)
+        run: |
+          free -m; df -h / | tail -1
+          ( while true; do pulse="ok"; pulseaudio --check -q 2>/dev/null || pulse="DEAD"; echo "MEMWATCH $(date -u +%H:%M:%SZ) mem $(free -m | awk '/^Mem:/ {print $3"/"$2}')MB disk $(df -h / | awk 'END{print $5}') pulse:$pulse"; sleep 30; done ) &
+          MW=$!
+          trap 'kill $MW 2>/dev/null || true' EXIT
+          npx playwright test --project=firefox-live --project=webkit-live --workers=1
+        env:
+          TRACKS_URL: ${{ needs.staging.outputs.tracks_url }}
+          SYNTH_URL: ${{ needs.staging.outputs.synth_url }}
+          EXPECT_STAGING: '1'
+          CI: '1'
+      - name: Check staging build after tests
+        env:
+          TRACKS_URL: ${{ needs.staging.outputs.tracks_url }}
+          SYNTH_URL: ${{ needs.staging.outputs.synth_url }}
+        run: |
+          for url in "$TRACKS_URL" "$SYNTH_URL"; do
+            if [ "$(curl -fsS --max-time 5 "$url/build.txt")" != "$GITHUB_SHA" ]; then echo "Build mismatch: $url"; exit 1; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results-engines
           path: |
             playwright-report/
             test-results/
 
   live:
-    needs: [build, e2e]
+    needs: [build, e2e-chromium, e2e-engines]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:

@@ -1392,5 +1392,21 @@
   "This file isn’t a Tracks song.": "Ce fichier n’est pas une chanson Tracks.",
   "This song file is damaged.": "Ce fichier de chanson est endommagé.",
   "This song file is too big for a phone.": "Ce fichier de chanson est trop volumineux pour un téléphone.",
-  "Saved to {name}. Keep it in iCloud Drive or Google Drive to play it on your phone.": "Enregistré sous {name}. Gardez-le dans iCloud Drive ou Google Drive pour l’écouter sur votre téléphone."
+  "Saved to {name}. Keep it in iCloud Drive or Google Drive to play it on your phone.": "Enregistré sous {name}. Gardez-le dans iCloud Drive ou Google Drive pour l’écouter sur votre téléphone.",
+  "Go live": "En direct",
+  "End live": "Terminer",
+  "Share link": "Lien à partager",
+  "Listeners: {n}": "Auditeurs : {n}",
+  "Too many rooms. Try later.": "Trop de salles. Réessayez plus tard.",
+  "Could not go live.": "Impossible de passer en direct.",
+  "Tracks Live": "Tracks Live",
+  "Live": "En direct",
+  "NOW PLAYING": "EN COURS",
+  "Live session": "Session en direct",
+  "Listening: {n}": "À l’écoute : {n}",
+  "This loop is too long to share live.": "Cette boucle est trop longue pour être partagée en direct.",
+  "Connecting…": "Connexion…",
+  "This room is full.": "Cette salle est pleine.",
+  "This live session has ended.": "Cette session en direct est terminée.",
+  "Pause": "Pause"
 }
