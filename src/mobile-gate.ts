@@ -78,7 +78,7 @@ export function renderMobileBlock(name: string, links: BlockLink[], studio = fal
         <button data-track="phone.open_file" type="button" data-choice="openfile">${t('Open a song file')}</button>
         <button data-track="phone.send_link" type="button" data-choice="send">${t('Send this link to my computer')}</button>
         <p class="mb-status" aria-live="polite"></p>
-        <input type="file" accept=".tracks.json,application/json" hidden>
+        <!-- track: none (file picker opened by the phone.open_file button) --><input type="file" accept=".tracks.json,application/json" hidden>
       </div>` : ''}
       <div class="mb-links">${linkHtml}</div>
     </div>`
