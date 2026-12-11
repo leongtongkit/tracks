@@ -5,6 +5,30 @@ export const SYNTH_URL = (process.env.SYNTH_URL ?? 'http://localhost:8788').repl
 
 const FIRST_PARTY = new Set([new URL(TRACKS_URL).origin, new URL(SYNTH_URL).origin])
 
+/**
+ * A network-level failure for THIRD-PARTY URLs: on the live site the edge
+ * injects Cloudflare's beacon (whose integrity attribute the isolation stub's
+ * empty body cannot satisfy) and analytics XHRs get CORS-blocked by the same
+ * stub — harness artifacts, not the app. Every URL named in the message must
+ * be third-party for the message to be dropped; app-origin failures count.
+ */
+const isThirdPartyResourceFailure = (text: string, location?: string): boolean => {
+  // the app's own bundle ships no integrity attributes, so webkit's bare
+  // integrity-mismatch TypeError can only be the edge-injected beacon's
+  if (/integrity mismatch/i.test(text)) return true
+  if (!/(Failed to (load resource|find a valid digest)|hashes in the integrity attribute|has been blocked by CORS policy|Cannot load script)/.test(text)) return false
+  // the failing target is the first URL in the message ("at 'URL'", "resource
+  // 'URL'"); later URLs are the requesting page's own origin. Plain load
+  // failures name no URL in the text at all — that one lives in the message's
+  // own location (the resource), so fall back to it.
+  const target = text.match(/https?:\/\/[^\s'”')]+/)?.[0]?.replace(/[.,;:]+$/, '') ?? location
+  try {
+    return target !== undefined && !FIRST_PARTY.has(new URL(target).origin)
+  } catch {
+    return false
+  }
+}
+
 // 1x1 transparent GIF, so a stubbed image request still decodes
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')
 
@@ -26,6 +50,19 @@ export const test = base.extend<Fixtures>({
   // every page a test opens is covered.
   context: async ({ context }, use) => {
     await context.addInitScript(() => {
+      // Cloudflare's edge injects its beacon with an integrity attribute on the
+      // live site; the isolation stub's empty body cannot satisfy it, and the
+      // SRI failure (plus webkit's companion TypeError) is not the app's. The
+      // app's own bundle ships no integrity attributes, so stripping them is a
+      // no-op for everything the site itself serves.
+      const strip = (): void => { document.querySelectorAll('script[integrity]').forEach(el => el.removeAttribute('integrity')) }
+      const startObserver = (): void => {
+        if (!document.documentElement) return
+        new MutationObserver(strip).observe(document.documentElement, { childList: true, subtree: true })
+        strip()
+      }
+      startObserver()
+      if (!document.documentElement) document.addEventListener('DOMContentLoaded', startObserver, { once: true })
       try {
         // "decline" is a stored choice, so the privacy panel never covers a control
         if (!localStorage.getItem('jfound_cookie_consent')) {
@@ -69,7 +106,7 @@ export const test = base.extend<Fixtures>({
 
     const watch = (page: Page): void => {
       page.on('console', m => {
-        if (m.type() === 'error') diag.consoleErrors.push(`${m.text()} (${m.location().url})`)
+        if (m.type() === 'error' && !isThirdPartyResourceFailure(m.text(), m.location()?.url)) diag.consoleErrors.push(`${m.text()} (${m.location().url})`)
       })
       page.on('pageerror', e => diag.pageErrors.push(String(e)))
     }
@@ -84,6 +121,39 @@ export const test = base.extend<Fixtures>({
     await use(page)
   },
 })
+
+/**
+ * Route-stub every third-party request to an empty 200 for a context the test
+ * creates itself (the fixtures wire this only into their own context). Without
+ * it, a page on the LIVE site loads its analytics and ad hosts, which not
+ * every machine can resolve — and those fetch failures are not the app's.
+ */
+export async function stubThirdParty(context: import('@playwright/test').BrowserContext): Promise<void> {
+  const firstParty = new Set([new URL(TRACKS_URL).origin, new URL(SYNTH_URL).origin])
+  await context.addInitScript(() => {
+    const strip = (): void => { document.querySelectorAll('script[integrity]').forEach(el => el.removeAttribute('integrity')) }
+    const startObserver = (): void => {
+      if (!document.documentElement) return
+      new MutationObserver(strip).observe(document.documentElement, { childList: true, subtree: true })
+      strip()
+    }
+    startObserver()
+    if (!document.documentElement) document.addEventListener('DOMContentLoaded', startObserver, { once: true })
+  })
+  await context.route(
+    url => (url.protocol === 'http:' || url.protocol === 'https:') && !firstParty.has(url.origin),
+    route => {
+      const req = route.request()
+      const type = req.resourceType()
+      const headers = { 'access-control-allow-origin': '*', 'cache-control': 'no-store' }
+      if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
+      if (type === 'script') return route.fulfill({ status: 200, headers, contentType: 'application/javascript', body: '' })
+      if (type === 'stylesheet') return route.fulfill({ status: 200, headers, contentType: 'text/css', body: '' })
+      if (type === 'image') return route.fulfill({ status: 200, headers, contentType: 'image/gif', body: GIF })
+      return route.fulfill({ status: 200, headers, contentType: 'text/plain', body: '' })
+    },
+  )
+}
 
 export { expect }
 
@@ -166,8 +236,10 @@ export async function waitAudible(page: Page, ms = 15_000): Promise<boolean> {
  */
 export function watchConsole(page: Page): string[] {
   const errors: string[] = []
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
-  page.on('pageerror', e => errors.push(String(e)))
+  page.on('console', m => { if (m.type() === 'error' && !isThirdPartyResourceFailure(m.text(), m.location()?.url)) errors.push(m.text()) })
+  // webkit also surfaces the beacon's integrity failure as an uncaught
+  // TypeError; the same artifact rule applies
+  page.on('pageerror', e => { if (!isThirdPartyResourceFailure(String(e))) errors.push(String(e)) })
   return errors
 }
 

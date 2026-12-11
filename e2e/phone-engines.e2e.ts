@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import * as fs from 'node:fs'
-import { expect, test, TRACKS_URL, PHONE, tapOutput, waitAudible, watchConsole } from './fixtures'
+import { expect, test, TRACKS_URL, PHONE, stubThirdParty, tapOutput, waitAudible, watchConsole } from './fixtures'
 
 // The phone song-file player, per engine, on a file with a compressed (Ogg
 // Opus) recording — the format a long saved song actually carries. The firefox
@@ -25,6 +25,7 @@ for (const [engine, project] of [['chromium', 'chromium-1280'], ['firefox', 'fir
     test.skip(browserName !== engine || test.info().project.name !== project, `this leg runs only in the ${project} project`)
     test.setTimeout(120_000)
     const phone = await browser.newContext(PHONE)
+    await stubThirdParty(phone)
     const listener = await phone.newPage()
     const consoleErrors = watchConsole(listener)
     const leaks: string[] = []

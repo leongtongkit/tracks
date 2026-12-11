@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test, TRACKS_URL, PHONE, tapOutput, waitAudible, watchConsole } from './fixtures'
+import { expect, test, TRACKS_URL, PHONE, stubThirdParty, tapOutput, waitAudible, watchConsole } from './fixtures'
 import { fileURLToPath } from 'node:url'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
@@ -85,6 +85,8 @@ test('a saved song file opens and plays on a phone, with nothing sent anywhere',
   fs.writeFileSync(file, writes[0])
   try {
     const phone = await browser.newContext(PHONE)
+  await stubThirdParty(phone)
+    await stubThirdParty(phone)
     const listener = await phone.newPage()
     const consoleErrors = watchConsole(listener)
     const leaks: string[] = []
@@ -109,6 +111,8 @@ test('a file that is not a Tracks song says so in plain words', async ({ page, b
   test.skip(browserName !== 'chromium' || (test.info().project.name !== 'chromium-1280'), 'one chromium project covers the message')
   void page
   const phone = await browser.newContext(PHONE)
+  await stubThirdParty(phone)
+    await stubThirdParty(phone)
   const listener = await phone.newPage()
   const consoleErrors = watchConsole(listener)
   await listener.goto(TRACKS_URL + '/studio')
@@ -129,6 +133,8 @@ test('a phone that cannot decode the recordings says so, and the song still play
   test.skip(browserName !== 'chromium' || (test.info().project.name !== 'chromium-1280'), 'one chromium project covers the undecodable-recording message')
   void page
   const phone = await browser.newContext(PHONE)
+  await stubThirdParty(phone)
+    await stubThirdParty(phone)
   const listener = await phone.newPage()
   const consoleErrors = watchConsole(listener)
   // an old phone: neither the browser's own decoder nor the WebCodecs
@@ -161,6 +167,8 @@ test('a damaged song file says so in plain words', async ({ page, browser, brows
   test.skip(browserName !== 'chromium' || (test.info().project.name !== 'chromium-1280'), 'one chromium project covers the message')
   void page
   const phone = await browser.newContext(PHONE)
+  await stubThirdParty(phone)
+    await stubThirdParty(phone)
   const listener = await phone.newPage()
   const consoleErrors = watchConsole(listener)
   await listener.goto(TRACKS_URL + '/studio')
