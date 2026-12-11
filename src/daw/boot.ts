@@ -779,7 +779,13 @@ const saveProject = async (): Promise<void> => {
       nudge.save(Date.now(), library.currentId(), document.visibilityState === 'visible')
       return
     } catch (error) {
-      if ((error as DOMException)?.name === 'AbortError') return // the person closed the picker
+      if ((error as DOMException)?.name === 'AbortError') {
+        // a cancelled picker and a browser that blocks file dialogs both land
+        // here — either way nothing was saved, and the person must hear that
+        saveNote.textContent = t('Not saved.')
+        nudgeLine.hidden = false
+        return
+      }
       songFileHandle = null // fall back to a download
     }
   }

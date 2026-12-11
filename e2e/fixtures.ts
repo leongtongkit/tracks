@@ -36,6 +36,12 @@ export const test = base.extend<Fixtures>({
         }
         localStorage.setItem('tracks.tip.v1', 'dismissed')
       } catch { /* storage unavailable */ }
+      // Headless chromium ships the File System Access API but its picker
+      // rejects with AbortError — the same name as a person cancelling — so
+      // Save would silently do nothing instead of downloading. Tests see the
+      // Safari/Firefox download path by default; the keep-writing picker path
+      // has its own FakeHandle tests (phone-song-file) that redefine this.
+      Object.defineProperty(window, 'showSaveFilePicker', { configurable: true, writable: true, value: undefined })
     })
     await use(context)
   },
@@ -102,6 +108,67 @@ export async function waitForStudio(page: Page): Promise<void> {
     await scrim.click({ position: { x: 5, y: 5 } })
     await expect(scrim).toBeHidden()
   }
+}
+
+/** Phone-context presets the song-file pages are driven at. */
+export const PHONE = { viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
+
+/**
+ * Tap the page's audio output (an analyser patched onto every connection to
+ * the destination) so a test can READ that sound came out, not assume it.
+ * Returns the rms-max reader; `waitAudible` below is the polling form.
+ */
+export function tapOutput(page: Page): Promise<void> {
+  return page.addInitScript(() => {
+    const w = window as unknown as { __win: [number, number][], __out: AnalyserNode | null, __rms: (sinceMs: number) => number }
+    w.__win = []; w.__out = null
+    const connect = AudioNode.prototype.connect
+    AudioNode.prototype.connect = function (this: AudioNode, node: AudioNode, ...rest: unknown[]) {
+      try {
+        if (node instanceof AudioDestinationNode) {
+          if (!w.__out) { w.__out = this.context.createAnalyser(); w.__out.fftSize = 2048 }
+          connect.call(this, w.__out)
+        }
+      } catch { /* tap only */ }
+      return connect.call(this, node, ...(rest as []))
+    }
+    setInterval(() => {
+      const an = w.__out
+      if (an) {
+        const b = new Float32Array(an.fftSize); an.getFloatTimeDomainData(b)
+        let s = 0; for (const v of b) s += v * v
+        w.__win.push([Date.now(), Math.sqrt(s / b.length)])
+        if (w.__win.length > 2400) w.__win.splice(0, w.__win.length - 2400)
+      }
+    }, 25)
+    w.__rms = (sinceMs: number) => {
+      const cut = Date.now() - sinceMs
+      let max = 0
+      for (const [t, v] of w.__win) if (t >= cut) max = Math.max(max, v)
+      return max
+    }
+  })
+}
+
+/** True when the tapped output rang above the floor within `ms`. */
+export async function waitAudible(page: Page, ms = 15_000): Promise<boolean> {
+  const deadline = Date.now() + ms
+  while (Date.now() < deadline) {
+    if (await page.evaluate(() => (window as unknown as { __rms?: (s: number) => number }).__rms?.(2000) ?? 0) > 0.003) return true
+    await page.waitForTimeout(250)
+  }
+  return false
+}
+
+/**
+ * Console/page-error collector for pages driven OUTSIDE the fixtures' watched
+ * context (own engines, own contexts).
+ */
+export function watchConsole(page: Page): string[] {
+  const errors: string[] = []
+  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+  page.on('pageerror', e => errors.push(String(e)))
+  return errors
 }
 
 /** Snapshot of the open song, read from app state. */

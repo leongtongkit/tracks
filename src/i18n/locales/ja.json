@@ -1393,6 +1393,7 @@
   "This song file is damaged.": "この曲ファイルは壊れています。",
   "This song file is too big for a phone.": "この曲ファイルは大きすぎて、スマートフォンでは開けません。",
   "Saved to {name}. Keep it in iCloud Drive or Google Drive to play it on your phone.": "{name} に保存しました。iCloud Drive や Google Drive に置いておくと、スマートフォンで再生できます。",
+  "Not saved.": "保存されていません。",
   "Go live": "ライブ開始",
   "End live": "ライブ終了",
   "Share link": "共有リンク",
