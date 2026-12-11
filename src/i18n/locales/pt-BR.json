@@ -1394,6 +1394,7 @@
   "This song file is too big for a phone.": "Este arquivo de música é grande demais para um celular.",
   "Saved to {name}. Keep it in iCloud Drive or Google Drive to play it on your phone.": "Salvo em {name}. Guarde no iCloud Drive ou Google Drive para tocar no seu celular.",
   "Not saved.": "Não foi salvo.",
+  "This phone could not play the recordings in this song; update the phone or open it on a computer.": "Este telefone não conseguiu tocar as gravações desta música; atualize o telefone ou abra em um computador.",
   "Go live": "Ao vivo",
   "End live": "Encerrar",
   "Share link": "Link para compartilhar",

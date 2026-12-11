@@ -132,9 +132,12 @@ export function downloadBlob(blob: Blob, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 5000)
 }
 
-export async function importProjectJson(file: File): Promise<Project> {
-  return importProjectTextCompressed(await file.text())
+export async function importProjectJson(file: File, report?: ImportReport): Promise<Project> {
+  return importProjectTextCompressed(await file.text(), report)
 }
+
+/** Filled in by the compressed importer when a recording could not be decoded on this device. */
+export interface ImportReport { decodeFailed: number }
 
 // A file "looks like" a song when it carries a track list or a project
 // version; any other JSON is simply not our format (a config file, someone
@@ -149,7 +152,7 @@ export function looksLikeSongFile(raw: unknown): boolean {
 // first, so the shared sync loader below finds them present and skips their
 // (absent) WAV data. Share links never carry compressed audio and stay on
 // the sync path.
-export async function importProjectTextCompressed(text: string): Promise<Project> {
+export async function importProjectTextCompressed(text: string, report?: ImportReport): Promise<Project> {
   const raw = JSON.parse(text) as Record<string, unknown>
   const samples = raw && typeof raw === 'object' ? (raw.samples as Record<string, { name?: string; fmt?: string; b64?: string }> | undefined) : undefined
   if (samples && typeof samples === 'object') {
@@ -183,7 +186,10 @@ export async function importProjectTextCompressed(text: string): Promise<Project
           })
           sampleStore.put(id, typeof meta.name === 'string' ? meta.name : 'sample', buffer)
         } catch {
-          // corrupt sample; the clip opens silent rather than failing the song
+          // neither the browser's decoder nor the WebCodecs fallback could read
+          // it (an old phone, or genuinely corrupt audio): the clip opens
+          // silent rather than failing the song — the caller reports it
+          if (report) report.decodeFailed++
         }
       }
     } finally {

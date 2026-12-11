@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test, TRACKS_URL, PHONE, tapOutput, waitAudible, watchConsole } from './fixtures'
+import { fileURLToPath } from 'node:url'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
@@ -120,6 +121,38 @@ test('a file that is not a Tracks song says so in plain words', async ({ page, b
     expect(consoleErrors, 'the not-a-song page logs no console errors').toEqual([])
   } finally {
     fs.rmSync(file, { force: true })
+    await phone.close()
+  }
+})
+
+test('a phone that cannot decode the recordings says so, and the song still plays', async ({ page, browser, browserName }) => {
+  test.skip(browserName !== 'chromium' || (test.info().project.name !== 'chromium-1280'), 'one chromium project covers the undecodable-recording message')
+  void page
+  const phone = await browser.newContext(PHONE)
+  const listener = await phone.newPage()
+  const consoleErrors = watchConsole(listener)
+  // an old phone: neither the browser's own decoder nor the WebCodecs
+  // fallback can read the recording
+  await listener.addInitScript(() => {
+    const proto = AudioContext.prototype as unknown as { decodeAudioData: (b: ArrayBuffer) => Promise<AudioBuffer> }
+    proto.decodeAudioData = async () => { throw new Error('no decoder on this old phone') }
+    ;(window as unknown as { AudioDecoder?: unknown }).AudioDecoder = undefined
+  })
+  await tapOutput(listener)
+  await listener.goto(TRACKS_URL + '/studio')
+  const file = fileURLToPath(new URL('fixtures-data/song-with-recording-opus.tracks.json', import.meta.url))
+  try {
+    await expect(listener.locator('[data-choice=openfile]')).toBeVisible({ timeout: 15_000 })
+    await listener.setInputFiles('input[type=file]', file)
+    // the plain-words note is on the player card, not the chooser status
+    await expect(listener.getByRole('button', { name: /^play$/i })).toBeEnabled({ timeout: 30_000 })
+    await expect(listener.locator('.player-note')).toContainText(/could not play the recordings/i)
+    // the rest of the song (its notes) still plays
+    await listener.getByRole('button', { name: /^play$/i }).click()
+    expect(await waitAudible(listener), 'the notes still play without the recordings').toBe(true)
+    await expect.poll(() => listener.evaluate(() => (window as unknown as { __tracksPlayer?: { state: string } }).__tracksPlayer?.state)).toBe('playing')
+    expect(consoleErrors, 'the undecodable-recording page logs no console errors').toEqual([])
+  } finally {
     await phone.close()
   }
 })

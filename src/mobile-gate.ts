@@ -41,12 +41,13 @@ async function openSongFile(file: File, status: HTMLElement, block: HTMLElement)
       fail(t('This song file is damaged.'), 'bytes'); return
     }
     if (!looksLikeSongFile(raw)) { fail(t('This file isn’t a Tracks song.'), 'shape'); return }
-    const project = await importProjectTextCompressed(text)
+    const report = { decodeFailed: 0 }
+    const project = await importProjectTextCompressed(text, report)
     if (!Array.isArray(project.tracks)) { fail(t('This file isn’t a Tracks song.'), 'shape'); return }
     block.remove()
     const { playSong } = await import('./player/player')
-    track('phone_open_file', { ok: 1, mb: Math.round(mb * 10) / 10 })
-    await playSong(project, 'phone', { fromFile: true })
+    track('phone_open_file', { ok: 1, mb: Math.round(mb * 10) / 10, ...(report.decodeFailed ? { decode_failed: report.decodeFailed } : {}) })
+    await playSong(project, 'phone', { fromFile: true, decodeFailed: report.decodeFailed })
   } catch (error) {
     track('phone_open_file', { ok: 0, reason: String((error as Error)?.message ?? error).slice(0, 80) })
     status.textContent = t('This song file is damaged.')

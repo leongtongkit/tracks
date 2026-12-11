@@ -30,7 +30,7 @@ export async function showPlayer(device: 'phone' | 'desktop' | 'embed'): Promise
 }
 
 /** play a loaded song (share link or an opened file) in this page */
-export async function playSong(song: Project, device: 'phone' | 'desktop' | 'embed', opts: { fromFile?: boolean } = {}): Promise<void> {
+export async function playSong(song: Project, device: 'phone' | 'desktop' | 'embed', opts: { fromFile?: boolean, decodeFailed?: number } = {}): Promise<void> {
   const root = document.getElementById('app')!
   root.replaceChildren()
   const card = document.createElement('section')
@@ -91,6 +91,14 @@ export async function playSong(song: Project, device: 'phone' | 'desktop' | 'emb
     actions.append(link)
   }
   card.append(label, controls, actions)
+  if (opts.decodeFailed) {
+    // this device could not decode the song's recordings (they stay silent);
+    // the rest of the song still plays, and the person is told, not left guessing
+    const note = document.createElement('p')
+    note.className = 'player-note'
+    note.textContent = t('This phone could not play the recordings in this song; update the phone or open it on a computer.')
+    card.append(note)
+  }
   try {
     const buffer = await renderProject(song)
     let peak = 0
