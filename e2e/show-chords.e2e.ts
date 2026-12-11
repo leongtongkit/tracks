@@ -100,18 +100,24 @@ test('Show chords names an imported song\'s chords, loads only when asked, and t
   await expect(lane).toBeVisible()
   await expect(lane.locator('.chord-block')).toHaveText(['C', 'G', 'Am', 'F'])
   await expect(page.locator('.chord-key')).toHaveText('C major')
-  // nothing may cover a block: each block's centre hit-tests into the lane
-  // (the controls live in their own row beneath, so no cluster floats over)
+  // nothing may cover a block: the centre of each block's VISIBLE span (clipped
+  // to the timeline's viewport — a block whose far end is scrolled off-screen
+  // is judged by what shows) hit-tests into the lane, never into a control
   const covered = await lane.locator('.chord-block').evaluateAll(blocks => {
+    const view = document.querySelector('.lane-scroll')?.getBoundingClientRect()
     const bad: string[] = []
     for (const b of blocks) {
       const r = b.getBoundingClientRect()
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      if (!view) { bad.push(b.textContent ?? '?'); continue }
+      const l = Math.max(r.left, view.left), right = Math.min(r.right, view.right)
+      const top = Math.max(r.top, view.top), bottom = Math.min(r.bottom, view.bottom)
+      if (right - l < 8 || bottom - top < 8) continue // nothing of it shows here
+      const hit = document.elementFromPoint((l + right) / 2, (top + bottom) / 2)
       if (!hit || !hit.closest('.chord-lane')) bad.push(b.textContent ?? '?')
     }
     return bad
   })
-  expect(covered, 'every chord block is uncovered').toEqual([])
+  expect(covered, 'every visible chord block is uncovered').toEqual([])
 
   // Add a chord track: a new instrument track playing them
   const tracksBefore = await page.evaluate(() => window.__tracksApp.project.tracks.length)
