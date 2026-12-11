@@ -1,5 +1,10 @@
 import { t } from '../../i18n/i18n'
-export function confirmReplace(save: () => void, replace: () => void): void {
+/**
+ * The Save-first button waits for the save: `replace()` may only run once the
+ * old song's file was actually written (a cancelled picker or a failed save
+ * keeps the current song on screen, with the save note already saying why).
+ */
+export function confirmReplace(save: () => Promise<boolean>, replace: () => void): void {
   const overlay = document.createElement('div')
   overlay.className = 'help-overlay'
   const card = document.createElement('div')
@@ -14,7 +19,7 @@ export function confirmReplace(save: () => void, replace: () => void): void {
   document.addEventListener('keydown', onKey)
   card.appendChild(message)
   for (const [label, action] of [
-    [t('Save first'), () => { save(); replace() }],
+    [t('Save first'), () => { void save().then(saved => { if (saved) replace() }) }],
     [t('Replace'), replace],
     [t('Cancel'), () => {}],
   ] as const) {

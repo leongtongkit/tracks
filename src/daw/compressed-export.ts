@@ -8,6 +8,28 @@ import { AudioBufferSource, BufferTarget, Mp4OutputFormat, OggOutputFormat, Outp
 
 export type CompressedFormat = 'm4a' | 'opus'
 
+// WebKit's Opus encoder cuts the bass (5 dB at 40-80 Hz) and starts the sound
+// early, whatever it is asked — the same call boot.ts's export buttons make
+// this check for; song files must not store degraded recordings either
+export const withholdsOpus = navigator.vendor.startsWith('Apple')
+
+/**
+ * True only where the export path would trust the browser's Opus encoder: a
+ * real AudioEncoder that accepts opus, on a non-Apple engine. Song files above
+ * the compression cap are only stored as opus when this holds; otherwise they
+ * stay WAV-embedded (readers take both).
+ */
+export async function trustedOpusEncoder(): Promise<boolean> {
+  if (withholdsOpus) return false
+  if (typeof AudioEncoder === 'undefined') return false
+  try {
+    const status = await AudioEncoder.isConfigSupported({ codec: 'opus', sampleRate: 48_000, numberOfChannels: 2 })
+    return status.supported === true
+  } catch {
+    return false
+  }
+}
+
 export async function encodeCompressed(buf: AudioBuffer, format: CompressedFormat, bitrate: number): Promise<Blob> {
   const output = new Output({
     format: format === 'm4a' ? new Mp4OutputFormat({ fastStart: 'in-memory' }) : new OggOutputFormat(),

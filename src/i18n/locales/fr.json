@@ -1395,6 +1395,7 @@
   "Saved to {name}. Keep it in iCloud Drive or Google Drive to play it on your phone.": "Enregistré sous {name}. Gardez-le dans iCloud Drive ou Google Drive pour l’écouter sur votre téléphone.",
   "Not saved.": "Non enregistré.",
   "This phone could not play the recordings in this song; update the phone or open it on a computer.": "Ce téléphone n’a pas pu lire les enregistrements de ce morceau ; mettez le téléphone à jour ou ouvrez-le sur un ordinateur.",
+  "This browser could not play the recordings in this song; update it or open the song in another browser.": "Ce navigateur n’a pas pu lire les enregistrements de ce morceau ; mettez-le à jour ou ouvrez le morceau dans un autre navigateur.",
   "Go live": "En direct",
   "End live": "Terminer",
   "Share link": "Lien à partager",

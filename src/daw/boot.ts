@@ -29,6 +29,7 @@ import {
   library,
   loadSession,
   saveSession,
+  serializeProjectForFile,
 } from './persist'
 import { fileBase, hasContent } from './library'
 import { buildTemplate, emptySong, isTemplateId, TEMPLATE_IDS, type TemplateId } from './templates'
@@ -370,6 +371,9 @@ let hideStarterHint: (() => void) | null = null
 
 // swap the open song for another; `kept` is its entry in the song list, if any
 function loadSong(project: Project, kept: string | null): Promise<void> {
+  // the picked save file belongs to the song being replaced, never the next
+  // one — without this, Save after a switch writes over the previous song's file
+  songFileHandle = null
   hideStarterHint?.()
   hideStarterHint = null
   closeShow?.()
@@ -757,8 +761,12 @@ declare global {
   }
 }
 let songFileHandle: FileSystemFileHandle | null = null
-const saveProject = async (): Promise<void> => {
-  const { serializeProjectForFile } = await import('./persist')
+// resolves true when the song reached a file (picked or downloaded); false when
+// it did not, with the plain words already on screen — the replace-confirm flow
+// only swaps the song after a true
+const saveProject = async (): Promise<boolean> => {
+  // serializeProjectForFile is imported statically, so the CURRENT song is read
+  // before any await; the confirm card cannot swap it out mid-save any more
   const text = await serializeProjectForFile(app)
   const filename = `${fileBase(app.project.name)}.tracks.json`
   if (typeof window.showSaveFilePicker === 'function') {
@@ -777,21 +785,28 @@ const saveProject = async (): Promise<void> => {
       // successful save is exactly when the person should see it
       nudgeLine.hidden = false
       nudge.save(Date.now(), library.currentId(), document.visibilityState === 'visible')
-      return
+      return true
     } catch (error) {
       if ((error as DOMException)?.name === 'AbortError') {
         // a cancelled picker and a browser that blocks file dialogs both land
         // here — either way nothing was saved, and the person must hear that
         saveNote.textContent = t('Not saved.')
         nudgeLine.hidden = false
-        return
+        return false
       }
       songFileHandle = null // fall back to a download
     }
   }
-  downloadBlob(new Blob([text], { type: 'application/json' }), filename)
-  track('project_save')
-  nudge.save(Date.now(), library.currentId(), document.visibilityState === 'visible')
+  try {
+    downloadBlob(new Blob([text], { type: 'application/json' }), filename)
+    track('project_save')
+    nudge.save(Date.now(), library.currentId(), document.visibilityState === 'visible')
+    return true
+  } catch {
+    saveNote.textContent = t('Not saved.')
+    nudgeLine.hidden = false
+    return false
+  }
 }
 const nudgeLine = document.createElement('div')
 nudgeLine.className = 'backup-nudge'
@@ -909,14 +924,20 @@ fileInput.addEventListener('change', () => {
   const f = fileInput.files?.[0]
   if (!f) return
   if (/\.abc$/i.test(f.name)) { void importSheet(f); fileInput.value = ''; return }
-  const loader = /\.midi?$/i.test(f.name)
+  const isMidi = /\.midi?$/i.test(f.name)
+  const report = { decodeFailed: 0 }
+  const loader = isMidi
     ? f.arrayBuffer().then(buf => importMidi(new Uint8Array(buf)))
-    : importProjectJson(f)
+    : importProjectJson(f, report)
   void loader
     .then(project => {
       const replace = (): void => {
         loadSong(project, null)
-        track('project_open', { file: /\.midi?$/i.test(f.name) ? 'midi' : 'project' })
+        track('project_open', { file: isMidi ? 'midi' : 'project' })
+        if (report.decodeFailed) {
+          // the song opened, but this browser could not decode its recordings
+          toast(t('This browser could not play the recordings in this song; update it or open the song in another browser.'))
+        }
       }
       // the same check as the Songs window: a new, empty song opens the file without a question
       if (hasContent(app.project)) confirmReplace(saveProject, replace)

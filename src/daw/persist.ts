@@ -91,16 +91,25 @@ export const SONG_FILE_COMPRESS_MB = 25
 export async function serializeProjectForFile(app: DawApp): Promise<string> {
   const base = serializeProjectWithSamples(app)
   if (base.length <= SONG_FILE_COMPRESS_MB * 1_048_576) return base
+  const { trustedOpusEncoder, encodeCompressed } = await import('./compressed-export')
+  // compress only where the export path itself trusts the encoder: Safari
+  // before 26 has no Opus AudioEncoder at all (the save would die), and
+  // WebKit's encoder degrades the bass this app refuses to ship. Everywhere
+  // else keeps the WAV — readers open both, and a save never fails here.
+  if (!(await trustedOpusEncoder())) return base
   const out = JSON.parse(base) as Project & { samples: Record<string, { name: string; duration: number; wav?: string; fmt?: string; b64?: string }> }
-  const { encodeCompressed } = await import('./compressed-export')
-  for (const [id, meta] of Object.entries(out.samples)) {
-    const buffer = sampleStore.get(id)
-    if (!buffer || typeof meta.wav !== 'string') continue
-    const blob = await encodeCompressed(buffer, 'opus', 96_000)
-    const bytes = new Uint8Array(await blob.arrayBuffer())
-    meta.fmt = 'opus'
-    meta.b64 = bufToB64(bytes.buffer as ArrayBuffer)
-    delete meta.wav
+  try {
+    for (const [id, meta] of Object.entries(out.samples)) {
+      const buffer = sampleStore.get(id)
+      if (!buffer || typeof meta.wav !== 'string') continue
+      const blob = await encodeCompressed(buffer, 'opus', 96_000)
+      const bytes = new Uint8Array(await blob.arrayBuffer())
+      meta.fmt = 'opus'
+      meta.b64 = bufToB64(bytes.buffer as ArrayBuffer)
+      delete meta.wav
+    }
+  } catch {
+    return base // an encode that fails mid-way falls back to the WAV whole
   }
   return JSON.stringify(out)
 }

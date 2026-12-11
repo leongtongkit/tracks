@@ -1395,6 +1395,7 @@
   "Saved to {name}. Keep it in iCloud Drive or Google Drive to play it on your phone.": "{name} に保存しました。iCloud Drive や Google Drive に置いておくと、スマートフォンで再生できます。",
   "Not saved.": "保存されていません。",
   "This phone could not play the recordings in this song; update the phone or open it on a computer.": "このスマートフォンではこの曲のレコーディングを再生できませんでした。スマートフォンを更新するか、パソコンで開いてください。",
+  "This browser could not play the recordings in this song; update it or open the song in another browser.": "このブラウザではこの曲のレコーディングを再生できませんでした。ブラウザを更新するか、別のブラウザで開いてください。",
   "Go live": "ライブ開始",
   "End live": "ライブ終了",
   "Share link": "共有リンク",
