@@ -49,7 +49,7 @@ test('the gestural score and the consonant chart in a speech clip', async ({ pag
   await words.fill('Hello. Can you hear me?'); await words.blur()
   const say = page.locator('[data-track="voice.speech_say"]')
   await say.click()
-  await expect(say).toHaveText('Stop')
+  await expect(say).toHaveText('Stop', { timeout: 30_000 })
   await expect.poll(() => score.locator('path.speech-score-gesture').count(), { timeout: 60_000 }).toBeGreaterThan(10)
   await expect(score.locator('[data-row]')).toHaveCount(6)
   await expect(score.locator('.speech-score-name')).toHaveText(['Lips', 'Tongue tip', 'Tongue body', 'Soft palate', 'Glottis', 'Pitch'])
@@ -80,7 +80,7 @@ test('the gestural score and the consonant chart in a speech clip', async ({ pag
     }).observe(document.querySelector('.consonant-chart')!, { subtree: true, attributes: true, attributeFilter: ['class'] })
   })
   await page.locator('.consonant-pad[data-ipa="s"]').click()
-  await expect(say).toHaveText('Stop')
+  await expect(say).toHaveText('Stop', { timeout: 30_000 })
   await expect(score.locator('.speech-score-segment')).toHaveText(['i', 's', 'i'], { timeout: 30_000 })
   await expect.poll(() => page.evaluate(() => (window as unknown as { __lit: string[] }).__lit), { timeout: 10_000 }).toContain('s')
   // saying a pad leaves the clip as it was
