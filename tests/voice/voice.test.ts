@@ -10,6 +10,9 @@ import { hashToSong, songToHash } from '../../src/daw/share-link'
 import { emptySong, singingSong } from '../../src/daw/templates'
 import { loadEngine, lyricsToSyllables, renderJob } from '../../src/daw/voice/engine'
 import { assignSyllables, lyricNoteCount, LEAD_SEC, placedClip, planVoiceTrack, voiceNotes, VOICE_RATE } from '../../src/daw/voice/plan'
+// imported here, not inside the test: renderer.ts and voice-clips.ts import each other, and an earlier test's app loads the
+// renderer lazily; a second dynamic import landing mid-load gets the half-run module and reads ENGINE_BUILD before it is set
+import { sampleIdOf } from '../../src/daw/voice/renderer'
 
 import { lyricSlots } from '../../src/daw/voice/lyrics'
 
@@ -241,7 +244,6 @@ describe('singing voice: saving and sharing', () => {
 
 describe('voice control render compatibility', () => {
   it('keeps defaults bit-identical and measures changed controls', async () => {
-    const { sampleIdOf } = await import('../../src/daw/voice/renderer')
     const p = singingSong()
     const track = p.tracks.find(t => t.kind === 'voice')!
     const make = (t: TrackData) => planVoiceTrack(t, new TempoMap(p.bpm, p.tempoMap), lyricsToSyllables, la)[0].job
