@@ -181,7 +181,11 @@ test.describe('on a phone', () => {
     expect(await text(page).inputValue()).not.toBe(before)
     await shot(page, testInfo, 'phone-1-scanned.png')
     const scanned = await text(page).inputValue()
-    await page.locator('.se-view .abcjs-note').first().tap({ force: true })
+    // a tap that lands while the sheet is still redrawing after the scan is lost, so tap until the note is picked
+    await expect(async () => {
+      await page.locator('.se-view .abcjs-note').first().tap({ force: true })
+      await expect(page.locator('.se-picked')).toContainText('bar 1', { timeout: 1_000 })
+    }).toPass({ timeout: 15_000 })
     const picked = await page.locator('.se-picked').textContent()
     await page.getByRole('toolbar', { name: 'Note tools' }).getByRole('button', { name: 'Up', exact: true }).tap()
     await expect(page.locator('.se-picked')).not.toHaveText(picked!)
