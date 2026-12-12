@@ -10,7 +10,7 @@ import { detectOnsets } from '../dsp/onsets'
 import { extractStems } from '../dsp/stems'
 import { newId, newTrack, TempoMap, warpRate, type Clip } from '../project'
 import { chords } from '../chords/state'
-import { cancelVoiceCleanup, cleanupOutcomeText, cleanupRunningText, onCleanupText, setVoiceCleanup, voiceCleanupActive, voiceCleanupOn } from '../voice/cleanup'
+import { cancelVoiceCleanup, cleanupOutcomeText, cleanupRunningText, couldNotLoad, loadCleanup, onCleanupText, said, switchCleanupOff, voiceCleanupActive, voiceCleanupOn } from '../voice/cleanup-state'
 import { sampleStore } from '../samples'
 import { audioSegments } from '../transport'
 import { miniDial } from './mini-dial'
@@ -364,8 +364,11 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   clean.button.addEventListener('click', () => {
     cleanupRevealFor = clip.id
     if (voiceCleanupActive(clip.id)) return void cancelVoiceCleanup() // a press during the run stops it
-    const message = setVoiceCleanup(app, clip, !voiceCleanupOn(clip), text => (clean.button.textContent = text))
-    void Promise.resolve(message).then(syncCleanSwitch)
+    if (voiceCleanupOn(clip)) return void (switchCleanupOff(app, clip), syncCleanSwitch())
+    // the run's code loads on the first press (the model only when it runs)
+    void loadCleanup()
+      .then(m => m.setVoiceCleanup(app, clip, true, text => (clean.button.textContent = text)), () => said(clip, couldNotLoad()))
+      .then(syncCleanSwitch)
   })
   const offCleanupText = onCleanupText((clipId, text) => {
     if (clipId !== clip.id) return

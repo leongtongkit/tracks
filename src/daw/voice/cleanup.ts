@@ -1,9 +1,10 @@
 // "Clean up voice": the DPDFNet model (cleanup-worker.ts) strips fan and room
 // noise from an audio clip. The switch is non-destructive — the region keeps
 // the original sample id in `cleanupFrom`, so off restores the original bit
-// for bit — and it is saved with the song like any clip property. The worker,
-// the model and its runtime load only when the switch is first pressed, and
-// the audio never leaves the browser.
+// for bit — and it is saved with the song like any clip property. This module,
+// the worker, the model and its runtime load only when the switch is first
+// pressed (cleanup-state.ts holds what the switch shows before that), and the
+// audio never leaves the browser.
 
 import { t } from '../../i18n/i18n'
 import { track } from '../analytics'
@@ -12,6 +13,7 @@ import { TempoMap, warpRate, type Clip } from '../project'
 import { sampleStore } from '../samples'
 import { toast } from '../../ui/toast'
 import { alreadyClean, frameEnergy, voiceKept } from './cleanup-guard'
+import { couldNotLoad, endRun, run, said, sayRunning, switchCleanupOff, voiceCleanupOn, waitForCleanup } from './cleanup-state'
 
 export const MAX_MINUTES = 10
 
@@ -60,50 +62,6 @@ function runCleaner(channels: Float32Array[], rate: number, onProgress: (stage: 
   return { promise, cancel: () => w.postMessage({ id, type: 'cancel' } satisfies CleanupRequest) }
 }
 
-/** One cleanup at a time, app-wide: the model is heavy and the worker is one. */
-let running: { clipId: string; cancel: () => void } | null = null
-const waiting = new Set<() => void>()
-
-// the running switch's live text, fanned out to whatever panel is showing the
-// clip (a rebuild swaps the button; the run keeps going)
-let runningText: { clipId: string, text: string } | null = null
-const textListeners = new Set<(clipId: string, text: string) => void>()
-
-export function onCleanupText(cb: (clipId: string, text: string) => void): () => void {
-  textListeners.add(cb)
-  return () => textListeners.delete(cb)
-}
-
-export function cleanupRunningText(clipId: string): string | null {
-  return runningText?.clipId === clipId ? runningText.text : null
-}
-
-// the last outcome per clip, so a panel rebuild (the run's own completion
-// emit rebuilds it) keeps saying what happened beside the switch
-let lastOutcome: { clipId: string, text: string } | null = null
-const said = (clip: Clip, text: string): string => {
-  lastOutcome = { clipId: clip.id, text }
-  return text
-}
-
-export function cleanupOutcomeText(clipId: string): string | null {
-  return lastOutcome?.clipId === clipId ? lastOutcome.text : null
-}
-
-export function voiceCleanupActive(clipId?: string): boolean {
-  return running !== null && (clipId === undefined || running.clipId === clipId)
-}
-
-/** Stops the running cleanup, if any (the switch's press during its own run). */
-export function cancelVoiceCleanup(): void {
-  running?.cancel()
-}
-
-/** Is the cleanup switched on for this clip? */
-export function voiceCleanupOn(clip: Clip): boolean {
-  return !!clip.audio?.cleanupFrom
-}
-
 /** Swaps the region to the cleaned sample (the original id is kept in
  *  `cleanupFrom`). Pure region surgery, so the tests can check it directly. */
 export function applyCleanupToRegion(clip: Clip, cleanedSampleId: string): void {
@@ -114,14 +72,6 @@ export function applyCleanupToRegion(clip: Clip, cleanedSampleId: string): void 
   region.offsetSec = 0
 }
 
-/** Swaps the region back to its original sample — bit for bit, by id. */
-export function removeCleanupFromRegion(clip: Clip): void {
-  const region = clip.audio
-  if (!region?.cleanupFrom) return
-  region.sampleId = region.cleanupFrom
-  delete region.cleanupFrom
-}
-
 /** Turns the cleanup on: runs the model over the clip's audio span, keeps the
  *  cleaned take beside the original, and points the clip at it. `show`
  *  receives the switch's progress text. */
@@ -129,8 +79,8 @@ export async function cleanUpVoice(app: DawApp, clip: Clip, show: (text: string)
   const region = clip.audio
   const buffer = region && sampleStore.get(region.sampleId)
   if (!region || !buffer) return said(clip, t('Sample missing (it was not embedded in this project file).'))
-  if (running) {
-    if (running.clipId === clip.id) return said(clip, t('Already cleaning up this clip.'))
+  if (run.running) {
+    if (run.running.clipId === clip.id) return said(clip, t('Already cleaning up this clip.'))
     return said(clip, t('Another clip is being cleaned up right now. Wait for it, then try again.'))
   }
   const spb = 60 / new TempoMap(app.project.bpm, app.project.tempoMap).bpmAtBeat(clip.start)
@@ -167,20 +117,19 @@ export async function cleanUpVoice(app: DawApp, clip: Clip, show: (text: string)
     app.emit('tracks', 'clips')
     return cleanedText
   }
-  running = { clipId: clip.id, cancel: () => {} }
+  const running = run.running = { clipId: clip.id, cancel: () => {} }
   const say = (text: string): void => {
     show(text)
-    runningText = { clipId: clip.id, text }
-    for (const cb of textListeners) cb(clip.id, text)
+    sayRunning(clip.id, text)
   }
   say(t('Loading…'))
-  const run = runCleaner(channels, buffer.sampleRate, (stage, frac) => {
+  const cleaner = runCleaner(channels, buffer.sampleRate, (stage, frac) => {
     say(stage === 'model' ? t('Loading…') : t('Cleaning {percent}%', { percent: Math.round(frac * 100) }))
   })
-  running.cancel = run.cancel
+  running.cancel = cleaner.cancel
   app.emit('clips') // the switch shows its busy state
   try {
-    const cleaned = await run.promise
+    const cleaned = await cleaner.promise
     if (!voiceKept(before, frameEnergy(cleaned, 48000))) {
       // the model would carve the voice itself on this take: keep the original
       track('voice_cleanup_error', { kind: 'dulls_voice' })
@@ -203,41 +152,22 @@ export async function cleanUpVoice(app: DawApp, clip: Clip, show: (text: string)
     const message = (e as Error).message === 'abort'
       ? t('Stopped.')
       : (e as Error).message === 'load'
-        ? t('The voice cleaner could not load. Check your connection and try again.')
+        ? couldNotLoad()
         : t('Cleaning the voice went wrong. Try again.')
     track('voice_cleanup_error', { kind: (e as Error).message })
     return said(clip, message)
   } finally {
-    running = null
-    runningText = null
+    endRun()
     app.emit('clips')
-    for (const wake of waiting) wake()
-    waiting.clear()
   }
 }
 
 /** The switch: on runs the model (first press loads it), off restores the
  *  original take bit for bit. Returns the text for the status line. */
 export function setVoiceCleanup(app: DawApp, clip: Clip, on: boolean, show: (text: string) => void): Promise<string> | string {
-  if (!on) {
-    if (!voiceCleanupOn(clip)) return said(clip, t('Already off.'))
-    app.checkpoint('clean up voice off')
-    removeCleanupFromRegion(clip)
-    void app.song?.syncTracks(app.project)
-    // said before the redraw, so the rebuilt panel shows it
-    const restored = said(clip, t('Original recording restored.'))
-    app.emit('tracks', 'clips')
-    track('voice_cleanup', { on: 0 })
-    return restored
-  }
+  if (!on) return switchCleanupOff(app, clip)
   if (voiceCleanupOn(clip)) return said(clip, t('Already cleaned. Switch off to hear the original.'))
   return cleanUpVoice(app, clip, show)
-}
-
-/** Waits for any running cleanup to finish (used after recording a take). */
-export function waitForCleanup(): Promise<void> {
-  if (!running) return Promise.resolve()
-  return new Promise(resolve => waiting.add(resolve))
 }
 
 /** The Record-my-voice option: cleans a fresh take once any running cleanup
