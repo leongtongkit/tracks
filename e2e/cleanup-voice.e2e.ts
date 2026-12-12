@@ -268,6 +268,8 @@ test('a silent clip says so, and a failed model download answers plainly and rec
   await bar.getByRole('button', { name: 'Clean up voice' }).click()
   await expect(status).toHaveText('The voice cleaner could not load. Check your connection and try again.', { timeout: 60_000 })
   await expect(status).toBeInViewport()
+  await expect.poll(() => calls(page)).toContainEqual(
+    expect.objectContaining({ name: 'voice_cleanup_error', props: expect.objectContaining({ kind: 'download' }) }))
   // nothing was switched on
   const failed = await clipState(page)
   expect(failed.audio!.cleanupFrom).toBeUndefined()
@@ -339,6 +341,7 @@ test('a press during the run stops it, leaves the original untouched, and the ne
   expect(stopped.audio!.sampleId, 'the stopped run switched nothing on').toBe(originalId)
   expect(stopped.audio!.cleanupFrom).toBeUndefined()
   expect(await sampleHash(page, originalId), 'the original is untouched').toBe(originalHash)
+  expect((await calls(page)).filter(c => c.name === 'voice_cleanup_error'), 'a stop is not reported as an error').toEqual([])
   // the stopped run leaves nothing behind: the next press runs to the end
   await button.click()
   await expect(status).toHaveText('Cleaned: fan and room noise removed. Switch off to hear the original.', { timeout: 240_000 })

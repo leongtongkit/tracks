@@ -149,13 +149,11 @@ export async function cleanUpVoice(app: DawApp, clip: Clip, show: (text: string)
     track('voice_cleanup', { on: 1, seconds: Math.max(1, Math.round((Date.now() - started) / 1000)) })
     return cleanedText
   } catch (e) {
-    const message = (e as Error).message === 'abort'
-      ? t('Stopped.')
-      : (e as Error).message === 'load'
-        ? couldNotLoad()
-        : t('Cleaning the voice went wrong. Try again.')
-    track('voice_cleanup_error', { kind: (e as Error).message })
-    return said(clip, message)
+    const why = (e as Error).message
+    if (why === 'abort') return said(clip, t('Stopped.')) // the visitor's own stop, not an error
+    // a fixed set of kinds: never the raw error text
+    track('voice_cleanup_error', { kind: why === 'load' ? 'download' : why === 'run' ? 'worker' : 'other' })
+    return said(clip, why === 'load' ? couldNotLoad() : t('Cleaning the voice went wrong. Try again.'))
   } finally {
     endRun()
     app.emit('clips')
