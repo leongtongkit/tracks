@@ -351,9 +351,18 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
     clean.status.textContent = voiceCleanupActive(clip.id)
       ? ''
       : (cleanupOutcomeText(clip.id) ?? (on ? t('On — switching off restores the original recording.') : ''))
-    if (clean.status.textContent) clean.row.scrollIntoView({ block: 'nearest' })
+    // after a press, every rebuild of this panel brings the row back into view (its progress, then its
+    // outcome), until the hand goes elsewhere in the panel: the panel scrolls back to the top when rebuilt
+    if (cleanupRevealFor === clip.id) {
+      requestAnimationFrame(() => { if (clean.row.isConnected) clean.row.scrollIntoView({ block: 'nearest' }) })
+    }
+  }
+  if (cleanupRevealFor !== clip.id) cleanupRevealFor = '' // another clip's panel: that press is history
+  for (const kind of ['pointerdown', 'wheel', 'keydown'] as const) {
+    root.addEventListener(kind, e => { if (!clean.row.contains(e.target as Node)) cleanupRevealFor = '' }, { passive: true })
   }
   clean.button.addEventListener('click', () => {
+    cleanupRevealFor = clip.id
     if (voiceCleanupActive(clip.id)) return void cancelVoiceCleanup() // a press during the run stops it
     const message = setVoiceCleanup(app, clip, !voiceCleanupOn(clip), text => (clean.button.textContent = text))
     void Promise.resolve(message).then(syncCleanSwitch)
@@ -367,8 +376,10 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   // the clip bar's press hands off here (one-shot): start the cleanup now
   if (cleanupShownFor === clip.id) {
     cleanupShownFor = ''
-    clean.row.scrollIntoView({ block: 'nearest' })
-    if (!voiceCleanupOn(clip)) clean.button.click()
+    cleanupRevealFor = clip.id
+    syncCleanSwitch()
+    // press once this panel is in the page: a press now would redraw the panel while it is still being built
+    requestAnimationFrame(() => { if (clean.button.isConnected && !voiceCleanupOn(clip)) clean.button.click() })
   }
 
   // ---------- single notes: the take's notes on a pitch grid, each dragged to its pitch (loads when pressed) ----------
@@ -539,6 +550,7 @@ let tempoLoaded = false
 let notesShownFor = '' // the clip whose notes are on show
 let chordsShownFor = '' // the clip whose chords the chord lane is on show for
 let cleanupShownFor = '' // the clip whose cleanup the clip bar just asked for
+let cleanupRevealFor = '' // the clip whose Cleanup row a rebuild brings back into view, since its last press
 let notePitch: typeof import('../pitch/note-pitch') | undefined
 
 function hideClipBarAfterTool(app: DawApp, clip: Clip): void {

@@ -17,7 +17,8 @@ const CLEANER = /cleanup-worker|dpdfnet|ort-wasm/
  *  bar — a double-resampled 48k synthetic trips the model's deep-suppression
  *  mode on its perfectly steady harmonics, which real singing resists (the
  *  real-take probe holds -2.1 dB through the same chain). */
-export function noisyAh(rate = 48000): Float32Array {
+/** A sung ah over fan noise: peak-matched noise by default, or noise whose RMS sits noiseUnderDb under the note's. */
+export function noisyAh(rate = 48000, noiseUnderDb?: number): Float32Array {
   const head = Math.floor(rate * 1.5)
   const tail = Math.floor(rate * 1.5)
   const noteLen = Math.floor(rate * 3)
@@ -74,7 +75,10 @@ export function noisyAh(rate = 48000): Float32Array {
     noise[i] = lp + rand() * 0.15
     noisePeak = Math.max(noisePeak, Math.abs(noise[i]))
   }
-  const gain = 1 / (noisePeak || 1)
+  const rmsOf = (x: Float64Array): number => Math.sqrt(x.reduce((a, v) => a + v * v, 0) / x.length)
+  const gain = noiseUnderDb === undefined
+    ? 1 / (noisePeak || 1)
+    : (rmsOf(note) * 10 ** (-noiseUnderDb / 20)) / (rmsOf(noise) || 1)
   const out = new Float32Array(n)
   let mixPeak = 0
   for (let i = 0; i < n; i++) {
@@ -176,6 +180,7 @@ test('Clean up voice strips the noise, keeps the singing, restores the original 
   await bar.getByRole('button', { name: 'Clean up voice' }).click()
   const status = page.locator('[data-track="clip.voice_cleanup"] ~ [role=status] >> visible=true')
   await expect(status).toHaveText('Cleaned: fan and room noise removed. Switch off to hear the original.', { timeout: 240_000 })
+  await expect(status).toBeInViewport()
   expect(fetched.some(u => /cleanup-worker/.test(u)) && fetched.some(u => /dpdfnet/.test(u)), 'the worker and the model were fetched on the press').toBe(true)
 
   // the region keeps the original and points at the cleaned take
@@ -232,6 +237,7 @@ test('Clean up voice strips the noise, keeps the singing, restores the original 
   await expect(offSwitch).toBeVisible()
   await offSwitch.click()
   await expect(status).toHaveText('Original recording restored.', { timeout: 30_000 })
+  await expect(status).toBeInViewport()
   const off = await clipState(page)
   expect(off.audio!.sampleId).toBe(originalId)
   expect(off.audio!.cleanupFrom).toBeUndefined()
@@ -252,6 +258,7 @@ test('a silent clip says so, and a failed model download answers plainly and rec
   await page.locator('[data-track="clip.panel.clip"]').click()
   await page.locator('[data-track="clip.voice_cleanup"]').click()
   await expect(status).toHaveText('This clip is silent, so there is nothing to clean up.', { timeout: 30_000 })
+  await expect(status).toBeInViewport()
 
   // a noisy clip whose model download is refused
   await page.route(/dpdfnet2_48khz_hr/, route => route.abort())
@@ -260,6 +267,7 @@ test('a silent clip says so, and a failed model download answers plainly and rec
   await expect(bar).toBeVisible({ timeout: 15_000 })
   await bar.getByRole('button', { name: 'Clean up voice' }).click()
   await expect(status).toHaveText('The voice cleaner could not load. Check your connection and try again.', { timeout: 60_000 })
+  await expect(status).toBeInViewport()
   // nothing was switched on
   const failed = await clipState(page)
   expect(failed.audio!.cleanupFrom).toBeUndefined()
@@ -307,5 +315,57 @@ test('a take with no background noise is left as recorded, says so beside the sw
   expect(fetched.filter(u => /dpdfnet/.test(u)), 'the model is never downloaded for a clean take').toEqual([])
   await expect.poll(() => calls(page)).toContainEqual(
     expect.objectContaining({ name: 'voice_cleanup_error', props: expect.objectContaining({ kind: 'already_clean' }) }))
+  expect(problems, 'no console or page errors').toEqual([])
+})
+
+test('a press during the run stops it, leaves the original untouched, and the next press runs clean', async ({ page }) => {
+  test.setTimeout(300_000)
+  const problems = watchPageErrors(page)
+  await emptySong(page)
+  await importClip(page, 'noisy-voice.wav', wav(noisyAh(44100), 44100))
+  const bar = page.locator('.clip-bar')
+  await expect(bar).toBeVisible({ timeout: 15_000 })
+  const originalId = (await clipState(page)).audio!.sampleId
+  const originalHash = await sampleHash(page, originalId)
+  await bar.getByRole('button', { name: 'Clean up voice' }).click()
+  // the switch reads its progress while the cleaner works; a press then stops it
+  const button = page.locator('[data-track="clip.voice_cleanup"]')
+  await expect(button).toHaveText(/Cleaning \d+%/, { timeout: 120_000 })
+  await button.click()
+  const status = page.locator('[data-track="clip.voice_cleanup"] ~ [role=status] >> visible=true')
+  await expect(status).toHaveText('Stopped.', { timeout: 30_000 })
+  await expect(status).toBeInViewport()
+  const stopped = await clipState(page)
+  expect(stopped.audio!.sampleId, 'the stopped run switched nothing on').toBe(originalId)
+  expect(stopped.audio!.cleanupFrom).toBeUndefined()
+  expect(await sampleHash(page, originalId), 'the original is untouched').toBe(originalHash)
+  // the stopped run leaves nothing behind: the next press runs to the end
+  await button.click()
+  await expect(status).toHaveText('Cleaned: fan and room noise removed. Switch off to hear the original.', { timeout: 240_000 })
+  await expect(status).toBeInViewport()
+  expect((await clipState(page)).audio!.cleanupFrom).toBe(originalId)
+  expect(problems, 'stopping logs no console or page errors').toEqual([])
+})
+
+test('a take the cleaner would dull keeps its original and says so beside the switch', async ({ page }) => {
+  test.setTimeout(300_000)
+  const problems = watchPageErrors(page)
+  await emptySong(page)
+  // faint fan noise far under the note: enough floor to try, too little for the model to leave the voice alone
+  await importClip(page, 'faint-noise.wav', wav(noisyAh(44100, 40), 44100))
+  const bar = page.locator('.clip-bar')
+  await expect(bar).toBeVisible({ timeout: 15_000 })
+  const originalId = (await clipState(page)).audio!.sampleId
+  const originalHash = await sampleHash(page, originalId)
+  await bar.getByRole('button', { name: 'Clean up voice' }).click()
+  const status = page.locator('[data-track="clip.voice_cleanup"] ~ [role=status] >> visible=true')
+  await expect(status).toHaveText('Cleaning would dull the singing on this take, so the original is kept.', { timeout: 240_000 })
+  await expect(status).toBeInViewport()
+  const kept = await clipState(page)
+  expect(kept.audio!.sampleId).toBe(originalId)
+  expect(kept.audio!.cleanupFrom).toBeUndefined()
+  expect(await sampleHash(page, originalId), 'the original is untouched').toBe(originalHash)
+  await expect.poll(() => calls(page)).toContainEqual(
+    expect.objectContaining({ name: 'voice_cleanup_error', props: expect.objectContaining({ kind: 'dulls_voice' }) }))
   expect(problems, 'no console or page errors').toEqual([])
 })
