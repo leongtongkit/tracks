@@ -53,6 +53,7 @@
         <button data-track="sheet.file_new" type="button" class="se-btn" data-act="new" data-i18n>New score</button>
         <button data-track="sheet.file_open" type="button" class="se-btn" data-act="open" data-i18n>Open .abc / .mid</button>
         <!-- track: none (opened by the open score button) --><input type="file" accept=".abc,.mid,.midi,text/vnd.abc,text/plain,audio/midi,audio/x-midi" hidden />
+        <button data-track="sheet.file_scan" type="button" class="se-btn" data-act="scan" data-i18n>Scan a page</button>
         <button data-track="sheet.file_print" type="button" class="se-btn" data-act="print" data-i18n>Print / Save as PDF</button>
         <button data-track="sheet.file_save" type="button" class="se-btn" data-act="save" data-i18n>Download .abc</button>
         <button data-track="sheet.file_play" type="button" class="se-btn se-play" data-act="play" data-i18n>Play</button>
@@ -61,7 +62,9 @@
         <button data-track="sheet.file_feedback" type="button" class="se-btn" data-act="feedback" title="Tell us what works, what doesn't, or what you'd like next" data-i18n data-i18n-attr="title">Feedback</button>
         <span class="se-name" aria-live="polite"></span>
         <span class="se-kept" aria-live="polite"></span>
+        <span class="se-scan" aria-live="polite"></span>
       </div>
+      <!-- track: none (opened by the scan a page button) --><input class="se-scan-input" type="file" accept="image/*" hidden />
 
       <div class="se-tools" role="toolbar" aria-label="Note tools" data-i18n-attr="aria-label">
         <span class="se-group">

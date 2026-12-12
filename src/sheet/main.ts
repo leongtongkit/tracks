@@ -58,7 +58,7 @@ const LENGTH_NAMES: Record<number, [string, string]> = {
 }
 
 declare global {
-  interface Window { __tracksSheet?: { state: string; peak: number; seconds: number; renders: number; sung?: string[]; vocal?: [number, number][]; voiceLevels?: () => Promise<number[]> } }
+  interface Window { __tracksSheet?: { state: string; peak: number; seconds: number; renders: number; sung?: string[]; scan?: { state: 'idle' | 'loading' | 'reading' | 'done' | 'failed'; kind?: string; notes?: number }; vocal?: [number, number][]; voiceLevels?: () => Promise<number[]> } }
 }
 
 const $ = <T extends Element>(sel: string): T => document.querySelector<T>(sel)!
@@ -70,6 +70,9 @@ const picked = $<HTMLElement>('.se-picked')
 const verdict = $<HTMLElement>('.se-verdict')
 const problemList = $<HTMLElement>('.se-problems')
 const nameEl = $<HTMLElement>('.se-name')
+const scanInput = $<HTMLInputElement>('.se-scan-input')
+const scanBtn = $<HTMLButtonElement>('[data-act=scan]')
+const scanEl = $<HTMLElement>('.se-scan')
 const keptEl = $<HTMLElement>('.se-kept')
 const fileInput = $<HTMLInputElement>('.se-files input[type=file]')
 // the "how was it?" card as a desktop visitor leaves, only once they have edited or played
@@ -83,7 +86,7 @@ const chordInput = $<HTMLInputElement>('.se-chord input')
 const lyrics = $<HTMLTextAreaElement>('.se-lyrics textarea')
 const singBox = $<HTMLInputElement>('.se-sing input')
 const newDialog = $<HTMLDialogElement>('.se-new')
-window.__tracksSheet = { state: 'stopped', peak: 0, seconds: 0, renders: 0 }
+window.__tracksSheet = { state: 'stopped', peak: 0, seconds: 0, renders: 0, scan: { state: 'idle' } }
 
 interface Snap { text: string; sel: Range | null }
 interface Range { start: number; end: number }
@@ -482,6 +485,57 @@ async function openMidi(file: File, bytes: Uint8Array): Promise<void> {
     : had ? t('Opened {name} as sheet music. {messages} Undo brings back the score you had.', vars) : t('Opened {name} as sheet music. {messages}', vars))
 }
 
+// a photo of a printed page becomes a YuE2 score: the page reader loads on the first press
+let scanning: AbortController | null = null
+const scanFailWords: Record<string, () => string> = {
+  multi_staff: () => t('This page has more than one staff played together (like piano music). The scanner reads one line of melody at a time, such as a song or a hymn tune.'),
+  unreadable: () => t("Couldn't find printed music on this photo. Try a sharper, straight-on photo of a printed page in good light. Handwritten music can't be read."),
+  download: () => t("Couldn't load the page reader. Check your connection and try again."),
+  other: () => t('Something went wrong reading the page. Try another photo.'),
+}
+
+async function openScan(file: File): Promise<void> {
+  const hook = window.__tracksSheet!
+  const ctl = scanning = new AbortController()
+  scanBtn.textContent = t('Cancel')
+  const show = (state: 'loading' | 'reading', text: string): void => { hook.scan = { state }; scanEl.textContent = text }
+  show('loading', t('Getting the page reader ready… {percent}%', { percent: 0 }))
+  const failed = (kind: 'multi_staff' | 'unreadable' | 'download' | 'other'): void => {
+    hook.scan = { state: 'failed', kind }
+    say(scanFailWords[kind]!())
+    track('sheet_scan_fail', { kind })
+  }
+  try {
+    const { scanPhoto } = await import('./scan/scan')
+    const result = await scanPhoto(file, {
+      signal: ctl.signal,
+      onProgress: (stage, frac) => {
+        const percent = Math.round(frac * 100)
+        if (stage === 'model') show('loading', t('Getting the page reader ready… {percent}%', { percent }))
+        else show('reading', t('Reading the page… {percent}%', { percent }))
+      },
+    })
+    if (!result.ok) return failed(result.kind === 'multi_staff' ? 'multi_staff' : 'unreadable')
+    const had = text
+    name = `${file.name.replace(/\.[^.]*$/, '') || 'score'}.abc`
+    commit(result.text, null, 'load')
+    hook.scan = { state: 'done', notes: result.notes }
+    const vars = { n: result.notes, name }
+    tell(had
+      ? t('Read {n} notes from {name}. Check them against the page: the scan can get notes wrong. Undo brings back the score you had.', vars)
+      : t('Read {n} notes from {name}. Check them against the page: the scan can get notes wrong.', vars))
+    track('sheet_scan', { notes: result.notes })
+  } catch (e) {
+    const why = (e as Error).message
+    if (why === 'abort') { hook.scan = { state: 'idle' }; tell(t('Stopped reading the page.')) } // the visitor's own stop, not a failure
+    else failed(why === 'load' ? 'download' : 'other')
+  } finally {
+    if (scanning === ctl) scanning = null
+    scanBtn.textContent = t('Scan a page')
+    scanEl.textContent = ''
+  }
+}
+
 const act: Record<string, () => void> = {
   new: () => {
     const keys = newDialog.querySelector<HTMLSelectElement>('select[name=key]')!
@@ -497,6 +551,7 @@ const act: Record<string, () => void> = {
     newDialog.showModal()
   },
   open: () => fileInput.click(),
+  scan: () => { if (scanning) scanning.abort(); else scanInput.click() },
   save: () => {
     download(toFile(text) as BlobPart, name, 'text/vnd.abc')
     const n = score.text === text ? score.problems.length : check(text).problems.length
@@ -527,6 +582,7 @@ $('.se-files').addEventListener('click', e => {
 })
 $('[data-act=lyrics]').addEventListener('click', () => act.lyrics())
 fileInput.addEventListener('change', () => { const f = fileInput.files?.[0]; if (f) void open(f); fileInput.value = '' })
+scanInput.addEventListener('change', () => { const f = scanInput.files?.[0]; if (f) void openScan(f); scanInput.value = '' })
 newDialog.addEventListener('close', () => {
   if (newDialog.returnValue !== 'create') return
   const form = newDialog.querySelector('form')!

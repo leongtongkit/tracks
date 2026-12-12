@@ -29,6 +29,8 @@
 | sheet_edit | Sheet editor edited | — |
 | sheet_open | Sheet editor opens | from, phone |
 | sheet_print | Sheet printed or saved as PDF | from |
+| sheet_scan **NEW** | Sheet editor reads a photo of a page | notes |
+| sheet_scan_fail **NEW** | Sheet editor could not read a photo | kind (`multi_staff`, `unreadable`, `download`, `other`) |
 | sheet_save | Sheet editor saves | problems, bars |
 | sheet_to_studio | Sheet sent to studio | notes, chords, sings |
 | sheet_view | Studio sheet viewed | notes, chords, clef |
@@ -501,6 +503,7 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `sheet.file_open` | file open (sheet-music.html) |
 | `sheet.file_play` | file play (sheet-music.html) |
 | `sheet.file_print` | file print (sheet-music.html) |
+| `sheet.file_scan` | file scan (sheet-music.html) |
 | `sheet.file_save` | file save (sheet-music.html) |
 | `sheet.file_studio` | file studio (sheet-music.html) |
 | `sheet.guide` | Sheet: guide |

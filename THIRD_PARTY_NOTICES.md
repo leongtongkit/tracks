@@ -410,11 +410,18 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## copista-2m (music-symbol detector for "Scan a page")
+
+- Source: https://huggingface.co/kobimusic/copista-2m (weights) and https://github.com/kobimusic/copisteria (code), developed by KobiMusic (https://kobi.music)
+- Version: weights revision c37d89e1e52edc95c1a73bda0aea5f2f71a9c763, file `small/v7_obj-recall_best.pt`; code commit 9d7583ff83e365b189eca52ba8d162a53f3ed848
+- Files: `src/vendor/copista/` (`copista2m_trunk.onnx` and `copista2m_verifier.onnx`, converted by Tracks from the published weights, unchanged, to ONNX and split in two; see its README; `LICENSE` and `NOTICE` copied from the weights repository), `src/sheet/scan/` (the staff finder, the detector's decoding and the symbol reading ported from copisteria)
+- Licence: Apache License 2.0, full text in `src/vendor/copista/LICENSE`. The weights' NOTICE: "Credit KobiMusic and link the repository above in any work that uses or is derived from these weights, and keep this NOTICE file with it, as section 4(d) of the Apache License 2.0 asks."
+
 ## ONNX Runtime Web (runs the Basic Pitch and Beat This! models)
 
 - Source: https://www.npmjs.com/package/onnxruntime-web
 - Version: 1.31.1
-- Files: the npm package's `ort.wasm.bundle.min.mjs` and `ort-wasm-simd-threaded.wasm`, loaded only when "Turn into notes" or "Line up bars" is pressed. The notices for the code built into the runtime are in `src/vendor/onnxruntime-web/ThirdPartyNotices.txt`.
+- Files: the npm package's `ort.wasm.bundle.min.mjs` and `ort-wasm-simd-threaded.wasm`, loaded only when "Turn into notes", "Line up bars", "Clean up voice" or "Scan a page" is pressed. The notices for the code built into the runtime are in `src/vendor/onnxruntime-web/ThirdPartyNotices.txt`.
 
 ```
 MIT License
