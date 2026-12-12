@@ -12,10 +12,12 @@ const FIRST_PARTY = new Set([new URL(TRACKS_URL).origin, new URL(SYNTH_URL).orig
  * stub — harness artifacts, not the app. Every URL named in the message must
  * be third-party for the message to be dropped; app-origin failures count.
  */
+// the app's own bundle ships no integrity attributes, so webkit's bare
+// integrity-mismatch TypeError can only be the edge-injected beacon's
+const isBeaconIntegrityError = (text: string): boolean => /integrity mismatch/i.test(text)
+
 const isThirdPartyResourceFailure = (text: string, location?: string): boolean => {
-  // the app's own bundle ships no integrity attributes, so webkit's bare
-  // integrity-mismatch TypeError can only be the edge-injected beacon's
-  if (/integrity mismatch/i.test(text)) return true
+  if (isBeaconIntegrityError(text)) return true
   if (!/(Failed to (load resource|find a valid digest)|hashes in the integrity attribute|has been blocked by CORS policy|Cannot load script)/.test(text)) return false
   // the failing target is the first URL in the message ("at 'URL'", "resource
   // 'URL'"); later URLs are the requesting page's own origin. Plain load
@@ -108,7 +110,8 @@ export const test = base.extend<Fixtures>({
       page.on('console', m => {
         if (m.type() === 'error' && !isThirdPartyResourceFailure(m.text(), m.location()?.url)) diag.consoleErrors.push(`${m.text()} (${m.location().url})`)
       })
-      page.on('pageerror', e => diag.pageErrors.push(String(e)))
+      // only the beacon's own TypeError is dropped (webkit on the live site); every other page error counts
+      page.on('pageerror', e => { if (!isBeaconIntegrityError(String(e))) diag.pageErrors.push(String(e)) })
     }
     context.pages().forEach(watch)
     context.on('page', watch)

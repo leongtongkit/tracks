@@ -1,6 +1,6 @@
 // The page scanner's own thread. On the first scan it loads the ONNX runtime and the two detector
 // models (only now, never with the editor); then it levels the photo, finds the staves, runs the
-// detector and reads the notes. The photo stays in this browser: nothing is sent anywhere.
+// detector, reads the notes and the printed tempo. The photo stays in this browser: nothing is sent anywhere.
 import * as ort from 'onnxruntime-web/wasm'
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url'
 import trunkUrl from '../../vendor/copista/copista2m_trunk.onnx?url'
@@ -9,6 +9,7 @@ import { createDetector, PINNED } from './detect'
 import { preparePage } from './prep'
 import { findStaves } from './staves'
 import { readPage } from './read'
+import { readTempo } from './tempo'
 import type { ScanRequest, ScanResponse } from './types'
 
 ort.env.wasm.numThreads = 1 // the page is not cross-origin isolated, so no shared-memory threads
@@ -56,7 +57,9 @@ self.onmessage = async (e: MessageEvent<ScanRequest>) => {
         signal: controller.signal,
         onProgress: f => reply({ id, type: 'progress', stage: 'read', frac: 0.05 + f * 0.9 }),
       })
-      const result = readPage(map.staves, dets)
+      // the tempo printed above the first staff, when there is one that reads for sure; else the default
+      const bpm = readTempo(page.gray, page.w, page.h, map.staves[0], map.spacing) ?? undefined
+      const result = readPage(map.staves, dets, { bpm })
       reply({ id, type: 'progress', stage: 'read', frac: 1 })
       reply({ id, type: 'done', result })
     } catch (err) {

@@ -72,6 +72,7 @@ test('scans a printed page into the editor, then edits, plays and sends it to th
   const abc = await text(page).inputValue()
   expect(abc).not.toBe(before)
   expect(abc).toMatch(/^K:D\b/m)
+  expect(abc).toMatch(/^Q:1\/4=100$/m) // the tempo printed on the page, not the editor's 96
   const heads = page.locator('.se-view .abcjs-note')
   expect(await heads.count()).toBeGreaterThanOrEqual(60)
   // the opening F# F# G A of Ode to Joy in D major: the first four heads sit on the pitches the key makes F#4 F#4 G4 A4
@@ -112,6 +113,7 @@ test('scans a printed page into the editor, then edits, plays and sends it to th
   await page.waitForURL(url => url.pathname === '/studio' && !url.search)
   await waitForStudio(page)
   await expect.poll(async () => (await songState(page)).noteCount).toBeGreaterThanOrEqual(60)
+  expect((await songState(page)).bpm).toBe(100)
   expect((await songState(page)).tracks.length).toBeGreaterThan(0)
   await shot(page, testInfo, 'desktop-4-studio.png')
   expect(diag.pageErrors).toEqual([])
@@ -132,6 +134,13 @@ test('a page with two staves played together is refused in plain words and the s
   expect(await calls(page)).toContainEqual({ name: 'sheet_scan_fail', props: { kind: 'multi_staff' } })
   expect((await calls(page)).some(c => c.name === 'sheet_scan')).toBe(false)
   await shot(page, testInfo, 'desktop-5-grand-staff.png')
+  // the refusal stays past the editor's 6-second flash, until the visitor does something next
+  await page.waitForTimeout(6_500)
+  await expect(page.locator('.se-picked')).toHaveText(/more than one staff played together/)
+  await page.getByRole('button', { name: 'Up', exact: true }).click()
+  await expect(page.locator('.se-picked')).toHaveText('Pick a note first: click one in the sheet music.')
+  // other words keep the flash
+  await expect(page.locator('.se-picked')).toHaveText('Click a note in the sheet music to pick it.', { timeout: 8_000 })
   expect(diag.pageErrors).toEqual([])
 })
 

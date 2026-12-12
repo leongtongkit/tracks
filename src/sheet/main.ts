@@ -241,6 +241,16 @@ function say(message: string): void {
   noteTimer = setTimeout(showPicked, 6000)
 }
 
+/** refused words that stay until the visitor's next press or key (a scan that failed), not the 6-second flash */
+function sayUntilNext(message: string): void {
+  say(message)
+  clearTimeout(noteTimer)
+  const off = new AbortController()
+  const next = (): void => { off.abort(); if (picked.textContent === message) showPicked() }
+  document.addEventListener('pointerdown', next, { capture: true, signal: off.signal })
+  document.addEventListener('keydown', next, { capture: true, signal: off.signal })
+}
+
 function tell(message: string): void {
   picked.textContent = message
   picked.classList.remove('se-refused')
@@ -502,7 +512,7 @@ async function openScan(file: File): Promise<void> {
   show('loading', t('Getting the page reader ready… {percent}%', { percent: 0 }))
   const failed = (kind: 'multi_staff' | 'unreadable' | 'download' | 'other'): void => {
     hook.scan = { state: 'failed', kind }
-    say(scanFailWords[kind]!())
+    sayUntilNext(scanFailWords[kind]!())
     track('sheet_scan_fail', { kind })
   }
   try {
