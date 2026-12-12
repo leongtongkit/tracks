@@ -163,8 +163,9 @@ export async function cleanUpVoice(app: DawApp, clip: Clip, show: (text: string)
     app.checkpoint('clean up voice')
     applyCleanupToRegion(clip, cleanId)
     void app.song?.syncTracks(app.project)
+    const cleanedText = said(clip, t('Cleaned: fan and room noise removed. Switch off to hear the original.'))
     app.emit('tracks', 'clips')
-    return said(clip, t('Cleaned: fan and room noise removed. Switch off to hear the original.'))
+    return cleanedText
   }
   running = { clipId: clip.id, cancel: () => {} }
   const say = (text: string): void => {
@@ -194,9 +195,10 @@ export async function cleanUpVoice(app: DawApp, clip: Clip, show: (text: string)
     app.project.samples[cleanId] = { name, duration: out.duration }
     applyCleanupToRegion(clip, cleanId)
     void app.song?.syncTracks(app.project)
+    const cleanedText = said(clip, t('Cleaned: fan and room noise removed. Switch off to hear the original.'))
     app.emit('tracks', 'clips')
     track('voice_cleanup', { on: 1, seconds: Math.max(1, Math.round((Date.now() - started) / 1000)) })
-    return said(clip, t('Cleaned: fan and room noise removed. Switch off to hear the original.'))
+    return cleanedText
   } catch (e) {
     const message = (e as Error).message === 'abort'
       ? t('Stopped.')
@@ -222,9 +224,11 @@ export function setVoiceCleanup(app: DawApp, clip: Clip, on: boolean, show: (tex
     app.checkpoint('clean up voice off')
     removeCleanupFromRegion(clip)
     void app.song?.syncTracks(app.project)
+    // said before the redraw, so the rebuilt panel shows it
+    const restored = said(clip, t('Original recording restored.'))
     app.emit('tracks', 'clips')
     track('voice_cleanup', { on: 0 })
-    return said(clip, t('Original recording restored.'))
+    return restored
   }
   if (voiceCleanupOn(clip)) return said(clip, t('Already cleaned. Switch off to hear the original.'))
   return cleanUpVoice(app, clip, show)

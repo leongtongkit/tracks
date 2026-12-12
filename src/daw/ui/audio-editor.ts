@@ -351,6 +351,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
     clean.status.textContent = voiceCleanupActive(clip.id)
       ? ''
       : (cleanupOutcomeText(clip.id) ?? (on ? t('On — switching off restores the original recording.') : ''))
+    if (clean.status.textContent) clean.row.scrollIntoView({ block: 'nearest' })
   }
   clean.button.addEventListener('click', () => {
     if (voiceCleanupActive(clip.id)) return void cancelVoiceCleanup() // a press during the run stops it
@@ -366,6 +367,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   // the clip bar's press hands off here (one-shot): start the cleanup now
   if (cleanupShownFor === clip.id) {
     cleanupShownFor = ''
+    clean.row.scrollIntoView({ block: 'nearest' })
     if (!voiceCleanupOn(clip)) clean.button.click()
   }
 

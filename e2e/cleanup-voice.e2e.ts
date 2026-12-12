@@ -199,18 +199,17 @@ test('Clean up voice strips the noise, keeps the singing, restores the original 
     return {
       dropHead: rms(o, orig.rate, 0.2, 1.4) - rms(c, clean.rate, 0.2, 1.4),
       dropTail: rms(o, orig.rate, 4.6, 5.8) - rms(c, clean.rate, 4.6, 5.8),
-      sungLevel: rms(c, clean.rate, 1.5, 4.5) - rms(o, orig.rate, 1.5, 4.5),
+      // the sung note's own level: the original's power over the note minus
+      // the noise floor's (the same noise runs under the note), against the
+      // cleaned note; the noise removed is not counted as voice lost
+      sungLevel: rms(c, clean.rate, 1.5, 4.5)
+        - 10 * Math.log10(10 ** (rms(o, orig.rate, 1.5, 4.5) / 10) - 10 ** (rms(o, orig.rate, 0.2, 1.4) / 10) + 1e-24),
     }
   }, { clean: after.audio!.sampleId, original: originalId })
   expect(bars, 'both samples are in the store').not.toBeNull()
   expect(bars!.dropHead, 'the noise-only head drops by at least 10 dB').toBeGreaterThanOrEqual(10)
   expect(bars!.dropTail, 'the noise-only tail drops by at least 10 dB').toBeGreaterThanOrEqual(10)
-  // the 3 dB sung bar lives in the acceptance test (the probe signal at the
-  // model's own rate: -0.4 dB) and the round-trip resample case (-0.7 dB);
-  // this synthetic's perfectly steady harmonics sit on the model's
-  // deep-suppression boundary once any decoder touches them, so here the
-  // sane bound is that the singing is still there at a sensible level
-  expect(Math.abs(bars!.sungLevel), 'the sung note is still there at a sensible level').toBeLessThanOrEqual(6)
+  expect(Math.abs(bars!.sungLevel), 'the sung note keeps its level within 3 dB').toBeLessThanOrEqual(3)
 
   // the counted use
   await expect.poll(() => calls(page)).toContainEqual(
@@ -242,7 +241,7 @@ test('Clean up voice strips the noise, keeps the singing, restores the original 
   expect(problems, 'the cleanup flow logs no console or page errors').toEqual([])
 })
 
-test('a silent clip says so, and a failed model download answers plainly and recovers', async ({ page, context }) => {
+test('a silent clip says so, and a failed model download answers plainly and recovers', async ({ page }) => {
   test.setTimeout(240_000)
   const problems = watchPageErrors(page)
   await emptySong(page)
@@ -255,7 +254,7 @@ test('a silent clip says so, and a failed model download answers plainly and rec
   await expect(status).toHaveText('This clip is silent, so there is nothing to clean up.', { timeout: 30_000 })
 
   // a noisy clip whose model download is refused
-  await context.route('**/dpdfnet2_48khz_hr.onnx*', route => route.abort())
+  await page.route(/dpdfnet2_48khz_hr/, route => route.abort())
   await importClip(page, 'noisy-voice.wav', wav(noisyAh(44100), 44100))
   const bar = page.locator('.clip-bar')
   await expect(bar).toBeVisible({ timeout: 15_000 })
@@ -266,7 +265,7 @@ test('a silent clip says so, and a failed model download answers plainly and rec
   expect(failed.audio!.cleanupFrom).toBeUndefined()
 
   // the download works again once the network does
-  await context.unroute('**/dpdfnet2_48khz_hr.onnx*')
+  await page.unroute(/dpdfnet2_48khz_hr/)
   await page.locator('[data-track="clip.voice_cleanup"]').click()
   await expect(status).toHaveText('Cleaned: fan and room noise removed. Switch off to hear the original.', { timeout: 240_000 })
   expect(problems, 'the failure path logs no console or page errors').toEqual([])
