@@ -8,6 +8,7 @@ export interface AppSettings {
   arrangeSnap: number // beats; clip drag/resize + ruler snap
   autosave: boolean // keep the session in this browser
   micProcessing: boolean // echo cancellation/noise suppression (voice) vs raw (music)
+  voiceCleanup: boolean // clean each recorded voice take with the noise suppressor
   mp3Kbps: 128 | 192 | 320
   exportRate: 44100 | 48000 // WAV/MP3/stems sample rate
   midiInput: string | null // active hardware MIDI device name; null = all
@@ -25,6 +26,7 @@ export function defaultSettings(): AppSettings {
     arrangeSnap: 1,
     autosave: true,
     micProcessing: false,
+    voiceCleanup: false,
     mp3Kbps: 192,
     exportRate: 44100,
     midiInput: null,
@@ -45,6 +47,7 @@ function load(): AppSettings {
     if ([0.25, 0.5, 1, 2, 4].includes(parsed.arrangeSnap as number)) out.arrangeSnap = parsed.arrangeSnap as number
     if (typeof parsed.autosave === 'boolean') out.autosave = parsed.autosave
     if (typeof parsed.micProcessing === 'boolean') out.micProcessing = parsed.micProcessing
+    if (typeof parsed.voiceCleanup === 'boolean') out.voiceCleanup = parsed.voiceCleanup
     if (parsed.mp3Kbps === 128 || parsed.mp3Kbps === 192 || parsed.mp3Kbps === 320) out.mp3Kbps = parsed.mp3Kbps
     if (parsed.exportRate === 44100 || parsed.exportRate === 48000) out.exportRate = parsed.exportRate
     if (parsed.lightMode === 'auto' || parsed.lightMode === 'on' || parsed.lightMode === 'off') out.lightMode = parsed.lightMode

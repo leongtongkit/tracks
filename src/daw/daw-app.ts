@@ -36,6 +36,7 @@ import { renderProject } from './render'
 import { sampleStore } from './samples'
 import { quantizeLaunch, sessionAudioEvents, sessionNoteEvents } from './session'
 import { settings } from './settings'
+import { autoCleanRecording } from './voice/cleanup'
 import { SongEngine } from './song-engine'
 import { Transport } from './transport'
 import { track, trackOnce } from './analytics'
@@ -1614,6 +1615,12 @@ export class DawApp {
     }
     this.lastNewAudioClip = { trackId: track.id, clipId: this.selectedClip!.clipId }
     this.emit('clips')
+    // the Record-my-voice option: clean the fresh take (loads the model only
+    // now, if it is not already in memory)
+    if (settings.voiceCleanup) {
+      const made = this.clip({ trackId: track.id, clipId: this.selectedClip!.clipId })
+      if (made) void autoCleanRecording(this, made)
+    }
   }
 
   // comping: switch which recorded take an audio clip plays

@@ -10,6 +10,7 @@ import { detectOnsets } from '../dsp/onsets'
 import { extractStems } from '../dsp/stems'
 import { newId, newTrack, TempoMap, warpRate, type Clip } from '../project'
 import { chords } from '../chords/state'
+import { cancelVoiceCleanup, cleanupOutcomeText, cleanupRunningText, onCleanupText, setVoiceCleanup, voiceCleanupActive, voiceCleanupOn } from '../voice/cleanup'
 import { sampleStore } from '../samples'
 import { audioSegments } from '../transport'
 import { miniDial } from './mini-dial'
@@ -336,6 +337,38 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
   tune.appendChild(tuneRow)
   root.appendChild(tune)
 
+  // ---------- clean up voice (the noise suppressor loads only when pressed) ----------
+
+  const clean = finderSection(root, t('Cleanup'), t('Remove fan and room noise from a recorded or imported clip. The original is kept — switch off to hear it again.'),
+    'clip.voice_cleanup', t('Clean up voice'), t('Strip background noise from this clip, keeping the original recording'))
+  const cleanLabel = t('Clean up voice')
+  const syncCleanSwitch = (): void => {
+    const on = voiceCleanupOn(clip)
+    clean.button.classList.toggle('seg-on', on)
+    clean.button.textContent = cleanupRunningText(clip.id) ?? cleanLabel
+    clean.button.disabled = voiceCleanupActive() && !voiceCleanupActive(clip.id)
+    // every outcome stays beside the switch, where the eye is
+    clean.status.textContent = voiceCleanupActive(clip.id)
+      ? ''
+      : (cleanupOutcomeText(clip.id) ?? (on ? t('On — switching off restores the original recording.') : ''))
+  }
+  clean.button.addEventListener('click', () => {
+    if (voiceCleanupActive(clip.id)) return void cancelVoiceCleanup() // a press during the run stops it
+    const message = setVoiceCleanup(app, clip, !voiceCleanupOn(clip), text => (clean.button.textContent = text))
+    void Promise.resolve(message).then(syncCleanSwitch)
+  })
+  const offCleanupText = onCleanupText((clipId, text) => {
+    if (clipId !== clip.id) return
+    if (!clean.button.isConnected) return void offCleanupText() // this panel is gone
+    clean.button.textContent = text
+  })
+  syncCleanSwitch()
+  // the clip bar's press hands off here (one-shot): start the cleanup now
+  if (cleanupShownFor === clip.id) {
+    cleanupShownFor = ''
+    if (!voiceCleanupOn(clip)) clean.button.click()
+  }
+
   // ---------- single notes: the take's notes on a pitch grid, each dragged to its pitch (loads when pressed) ----------
 
   const np = finderSection(root, t('Pitch'), t('Fix single notes: drag a sung note up or down onto the right pitch. The take as sung is kept.'),
@@ -503,6 +536,7 @@ export function buildAudioClipEditor(app: DawApp, _trackId: string, clip: Clip):
 let tempoLoaded = false
 let notesShownFor = '' // the clip whose notes are on show
 let chordsShownFor = '' // the clip whose chords the chord lane is on show for
+let cleanupShownFor = '' // the clip whose cleanup the clip bar just asked for
 let notePitch: typeof import('../pitch/note-pitch') | undefined
 
 function hideClipBarAfterTool(app: DawApp, clip: Clip): void {
@@ -560,6 +594,19 @@ export function turnClipIntoNotes(app: DawApp, clip: Clip, section = detachedSec
       section.button.textContent = section.label
       section.button.disabled = false
     })
+}
+
+/** From the clip bar: open the clip panel, whose Cleanup section runs the
+ *  switch. The flag is the same one-shot handoff the chords section uses. */
+export function showClipCleanup(app: DawApp, clip: Clip, section?: FinderSection): void {
+  hideClipBarAfterTool(app, clip)
+  if (!section) {
+    cleanupShownFor = clip.id
+    const panelButton = document.querySelector<HTMLButtonElement>('[data-track="clip.panel.clip"]')
+    if (panelButton) { panelButton.click(); return }
+  }
+  const sec = section ?? detachedSection(t('Clean up voice'))
+  sec.button.click()
 }
 
 export function showClipChords(app: DawApp, clip: Clip, section?: FinderSection): void {

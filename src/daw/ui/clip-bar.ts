@@ -2,7 +2,7 @@ import { t } from '../../i18n/i18n'
 import { track } from '../analytics'
 import type { DawApp } from '../daw-app'
 import type { Clip } from '../project'
-import { applyAutotune, matchClipTempo, showClipChords, showClipNotes, turnClipIntoNotes } from './audio-editor'
+import { applyAutotune, matchClipTempo, showClipChords, showClipCleanup, showClipNotes, turnClipIntoNotes } from './audio-editor'
 
 const STORAGE_KEY = 'tracks.clipbar.v1'
 type ClipRef = { trackId: string; clipId: string }
@@ -29,6 +29,7 @@ export function buildClipBar(app: DawApp, clip: Clip): HTMLElement {
   const actions = [
     ['to_notes', t('Turn into notes'), () => turnClipIntoNotes(app, clip)],
     ['show_chords', t('Show chords'), () => showClipChords(app, clip)],
+    ['clean_voice', t('Clean up voice'), () => showClipCleanup(app, clip)],
     ['match_tempo', t('Match tempo'), () => matchClipTempo(app, clip)],
     ['fix_notes', t('Fix notes'), () => { void showClipNotes(app, clip) }],
     ['autotune', t('Autotune'), () => applyAutotune(app, clip)],

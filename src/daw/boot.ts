@@ -1268,6 +1268,7 @@ declare global {
     __tracksAutoTest: () => Promise<unknown>
     __tracksPerf: DawApp['perf']
     __tracksApp: DawApp
+    __tracksSampleChannels: (id: string) => { rate: number, channels: Float32Array[] } | null
   }
 }
 
@@ -1749,6 +1750,14 @@ window.__tracksKitTest = async () => {
 
 window.__tracksApp = app
 window.__tracksPerf = app.perf
+// test hook: a stored sample's channels, so e2e can compare audio bit for bit
+window.__tracksSampleChannels = (id: string): { rate: number, channels: Float32Array[] } | null => {
+  const b = sampleStore.get(id)
+  if (!b) return null
+  const channels: Float32Array[] = []
+  for (let c = 0; c < b.numberOfChannels; c++) channels.push(b.getChannelData(c).slice())
+  return { rate: b.sampleRate, channels }
+}
 // Light mode switches itself on when playing stutters (see light-mode.ts); the page carries the state for styling and tests.
 app.perf.onChange = consider
 const markLight = (): void => { document.documentElement.dataset.light = isLight() ? 'on' : 'off' }

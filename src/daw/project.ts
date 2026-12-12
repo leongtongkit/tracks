@@ -67,6 +67,10 @@ export interface AudioRegion {
   // single sung notes moved up or down: the take as recorded and each move, in samples of that take;
   // sampleId then holds the take with the moves applied
   noteEdit?: NoteEdit
+  // "Clean up voice": the clip's original sample, kept so switching the
+  // cleanup off restores it bit for bit; sampleId holds the cleaned take
+  // while the cleanup is on
+  cleanupFrom?: string
 }
 
 export interface NoteEdit { from: string; moves: { start: number; end: number; cents: number }[] }
@@ -831,6 +835,7 @@ function migrateRegion(raw: unknown): AudioRegion | null {
     fadeIn: clamp(r.fadeIn, 0, 1024, 0),
     fadeOut: clamp(r.fadeOut, 0, 1024, 0),
     ...migrateNoteEdit(r.noteEdit),
+    ...(typeof r.cleanupFrom === 'string' && r.cleanupFrom ? { cleanupFrom: r.cleanupFrom } : {}),
   }
 }
 

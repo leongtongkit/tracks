@@ -131,6 +131,10 @@ export function buildSettingsPanel(app: DawApp, onChange: () => void = () => {})
     [false, t('Raw (music)')],
     [true, t('Voice cleanup')],
   ])
+  select(rec, t('Clean up takes'), t('Strip fan and room noise from each take recorded with Record my voice'), 'voiceCleanup', [
+    [false, t('Off')],
+    [true, t('After each take')],
+  ])
 
   // MIDI device picker — populated live from the connected hardware
   const midiWrap = document.createElement('span')
