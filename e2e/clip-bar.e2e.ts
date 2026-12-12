@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test'
 import { expect, openSongsPanel, openStudio, test, waitForStudio } from './fixtures'
 
 // The audio tools in sight: when an import or a recording ends, the clip that got the audio shows a
-// small bar with Turn into notes, Show chords, Match tempo, Fix notes and Autotune. Each
+// small bar with Turn into notes, Show chords, Clean up voice, Match tempo, Fix notes and Autotune. Each
 // runs the same tool as the clip editor; × hides the bar for good.
 
 // a sung-ish line: three steady tones, half a second each, then the same again
@@ -82,7 +82,7 @@ test('an imported clip shows the tool bar, and each of its four buttons runs its
 
   // Turn into notes: a new note track
   await importClip(page)
-  await expect(bar(page).getByRole('button')).toHaveText(['Turn into notes', 'Show chords', 'Match tempo', 'Fix notes', 'Autotune', '×'])
+  await expect(bar(page).getByRole('button')).toHaveText(['Turn into notes', 'Show chords', 'Clean up voice', 'Match tempo', 'Fix notes', 'Autotune', '×'])
   const tracksBefore = await app<number>('window.__tracksApp.project.tracks.length')
   await tool(page, 'to_notes')
   await expect.poll(() => app<number>('window.__tracksApp.project.tracks.length'), { timeout: 90_000 }).toBe(tracksBefore + 1)
