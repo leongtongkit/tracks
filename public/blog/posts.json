@@ -1,5 +1,17 @@
 [
   {
+    "slug": "make-ska-music-browser",
+    "title": "How to make ska music in your browser",
+    "dek": "Build a ska track with offbeat guitar chops, a walking bassline, horn stabs and a driving drum groove in the free Tracks studio.",
+    "date": "2026-12-12",
+    "tags": [
+      "ska",
+      "genres",
+      "beginner"
+    ],
+    "readingTime": 6
+  },
+  {
     "slug": "write-lyrics-to-a-beat-browser",
     "title": "How to write lyrics to a beat, using your browser as a notebook and booth",
     "dek": "Loop a beat, count the syllables per bar, draft lines to the groove, then record and comp your best take. Free, in your browser, nothing uploaded.",
