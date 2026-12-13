@@ -22,7 +22,7 @@
         "@type": "BlogPosting",
         "headline": "Unison and detune explained: how to make a thin synth sound huge",
         "datePublished": "2026-09-25",
-        "dateModified": "2026-09-25",
+        "dateModified": "2026-12-13",
         "author": { "@type": "Person", "name": "Tongkit Leong" },
         "publisher": { "@type": "Organization", "name": "JFound" },
         "mainEntityOfPage": "https://freetracks.app/blog/unison-detune-explained",
@@ -75,10 +75,10 @@
         <p>Each oscillator's unison count is a choice of 1, 3, 5, or 7 voices. At 1, unison is effectively off — you get the plain, single oscillator. At 3, you get a noticeably thicker tone with only a mild CPU and mix-density cost. At 7, you get the maximum, densest stack Tracks offers, which is the classic supersaw-style wall of sound used for big EDM leads and chords. More voices isn't automatically better: a thin pluck or a bass line often wants to stay tight and centered at 1 or 3 voices, while a chord-stabbing lead or a pad that needs to feel enormous is where 7 voices earns its keep. Tracks automatically normalizes the summed level as you add voices, so switching from 1 to 7 doesn't just get louder — it gets wider and denser at roughly the same volume.</p>
 
         <h3>Detune: how far apart the voices are tuned</h3>
-        <p>The detune knob runs from 0 to 60 cents (a cent is one-hundredth of a semitone) and sets how far the outer voices drift from the center pitch — the voices are spread evenly across that range, so the two most extreme voices in a wide stack sit up to 60 cents apart from each other, with the rest filling in between. A small amount, around 5-15 cents, gives a subtle chorus-like thickening that still reads as one pitch. Push it toward 30-60 cents and the effect gets noticeably wider and more detuned-sounding — the classic, obviously-stacked supersaw tone. There's a real tradeoff here: more detune means a thicker, wider sound, but also a less precisely-in-tune one, so a bass line that needs to lock tightly with a kick drum usually wants low detune, while a wide pad or lead has much more room to push it.</p>
+        <p>The Detune knob runs from 0 to 60 cents (a cent is one-hundredth of a semitone) and sets the total pitch distance between the outermost voices. They are spaced evenly around the center pitch: at 60 cents, the outer voices sit 30 cents below and above it. A small amount, around 5-15 cents, gives a subtle chorus-like thickening that still reads as one pitch. Push it toward 30-60 cents and the effect gets more noticeably detuned-sounding — the classic, obviously-stacked supersaw tone. There's a real tradeoff here: more detune means a thicker, wider sound, but also a less precisely-in-tune one, so a bass line that needs to lock tightly with a kick drum usually wants low detune, while a wide pad or lead has much more room to push it.</p>
 
         <h3>Spread: where the voices sit in the stereo field</h3>
-        <p>Spread, from 0 to 1, controls how far across the left-right stereo field the unison voices are panned, working alongside detune rather than instead of it. At 0, every voice plays dead center — you get the pitch-thickening of unison with none of the stereo width. At 1, the voices fan all the way out from hard left to hard right, so the note doesn't just sound thicker, it sounds like it's coming from everywhere at once. This is the knob that turns a unison stack from "fatter mono sound" into "wide stereo sound," and it's worth checking your patch in mono occasionally — a sound that leans entirely on a wide spread for its size can shrink noticeably when summed to one speaker.</p>
+        <p>Spread, shown on its knob from 0 to 100, controls how far across the left-right stereo field the unison voices are panned, working alongside detune rather than instead of it. At 0, every voice plays dead center — you get the pitch-thickening of unison with none of the stereo width. At 100, the outer voices are panned hard left and hard right, with the others spaced between them. This is the knob that turns a unison stack from "fatter mono sound" into "wide stereo sound," and it's worth checking your patch in mono occasionally — a sound that leans entirely on a wide spread for its size can shrink noticeably when summed to one speaker.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
@@ -90,13 +90,20 @@
             <tr><th>Goal</th><th>Voices</th><th>Detune</th><th>Spread</th></tr>
           </thead>
           <tbody>
-            <tr><td>Tight, in-tune bass</td><td>1-3</td><td>0-8 ct</td><td>0-0.2</td></tr>
-            <tr><td>Subtle chorus on a lead</td><td>3</td><td>8-15 ct</td><td>0.3-0.5</td></tr>
-            <tr><td>Supersaw-style EDM lead or chord</td><td>7</td><td>30-60 ct</td><td>0.8-1</td></tr>
-            <tr><td>Wide pad that still holds a mono core</td><td>5-7 (top layer only)</td><td>20-40 ct</td><td>0.6-0.9</td></tr>
-            <tr><td>Mono-safe wide sound</td><td>5-7</td><td>15-30 ct</td><td>0.4-0.6</td></tr>
+            <tr><td>Tight, in-tune bass</td><td>1-3</td><td>0-8 ct</td><td>0-20</td></tr>
+            <tr><td>Subtle chorus on a lead</td><td>3</td><td>8-15 ct</td><td>30-50</td></tr>
+            <tr><td>Supersaw-style EDM lead or chord</td><td>7</td><td>30-60 ct</td><td>80-100</td></tr>
+            <tr><td>Wide pad that still holds a mono core</td><td>5-7 (top layer only)</td><td>20-40 ct</td><td>60-90</td></tr>
+            <tr><td>Mono-safe wide sound</td><td>5-7</td><td>15-30 ct</td><td>40-60</td></tr>
           </tbody>
         </table>
+
+        <figure class="guide-example">
+          <img src="/media/guides/unison-detune-explained.jpg" width="1280" height="720" loading="lazy" alt="The Warm Pad instrument in the studio: oscillator 1 stacks 5 unison voices with Detune 22 and Spread 80, oscillator 2 stacks 3 voices with Detune 16 and Spread 60" />
+          <figcaption>The Warm Pad preset is two detuned saw oscillators: 5 voices at Detune 22 and Spread 80, plus 3 voices at Detune 16 and Spread 60. Listen to its C, Am, F and G chords below, then open the example and set both oscillators to 1 voice to hear how thin the same chords become.</figcaption>
+          <audio controls preload="none" src="/media/guides/unison-detune-explained.mp3"></audio>
+          <a href="/studio#s=1.7VZNk6M2EP0rU31WXGCDh9Ftk8phD6lKVb4OUz5oUGMUg8RKwjOTKf57qiWMYYdNvLlmTyB43a-71XrqNzgD3zLQokXg8JtWzui7sjZWujul734ABk9dCzxNEgYnfAX-BtYYDzxh4ErRkFkr_jQWBgZetfiLOhJI9y3wjIFEDTyjf9h25ifRAX88kClqdPG9FfaEdlw0xnRkbzRwb3tk4LywkQ-1BJ7uyZkV5Yks3kBJ4JBiti2k2MKUyh_Ctnc_CzkmAwxOiszBvWpfA4NO-LImpjPw9J0ZMCiFx6Oxr8ChCx_ORpVIFq2RhO1M8woMjo2iZbJJcsrl5XeCOSrZwMC4MkSJWjw1KC85PYszeXDiGRiY0oclVRRbFV4qpRH4d2nGoMEzNuQ_zxn0YYcoiNL02gPPqcS-J_R2y8B1FoUkdDEM7L_y_jvt7kqb7ue0-yVtJRp3O28yo71fYU1nrItk82E4MKhawn7ObYVXJnS5xM7XwGlfKtV4tAT3rx2F1pjnTjjqk7L3pqqAp_fU8xad0UKXOMaE-vyhjdEkmzQPh-JX6kZa74YAILeiDW0s6PMDgxglAxe2JmdggaebYhGJoE_bEVuM2P0IzYeBQVOZ0E2XclLRQoIYGsELe0TvyFenQncnV_8JizElYYPWPIQAb_VB5X4JB9VK-vUIUjlvrFdGk2goX9re1WiporWxPZW2q4ULXyQ2gs6OxTPaJziwufV4-sftk1aFZtnsGHijL3G26gV4OiyYloZPitIoGEjzrJ1oO9KqbGY5hrUQm1klLt0ysSWbLB-mJJZkF7tsZrcP2nUkLcgmF-QhZr90QNIZsrzPGVSI8unSU1d6aq-xYkuFVH_R8aeekViS62Szn0VNrdMKN7bZUSg9dliU9i21BEjbt6EYJ-WBQ5EUMDuND1cAgWM5g7v4-lEC133TsPF22CdsInpgILwf00mSHSXRoHBRNIuL5odCUH2FjO0Xno_vGaLflEFUgoSB0ehqoqV6UHt_M_lm8v80OdDpNL2WlaE7Ks5H0XQccUiHLTr0H7XEl3gdtuolnuazafr2ctd1QgeGtidxG4XKmcZMC_wUTuj1DnU1NhUwqCz9SndXGWDwaXR7ES5Kb7TsUJyUPl4Nk-Sd5cOqZa2O9ZJ0v2I7Zz0wKE3bfa6_taUyNpKmrmKaGnYL7UoX0kWwVpyw7-J9cgx3wJe8JpskY1A1xthYc4k_OvcZXkyjRT6lkyeEdqjlh3Fm0vL7uPO973ofBvAg7gxkT5G-UQdYGlnixk9eSbpF7w2pOIOyUd1shi6LPM2rMOleR-4G9ZFuMxrytPE4KvL0X_YW-I7uknFaIOG_THChf_8Bmt0OvV-FZrcHsApdD2AV-rAKLW4PYBWa3w5dD4DG4HfY_Cuw--1XYOe7cKCD5NC5MLI9xmUQqzgk_A0">Open this example in the studio</a>
+        </figure>
 
         <h2>A quick routine for dialing in unison</h2>
         <ol>
@@ -116,9 +123,6 @@
         <p>Yes — each unison voice is a real, separate oscillator being computed, so a 7-voice stack on all three oscillators of a patch is meaningfully heavier than a plain single-voice patch. If a project feels sluggish, dropping unison counts on parts that don't need the width (basses, short percussive stabs) is one of the cheaper ways to lighten the load.</p>
         <h3>Should I use unison on a bass?</h3>
         <p>Usually only a little, if at all. A bass generally needs to sit precisely on pitch and stay centered so it doesn't fight the kick drum for space, and both heavy detune and wide spread work against that. A small amount of unison (3 voices, low detune, low spread) can add body without giving up tightness — save the big 7-voice, wide-spread settings for leads, chords, and pads.</p>
-        <h3>Does this run entirely in the browser?</h3>
-        <p>Yes. Unison is part of the same Web Audio synth engine as the rest of Tracks, with no plugins to install and no account. Your patches and projects stay on your device and are never uploaded anywhere.</p>
-
         <div class="cta-card">
           <div>
             <h3>Stack some voices</h3>
