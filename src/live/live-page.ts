@@ -152,7 +152,7 @@ function finish(reason: string, full = false): void {
   socket?.close(); play.disabled = true
   badge.style.display = 'none'; audience.style.display = 'none'; label.style.display = 'none'; play.textContent = t('Play') // nothing still claims to be playing once the room is over
   state.textContent = full ? t('This room is full.') : t('This live session has ended.')
-  if (!full) track('live_end', { reason })
+  if (!full && seeded) track('live_end', { reason }) // only a set the listener was in; a dead link is not one
 }
 function connect(): void {
   if (ended) return
@@ -196,4 +196,5 @@ play.addEventListener('click', () => {
 })
 volume.addEventListener('input', () => { if (output) output.gain.value = Number(volume.value) })
 scheduler = setInterval(tick, 50)
-connect()
+// bare /live (no room code) has no room to join: say so rather than retry a socket that cannot open
+if (root.dataset.code) connect(); else finish('no room code')

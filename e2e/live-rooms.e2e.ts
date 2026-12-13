@@ -391,6 +391,27 @@ test('the 101st listener is told the room is full', async ({ browser, browserNam
   await set.context.close()
 })
 
+// A link to a room that is over, or a code that never was one, must say so: a
+// page cannot read a refused handshake's status, and used to sit on 'Connecting…'
+// retrying every 2 s with a console error each time. No room is made here.
+test('a link to a room that is over says the session has ended', async ({ browser, browserName }) => {
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    const context = await browser.newContext({ viewport, hasTouch: viewport.width < 600 && browserName !== 'firefox' })
+    // Zaraz is served by Cloudflare's edge only: a local server 404s its script
+    await context.route('**/cdn-cgi/zaraz/**', (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }))
+    const page = await context.newPage()
+    const errors: string[] = []
+    page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto('/live/ZZZZZZZZ')
+    await expect(page.getByText('This live session has ended.'), `${viewport.width} px`).toBeVisible({ timeout: 5_000 })
+    await page.waitForTimeout(2_500) // past the old 2 s retry: no second try, no new error
+    await expect(page.getByText('This live session has ended.')).toBeVisible()
+    expect(errors, `console errors at ${viewport.width} px`).toEqual([])
+    await context.close()
+  }
+})
+
 // A decoder can hand back a longer buffer than the music (Firefox keeps AAC
 // priming; Chromium trims it), and a listener that loops on the decoded length
 // walks off the beat pass by pass. A WebKit performer sends M4A; the listener

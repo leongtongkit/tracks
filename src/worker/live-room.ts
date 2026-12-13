@@ -20,6 +20,16 @@ export class LiveRoom {
     for (const ws of this.state.getWebSockets()) { send(ws, { type: 'ended', reason }); try { ws.close(1000, reason.slice(0, 123)) } catch { /* already closed */ } }
     await this.state.storage.deleteAll()
   }
+  // a page cannot read a refused handshake's status (a 404 just looks like a dropped line and
+  // the page retries for ever), so a room that is over or never existed opens the socket,
+  // says it has ended and closes it
+  private over(reason: string): Response {
+    const pair = new WebSocketPair()
+    const server = pair[1]
+    this.state.acceptWebSocket(server); server.serializeAttachment({ role: 'pending' })
+    send(server, { type: 'ended', reason }); try { server.close(1000, reason.slice(0, 123)) } catch { /* already closed */ }
+    return new Response(null, { status: 101, webSocket: pair[0] } as ResponseInit)
+  }
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url)
     if (request.method === 'POST' && url.pathname === '/init') return this.state.blockConcurrencyWhile(async () => {
@@ -34,9 +44,9 @@ export class LiveRoom {
     })
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') return new Response('upgrade required', { status: 426 })
     const room = await this.state.storage.get<Room>('room')
-    if (!room) return new Response('room not found', { status: 404 })
-    const reason = deadlineReason(Date.now(), room.created, room.goneAt, room.joined)
-    if (reason) { await this.end(reason); return new Response('room ended', { status: 410 }) }
+    const reason = room && deadlineReason(Date.now(), room.created, room.goneAt, room.joined)
+    if (reason) await this.end(reason)
+    if (!room || reason) return this.over(reason || 'room not found')
     const pair = new WebSocketPair()
     const server = pair[1]
     this.state.acceptWebSocket(server)
