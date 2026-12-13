@@ -38,7 +38,7 @@ for "Open this example in the studio". `--no-audio` skips the MP3 for screenshot
 for a part within about an octave, since the piano roll shows about 11 rows).
 `--panel instrument|sounds|mixer` then switches the bottom panel to that tab (Instrument and Sounds
 show the first track), and `--show "<label>"` scrolls it until the control with that label sits in
-the middle, so a guide about a knob shows that knob: `--panel instrument --show Detune`.
+the middle, so a guide about a knob shows that knob: `--panel instrument --show Detune`. `--click "<button>"` presses a button first, by the name it shows (`--panel mixer --click edit` opens the first track's EQ editor).
 Look at the picture before you keep it, and write the alt text and caption from what it shows.
 
 Write the link as `href="/studio#example"`; `--write` replaces it with the real share link.

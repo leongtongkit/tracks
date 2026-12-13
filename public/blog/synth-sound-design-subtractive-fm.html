@@ -22,7 +22,7 @@
         "@type": "BlogPosting",
         "headline": "Subtractive vs FM synthesis: how to design your own sounds",
         "datePublished": "2026-07-12",
-        "dateModified": "2026-07-12",
+        "dateModified": "2026-12-13",
         "author": { "@type": "Person", "name": "Tongkit Leong" },
         "publisher": { "@type": "Organization", "name": "JFound" },
         "mainEntityOfPage": "https://freetracks.app/blog/synth-sound-design-subtractive-fm",
@@ -61,12 +61,12 @@
         <h1>Subtractive vs FM synthesis: how to design your own sounds</h1>
         <p class="art-meta">By Tongkit Leong · July 12, 2026 · 8 min read</p>
 
-        <p class="lede">Subtractive synthesis starts from a bright raw waveform and carves it down with a filter and envelope, while FM synthesis builds a tone from nothing by using one oscillator to rapidly modulate another. Tracks includes both engines built in, so you can program a patch from scratch instead of just picking a preset.</p>
+        <p class="lede">Subtractive synthesis starts from a bright raw waveform and carves it down with a filter and envelope, while FM synthesis builds a tone from nothing by using one oscillator to rapidly modulate another. Tracks includes both approaches in its built-in synth, so you can program a patch from scratch instead of just picking a preset.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
         <h2>Why program your own patch at all</h2>
-        <p>Presets are a fast start, but every producer using the same preset library ends up with the same handful of sounds. Learning to shape a patch yourself means you can push a bass, lead, or pad in a direction no preset will get you to, and it means you can fix a sound that's almost right instead of abandoning it for a different preset. The two synth engines in the <a href="/studio">Tracks studio</a> — a subtractive synth and an FM synth — cover almost everything you'd reach for a hardware or plugin synth to do, and both are built around a small number of controls that are worth actually understanding.</p>
+        <p>Presets are a fast start, but every producer using the same preset library ends up with the same handful of sounds. Learning to shape a patch yourself means you can push a bass, lead, or pad in a direction no preset will get you to, and it means you can fix a sound that's almost right instead of abandoning it for a different preset. The synth in the <a href="/studio">Tracks studio</a> combines subtractive controls with FM, covering a wide range of sounds through a small number of controls that are worth actually understanding.</p>
 
         <h2>Subtractive synthesis: start loud, cut away what you don't need</h2>
         <p>Subtractive synthesis is named for its method: you start with a waveform that's harmonically rich — meaning it contains a lot of frequencies at once — and you subtract from it using a filter until what's left is the tone you want. It's the same basic signal path used by most classic analog synths, and it's intuitive because every control maps to something you can hear moving.</p>
@@ -87,12 +87,19 @@
         <p>Each sine wave generator in an FM patch is called an operator. The relationship between a modulator's frequency and the carrier's frequency — the ratio — determines the character of the harmonics that appear. Simple whole-number ratios like 1:1 or 2:1 produce harmonics that sound musical and bell-like or brassy. Non-whole-number ratios produce inharmonic, metallic, or bell-like clangor that a subtractive synth essentially can't reach, because subtractive synthesis only ever removes harmonics that were already in the oscillator rather than generating new ones.</p>
 
         <h3>Modulation index: how much the sound distorts</h3>
-        <p>The modulation index (sometimes just called the amount) controls how strongly the modulator affects the carrier. At zero, the carrier is an unmodified sine wave — pure and simple. Turning the index up thickens the distortion and adds more of the ratio's harmonics, moving the tone from a plain sine toward something buzzier, brighter, or more metallic. Because this control interacts with the ratio, small changes can move a patch from "clean electric piano" to "aggressive bass" without touching anything else — this is also why FM patches are harder to predict by ear than a subtractive filter sweep, and why nudging one operator at a time is the reliable way to learn what each one contributes.</p>
+        <p>The modulation index (sometimes just called the amount) controls how strongly the modulator affects the carrier. At zero, the carrier is an unmodified sine wave — pure and simple. Turning the index up thickens the distortion and adds more of the ratio's harmonics, moving the tone from a plain sine toward something buzzier, brighter, or more metallic. Because this control interacts with the ratio, small changes can move a patch from "clean electric piano" to "aggressive bass" without touching anything else — this is also why FM patches are harder to predict by ear than a subtractive filter sweep, and why changing one control at a time is the reliable way to learn what each one contributes. In Tracks these controls are the FM Rat (ratio) and FM Dep (depth) knobs in the Voice + FM section of the Instrument tab.</p>
 
         <h3>Envelopes on operators</h3>
-        <p>Just like the subtractive synth's amp envelope, each operator in an FM patch can have its own envelope — meaning the modulation amount itself can rise and fall over the length of a note. A fast decay on the modulator's envelope, while the carrier's envelope sustains, is the classic recipe for an electric-piano tone: a bright, metallic attack that quickly settles into a warmer, simpler tone as the note holds. This kind of movement is something a single filter sweep on a subtractive synth can approximate but not fully replicate.</p>
+        <p>Just like the subtractive synth's amp envelope, each operator in an FM patch can have its own envelope — meaning the modulation amount itself can rise and fall over the length of a note. A fast decay on the modulator's envelope, while the carrier's envelope sustains, is the classic recipe for an electric-piano tone: a bright, metallic attack that quickly settles into a warmer, simpler tone as the note holds. This kind of movement is something a single filter sweep on a subtractive synth can approximate but not fully replicate. Tracks instead provides amp and filter envelopes; its FM modulator does not have a separate envelope.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
+
+        <figure class="guide-example">
+          <img src="/media/guides/synth-sound-design-subtractive-fm.jpg" width="1280" height="720" loading="lazy" alt="The Instrument tab for the FM Bell melody track: amp and filter envelopes with fast attacks and long decays, and the FM RAT knob at 3.50x and FM DEP at 55" />
+          <figcaption>Listen to the FM Bell melody against the filtered Fat Saw bass. The FM Bell preset sets FM Rat (the ratio) to 3.50x and FM Dep (the depth) to 55; the Fat Saw bass is a subtractive patch with its filter cutoff at 950 Hz.</figcaption>
+          <audio controls preload="none" src="/media/guides/synth-sound-design-subtractive-fm.mp3"></audio>
+          <a href="/studio#s=1.7VdNb-M2EP0rxpwZQ7QlW9Ztt2iBPexpi14CH2iRsglLpJaknE0D__diSMmWEm6TFOhhEZ9iRfPmS8PHeU9wgmJBQLFGQAHf2MOMKT774-vss6jrmVSz32aNVNoAgV3bQEGThMBRPELxBEZrB0VCwJasRniwPBNwshHf5B6NVNdAkRLgQkGR4jvRtPora6G43yJUKGHD74aZozD9Q611i3itoHCmEwSsYybEE4pDQVfozLDyiIgnkBwKoBVbV5usgktJQymNqDV_BAJHiWiwj8odgEDLXHnAQCco6HMUECiZE3ttHqGAXfjPSctSIKLRHG1bXaPffS3xMZknGZby4y80s9ixMwFtS5-kUGxXCz6U9MBO6MFKJYCALp1_xo6KRvofFb7CH7U4iRrdrzMCnZIWG_MEpe6U85lz4Tq0pQsCtjWCcbTOzmcyClux2o7isoe3h_0lom4JVA3aPmu0YU5qKJbzDMGtO3j77IwxaycMQtxji-nV-qFl1uKn75yuKig2CQ69EVYrpkr_jXMcwtOnJmSUzBf-UPyJ04iPy7N_j15Z48eY-clIMHco6HxFwPpKDT6lkzwmpj7UxTSZ5-czgbrSfpqm42OYE1BkBBwze-Es-mqln-7k6j8hIaXEf6KYh2T-Dh_Y8B_-nBqOr-6BS-u0cVIr5AzpStPZg0ACKQ_adNjY9sCs_w8XNcOzY8RJmB1syRjdH_5-eLiRflzmSwJOqyHPRv6Agp4nkabAncQycgJcPyjLmhapKh0h-7SmqKEV-XheehBO2qWIOCwdwVaeuvbIBenEQ6h-6gCZ01eJx7wSgu-GkbpGx-nqOzYlSPm3gGIRgpfo2gcfUHgooWG2H7M9k6qvMDD7AkcCuOka34yjdFBAnuQwOo-bqwEah3Z6d-HnFw6F6uqa9JfDKiGXQBsCzLm-nCRZYhG1YDaQZj5Qvm8E9pfxMH7-7_3LCMEvJRC4ICGglbAHDIv9wPG-QW6QjwnZ4unUneKVxhsqrEcB2q84yMNGWOG-KC6QIc6eKsJpPum6C0S0yvAoKh-i6ZDdeqayutaXB_HdH9HrFWoPosYtrDL4ii6vPEDge3-zD8yF9fXIVrCjVPsr0F-9U-QmijzI_WEadBXBjqNuCZS6aZ8T8MFgH2sOxR3Nr5vDhLzohLvQrGFH0bXhQtn7S-BnXpN5khKoaq1NaDoXv9vn1w-7bBbZpZwsQWsrFP_Ur02Kfw6fvnNth2zdszsB3mGmTzgCBjeW8OUvXpG7Wec00jiBspbtaIdep1W1ZCny_nXlroXa43VGVwSUdqKn5Mt73pn-MunXhfWCwGVj9RMcbGnMNrvajkwXvSnFJgymm4tpPjJNX_E6ziCL2W6iGawiGeRJNIM85jWNZ7CJ2a6jGdDk7SnQxTtyoMt3JJG-9iW2eJqssNYvbvdbBPthKhldrbJ0NxJkzM1QZ-7Ckv02ORYwz-RYcPA_yLGJQLmjLxTKHX1NoyxHGiUda5R0qozeF_fVsL-CILtuysiri-ui_EYxlk21GEXtNdFiuCm_SYwte4W1yILEwmXZHwia_Zsgo70i87jB_qOpsjC4F1GGrRhUWTrVSR9amA27UlBmI102Bt1k2Q1yg3wIyE2W3WTZf5VlZU7XGWfvl2UUb71-X0jzqHRYREyzuCpLY17TqNdVzCuNes1jXmlc5rxS1zomiSa2y7jfWGVZMvL7QuVsh7s23Lz_AA">Open this example in the studio</a>
+        </figure>
 
         <h2>Which one to reach for</h2>
         <table>
@@ -108,7 +115,7 @@
             <tr><td>Aggressive, clangy bass</td><td>FM (high modulation index)</td></tr>
           </tbody>
         </table>
-        <p>Neither engine is strictly better — they're different tools for different starting points. A lot of finished tracks use both: a subtractive bass and pad handling the warm, familiar parts of the arrangement, and an FM lead or key part cutting through with a texture the subtractive synth can't produce on its own. See <a href="/blog/free-instruments-in-browser">the full instrument rundown</a> for how these two synths sit alongside the drum machines, sampler, and SoundFont playback in Tracks.</p>
+        <p>Neither approach is strictly better — they're different tools for different starting points. A lot of finished tracks use both: a subtractive bass and pad handling the warm, familiar parts of the arrangement, and an FM lead or key part cutting through with a texture the subtractive synth can't produce on its own. See <a href="/blog/free-instruments-in-browser">the full instrument rundown</a> for how this synth sits alongside the drum machines, sampler, and SoundFont playback in Tracks.</p>
 
         <h2>A five-minute patch-building routine</h2>
         <ol>
@@ -127,14 +134,14 @@
         <h3>Do I need to understand the math behind FM synthesis to use it?</h3>
         <p>No. The ratio and modulation index controls do the math for you — you only need to know that ratio changes the character of the harmonics and modulation index changes how strong they are, then use your ears to find a setting you like.</p>
         <h3>What's the fastest way to learn sound design?</h3>
-        <p>Start from a preset that's close to what you want, then change one control at a time — filter cutoff, then resonance, then envelope, or ratio, then modulation index, then operator envelope — and listen to what each one does in isolation before combining changes. Building from scratch instead of only tweaking presets is what makes the relationships between controls stick.</p>
+        <p>Start from a preset that's close to what you want, then change one control at a time — filter cutoff, then resonance, then envelope, or FM Rat (the ratio), then FM Dep (the depth), then the amp or filter envelope — and listen to what each one does in isolation before combining changes. Building from scratch instead of only tweaking presets is what makes the relationships between controls stick.</p>
         <h3>Do these synths run entirely in the browser?</h3>
-        <p>Yes. Both the subtractive and FM synths in Tracks run on the Web Audio API with no plugin installs and no account — your patches and projects stay on your device and are never uploaded anywhere.</p>
+        <p>Yes. The Tracks synth runs on the Web Audio API with no plugin installs and no account — your patches and projects stay on your device and are never uploaded anywhere.</p>
 
         <div class="cta-card">
           <div>
             <h3>Build a patch from scratch</h3>
-            <p>Subtractive and FM synths, built in — free, in your browser, nothing leaves your device.</p>
+            <p>Subtractive and FM sound design, built in — free, in your browser, nothing leaves your device.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

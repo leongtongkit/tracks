@@ -6,10 +6,11 @@
 // the toolbar's MP3 button renders it. See docs/guide-standard.md.
 //
 //   npx wrangler dev --port 8787            (in another terminal)
-//   node scripts/guide-example.mjs <slug> [--no-audio] [--focus "<track name>"] [--panel instrument|sounds|mixer] [--show "<control label>"] [--write]
+//   node scripts/guide-example.mjs <slug> [--no-audio] [--focus "<track name>"] [--panel instrument|sounds|mixer] [--show "<control label>"] [--click "<button>"] [--write]
 //
 // --focus opens that track's clip in the bottom panel, so the screenshot shows its notes up close.
 // --panel then switches the bottom panel to that tab; Instrument and Sounds show the armed track, which is the first one.
+// --click presses the first button with that name after that (e.g. EDIT opens the first track's EQ editor).
 // --show scrolls the bottom panel until the control with that label (as written in the studio, e.g. Detune) sits in the middle.
 // --write puts the share link into public/blog/<slug>.html wherever it says href="/studio#example".
 
@@ -20,15 +21,16 @@ import { pathToFileURL } from 'node:url'
 import { deflateRawSync } from 'node:zlib'
 
 const args = process.argv.slice(2)
-const slug = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--focus' && args[i - 1] !== '--panel' && args[i - 1] !== '--show')
+const slug = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--focus' && args[i - 1] !== '--panel' && args[i - 1] !== '--show' && args[i - 1] !== '--click')
 if (!slug || !/^[a-z0-9-]+$/.test(slug)) {
-  console.error('usage: node scripts/guide-example.mjs <slug> [--no-audio] [--focus "<track name>"] [--panel instrument|sounds|mixer] [--show "<control label>"] [--write]')
+  console.error('usage: node scripts/guide-example.mjs <slug> [--no-audio] [--focus "<track name>"] [--panel instrument|sounds|mixer] [--show "<control label>"] [--click "<button>"] [--write]')
   process.exit(1)
 }
 const audio = !args.includes('--no-audio')
 const focus = args.includes('--focus') ? args[args.indexOf('--focus') + 1] : undefined
 const panel = args.includes('--panel') ? args[args.indexOf('--panel') + 1] : undefined
 const show = args.includes('--show') ? args[args.indexOf('--show') + 1] : undefined
+const press = args.includes('--click') ? args[args.indexOf('--click') + 1] : undefined
 if (panel && !['instrument', 'sounds', 'mixer'].includes(panel)) {
   console.error('--panel takes instrument, sounds or mixer')
   process.exit(1)
@@ -92,6 +94,11 @@ try {
   }
   if (panel) {
     await page.locator(`[data-track="clip.panel.${panel}"]`).click()
+    await page.waitForTimeout(400)
+  }
+  if (press) {
+    const name = new RegExp(`^${press.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') // as shown: the studio upper-cases some labels in CSS
+    await page.getByRole('button', { name }).first().click()
     await page.waitForTimeout(400)
   }
   if (show) {
