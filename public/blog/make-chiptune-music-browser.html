@@ -16,23 +16,49 @@
     <meta name="google-adsense-account" content="ca-pub-4201800488909351" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/site.css" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        "name": "How to make chiptune music in your browser",
-        "description": "Build a complete chiptune track in the Tracks browser studio — program a square-wave lead, a triangle-wave bassline, fast arpeggios, and noise-channel drums, then arrange and export.",
-        "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Chiptune typically runs fast, between 130 and 160 BPM, to match the energy of retro game soundtracks." },
-          { "@type": "HowToStep", "name": "Program the noise-channel drums", "text": "Open the 808 or 909 drum machine and lay down a simple, tight pattern: kick on the downbeats, a short noise-style hit standing in for the snare, and steady closed hats. Keep every hit short and dry, with little to no reverb." },
-          { "@type": "HowToStep", "name": "Write a pulse-wave lead melody", "text": "Add a synth track, set a square or pulse oscillator with no filter sweep, and write a simple, catchy melody in the piano roll using short, clipped note lengths." },
-          { "@type": "HowToStep", "name": "Add a triangle-wave bassline", "text": "On a second synth track, set a triangle oscillator and write a fast, repetitive bassline that mostly doubles the kick pattern, the way an original sound chip's limited voice count would have used it." },
-          { "@type": "HowToStep", "name": "Build fast arpeggios", "text": "On a third synth track, or by editing the lead, write very fast repeating note runs through a chord shape in the piano roll to simulate a single chip voice playing a chord by cycling through its notes." },
-          { "@type": "HowToStep", "name": "Arrange the track", "text": "Block out short, loop-friendly sections on the Tracks timeline — an intro riff, a main theme, and a bridge — the way an 8-bit game level or menu loop is built." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Keep the mix narrow and dry, avoid heavy reverb or wide stereo effects, balance the lead above the bass and drums, then export to WAV or MP3." }
-        ]
-      }
-    </script>
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to make chiptune music in your browser",
+  "description": "Build a complete chiptune track in the Tracks browser studio — program a square-wave lead, a triangle-wave bassline, fast arpeggios, and noise-channel drums, then arrange and export.",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "name": "Set your tempo",
+      "text": "Open Tracks and set the BPM in the transport bar. Chiptune typically runs fast, between 130 and 160 BPM, to match the energy of retro game soundtracks."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Program the noise-channel drums",
+      "text": "Open the 808 or 909 drum machine and lay down a simple, tight pattern: kick on the downbeats, a short noise-style hit standing in for the snare, and steady closed hats. Keep every hit short and dry, with little to no reverb."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Write a square-wave lead melody",
+      "text": "Add a synth track with the Chip Square preset (a square oscillator with no filter sweep) and write a simple, catchy melody in the piano roll using short, clipped note lengths."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Add a triangle-wave bassline",
+      "text": "On a second synth track, set a triangle oscillator and write a fast, repetitive bassline that mostly doubles the kick pattern, the way an original sound chip's limited voice count would have used it."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Build fast arpeggios",
+      "text": "On a third synth track, or by editing the lead, write very fast repeating note runs through a chord shape in the piano roll to simulate a single chip voice playing a chord by cycling through its notes."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Arrange the track",
+      "text": "Block out short, loop-friendly sections on the Tracks timeline — an intro riff, a main theme, and a bridge — the way an 8-bit game level or menu loop is built."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Mix and export",
+      "text": "Keep the mix narrow and dry, avoid heavy reverb or wide stereo effects, balance the lead above the bass and drums, then export to WAV or MP3."
+    }
+  ]
+}</script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -63,95 +89,79 @@
         <a class="art-back" href="/blog/">← All guides</a>
         <h1>How to make chiptune music in your browser</h1>
         <p class="art-meta">By Tongkit Leong · August 30, 2026 · 8 min read</p>
-
-        <p class="lede">Chiptune is built from square and pulse waves, a triangle-wave bassline, fast note-cycling arpeggios standing in for chords, and short, dry noise-channel drums — and you can program all four from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
-        <p>Want a head start? <a href="/studio?template=game">Open the game music starter song</a> in the studio and change it as you go.</p>
-
+        <p class="lede">A bright square-wave hook, a rapidly cycling chord and a small, dry drum groove can suggest an entire game world. Build those parts as a four-bar loop in the <a href="/studio">Tracks browser studio</a>, with no download or account, then turn the loop into a longer piece.</p>
+        <p>For another starting point, <a href="/studio?template=game">open the game music starter song</a> and change it as you go. The example below instead starts with four named parts, so you can hear how each contributes to the texture.</p>
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a chiptune track</h2>
-        <p>Chiptune's sound comes from real hardware limits: 1980s sound chips like the Nintendo Entertainment System's APU or the Commodore 64's SID had only two or three melodic voices and one noise channel, so composers had to fake fullness with speed and repetition instead of layers. A handful of production choices recreate that sound on modern gear:</p>
+        <h2>Four parts that suggest a sound chip</h2>
+        <p>Early game sound chips had limited voices, so a small number of distinct parts had to carry melody, harmony, bass and percussion. Fast repetition can imply a fuller harmony without a sustained chord. These are useful ingredients, not rules that every chiptune song must follow:</p>
         <ul>
-          <li><strong>Square and pulse-wave leads</strong> — a thin, buzzy tone with a hollow middle, the signature timbre of an old sound chip's melody voice.</li>
-          <li><strong>Triangle-wave bass</strong> — a soft, rounded low end, usually the second voice on a real chip, often doubling the rhythm of the drums.</li>
-          <li><strong>Fast arpeggios instead of chords</strong> — cycling rapidly through the notes of a chord on a single voice to imply harmony a limited chip couldn't play at once.</li>
-          <li><strong>Short, dry noise-channel drums</strong> — clipped, minimal-reverb hits standing in for a chip's dedicated noise channel, used for both snare and hi-hat sounds.</li>
-          <li><strong>Tight, loop-friendly arrangement</strong> — short, repeating sections built to loop cleanly, the way a game level or menu theme needs to.</li>
+          <li><strong>A square-wave lead:</strong> a thin, buzzy melody with short, clearly separated notes.</li>
+          <li><strong>A rounded bass:</strong> a low, simple line in the role often associated with a triangle wave.</li>
+          <li><strong>A fast arpeggio:</strong> chord tones played one at a time, quickly enough to suggest the harmony.</li>
+          <li><strong>Short percussion:</strong> kick, snare and hats that stand in for the clipped sounds of a noise channel.</li>
+          <li><strong>A loop-friendly form:</strong> a phrase whose last beat points naturally back to its first.</li>
         </ul>
-        <p>Tracks has everything you need for this built in — the subtractive synth's square and triangle oscillators for leads and bass, the piano roll for programming fast arpeggio runs, and the 808/909 drum machine for tight, dry drum hits.</p>
+        <p>Our example uses two Chip Square tracks, Sub Sine for bass, and an 808 kit. These are modern stand-ins, not a simulation of a particular chip: Sub Sine uses a sine oscillator, and the drum kit replaces a dedicated noise channel. Chip Square uses a square oscillator with a high filter cutoff, plus enabled bitcrusher and delay effects. Its delay is part of the preset, so listen for its echoes as well as the clipped notes.</p>
 
-        <h2>Step 1: Set your tempo</h2>
-        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. Chiptune tends to run faster than most modern electronic genres:</p>
-        <ul>
-          <li><strong>Mellower, exploration-theme style:</strong> 110–130 BPM.</li>
-          <li><strong>Classic action or level theme:</strong> 140–155 BPM, the most common range.</li>
-          <li><strong>Boss-battle or high-energy chip music:</strong> 155–175 BPM.</li>
-        </ul>
-        <p>145 BPM is a solid starting point for a typical upbeat chiptune theme.</p>
+        <h2>A 150 BPM loop in C major</h2>
+        <p>Open Tracks and set the <strong>BPM</strong> control to 150. Use four bars in C major, with one chord implied per bar: C major (C–E–G), A minor (A–C–E), F major (F–A–C), and G major (G–B–D). The pattern returns to C when it loops. At this speed the sixteenth-note arpeggio moves quickly while the melody still has room to be heard.</p>
+        <p>Tempo changes the scene: 110–130 BPM can suit a mellower exploration theme, 140–155 BPM an action or level theme, and 155–175 BPM a more urgent boss-battle feel. Try 145 BPM if you want a slightly more relaxed upbeat starting point, then adjust by ear. These ranges are starting points rather than boundaries.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-chiptune-music-browser.jpg" width="1280" height="720" loading="lazy" alt="Four chiptune tracks in the Tracks arrangement, with the Chip arpeggio's 64 sixteenth notes open in the piano roll, cycling through a different chord in each bar" />
+          <figcaption>Listen to a four-bar chiptune loop at 150 BPM in C major: a Chip Square lead carries the tune, a second Chip Square plays the arpeggio shown in the piano roll (one chord a bar: C, A minor, F, G), Sub Sine holds the bass and an 808 kit keeps the backbeat.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-chiptune-music-browser.mp3"></audio>
+          <a href="/studio#s=1.7VtLb9w2EP4rxpwZQ9RbuqVBC-TQk4teAh-4K-6uaklU9HDsGv7vxeixu3I4tcdI0NTRybvWNx8_DskZzsh-gFtIXQGVKjWk8Jvpm3cb1VxsD3l9URhTX-TVxQcQsKlLSGXgCLjR95A-QGNMB6kjoN2qAm1L9Zdp4FFAl5f6Kt8jqOpLSH0Bma4g9fGZLmvzu6oh_XSNprrS7fi5VM2NbqYvODLamwrSrum1gLZTzTierjJIZYhkjdreoMUD5Bmk4HpbL_a0hON8PuA0VFPr_T43IOAmR2No76vuAAJq1W0POM4tpHJpdPW5V40GAVvV6b1p7iGFQqsMBNyafKvRqjQZ4mtT3IOAfZHjV-fSCXA2d38irIVUOo8CTLsddOpKbQqdzbP6om6RoZ0HM9tu-A26VZf58GGXV-NvCn2rCxwgEtBXeYvOeYCt6atukJ_prkeodAW0dYNiU-cyeHwUZ-PuVNGeDay-vLFRrwXsSsQ-HbtRXW6GvZ7pujtAisuyy4tONwjv7muUVpgvtWpbXPe-M7sdpInjOAIa3ZpKVdthgWPchLfvy1HNeCT-wL2ID73H4SlyqnLYxGrYFA6qxk9SQIs_w0BAMzwKF0omeDDB3QnuT2gXXQvFzgz7afYo-m2Yo4Y0ENCpZq-7FunqfNjjzmkIR4zKnGGNbAzOJYMDPX43HNYmw0efIMvbzjRdbioMHHm3bfr2oBt06sE0PXq3Pqh2-E2mC4Wnp9G3utnAtTi3niLAtIJZkw_75dIT0Jlq1lnmd5DKx8VIi9CxyXEWoYDMfKlaVdYYrsLJ0LmMH4-6luPNvohPW-Y4Hu614yzsZv6ZWTgEsD2GA3_BME5_IRfD57DQUsBO62wzb6zT2C6aTh5bDt7mf-tpk2-R-FyxhxunVO20z_Yqr6bpjcHdxQ0BWdOXgydu8g5SiJ0Yzo5jcgIgePTmQDd-_JhBWvVFIab8EDriOFAiQHXdNBvH8XAKhVbtGDTjOeoPM0HnqmzcfMPPT1-PMPJKAWMocASYSrcHHBY9iZt7NVlNfk6Tazydpq-yncEkNd6QRtPpmoNRuNGt7j5Wmb4b82GZ342n-dYUfTmHsVpVwwhlj5FtjjSmMMcv-vNwQk9JtD3oYgcCdg0-kt4pDAj4POX1OeTh9CbLWqubvNqfDIfku7RMrJaHfH9YDhpabM9HvRawNWX9JIB2hwbdWGSQvpPx8drgLWKXXIQuhJXqRvf1mIf2QwKgWJ1LxxewK4xpRp9n-tf2aepR890Cw_c0ncBBdKur7P10aaqyX8aV77u674Yr-BDcBWQ9Kn3AHdDgnWVc-CMrhm7VdwajuIBtkddnt2gduM7O0yGcX7oLXe0xlclQQGU6PUXk4_Osb6bLynRXiFwBU84I42EDT9hLN7DBwyM8WMKt6IRCRxxyydAtebolS7fk6XYZul2ebpel2-Xp9hi6PZ5uj6Xb4-n2Ldgwsev2Cd0uQW3XTQkhdBPkNiylO-DpDli6A57ukKE75OkOWbpDnu6IoTvi6Y5YuiOe7timO7Drju26Q-KkxXbdlBC7boo8YehOeLoTlu6Ep1vaEiYlXBIZkyZnSZdEziTpbUmT1E5kTZqcp53ImyS9LXGGEaGdypySIrdr90m4_YxS9LbkSWqnsidJztNO5U-K3ppAKe1UBiXJedqpHErRWzcYpZ3KoiQ5TzuVRxf011jZtLpthw7ap2skGC_2oau07_lP2uNTV3ttja-t8bU1vrbG19b42hpfTVaTt2vyzVrjmKbW3vjP1Bvf6WijXF--pjfuxba-TUR1u8_hiR0ubeBYEmAet8vR7RLcvh3uWcGuHexzhPi8SVrBlAMDO3dMTDLkcIc83RHHJ7EVHBFgYpKE7oTjkYTHLe1HhxAuqbNDeEVaDw-1CaX9OBATldR5oM6x9UDEHoVmsttPEKWdOkLUKtnRCz_SHYkkSlTgnv3B3lW_udiMVeaLGhKIvxrrs7NuxMTwHboR41Bzff7O_dcCPflftAXeSDNCBt-oGeE_6S7EczNCumsz4vs0IybDsRsRL7sR_pnlj9GLmO-tUzPCw54s0Y3w1mbEj1L1rSaryQ9osjYj1mbEK5sRnkw2mziMXtOMiE7vMp3TVT20NgCex_oWbBDZsSEDG9uwnh0rbZMjwbbZBQEBtk5vASYrnF0c-srX8anCiZ34YkzNxxJn_movcT5Webcsb_rxSvYdyps3V2a8keLGf_ZNK162X1TezPUKFu7tNLm5YFnLm7W8WcubtbxZTVaTtbxZy5v_tLxR0vE2Tvyqd614uZluC97pBVAcWOubF4ClFRyfSgDX-nrzBeAzzUesT_y98_krLivat78dfp5ZsphdBrPLYvYYzB6L2ecsd8gBB5zljjhgn-ENn-WNZ7Dkv_o8zxwymEMWc8RgjljMMSsUsKJMwllvyQozMcMfMcsfCYM54cUkTriTzHjHCni8iCd52YIVbCQrX0hWuJGcUC15sVpygrXkRWvJCX2SF_skJ_jJl0S_r7p_13NJOhao_wA">Open this example in the studio</a>
+        </figure>
 
-        <h2>Step 2: Program the noise-channel drums</h2>
-        <p>Add a track and open the drum machine. Program a tight, simple pattern on the 16-step grid: kick on steps 1 and 9, a short noise-style hit on steps 5 and 13 standing in for the snare, and closed hats on every step or every other step for constant motion. Keep the pattern simple — a real sound chip's noise channel could only play one sound at a time, so busy, layered drum programming breaks the illusion.</p>
-        <p>Keep reverb and delay sends off or very low on the drums. Chiptune drums are dry and close, not roomy — see <a href="/blog/reverb-delay-explained">Reverb and delay explained</a> if you want to understand what those sends are doing before you decide to skip them here.</p>
+        <h2>Cycle the chords on a square voice</h2>
+        <p>Add an instrument track, choose <strong>Chip Square</strong>, and name it Chip arpeggio. In its piano roll, place a note every sixteenth note, each 0.2 beats long, leaving a tiny gap before the next. In bar one repeat C5–E5–G5–E5 four times; in bar two repeat A4–C5–E5–C5. For bar three use F4–A4–C5–A4, and for bar four G4–B4–D5–B4. Each four-note group is one beat long.</p>
+        <p>The root, third and fifth of each chord are never held together here. Instead the fast run makes your ear connect them into harmony, a useful way to evoke a single chip voice cycling through chord tones. The return to the third also avoids jumping straight from the top note to the root every time. See <a href="/blog/chord-progressions-piano-roll">Chord progressions in the piano roll</a> for more on choosing chord shapes.</p>
+        <p>Keep the arpeggio quieter than the tune: its job is to keep the harmony moving, not obscure the hook. Try removing a few notes or changing their order after the basic pattern is audible. If every part moves at the same speed and pitch, the individual voices can become hard to follow; leaving a small rhythmic or register contrast makes the loop easier to read.</p>
 
-        <h2>Step 3: Write a pulse-wave lead melody</h2>
-        <p>Add a new instrument track and open the subtractive synth. Set the oscillator to a square or pulse wave and turn the filter cutoff most of the way open — chiptune leads stay bright and thin rather than warm and filtered, since a real sound chip had no filter to sweep.</p>
-        <p>Open the piano roll on the lead track and write a simple, catchy, singable melody using short, clipped note lengths rather than long sustained notes. Game composers wrote memorable hooks because their tracks had to loop for minutes at a time without wearing out their welcome — keep your phrase short and repeat it with small variations rather than writing something sprawling.</p>
+        <h2>Give the melody a shape worth repeating</h2>
+        <p>Add a second instrument track with <strong>Chip Square</strong> and name it Chip lead. In the first bar, enter E5, G5, A5, G5, E5, D5 and C5 on successive eighth-note positions, leaving the last eighth of the bar empty. Give each note a short 0.38-beat length. The second bar answers with E5, G5, A5, C6, A5, G5 and E5; the third uses F5, A5, C6, A5, F5, E5 and C5; the fourth uses D5, G5, B5, G5, D5, B4 and C5.</p>
+        <p>That last C is a pickup back to the opening harmony. Listen for the repeated rising and falling outline across all four bars: the individual pitches change with the chords, but the contour is easy to remember. Short notes give each attack definition; leaving a gap at the end of each bar gives the listener a breath before the next phrase. Repeat the hook with small variations instead of making every bar an unrelated run.</p>
+        <h3>Brightness without a pulse-width setting</h3>
+        <p>Pulse waves with narrower widths can sound more nasal than a 50% square. For this example use the square oscillator already in Chip Square as the practical stand-in; its preset cutoff is 9000 Hz and its filter envelope amount is zero. The preset also has a bitcrusher and delay enabled, so it is not a dry oscillator by itself. For a drier variation, reduce or disable the delay in the instrument effects and compare the result with the original.</p>
 
-        <h3>Getting the classic pulse-width character</h3>
-        <p>If your synth's pulse-wave option lets you narrow the pulse width rather than using a plain square wave, try a narrower setting for a thinner, more nasal tone closer to a real NES lead voice. A plain 50% square wave still reads as chiptune and is a safe default if you're not sure.</p>
-
-        <h2>Step 4: Add a triangle-wave bassline</h2>
-        <p>On a second synth track, set the oscillator to a triangle wave — soft and rounded, the classic chip bass tone. Write a fast, repetitive bassline in the piano roll that mostly doubles the kick pattern's rhythm, the way a real chip's second voice would lock to the drums rather than wandering independently.</p>
-        <p>If the bass and kick clash, open the mixer and apply a light EQ cut on the bass track around the frequency where the kick is loudest, so the two share the low end cleanly instead of masking each other.</p>
-
-        <h2>Step 5: Build fast arpeggios</h2>
-        <p>This is the trick that makes one melodic voice sound like a full chord. On a third synth track — or by editing sections of the lead — open the piano roll and write a very fast repeating run through the notes of a chord: root, third, fifth, and back, at a fast subdivision like sixteenth notes. Played fast enough, your ear blends the individual notes into a single chord-like texture, exactly the workaround chip composers used when their hardware only gave them one voice at a time. See <a href="/blog/chord-progressions-piano-roll">Chord progressions in the piano roll</a> for help picking chord shapes to arpeggiate.</p>
-
+        <h2>Anchor the chip voices with bass and a backbeat</h2>
+        <p>Add a <strong>Sub Sine</strong> track called Sub bass. Place C4 on beats 1 and 3 of bar one, A3 on beats 1 and 3 of bar two, F3 on those beats in bar three, and G3 in bar four. Each note in the example lasts 0.7 beats. The preset sounds two octaves below its written notes, so these pitches supply a low foundation while following the roots of the four chords.</p>
+        <p>This rounded sine sound stands in for the classic triangle-bass role; it is not a triangle oscillator. For a closer match, the synth on the Instrument tab can also use a triangle wave, and it has a noise wave too if you want to try a noise-style hit on a synth track. The repeated rhythm follows the kick rather than competing with the lead. If kick and bass mask one another, open the mixer and use the bass track's EQ editor to make a light cut near the frequency where the kick is strongest. Make the adjustment while listening to both together, and keep enough bass to support the melody.</p>
+        <p>Add an 808 drum track called 808 drums. Across each bar, put the kick on beats 1 and 3, the snare on beats 2 and 4, and closed hats on every eighth note. On a 16-step grid that is kicks at steps 1 and 9, snares at 5 and 13, and hats at 1, 3, 5, 7, 9, 11, 13 and 15. The example's short notes and low drum reverb and delay sends keep the pattern direct.</p>
+        <p>The 808 sounds are substitutes for noise-style percussion, not an actual chip noise channel. A hardware noise voice could play only one sound at a time, so for a stricter one-voice illusion try removing hats where they overlap a snare or kick. The example deliberately layers them for a clear backbeat. Keep the rhythm simple enough that the busy arpeggio remains the main source of motion; see <a href="/blog/reverb-delay-explained">Reverb and delay explained</a> for what the sends add.</p>
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 6: Arrange the track</h2>
-        <p>Chiptune arrangements are built to loop, borrowing structure from game soundtracks rather than a verse-chorus pop song. A common structure looks like this:</p>
+        <h2>Turn the four-bar loop into a game theme</h2>
+        <p>First listen to the transition from the fourth bar back to the first. The G harmony and final C in the melody lead back to the C chord; the regular bass and drum pattern makes the join predictable. Change the last melody note or leave a brief gap if you want a stronger sense of arrival. A loop can be satisfying without an ending, but its return still needs attention.</p>
+        <p>Use the Tracks timeline to block out a longer arrangement before polishing one section. One possible shape is:</p>
         <ol>
-          <li><strong>Intro riff (2–4 bars):</strong> a short hook that establishes the melody before the full arrangement kicks in.</li>
-          <li><strong>Main theme (16 bars):</strong> lead, bass, and drums together, looping the core melody with small variations each pass.</li>
-          <li><strong>Bridge or B-section (8–16 bars):</strong> a contrasting melody or key change for variety, the way a game level theme shifts for a second area.</li>
-          <li><strong>Return to main theme (16 bars):</strong> back to the primary hook to close the loop cleanly.</li>
-          <li><strong>Ending or loop point:</strong> either a short tag ending or a clean loop back to the intro riff.</li>
+          <li><strong>Intro riff, 2–4 bars:</strong> introduce the lead hook before the full arrangement arrives.</li>
+          <li><strong>Main theme, 16 bars:</strong> bring lead, arpeggio, bass and drums together; repeat the core melody with small variations.</li>
+          <li><strong>Bridge or B-section, 8–16 bars:</strong> contrast the melody or change key to give the listener a new area to explore.</li>
+          <li><strong>Return, 16 bars:</strong> bring back the primary hook and its familiar groove.</li>
+          <li><strong>Ending or loop point:</strong> write a short tag, or make the return to the intro clean.</li>
         </ol>
-        <p>Block these sections out on the Tracks timeline before polishing any one part — see <a href="/blog/song-structure-arrangement">How to arrange a song</a> for more on building a structure from scratch.</p>
+        <p>These lengths are a sketch, not a requirement. Try dropping the drums for the intro or letting the arpeggio play alone briefly before the lead returns. Even a small change in which voice is present can make a repeated melody feel new. <a href="/blog/song-structure-arrangement">How to arrange a song</a> covers placing and developing sections on the timeline.</p>
 
-        <h2>Step 7: Mix and export</h2>
-        <p>Before you export, keep a few chiptune-specific habits in mind in the Tracks mixer:</p>
-        <ol>
-          <li>Keep the overall mix narrow and dry — heavy reverb, wide stereo widening, or lush chorus effects work against the tight, close chip sound.</li>
-          <li>Balance the lead above the bass and drums so the melody stays the clear focal point, the way it would on a chip with a dedicated lead voice.</li>
-          <li>Apply a light compressor across the drum bus for punch, but keep it subtle — chiptune drums are meant to sound small and precise, not big and glued.</li>
-          <li>If you want a touch of grit on the lead or bass without leaving the retro palette, a light bitcrusher can push the tone closer to genuinely low sample-rate hardware — see <a href="/blog/creative-fx-chorus-phaser-bitcrusher">Chorus, phaser, distortion, and bitcrusher</a> for how to dial it in.</li>
-        </ol>
-        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
+        <h2>Keep the small voices clear in the mix</h2>
+        <p>Balance the lead above the bass and drums at a comfortable listening volume, then bring up the arpeggio until the chord changes are audible without swallowing the hook. Keep the overall sound narrow and reasonably dry if you want the close chip character: heavy reverb, stereo widening and lush chorus can move it toward a different aesthetic. The two Chip Square tracks already contain delay, so account for those echoes before adding more from the mixer.</p>
+        <p>For extra punch, you can route drums to a group bus and apply subtle compression there. Keep the dynamics light enough that the hits still feel small and precise. A little bitcrusher on lead or bass can add digital grit; Chip Square already has one enabled, so hear it before adding more. The <a href="/blog/creative-fx-chorus-phaser-bitcrusher">effects guide</a> explains the available sounds and how to adjust them.</p>
+        <p>When the balance feels right, export WAV for a clean master or MP3 for sharing; <a href="/blog/export-song-mp3-wav">the export walkthrough</a> covers both. The project stays in your browser; you can also save a project file so you can return to the individual notes and sounds later.</p>
 
         <h2>Frequently asked questions</h2>
-
-        <h3>What BPM is chiptune music?</h3>
-        <p>Most chiptune sits between 110 and 175 BPM. Mellower, exploration-style themes run 110–130 BPM, classic action or level themes sit around 140–155 BPM, and high-energy boss-battle tracks push toward 155–175 BPM. 145 BPM is a solid default for a typical upbeat theme.</p>
-
-        <h3>Do I need an actual sound chip or a Game Boy to make chiptune?</h3>
-        <p>No. The sound comes from a handful of choices — square and pulse waves, triangle bass, fast arpeggios standing in for chords, and dry, minimal drums — all of which you can program with the standard synth and drum machine already in Tracks. Real hardware and chiptune trackers are one way in, but they're not required.</p>
-
-        <h3>Why do chiptune arpeggios sound so fast?</h3>
-        <p>Original sound chips typically had only two or three melodic voices, so a composer wanting a full chord had to fake it on a single voice by cycling through the chord's notes fast enough for the ear to blend them into one texture. Modern synths can play real chords, but the fast-arpeggio trick is kept on purpose because it's part of the genre's identity, not just a workaround.</p>
-
+        <h3>What BPM works for an upbeat chiptune loop?</h3>
+        <p>Try 140–155 BPM for an action-style theme; this example uses 150 BPM. Exploration themes can be slower, around 110–130 BPM, while an urgent passage might reach 155–175 BPM. Choose the tempo that makes your melody and note subdivisions feel right.</p>
+        <h3>Do I need a sound chip or Game Boy for chiptune?</h3>
+        <p>No. Tracks can combine square-wave presets, rounded bass, fast piano-roll arpeggios and short drum hits to evoke the style. Actual hardware and dedicated trackers are other ways to make it, but the example uses browser instruments.</p>
+        <h3>Why are chiptune arpeggios so fast?</h3>
+        <p>Rapidly cycling the root, third and fifth suggests a chord using one note at a time. That idea is associated with the limited voice counts of early sound chips, and it remains a recognizable musical texture even when a modern synth can play a full chord.</p>
         <h3>How long should a chiptune track be?</h3>
-        <p>Many chiptune tracks run 1.5 to 3 minutes and are built to loop cleanly, following the convention of a game level or menu theme rather than a full pop song arrangement. There's nothing stopping you from writing a longer, more developed piece if you want one.</p>
-
-        <h3>Can I use a MIDI keyboard to play the arpeggios and lead instead of clicking them in?</h3>
-        <p>Yes. Tracks supports Web MIDI, so if you have a MIDI keyboard connected over USB you can play the lead and bass parts live and record your performance directly into the piano roll, then clean up the timing afterward. See <a href="/blog/use-midi-keyboard-browser">How to use a MIDI keyboard in a browser DAW</a> for the setup steps.</p>
-
+        <p>A piece can be a short loop or a longer, developed composition. For a game-style arrangement, experiment with an intro, a recurring main theme and a contrasting section, then make the return sound intentional.</p>
+        <h3>Can I play a chiptune melody with a MIDI keyboard?</h3>
+        <p>Yes. Tracks supports a connected MIDI keyboard for playing and recording parts; you can then adjust the notes and timing in the piano roll. See <a href="/blog/use-midi-keyboard-browser">How to use a MIDI keyboard in a browser DAW</a> for setup.</p>
         <div class="cta-card">
-          <div>
-            <h3>Start building your chiptune track now</h3>
-            <p>Square-wave synth, drum machine, and piano roll — everything you need, free in your browser, no account required.</p>
-          </div>
+          <div><h3>Make your own square-wave hook</h3><p>Use the synth, drum machine and piano roll together in your browser.</p></div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
       </article>
