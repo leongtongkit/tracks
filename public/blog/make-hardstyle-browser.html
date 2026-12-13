@@ -16,22 +16,44 @@
     <meta name="google-adsense-account" content="ca-pub-4201800488909351" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/site.css" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        "name": "How to make hardstyle in your browser",
-        "description": "Build a complete hardstyle track in the Tracks browser studio — program a distorted reverse-bass kick, write a screeching pitched-up lead, build a euphoric melodic breakdown, and arrange and export the track.",
-        "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Hardstyle typically sits between 145 and 155 BPM." },
-          { "@type": "HowToStep", "name": "Build the reverse-bass kick", "text": "Program a distorted kick drum with a pitched body, then shape a reverse-bass tail that swells into the next hit so the kick and bassline read as one continuous instrument." },
-          { "@type": "HowToStep", "name": "Program a screeching lead", "text": "Add a synth track, use a pitched-up saw or FM patch with heavy distortion, and write a short, aggressive riff that cuts through the kick." },
-          { "@type": "HowToStep", "name": "Write a euphoric melodic breakdown", "text": "Strip the kick out for a section and build a lush, uplifting chord and lead line using pads and a clean synth to contrast with the raw main sections." },
-          { "@type": "HowToStep", "name": "Arrange around build and drop", "text": "Structure the track around tension-building intros, a breakdown, a buildup with a riser, and a hard-hitting drop." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Balance the kick and bass so they read as one low end, control the distortion so the mix doesn't clip, then export to WAV or MP3." }
-        ]
-      }
-    </script>
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to make hardstyle in your browser",
+  "description": "Build a complete hardstyle track in the Tracks browser studio — program a distorted reverse-bass kick, write a screeching pitched-up lead, build a euphoric melodic breakdown, and arrange and export the track.",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "name": "Set your tempo",
+      "text": "Open Tracks and set the BPM in the transport bar. Hardstyle typically sits between 145 and 155 BPM."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Make the kick the center of the drop",
+      "text": "Put a 909 kick on every beat, set its length with the kick pad’s Decay dial and its loudness with Level, and place a short Square Growl bass note halfway between kicks so the kick and bass read as one rolling low end."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Program a screeching lead",
+      "text": "Add a synth track with the Screamer preset (saw and square oscillators with distortion and delay) and write a short, aggressive riff that cuts through the kick."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Write a euphoric melodic breakdown",
+      "text": "Strip the kick out for a section and build a lush, uplifting chord and lead line using pads and a clean synth to contrast with the raw main sections."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Arrange around build and drop",
+      "text": "Structure the track around tension-building intros, a breakdown, a buildup with a riser, and a hard-hitting drop."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Mix and export",
+      "text": "Balance the kick and bass so they read as one low end, control the distortion so the mix doesn't clip, then export to WAV or MP3."
+    }
+  ]
+}</script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -62,87 +84,71 @@
         <a class="art-back" href="/blog/">← All guides</a>
         <h1>How to make hardstyle in your browser</h1>
         <p class="art-meta">By Tongkit Leong · August 23, 2026 · 8 min read</p>
-
-        <p class="lede">Hardstyle is built from a distorted reverse-bass kick, a screeching pitched-up lead, and a euphoric melodic breakdown that flips between raw aggression and uplifting melody — and you can put all three together from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
-
+        <p class="lede">A hardstyle drop puts the kick up front, drives the space between hits with bass, and answers that rhythm with a sharp, memorable lead. Build a four-bar version in the <a href="/studio">Tracks browser studio</a>, then use it as the seed for a full arrangement.</p>
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a hardstyle track</h2>
-        <p>Hardstyle grew out of the harder end of Dutch and Belgian hardcore and trance, and it still carries both parents in its DNA — the aggression of hardcore and the euphoric melody of trance. A handful of elements show up in almost every hardstyle track:</p>
-        <ul>
-          <li><strong>A reverse-bass kick</strong> — a heavily distorted kick drum where the tail bends and pitches like a bassline, so the kick itself functions as both drum and bass in one sound.</li>
-          <li><strong>A screeching lead</strong> — a pitched-up, heavily distorted saw or FM synth riff that punches through the dense low end.</li>
-          <li><strong>A euphoric melodic breakdown</strong> — a section where the kick drops out entirely and a lush, emotional chord progression and lead take over.</li>
-          <li><strong>Tension-and-release arrangement</strong> — long buildups with risers and pitch sweeps that resolve into a hard-hitting drop.</li>
-          <li><strong>Heavy distortion and saturation throughout</strong> — hardstyle leans into clipped, gritty tone rather than a polished, clean sound.</li>
-        </ul>
-        <p>Tracks covers this end to end — the drum machine and subtractive synth for building the reverse-bass kick, the FM synth for the screeching lead, the piano roll for the breakdown melody and chords, and a mixer with distortion, EQ, and automation to shape the buildups and drops.</p>
+        <h2>Find the hardstyle pulse at 150 BPM</h2>
+        <p>Hardstyle grew out of Dutch and Belgian hardcore and trance. Its harder side favors aggressive, distorted sounds, while its melodic side makes room for euphoric chords and leads. Both depend on the contrast between a physical, steady pulse and the release of a big melody.</p>
+        <p>Open Tracks and set the BPM in the transport to 150. Euphoric hardstyle often sits around 145–150 BPM; raw hardstyle commonly moves around 150–155 BPM. At 150 you can steer the same loop toward either sound by changing its tone, melody and arrangement.</p>
+        <p>Set the key to A minor and make a four-bar loop. The example uses three tracks: a 909 drum kit, Square Growl bass and Screamer lead. The kick lands on every beat, the bass answers halfway between beats and a clap marks beats 2 and 4. That separation gives each part its own rhythmic job before any extra processing.</p>
 
-        <h2>Step 1: Set your tempo</h2>
-        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. Hardstyle sits well above most dance genres:</p>
-        <ul>
-          <li><strong>Euphoric hardstyle:</strong> 145–150 BPM. The melodic, trance-leaning end of the genre.</li>
-          <li><strong>Raw hardstyle:</strong> 150–155 BPM. Faster, rougher, and more distorted, closer to hardcore.</li>
-        </ul>
-        <p>150 BPM is a reasonable default if you're not sure — it sits comfortably in both camps and leaves room to push the mix toward melodic or raw once the kick and lead are in place.</p>
+        <h2>Make the kick the center of the drop</h2>
+        <p>Add a drum track, choose the 909 kit and create a drum clip. In the grid, place a kick on beats 1, 2, 3 and 4 in each of the four bars. Add a clap on beats 2 and 4 of each bar. The example uses kick velocity 0.9 and clap velocity 0.75; the backbeat should reinforce the pulse rather than obscure the kick.</p>
+        <p>A classic hardstyle kick can combine a short, distorted transient with a longer pitched body. Its tail can act as the bassline, dipping and swelling between impacts; a shorter tail can feel tighter and more aggressive, while a longer one can feel fuller and more melodic. Some patterns introduce a syncopated skip, but start with the uninterrupted four-on-the-floor beat so the main pulse is unmistakable.</p>
+        <p>The 909 here is a starting point, not a dedicated hardstyle kick designer. Select the kick pad in the drum instrument and adjust its <strong>Decay</strong> to change the length, then its <strong>Level</strong> to balance the hit. Loop the four bars while listening to the bass as well: a longer kick may fill the gap so much that the offbeat note loses definition. Use the mixer fader to set the whole drum track against the rest of the song, and leave enough headroom for the clap and lead.</p>
+        <p>For a more distorted character, experiment with processing and compare it against the unprocessed sound at a similar level. Distortion or bitcrushing can add grit and harmonics, but too much can blur the attack. The <a href="/blog/creative-fx-chorus-phaser-bitcrusher">effects guide</a> explains these sounds in more detail; the practical test is whether the kick remains clear with the other parts playing.</p>
 
-        <h2>Step 2: Build the reverse-bass kick</h2>
-        <p>Add a track and open the Tracks drum machine to program the kick's rhythmic placement, typically a steady four-on-the-floor pattern with the occasional syncopated skip. The kick itself is the hardest part to get right, and in hardstyle it does double duty as both drum and bassline.</p>
-        <p>Layer two elements to build it: a short, punchy transient for the attack, and a longer pitched body underneath that you shape with a fast pitch envelope so it dips down and swells back up before the next hit lands, the same "reverse" motion that gives the sound its name. Push a distortion or bitcrusher effect on the kick channel to add grit and harmonics — see <a href="/blog/creative-fx-chorus-phaser-bitcrusher">Chorus, phaser, distortion, and bitcrusher explained</a> for how the distortion module behaves in Tracks. Because the kick carries the low end on its own, skip a separate sub bass track entirely for the main sections; the kick's pitched tail is the bassline.</p>
+        <h2>Place the bass in the gaps</h2>
+        <p>Add a synth track and choose <strong>Square Growl</strong>. In the piano roll, put a short A2 note halfway after each kick, sixteen notes over four bars. Each example note lasts a quarter of a beat at velocity 0.75. The kick and bass alternate instead of striking together, giving the loop a reverse-bass feel even though they are separate sounds rather than a single pitched kick tail.</p>
+        <p>Square Growl combines square and saw oscillators with distortion. Keep its mixer level below the drums at first, then raise it until the answer between kicks is audible without overwhelming the next hit. If the low end feels crowded, shorten the notes or kick Decay and compare again. When you make a custom kick whose pitched tail already supplies all the bass, you may not need a separate sub bass track at all.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-hardstyle-browser.jpg" width="1280" height="720" loading="lazy" alt="A hardstyle loop in the Tracks arrangement: a Screamer lead open in the piano roll above a 909 kick and clap track and a Square Growl bass with one note between every pair of kicks" />
+          <figcaption>Listen to a four-bar hardstyle drop at 150 BPM in A minor: the 909 kick hits every beat with a clap on 2 and 4, the Square Growl bass answers halfway between kicks, and the Screamer lead plays the 20-note riff shown in the piano roll.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-hardstyle-browser.mp3"></audio>
+          <a href="/studio#s=1.7VlLb-M2EP4rxpy5BqmXJd22QNHuoacWvQQ-0BJtC5ZELUk5SQP_92Io2ZIdORtuui3S-BTb-uY9HM0XPsEeUo9AzSsBKfzKVa7NYylmTVtqMSvq2edZVdRSAYFVU0HKQkpgJx4hfQIlpYE0IaAzXqJ4hzwQMEUlfi82CKrbCtKAQC5qSAN8JqpG_sYbSO-WKCpqobvPFVc7ofovpZQNyssaUqNaQUAbrgyklICoc0hZhMoUz3Yo8QRFDiksEpbEkWBwCun3TAleCTUrBc-BwK5AYdCPtdkCgYabbIt29pCyZ0JAIONGbKR6hBR6DXtZZAJFKpkL-_OGGwkENmWBP9A5DTGYhz8RqCFl9EBA6sy6KWq-KkV-DOqe71GH5vdAQGbGfqUEtKgK-2Fd1ALSTzGBUuxFieoXBNq60JiZJ8hkWxtIfcywaRHLYgK6UehsSufh4UCuWv3aciVeNDy2G4QThtnIsPeC4TUv9evjpd8I9yWrSwLrCrGXthU3hbTtnovGbCHFuqyL0giFcPPY2HLK-4ZrjaVvjVyvIQ1iSgkooWXNayy9Pw-xCfefq84bOvftofgDu9F-PdjnqJVXto257QuKBwE_oc_4Nyag7PfwzJUeHV6ggwF9IFCupe2oY0oxcTZIAWlIwHC1EUajuqawTU4HE5R0jlFbpCkNdO6gA1P-YE-ryvHRHeSFNlKZQtY4OQqTqVZvuwO1larF9DZbru0vuSj5IxoWe6FWsCRj6bMRkKvC9gvm20jbKNgeVfFgf8Qkjmz1on31VwUGEhPI5X2tedXgyAp6YXY4OXYudUxGPDQNJqa3iAb7MKbFgpFYZEfYBidCcKahi_8sUBygNiSPwFqIfHVsrMG2Fx9OKTs3rou_RN_mGSoee-xj51Rc94224UXdh9eNdw87AnLVVjYTu8JACjGNYXQgkwGA4C6XVl338UsOad2WJenfEBElJ0MJAW5MHw2lPoZQCq67uRkf576NBJPL86777N-75xY6vYxANwwoAVkLvUWzmEns7pvITeRjiizxdMq2ztcSX1PdjtSJ9osOjmEltDBf6lw8dG_EqnjoTvNelm03hsIQj2JtTVQtjrbjqJGlPH0RX-0RHd6jeivKNRBYK3zE_GEOEPjaz-7jzMP4eslG8F1RbwZBSp9JJpOS22KzPTcaTciOrS4JZLJqLiao2SrMY5lD-gnXqX5z8M-GFzubXQir-E60Tfc22dg3wDWtdI6rwLqUUnVJz8XP-vLdw0_rRXgKJ6SI1qLOP_d7U53_1JW-NU2L07qf7gTyFj19whZQuLZ0lT9pxdnNWyNxjBPIyqIZLdIrtlgFfryC8d5dinqD7zIWEailEf1IPj3PW9V7228LUULguMXFtoN77HwRTsAX3gCPRnA2n0RHJ3TsjdDeNDqY1u1_w49whA0cQgzcQgydQoym0YsBPQIvXlZ85nXsEGHsFmHiFCGjTlVkzKGMyBhemzzmXYnySgKZ7-Z3MA2_5vkUeFSf-LDEiaaF1nZ3vluisD3QNMuTkHnrgRknNJntimw343U-y0reDOy4W--useMvdWHOmXHbLfKXzLiR5eOP5cVv4Yn_DTv9v3BiesGJLYf4Lk58ZLnY3LoP7kaKX0OK-xpOseJwRGzfOyU-rk9HTowD-Qop9v81TpzQ5MaJbyI3kXcm8o9x4vhGiT8WJeaRn_CE5t9Dib1hXfcH5pCMV_s3Y5NpzuA5KPbfjL3iROCgOHwz9ooTkYPixZuxV5yIHRQnb8ZecYI5daZTazr1JnNpTubSnVfA1_xw6U_m0qBXwGd-XOXsIY1XcSTi0W22vbGd_aLkfTlbdZTsdTfaI8Fz7t5r-QHc_fJ2-RN7kdNGb7lefuG_BhNmx7faH_RSe3HB371nd9p43f8qAu_3jNy_4O_Mm-Lv3pG_H-m-N8A_GoG_uNUOB_4-4rTRjcLfrrXfC726idxE3g2Fv11rfzQOn68SzwvWawcOP5_c4HE5mmQSbnDPDe67wQM3eOgGj9zgCzd47AZPHMvkWlbHujLHwjLHyjLH0rJX1fYZEV0e16BuKfob">Open this example in the studio</a>
+        </figure>
 
-        <h3>Shaping the kick's tail by ear</h3>
-        <p>Small changes to how fast the pitch envelope moves and how long the tail rings out change the kick's character a lot — a shorter, faster tail reads as tighter and more aggressive, while a longer tail with more sustain reads as fuller and more melodic. Loop four bars and adjust the envelope while it plays so you can hear the change against the rest of the pattern rather than in isolation.</p>
+        <h2>Write a screech that locks to the kick</h2>
+        <p>Add another synth track and select <strong>Screamer</strong>. Its saw and square oscillators, distortion and delay give the lead a bright edge without building a patch from scratch. An FM sound or a saw-based subtractive sound can also give a hardstyle lead a cutting character; the <a href="/blog/synth-sound-design-subtractive-fm">synthesis guide</a> explains the distinction.</p>
+        <p>In the piano roll, enter a short A minor phrase using A4, C5, E5, D5 and F5. The first bar plays A4, C5, E5, D5 and C5; the second answers with A4, C5, E5, F5 and E5. Repeat the first bar, then finish with F5, E5, D5, C5 and A4. The example's notes are half a beat long, with gaps that let the rhythm breathe. Their velocities range from 0.75 to 0.82.</p>
+        <p>Repeat a two- or four-bar idea and vary its ending rather than filling every gap with new notes. A high, aggressive lead can sit above the bass, but it still needs a clear rhythm. If it fights the kick, remove a note or shorten a phrase before adding more layers. Experiment with distortion or bitcrushing on a synth sound for a harsher edge, but compare the result in the full loop: saturation that sounds exciting alone can hide the melody in context.</p>
 
-        <h2>Step 3: Program a screeching lead</h2>
-        <p>Add a new instrument track and open the FM synth for a harsh, cutting tone, or use the subtractive synth with a saw wave and an aggressive filter open. Pitch the patch up an octave or more from where a typical lead would sit — hardstyle leads are meant to scream over the kick, not blend with it.</p>
-        <p>Open the piano roll and write a short, repetitive riff rather than a long melodic line; two or four bars looped and varied slightly is typical. Push distortion or bitcrushing onto the lead channel to add the signature harsh edge, and keep the phrase rhythmically simple so it locks with the kick pattern instead of competing with it. See <a href="/blog/synth-sound-design-subtractive-fm">Subtractive vs FM synthesis</a> for building a patch like this from scratch.</p>
-
-        <h2>Step 4: Write a euphoric melodic breakdown</h2>
-        <p>Hardstyle's other half is the breakdown — a section where the kick drops out and the track opens up into something melodic and emotional before slamming back into the drop. Mute the kick and lead tracks and add a new synth track with a warm pad patch and a clean, singing lead.</p>
-        <p>In the piano roll, write a simple, memorable chord progression — a minor key with a few strong chord changes works well for the genre's signature bittersweet lift, see <a href="/blog/chord-progressions-piano-roll">How to write chord progressions</a> if you want a starting method. Layer a clean lead melody over the chords, and use generous reverb and delay sends on both to fill out the space the kick left behind. This is the one section of a hardstyle track where restraint and clarity matter more than distortion.</p>
-
+        <h2>Let the breakdown reveal the melody</h2>
+        <p>The four-bar example is a drop idea, not a complete track. For a euphoric breakdown, take the kick out and make space for warm pad chords and a cleaner singing lead. A minor-key progression can give the melody a bittersweet lift; try A minor, F major, C major and G major, one chord per bar. Their notes are A–C–E, F–A–C, C–E–G and G–B–D respectively.</p>
+        <p>Use the piano roll to hold those chords, then write a simple lead that shares notes with them. You can adapt the Screamer motif to a softer sound or compose a new answer that makes the eventual drop feel like a return. The <a href="/blog/chord-progressions-piano-roll">chord progression guide</a> walks through placing and editing the notes.</p>
+        <p>In the mixer, the <strong>Rev</strong> and <strong>Dly</strong> sends add reverb and delay. Try them on the pad and clean lead to fill the space the kick leaves behind, then reduce them if the chord changes become indistinct. Restraint and clarity in the breakdown make the distorted drop feel larger by contrast.</p>
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 5: Arrange around build and drop</h2>
-        <p>Hardstyle arrangements run on tension and release, built around one or two big drops rather than a conventional verse-chorus structure. A workable shape looks like this:</p>
+        <h2>Stretch the phrase into a hardstyle arrangement</h2>
+        <p>Hardstyle often builds tension toward one or two large drops rather than relying on a conventional verse and chorus. Block the sections on the timeline first, using the four-bar loop as the rhythmic identity of the drop. A starting layout, which you can shorten or extend, is:</p>
         <ol>
-          <li><strong>Intro (8–16 bars):</strong> the kick pattern alone or with a filtered lead, establishing the groove.</li>
-          <li><strong>First drop (16–32 bars):</strong> full kick, bassline tail, and screeching lead locked in together.</li>
-          <li><strong>Breakdown (16–32 bars):</strong> kick drops out entirely for the melodic chord and lead section.</li>
-          <li><strong>Buildup (8–16 bars):</strong> reintroduce the kick gradually, add a riser and a rising pitch sweep to build tension toward the next drop.</li>
-          <li><strong>Second drop (16–32 bars):</strong> the full arrangement returns, often with a lead variation.</li>
-          <li><strong>Outro (8–16 bars):</strong> thin the arrangement back down to the kick alone or fade out.</li>
+          <li><strong>Intro, 8–16 bars:</strong> establish the kick pattern, perhaps with a filtered lead, and leave room for elements to enter.</li>
+          <li><strong>First drop, 16–32 bars:</strong> bring in the full kick, offbeat bass or pitched kick tail, and screeching lead together.</li>
+          <li><strong>Breakdown, 16–32 bars:</strong> remove the kick and let the chords and cleaner melody carry the section.</li>
+          <li><strong>Buildup, 8–16 bars:</strong> gradually return the kick and add a riser or rising notes to create anticipation.</li>
+          <li><strong>Second drop, 16–32 bars:</strong> restore the full groove and vary the lead's ending to reward the return.</li>
+          <li><strong>Outro, 8–16 bars:</strong> remove layers until the kick stands alone, or fade the arrangement out.</li>
         </ol>
-        <p>Block these sections out on the Tracks timeline before polishing any individual part — see <a href="/blog/song-structure-arrangement">How to arrange a song</a> for more on building a structure from scratch, and <a href="/blog/automation-in-your-mix">How to use automation</a> for drawing the riser and filter sweeps into the buildup.</p>
+        <p>To build tension in Tracks, draw volume or send automation, add higher notes, or introduce layers gradually. Tracks does not offer pitch or filter-cutoff automation, so build a rising phrase with notes rather than drawing a pitch sweep, and use static filter settings for contrasting sections. See <a href="/blog/song-structure-arrangement">song arrangement</a> and <a href="/blog/automation-in-your-mix">automation in your mix</a> for more ways to shape those transitions.</p>
 
-        <h2>Step 6: Mix and export</h2>
-        <p>Before you export, spend a few minutes balancing levels in the Tracks mixer:</p>
-        <ol>
-          <li>Balance the kick against everything else first — since it carries the low end alone, it needs to sit loud and clear before the lead and breakdown elements are added around it.</li>
-          <li>Watch the distortion on the kick and lead carefully; a little saturation gives hardstyle its edge, but too much on both at once turns the mix into indistinct noise rather than controlled aggression.</li>
-          <li>Use EQ to carve out space between the kick's pitched tail and the lead so they don't mask each other in the low-mids.</li>
-          <li>Keep an eye on your master gain staging during the drop sections; a dense, distorted mix reads louder than it measures, so trust your meters as levels get close to clipping.</li>
-        </ol>
-        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
+        <h2>Keep the distorted drop clear</h2>
+        <p>Balance the kick first, then bring the bass and lead up around it. Listen to the loudest drop at a comfortable monitoring level: the kick should retain its attack, the offbeat bass should remain distinct, and the lead should be recognizable without dominating the entire mix. Listen to the breakdown too, because a quieter section still needs enough level to carry its melody.</p>
+        <p>Watch distortion on the lead and bass as you add layers. Saturation can lend an edge, but too much on several parts at once becomes indistinct noise. Use mixer EQ to make room where the bass or kick tail and lead mask one another in the low mids; make small changes and compare with the full mix playing. Watch the master meter as the drop gets dense and reduce levels if it approaches clipping.</p>
+        <p>Once the balance works, export WAV for a clean master file or MP3 for sharing. The <a href="/blog/export-song-mp3-wav">export guide</a> covers the process. Your project stays in your browser rather than being uploaded by Tracks.</p>
 
         <h2>Frequently asked questions</h2>
-
         <h3>What BPM is hardstyle music?</h3>
-        <p>Most hardstyle sits between 145 and 155 BPM. Euphoric, melodic hardstyle leans toward 145–150 BPM, while raw, harder-edged hardstyle pushes toward 150–155 BPM.</p>
-
+        <p>Hardstyle commonly sits around 145–155 BPM. Euphoric tracks often lean toward 145–150, while raw hardstyle often pushes toward 150–155; 150 BPM is a useful starting point for either direction.</p>
         <h3>What makes a hardstyle kick different from a normal kick drum?</h3>
-        <p>A hardstyle kick is built to function as both drum and bassline in one sound. It combines a short, distorted transient for punch with a longer pitched tail shaped by a fast pitch envelope, so the tail dips and swells the way a bass note would, which is why the main sections of a hardstyle track often don't need a separate bass part at all.</p>
-
-        <h3>Do I need distortion plugins to make hardstyle in Tracks?</h3>
-        <p>No. Tracks' built-in distortion and bitcrusher effects, available as inserts on any track, are enough to build the gritty kick and screeching lead tone hardstyle relies on. See <a href="/blog/creative-fx-chorus-phaser-bitcrusher">Chorus, phaser, distortion, and bitcrusher explained</a> for how to dial them in.</p>
-
+        <p>A hardstyle kick can act as both drum and bass, combining a punchy distorted attack with a longer pitched tail. The example instead pairs a 909 kick with a separate offbeat bass note to suggest that motion with the available instruments.</p>
+        <h3>How can I get a gritty hardstyle lead in Tracks?</h3>
+        <p>Start with Screamer, which already includes distortion and delay, and write a short high-register phrase. You can also experiment with distortion or bitcrushing on a synth patch; compare the sound in the full mix so the melody stays clear.</p>
         <h3>Why does my hardstyle drop sound muddy instead of hard-hitting?</h3>
-        <p>Muddiness in hardstyle usually comes from the kick's pitched tail and the lead clashing in the same low-mid frequency range, or from stacking too much distortion on multiple elements at once. Try EQing a notch out of one element where the other is strongest, and check whether every layer actually needs its own distortion or whether one heavily processed element is enough.</p>
-
+        <p>The bass or kick tail and the lead may be competing in the low mids, or several distorted layers may be masking one another. Try a small EQ cut where the parts clash, shorten the bass or kick tail, and check which layers actually need distortion.</p>
         <div class="cta-card">
           <div>
-            <h3>Start building your hardstyle track now</h3>
-            <p>Drum machine, FM synth, distortion, and automation — everything you need, free in your browser, no account required.</p>
+            <h3>Build your own hardstyle drop</h3>
+            <p>Put the 909 pulse, offbeat bass and a sharp lead together in your browser.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
