@@ -21,14 +21,38 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make a song in your browser for beginners",
-        "description": "Make a complete song online using the Tracks browser studio — drum pattern, melody, arrangement, and WAV or MP3 export — no download required.",
+        "description": "Make your first eight-bar song in the Tracks browser studio: an 808 beat, four House Piano chords, a Sub Sine bass on the roots and a Pop Pluck melody that enters halfway through.",
         "step": [
-          { "@type": "HowToStep", "name": "Open the studio and set a tempo", "text": "Open the Tracks studio and click once to start audio. Set your BPM in the transport bar." },
-          { "@type": "HowToStep", "name": "Add a drum track", "text": "Add a drum track, pick an 808 or 909 kit, and program a basic kick-snare-hat pattern." },
-          { "@type": "HowToStep", "name": "Add a chord or melody track", "text": "Add a synth track, pick a preset, and draw a short chord progression or lead line in the piano roll." },
-          { "@type": "HowToStep", "name": "Add a bassline", "text": "Duplicate the melody track or add a new synth track pitched down an octave. Lock it to the kick drum on the downbeats." },
-          { "@type": "HowToStep", "name": "Arrange the song structure", "text": "Build a verse and a chorus in the arrange view. Copy clips, mute sections, and add a simple intro and outro." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Balance levels in the mixer, add a touch of reverb, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set the tempo and key",
+            "text": "Set the BPM to 100 and the key to C major in the transport bar."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Make a beat",
+            "text": "Add a drum track with the 808 kit: kicks on beats 1 and 3, snares on 2 and 4, and closed hats on every half beat."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add chords",
+            "text": "Add a synth track with House Piano and draw C, Am, F and G, one chord per bar, then repeat them."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add a bass",
+            "text": "Add a Sub Sine track and draw one long root note per bar under the chords. Sub Sine sounds two octaves below the written notes."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add a melody",
+            "text": "Add a Pop Pluck track and write one note per beat in bars 5 to 8 only, so the second half sounds like a new section."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Arrange, save and export",
+            "text": "Copy and duplicate clips into an intro, verse and chorus, balance the faders in the mixer, use Save to keep a project file, then export to WAV or MP3."
+          }
         ]
       }
     </script>
@@ -62,104 +86,80 @@
         <a class="art-back" href="/blog/">← All guides</a>
         <h1>How to make a song in your browser for beginners</h1>
         <p class="art-meta">By Tongkit Leong · June 15, 2026 · 8 min read</p>
-
-        <p class="lede">To make a song in your browser for free: open the <a href="/studio">Tracks studio</a>, set a tempo, program a drum pattern, draw a melody and bassline in the piano roll, arrange your clips into a verse and chorus, then export to WAV or MP3 — no download, no account, no cost.</p>
-
+        <p class="lede">Make your first eight bars with a beat, four piano chords, a bass part and a melody that arrives halfway through. You can follow each part in the <a href="/studio">Tracks studio</a> and hear how a few notes become a song.</p>
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>What you need</h2>
-        <p>A modern browser (Chrome, Edge, Firefox, or Safari), headphones or speakers, and a few minutes. Everything else — synths, drum machines, mixer, piano roll — is already loaded in the studio. Your project is stored in your browser and never sent to a server.</p>
+        <h2>Set up a small musical canvas</h2>
+        <p>Use a modern browser and headphones or speakers. The studio contains synths, drum machines, a mixer and a piano roll: the grid where you place notes. Click the page once to unlock audio, then set the transport's BPM control to 100. BPM means beats per minute; at this speed you can comfortably count “one, two, three, four” along with the track.</p>
+        <p>Our example is in C major and 4/4: each bar contains four beats. Set Key to C and Scale to Major in the transport. The key setting is useful for features such as autotune, but it does not force notes you draw onto the scale: choose the pitches below yourself. C major's notes are C, D, E, F, G, A and B, the white keys on a piano.</p>
+        <p>For other songs, a relaxed lo-fi starting point might be 70–90 BPM; hip-hop or R&amp;B often sits around 80–100, pop around 100–130, house around 120–130, and drum and bass around 160–175. These are starting ranges, not rules. You can change the BPM later; for a change during a song, shift-double-click the timeline ruler to add a tempo change.</p>
 
-        <h2>Step 1: Set a tempo</h2>
-        <p>Open the studio and click anywhere on the page once to unlock audio. Find the BPM field in the transport bar at the top and set your tempo. If you're not sure what to use, here are common starting points:</p>
-        <ul>
-          <li><strong>Chill / lo-fi:</strong> 70–90 BPM</li>
-          <li><strong>Hip-hop / R&amp;B:</strong> 80–100 BPM</li>
-          <li><strong>Pop:</strong> 100–130 BPM</li>
-          <li><strong>House / electronic:</strong> 120–130 BPM</li>
-          <li><strong>Drum &amp; bass:</strong> 160–175 BPM</li>
-        </ul>
-        <p>Pick one and move on. You can change it later without breaking anything — Tracks also supports a tempo map if you want the BPM to change across the song.</p>
-
-        <h2>Step 2: Lay down a drum pattern</h2>
-        <p>Add a drum track and open the drum machine. You get an 808 or 909 kit with all the standard voices — kick, snare, open hat, closed hat, clap, toms, and more — laid out as rows in the piano roll.</p>
-        <p>Start with just three hits per bar to keep it simple:</p>
+        <h2>Make the 808 count to four</h2>
+        <p>Add a track with <strong>+ Drums</strong> and choose the 808 kit. In the drum grid, each row represents a sound and each column a moment in time. A kick is the low thump, a snare is the sharper backbeat, and a closed hi-hat is the light ticking sound. An eighth note divides each beat into two equal parts.</p>
         <ol>
-          <li>Kick on beat 1 (and often beat 3).</li>
-          <li>Snare on beats 2 and 4.</li>
-          <li>Closed hi-hat on every eighth note.</li>
+          <li>Put a kick on beats 1 and 3 of each bar.</li>
+          <li>Put a snare on beats 2 and 4 of each bar.</li>
+          <li>Put a closed hat on every beat and halfway between beats: count “1 and 2 and 3 and 4 and.”</li>
         </ol>
-        <p>That basic pattern works in almost every genre. Tap the pads to play it live and record, or draw hits directly on the grid. Once you have something you like, copy the clip and loop it across four to eight bars — that gives you a working foundation to build on.</p>
-        <p>For a deeper look at drum patterns and groove, see <a href="/blog/how-to-make-beats-in-browser">How to make beats in your browser</a>.</p>
+        <p>Repeat that one-bar pattern for eight bars. It is a useful basic groove, leaving plenty of room for the other parts. The 808 and 909 kits also offer other voices, including open hats, claps and toms; leave those out of this first example so you can hear what each of the three basic sounds contributes. Draw the hits on the grid, or play the drum sounds and record a performance on the armed track.</p>
+        <p>Listen once with just the drums. If the snare does not fall on your counted 2 and 4, move it before adding anything else. The <a href="/blog/how-to-make-beats-in-browser">browser beat-making guide</a> goes deeper into rhythm and groove.</p>
 
-        <h2>Step 3: Choose a key and draw a chord progression</h2>
-        <p>Before you add any notes, set the project key in the transport bar. Tracks will snap the piano roll to that scale, so every note you draw will sound in tune by default.</p>
-        <p>Add a synth track and pick a chord or pad preset. In the piano roll, draw a simple four-chord loop — for example, in C major: C, Am, F, G. Each chord gets one or two bars, and you hold the notes for the whole bar. This is the chord progression behind hundreds of hit songs.</p>
-        <p>If you want a melody instead of chords, draw a single-note line that follows the root notes of each chord. Keep it short — four to eight notes per bar is plenty for a first song.</p>
+        <h2>Give each bar its own piano chord</h2>
+        <p>Add a <strong>+ Synth</strong> track and select the <strong>House Piano</strong> preset. A chord is several notes played together; a triad has three. Open the piano roll and draw the three notes for each bar at the same starting point. Extend each note almost to the next bar so the harmony has room to ring. The written pitches below sound in their written register with this preset.</p>
+        <ol>
+          <li>Bar 1, C major: C4, E4 and G4.</li>
+          <li>Bar 2, A minor: A3, C4 and E4.</li>
+          <li>Bar 3, F major: A3, C4 and F4.</li>
+          <li>Bar 4, G major: B3, D4 and G4.</li>
+        </ol>
+        <p>Repeat that sequence in bars 5–8. C4 means the C labelled C4 on the piano roll; A3 and B3 are below it. Each new chord changes the colour beneath the steady drums. The order C, Am, F, G is a simple four-chord progression; the rearranged notes in the F and G chords keep the hand-sized shapes close together on the grid.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-a-song-beginners.jpg" width="1280" height="720" loading="lazy" alt="House Piano chords C, Am, F and G in the piano roll, above the 808 drums, Sub Sine bass and a Pop Pluck melody that starts in bar 5" />
+          <figcaption>At 100 BPM, listen to the C, Am, F and G chords repeat while the 808 keeps the beat. The Pop Pluck melody joins in bar 5.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-a-song-beginners.mp3"></audio>
+          <a href="/studio#s=1.7VtLj9s2EP4rxpzZhd6WdGuLFs2hQIAUvQR7oCXKVlcSVVHa7Hbh_14MJdnWhtz1oAmSJjqtH988OBx9nNmhn-AeUo9Bw2sBKfxadqrfKNnsN2Wz-RkY7NoaUtdxGNyJR0ifoJOyh9RhoDJeoUzN_5IdHBn0ZS3elXsENUMNacAgFw2kAX4n6lb-zltI39-iqGiEGl_XvLsT3fSmkrJFedlA2neDYKB63o32RJND6nuorOPZHUo8QZlDCkUeJ1GYbOG0jt_koMTmbckbuckOsssVMLgrUQOox6Y_AIOW99kBjd1D6pokgUHGe7GX3SOkuHxUci_LTKBULXPEt7J6BAb7qsS3zo0T4pIe_kSYwsgdGUiVaWdFw3eVyOelfeD3qKHvSt7sKwEMZNbrzzC6oi71i6Jsxk8qcS8qNLENGQxNqTBIT5DJoen1CnLRD4h1PQaq7QTPER0ej8xmWvEPL1qNLqz6_8VqwSt1vdnFYolWbxkUNWKf2-54X0qd67lo-wOkuDNFWfWiQ3j_2KJrlfzQcoUbnQ29LApI_RiTvxNKNrzJ9B7HmIz3P9ajN85NoB-OPzAr8W101N-jVl7rdOY6Mxy0ja8SBgr_ovMdvvAWrkxod0KHM_oEPjKoCqlTao4oxk2vUUAaMuh5txe9Qm1tqdPcOVtw2OiXo_fIpEEbvVYHRvxBP7Rdjl-9h7xUvez6UjZIIGWfdYM6iA6DepDdgNFtD1zpT3JRcXyAOnEvuh3cskvpiQmmHcy7UufLjc-gl83sZ10-QOoeF5aWgrsSlxEzyOWHRvG6Rd4KLiQntxbEM0ciOScMGtYyzo1_PK1haWsWCy7EIk1je-SD4KQhPM6LXypAFtUW8DEvhMh3U1r54cL6FLClsCr_EVOOZ6j5HCAUOiI1qSnL9rxspmQeOd7DfIC8G2odibuyhxRiJ4aLpzE5AxA8xlKrG1--ySFthqpi0zEROexkKGHA-35ajOP4uIRKcDXSZjyTv14JRpfnY-7pv-8_tjDqdRmMTOAwkI1QBzSLO4i5vYqsIt-nyC0-nXJo8kLiGTUWSqPoVOggCXdCif5Nk4uH8Tisy4fxab6X1TDSUBTio9hoE_WA3DZTjazk6Y34Wz-i50NUHURVAIOiw69c_8wDDP6ezvWZa3F9k2Qr-F3Z7M-CjvORZGKUPJT7w9JoZJC9tHrLIJN1-5x-Dx3Gscoh_cGNT2WDvyAvd8FdCKv5nRja8TTZ6yPAptW5cQIGRSVlNwY9F78o9QzPT7VFeFpO6CBaiSb_cSqamvynceuHvh16XYprdmeQD-jpE6ZAhzXLuPMnrcjdfOgl0jiDrCrbi2raFaEIsx1W0-fiuxLNHg8zH3sF2YuJkk_f50MHqa9L06lYQOqfTo0o1in8EjiggLdmcGAChxSwzWcz2OJzTHHDCLa5YQaHZjAWlwY_Ego68khoyxrdiLJIC9oSbAva4olnzCfb3pjRNr8taIvfHilZzWirJ2a0JU88c75a8sSMtuWJBb1Y5S0SsRJK6YL__S2Kax5yimDLi2107upjJ96M5eepmZ_fmpv5N03ZL7v4Yew6Pn0X_zl72i_TSX8j_XvgvNq_-8v-3bf17-HUkbtzS76dW_LQ1MDPcG9CB2f02sF_1g7-WS8eX_Ti4aIBX1v4tYVfRVaRr1Hkk7Xw27WD_746-CxMvDyJMnoHj8XJqU73o1OdHoeXVT0F7BrB8Qm8vQT7FLDR5-DciQSLfyTgNrwMf81pm2qXpNoYPJtqj6TaGD2bap-kOqBseUQBG72wbfmWAjb6bAtHQArHq9hL1SFJtTF4NtURSbUxejbVW5LqmEQJJLZJKHvukujG6LUtIDEpIEavbaoTGjmRiM8lMh-N-mjc59JODhLpuKSzwyXRjtlva1BorG123KqcxtvmGFqV01jQHESrchoPuqRTxKUREOkccWkMRCJwl8bgZsetymkcbo6hVTmND81BtCqnMaJHK19JLOSRThSPxEJmv63FII3JzY5blROrWFoZS2NEcxCtymmM6JFOFY_EQh7pVPFILGT22xoUGpObHbcqpzG5OYZW5TRGNAfRqpzGiB7pVPFpLEQ6VXwaC5GY3KMxudlxq3Iak5tjaO1haYxoDqJV-TWMaB1exrsky4swOQ8v3w27zbuyEZvdOJ-66jbyLLQcYk4aPsMQczQ1T_Z-8F4c7SX_i4HiNzLGdMPXxphXDjGDZ1PJOJzGkq7xFvI6xFyHmOsQcx1iriKryJccYq73kL-3KWbkF56fh-LT3UPeeobxkO0C5gJsviPpm8GWm7ehBf3a7dgF-tUbrEu0eZEWvy03QRd-WxsengS7wgm8c8PzVrabt9WQ3W1qUcn88dqe5yS3bHra6aMvfHXz__EryG-l6XGfNT3es5ub2yubnvm3lEiRSi9ybHnil3546XpL8PrDy2-04xnZYG54kDQv-x2kxUnS89aG52upLFeRVeQrFPl0Dc_a73xf_Y4b51EQZtH1_c7FXYPY9IuzrfnqwAV2a8bGJmxixibX672Yd7_q78X4OjZ2ReZp9AXWM2N9gg-BCRuaseH1MfOM-2aJmXHfLD4Y980SB8K--YR981_dt49ayNu5nhmrm38B">Open this example in the studio</a>
+        </figure>
+        <p>Play the example and follow the blocks as the chord changes. The piano notes start together, even when their rows differ: horizontal position is time and vertical position is pitch. If a note feels too short, lengthen it toward the next bar; the sound itself may still fade because the piano preset has a natural decay.</p>
 
-        <h2>Step 4: Add a bassline</h2>
-        <p>Add a second synth track and pick a bass preset. The simplest approach is to play the root note of each chord on the downbeat — so if your chord is C major for two bars, play a C in the low register on beat 1. Then experiment with adding a few passing notes between the chord changes to give it movement.</p>
-        <p>Lock the bassline to your kick drum: wherever the kick hits, the bass should land on the same beat or very close to it. That relationship is the glue that makes a mix feel tight.</p>
+        <h2>Put the chord roots under the beat</h2>
+        <p>Add another <strong>+ Synth</strong> track and choose <strong>Sub Sine</strong>. The root is the note a chord is named after, so write one long root on beat 1 of each bar: C4, A3, F3 and G3, then repeat those four notes in bars 5–8. End each note just before the next bar. Their starts line up with the first kick of each bar, tying the bass and drums together.</p>
+        <p>These are the notes you draw, not the octave you hear: Sub Sine sounds two octaves lower, so the written C4, A3, F3 and G3 sound as C2, A1, F1 and G1. Headphones or speakers that can reproduce low bass will make the part easier to hear. Once the basic version works, try shorter notes or passing notes between roots, but listen for clashes with the kick.</p>
 
-        <h2>Step 5: Record vocals (optional)</h2>
-        <p>If you want to sing or rap over the track, add an audio track and click the record button. Tracks captures mic input directly in the browser. You'll get a count-in before recording starts. Record multiple takes — the studio supports take comping, so you can pick the best moments from each and stitch them together.</p>
-        <p>Once recorded, you can apply the built-in autotune to snap the pitch to your song's key, or use time-stretch to adjust the timing without changing the pitch. See <a href="/blog/record-vocals-in-browser">How to record and tune vocals in your browser</a> for the full walkthrough.</p>
+        <h2>Let a melody enter halfway through</h2>
+        <p>Add a third <strong>+ Synth</strong> track with <strong>Pop Pluck</strong>. Leave bars 1–4 empty; the melody only starts when the chords return in bar 5. This makes the second half feel like a new section without changing the beat. The notes sound at their written pitch.</p>
+        <p>Place one note on each beat, leaving a little space before the next one. In bar 5 write E4, G4, A4, G4; in bar 6 write E4, C4, D4, E4; in bar 7 write F4, A4, G4, F4; in bar 8 write D4, G4, E4, C4. Try singing the line as it plays. It rises, falls, and returns to C, making a small phrase that is easy to remember.</p>
+        <p>A melody is a sequence of single notes rather than a stack played at once. If you make your own, start with a few notes from the chord underneath, repeat a small idea, and change its ending. The grid is a place to experiment: choose a note, listen against the chord, and move it if the combination does not sound right to you.</p>
 
-        <h2>Step 6: Arrange your song structure</h2>
-        <p>Most songs follow a simple structure: intro, verse, chorus, verse, chorus, outro. In the arrange view, you can see all your clips as blocks on a timeline. Here is a practical layout to get started:</p>
-        <ul>
-          <li><strong>Bars 1–4:</strong> Intro — drums only, or drums plus a pad.</li>
-          <li><strong>Bars 5–12:</strong> Verse — drums, bass, and chords, maybe melody. Keep it a little sparse.</li>
-          <li><strong>Bars 13–20:</strong> Chorus — everything playing, full energy.</li>
-          <li><strong>Bars 21–28:</strong> Verse 2 — same as verse 1, or add one new element.</li>
-          <li><strong>Bars 29–36:</strong> Chorus again.</li>
-          <li><strong>Bars 37–40:</strong> Outro — strip back to drums, then fade.</li>
-        </ul>
-        <p>To build this in Tracks, right-click a clip and copy it, then drag the copies along the timeline into position. Mute tracks or automate the volume to create the drop into the chorus and the quiet in the verses.</p>
+        <h2>Grow the eight bars into sections</h2>
+        <p>The timeline shows clips as blocks. The example has drums, chords and bass throughout, then adds the melody in bars 5–8. That simple change in density is already an arrangement: the first four bars introduce the backing, and the next four answer with a tune. You can use the same idea for an intro, verse, chorus and outro by changing which parts are present.</p>
+        <p>For a longer draft, try bars 1–4 as an intro with drums and a pad or piano, bars 5–12 as a sparse verse, bars 13–20 as a fuller chorus, bars 21–28 as a second verse, bars 29–36 as another chorus, and bars 37–40 as an outro. These lengths are a practical starting point, not a requirement. A verse can leave space for a voice; a chorus can bring the melody back with more parts.</p>
+        <p>Select a clip and use the copy and paste shortcuts, or duplicate it with Command/Control+D, then place copies along the timeline. Mute a track or write volume automation to make a section quieter. Count the bars in a song you enjoy to study its structure, then use your own notes and sounds. A repeat with one deliberate change is often more useful than adding a new instrument everywhere.</p>
 
+        <h2>Add a voice or your own audio</h2>
+        <p>A vocal is optional. Choose <strong>Record my voice</strong>, or add <strong>+ Audio</strong>, arm that track and press <strong>Rec</strong>; the recorded take lands on the timeline when you stop. The count-in can be changed in Settings, including turning it off. Record another take if you want alternatives, then use the clip's Takes list to play each take and keep the best one.</p>
+        <p>The audio clip editor offers <strong>Apply Autotune</strong> using the song key, and a stretch mode for changing timing without changing pitch. Use those tools gently and listen to the result rather than assuming every take needs correction. For more detail, see <a href="/blog/record-vocals-in-browser">How to record and tune vocals in your browser</a>.</p>
+        <p>You can also import an audio file on an audio track. The clip editor's <strong>Slice to pads</strong> can chop a clip at detected transients onto a new 16-pad track; the separate <strong>+ Pads</strong> track can hold samples on its pads. Try a small sound first, then keep it only if it serves the rhythm.</p>
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 7: Mix and export</h2>
-        <p>Open the mixer. Each track has a fader, pan knob, and access to per-track effects. Start by setting levels:</p>
-        <ul>
-          <li>The kick and snare should be the loudest things in the mix — they anchor everything else.</li>
-          <li>Bass sits just below the drums in volume.</li>
-          <li>Melodic elements (chords, melody) fill in behind the rhythm section.</li>
-          <li>Vocals, if any, sit on top.</li>
-        </ul>
-        <p>Add a little reverb to the chords and melody using the reverb/delay send on those tracks. Keep the kick, snare, and bass dry. That separation makes the mix sound bigger than it is.</p>
-        <p>When it sounds right, click the export button and choose WAV for the full-quality file or MP3 to get a smaller file you can share immediately. The studio also lets you export per-track stems if you want to take the project somewhere else later.</p>
-
-        <h2>Tips to keep moving when you're stuck</h2>
-        <ul>
-          <li><strong>Finish over perfect.</strong> A finished song you can share is worth more than a loop you've been tweaking for a week. Export it and start the next one.</li>
-          <li><strong>Use the scale lock.</strong> With the project key set, every note you draw is in tune. You can't play a wrong note on purpose, which removes one big source of frustration for beginners.</li>
-          <li><strong>Steal structure, not notes.</strong> Pick a song you like, count the bars in each section, and replicate that structure. The actual notes and sounds are yours.</li>
-          <li><strong>Save often.</strong> The studio saves your project automatically in your browser storage, but you can also export a <code>.tracks.json</code> project file to your hard drive as a backup.</li>
-        </ul>
+        <h2>Balance the parts and keep a copy</h2>
+        <p>Open the mixer and start with the track faders. The kick and snare can provide the anchor, bass can sit just beneath them, and piano and melody can fill the remaining space. If there is a vocal, make sure its words are understandable. These are listening priorities rather than fixed volume measurements; lower a competing part before turning everything else up.</p>
+        <p>Each mixer channel also has <strong>Pan</strong> and effects controls. A little <strong>Rev</strong> send on chords or melody can add space; keeping the kick and bass comparatively dry can preserve their definition. Adjust by ear and check that the low notes remain distinct on your listening device. You can also use the <strong>Dly</strong> send for echoes, but leave it low if the melody becomes crowded.</p>
+        <p>Use <strong>Save</strong> to keep a <code>.tracks.json</code> project file as a backup, and <strong>Open</strong> to load it later. With autosave on, the studio also keeps the session in this browser; the storage notice tells you if autosave is off or storage is full. A project file is useful when moving work between devices, while an audio export is the version to listen to outside the studio.</p>
+        <p>Choose <strong>Export WAV</strong> for a WAV file or <strong>MP3</strong> for a smaller audio file. <strong>Stems</strong> renders each track as its own audio file if you want to work with the parts elsewhere. Finish a version, listen through once, and make a short list of changes for the next version instead of endlessly adjusting the same loop.</p>
 
         <h2>Frequently asked questions</h2>
-
-        <h3>Do I need to know music theory to make a song in a browser?</h3>
-        <p>No. Set a key in the studio and every note you draw will be in scale. You can build a full chord progression by picking any notes in the highlighted keys. That is enough to get started — you can learn more theory as you go, but it is not a prerequisite.</p>
-
-        <h3>Will my song be saved if I close the browser tab?</h3>
-        <p>Yes. Tracks saves your project automatically in your browser's local storage. It will be there when you reopen the tab on the same device and browser. For a backup you can take anywhere, use the export option to download a <code>.tracks.json</code> project file.</p>
-
+        <h3>Do I need music theory to make my first song?</h3>
+        <p>No. You can follow the exact C major notes above and learn the names as you hear how the parts fit. The piano roll does not automatically prevent notes outside the chosen key, so check the rows when you draw.</p>
+        <h3>Will my song still be there after I close the tab?</h3>
+        <p>When autosave is on and browser storage is available, Tracks keeps the session in that browser. Use Save to keep a separate project backup, especially before clearing browser data or moving devices.</p>
         <h3>Can I use my own samples or loops?</h3>
-        <p>Yes. Drag audio files onto any audio or sampler track to load them. The 16-pad sampler accepts one-shots and loops, and you can slice a loop onto pads automatically for chopping and rearranging.</p>
-
-        <h3>Can I collaborate with someone else on the same song?</h3>
-        <p>Not in real time — Tracks is a local studio. But you can export stems or the <code>.tracks.json</code> project file and share it with someone else who has Tracks open, and they can import it and continue where you left off.</p>
-
-        <h3>Is this really free? What's the catch?</h3>
-        <p>The studio is free to use, no account required. The site shows ads to support hosting. There are no feature locks or time limits.</p>
-
+        <p>Yes. Import an audio file into an audio track, or load audio on a sampler or pads track. Slice to pads in the audio clip editor can put detected chops on a new pad track for rearranging.</p>
+        <h3>How can another person continue my song?</h3>
+        <p>Save a project file and give it to them to open in Tracks, or export stems if they need separate audio tracks. The Share button also makes a link to a copy, but it reports tracks left out when their own recordings or samples cannot travel in the link.</p>
+        <h3>How long should my first song be?</h3>
+        <p>Eight bars are enough to practise making parts work together. Once the loop feels good, repeat and vary sections to make a longer piece, or finish this short idea and begin another.</p>
         <div class="cta-card">
-          <div>
-            <h3>Start your first song now</h3>
-            <p>Free, no download, no account — opens in seconds.</p>
-          </div>
+          <div><h3>Start your first song now</h3><p>Open the studio and build the first four bars.</p></div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
       </article>
