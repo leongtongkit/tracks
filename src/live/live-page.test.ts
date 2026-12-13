@@ -15,6 +15,7 @@ let elements: Record<string, Record<string, unknown>>
 let click: () => void
 let starts: ReturnType<typeof vi.fn>
 let nativeDecode: ReturnType<typeof vi.fn>
+let audio: { currentTime: number }
 const param = () => ({ value: 0, setTargetAtTime: () => {} })
 const node = () => ({ connect: () => {}, disconnect: () => {}, gain: param(), frequency: param(), Q: param(), delayTime: param() })
 
@@ -29,8 +30,9 @@ beforeEach(async () => {
   vi.stubGlobal('WebSocket', class { static OPEN = 1; readyState = 1; onmessage = () => {}; constructor() { ws = this }; send() {}; close() {} })
   vi.stubGlobal('AudioContext', class {
     state = 'running'; currentTime = 1; destination = node()
+    constructor() { audio = this }
     createGain = node; createBiquadFilter = node; createDelay = node
-    createBufferSource() { return { connect: () => {}, start: starts, stop: () => {}, playbackRate: { value: 1 } } }
+    createBufferSource() { return { connect: () => {}, start: starts, stop: () => {}, playbackRate: { value: 1, setValueAtTime: () => {} } } }
     createBuffer(_channels: number, length: number, rate: number) { return { duration: length / rate, copyToChannel: () => {} } }
     decodeAudioData = nativeDecode
     resume() { return Promise.resolve() }
@@ -73,6 +75,27 @@ describe('late live loops', () => {
     vi.advanceTimersByTime(500); await flush()
     expect(log).toHaveBeenCalledWith('Live loop decode failed', expect.objectContaining({ slot: 'a' }))
     expect(nativeDecode).toHaveBeenCalledOnce(); expect(starts).not.toHaveBeenCalled()
+  })
+})
+describe('the listener grid', () => {
+  const loop = (slot: string, seq: number) => ({ type: 'loop', slot, clipId: slot, lengthBeats: 4, origBpm: 120, format: 'opus', b64: 'AA==', seq })
+  it('keeps the loops playing when the performer re-anchors at the same tempo, and restarts them on a new tempo', async () => {
+    await join(); receive(loop('a', 2)); await flush()
+    expect(starts).toHaveBeenCalledOnce()
+    receive({ type: 'tempo', bpm: 120, beat: 10.02, seq: 3 }); await flush()
+    expect(starts).toHaveBeenCalledOnce()
+    receive({ type: 'tempo', bpm: 100, beat: 10, seq: 4 }); await flush()
+    expect(starts).toHaveBeenCalledTimes(2)
+  })
+  it('starts a loop launched after the page lost audio time on the grid of the loop already playing', async () => {
+    await join(); receive(loop('a', 2)); await flush() // grid: beat 10 at audio time 1, two beats a second
+    receive(loop('b', 3)); receive({ type: 'launch', slot: 'b', atBeat: 12, seq: 4 }); await flush()
+    expect(starts).toHaveBeenCalledOnce() // its first beat is a second away: not started yet
+    vi.setSystemTime(10_000 + 800 + 40); audio.currentTime = 1.85 // 0.85 s on, of which the audio clock lost 40 ms
+    vi.advanceTimersByTime(50); await flush()
+    expect(starts).toHaveBeenCalledTimes(2)
+    // beat 12 sits at audio time 2 on the grid loop a plays on; placing it by the wall clock would put it 40 ms early
+    expect(Math.abs(starts.mock.calls[1][0] - 2)).toBeLessThan(0.002)
   })
 })
 describe('a page with no room code', () => {

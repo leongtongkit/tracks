@@ -1,4 +1,5 @@
-import { beatAtTime, smoothOffset, timeAtBeat, type Move, type RoomMessage } from '../worker/room-protocol'
+import { beatAtTime, smoothOffset, type Move, type RoomMessage } from '../worker/room-protocol'
+import { gridBeat, gridTime, rebase, steer, type Grid, type Steer } from './grid'
 import { t, translateDom } from '../i18n/i18n'
 import { track } from '../daw/analytics'
 
@@ -21,6 +22,9 @@ const buffers = new Map<string, Promise<AudioBuffer>>()
 let ctx: AudioContext | undefined, master: Channel | undefined, output: GainNode | undefined, echoBus: GainNode | undefined
 let playing = false, ended = false, seeded = false, offset: number | null = null, maxListeners = 0
 let anchorTime = Date.now(), anchorBeat = 0, bpm = 120, crossfade = 0.5, masterFilter = 0.5
+// this page's grid (room beat -> its own audio time), set at Play; see grid.ts
+let grid: Grid | undefined, steering: Steer = { lag: null, rate: 1 }, steeredAt = 0
+const LOOKAHEAD = 0.25 // seconds: a loop is started this close to its first beat, so no later rate change can move its onset
 let socket: WebSocket | undefined, pingTimer: ReturnType<typeof setInterval> | undefined, scheduler: ReturnType<typeof setInterval> | undefined, retry: ReturnType<typeof setTimeout> | undefined
 const slotFor = (id: string | number): SlotState => {
   const key = String(id)
@@ -28,8 +32,25 @@ const slotFor = (id: string | number): SlotState => {
   if (!slot) { slot = { mute: false, volume: 1, filter: 0.5, echo: 0, group: 'A', nodes: new Set(), generation: 0 }; slots.set(key, slot) }
   return slot
 }
-const nowBeat = () => beatAtTime(Date.now() + (offset ?? 0), anchorTime, anchorBeat, bpm)
-const audioTime = (beat: number) => ctx!.currentTime + (timeAtBeat(beat, anchorTime, anchorBeat, bpm) - (Date.now() + (offset ?? 0))) / 1000
+const roomBeat = () => beatAtTime(Date.now() + (offset ?? 0), anchorTime, anchorBeat, bpm)
+/** (re)set the grid on the room's beat now; nothing playing moves with it, so callers restart what plays */
+function regrid(): void {
+  grid = ctx && playing ? { time: ctx.currentTime, beat: roomBeat(), bpm, rate: 1 } : undefined
+  steering = { lag: null, rate: 1 }; steeredAt = ctx?.currentTime ?? 0
+}
+/** ease the grid toward the room's clock: every playing loop's rate moves together */
+function follow(): void {
+  if (!grid || !ctx) return
+  const now = ctx.currentTime
+  const next = steer(steering, (roomBeat() - gridBeat(grid, now)) * 60 / grid.bpm, now - steeredAt)
+  steeredAt = now
+  if (next === 'snap') { regrid(); for (const slot of slots.values()) clearSlot(slot); return }
+  steering = next
+  if (next.rate === grid.rate) return
+  const at = now + 0.02
+  grid = rebase(grid, at, next.rate)
+  for (const slot of slots.values()) if (slot.audio && slot.loop) slot.audio.playbackRate.setValueAtTime(grid.bpm / slot.loop.origBpm * next.rate, at)
+}
 function makeChannel(destination: AudioNode): Channel {
   const input = ctx!.createGain(), lp = ctx!.createBiquadFilter(), hp = ctx!.createBiquadFilter(), gain = ctx!.createGain()
   lp.type = 'lowpass'; hp.type = 'highpass'; lp.Q.value = hp.Q.value = 0.71
@@ -95,17 +116,21 @@ function decode(loop: Loop): Promise<AudioBuffer> {
 }
 function tick(): void {
   if (!playing || !ctx || ctx.state !== 'running') return
-  const beat = nowBeat()
+  if (!grid) regrid()
+  follow()
+  const beat = gridBeat(grid!, ctx.currentTime)
   for (const slot of slots.values()) {
     const loop = slot.loop
     if (!loop || !(loop.lengthBeats > 0) || slot.launch === undefined) continue
     if (slot.stop !== undefined && beat >= slot.stop) { clearSlot(slot); slot.launch = undefined; continue }
     if (slot.audio || slot.cursor !== undefined) continue
+    if (gridTime(grid!, slot.launch) - ctx.currentTime > LOOKAHEAD) { void decode(loop).catch(() => { /* logged in decode */ }); continue }
     const expected = loop, generation = slot.generation
     slot.cursor = slot.launch
     void decode(loop).then(buffer => {
-      if (!playing || slot.generation !== generation || slot.loop !== expected || slot.launch === undefined || slot.audio || slot.cursor === undefined) return
-      const current = nowBeat(), startBeat = Math.max(current, slot.launch)
+      const g = grid
+      if (!playing || !g || slot.generation !== generation || slot.loop !== expected || slot.launch === undefined || slot.audio || slot.cursor === undefined) return
+      const current = gridBeat(g, ctx!.currentTime), startBeat = Math.max(current, slot.launch)
       if (slot.stop !== undefined && startBeat >= slot.stop) { slot.cursor = undefined; return }
       const phase = ((startBeat - slot.launch) % loop.lengthBeats + loop.lengthBeats) % loop.lengthBeats
       // loop on the MUSICAL length, never the decoded length: Firefox decodes
@@ -117,18 +142,21 @@ function tick(): void {
       const span = Math.min(buffer.duration, passSeconds)
       const source = ctx!.createBufferSource(); source.buffer = buffer; source.loop = true
       source.loopStart = 0; source.loopEnd = span
-      source.playbackRate.value = bpm / loop.origBpm
+      source.playbackRate.value = g.bpm / loop.origBpm * g.rate
       source.connect(channelFor(slot).input); slot.audio = source; slot.nodes.add(source)
       source.onended = () => { slot.nodes.delete(source); if (slot.audio === source) slot.audio = undefined }
-      source.start(Math.max(ctx!.currentTime, audioTime(startBeat)), phase / loop.lengthBeats * span)
-      if (slot.stop !== undefined) source.stop(Math.max(ctx!.currentTime, audioTime(slot.stop)))
+      source.start(Math.max(ctx!.currentTime, gridTime(g, startBeat)), phase / loop.lengthBeats * span)
+      if (slot.stop !== undefined) source.stop(Math.max(ctx!.currentTime, gridTime(g, slot.stop)))
     }).catch(error => { console.error('Live loop playback failed', { slot: loop.slot, seq: loop.seq, error }); if (slot.generation === generation) { clearSlot(slot); slot.cursor = slot.launch } })
   }
 }
 function apply(message: Move): void {
   if (message.type === 'tempo') {
+    const restart = message.bpm !== bpm
     anchorTime = Date.now() + (offset ?? 0); anchorBeat = message.beat; bpm = message.bpm
-    for (const slot of slots.values()) clearSlot(slot)
+    // a new tempo restarts every loop at its new speed; the same tempo is the performer
+    // re-anchoring its own clock, which the grid eases to with nothing restarted
+    if (restart) { regrid(); for (const slot of slots.values()) clearSlot(slot) }
   } else if (message.type === 'meta') song.textContent = message.songName || t('Live session')
   else if (message.type === 'xfade') { crossfade = message.pos; for (const slot of slots.values()) updateSlot(slot) }
   else if (message.type === 'filter' && message.slot === 'master') { masterFilter = Number(message.params.value); if (master && Number.isFinite(masterFilter)) filter(master, masterFilter) }
@@ -136,7 +164,7 @@ function apply(message: Move): void {
     const slot = slotFor(message.slot)
     if (message.type === 'loop') { clearSlot(slot); slot.loop = message }
     else if (message.type === 'launch') { clearSlot(slot); slot.launch = message.atBeat; slot.stop = undefined }
-    else if (message.type === 'stop') { slot.stop = message.atBeat; if (slot.audio && ctx) { try { slot.audio.stop(Math.max(ctx.currentTime, audioTime(message.atBeat))) } catch { /* already stopped */ } } }
+    else if (message.type === 'stop') { slot.stop = message.atBeat; if (slot.audio && ctx && grid) { try { slot.audio.stop(Math.max(ctx.currentTime, gridTime(grid, message.atBeat))) } catch { /* already stopped */ } } }
     else if (message.type === 'mute') slot.mute = message.on
     else if (message.type === 'volume') slot.volume = message.v
     else if (message.type === 'echo') slot.echo = message.send
@@ -169,6 +197,7 @@ function connect(): void {
       for (const slot of slots.values()) { clearSlot(slot); slot.channel?.input.disconnect() }
       slots.clear(); anchorTime = message.barClock.doNow; anchorBeat = message.barClock.beat; bpm = message.barClock.bpm
       if (offset === null) offset = message.barClock.doNow - Date.now()
+      regrid()
       for (const loop of message.loops) if (loop.type === 'loop') apply(loop)
       const moves = Object.values(message.stateSnapshot) as Move[]
       for (const move of moves) if (move.type !== 'tempo') apply(move)
@@ -191,8 +220,8 @@ play.addEventListener('click', () => {
     delay.delayTime.value = 0.32; damp.type = 'lowpass'; damp.frequency.value = 4200; feedback.gain.value = 0.38
     echoBus.connect(delay); delay.connect(damp); damp.connect(feedback); feedback.connect(delay); damp.connect(master.input)
   }
-  if (playing) { playing = false; for (const slot of slots.values()) clearSlot(slot); play.textContent = t('Play') }
-  else { playing = true; void ctx.resume().then(tick).catch(error => { console.error('Live audio resume failed', error) }); play.textContent = t('Pause') }
+  if (playing) { playing = false; regrid(); for (const slot of slots.values()) clearSlot(slot); play.textContent = t('Play') }
+  else { playing = true; void ctx.resume().then(() => { regrid(); tick() }).catch(error => { console.error('Live audio resume failed', error) }); play.textContent = t('Pause') }
 })
 volume.addEventListener('input', () => { if (output) output.gain.value = Number(volume.value) })
 scheduler = setInterval(tick, 50)

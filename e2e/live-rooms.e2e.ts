@@ -69,9 +69,10 @@ async function performerSet(browser: Browser): Promise<{ context: BrowserContext
  * every 25 ms into window.__win as [time, rms]. __rms(sinceMs) is the max over
  * that window — a mute that fails anywhere upstream of the mix still shows.
  */
-async function openListener(url: string, browser: Browser): Promise<Page> {
+async function openListener(url: string, browser: Browser, probe?: () => void): Promise<Page> {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
   const page = await context.newPage()
+  if (probe) await page.addInitScript(probe)
   await page.addInitScript(() => {
     const w = window as unknown as { __win: [number, number][], __out: AnalyserNode | null, __rms: (sinceMs: number) => number, __moves: string[], __clearMoves: () => void }
     w.__win = []; w.__out = null; w.__moves = []
@@ -124,6 +125,73 @@ async function openListener(url: string, browser: Browser): Promise<Page> {
   await expect(page.getByRole('button', { name: /^play$/i })).toBeEnabled({ timeout: 15_000 })
   await page.getByRole('button', { name: /^play$/i }).click()
   return page
+}
+
+/**
+ * What a listener page actually tells its audio to do: every loop source's start
+ * (time, buffer offset, rate) and every later playbackRate change, so a test can
+ * work out the buffer position each loop plays at any audio time without asking
+ * the page. Date.now() gains a settable skew (__skew ms): wall time jumping ahead
+ * of the audio clock is exactly what an audio clock that lost time looks like.
+ * __read() returns the real wall time, and per source its position in beats at the
+ * same audio time, which buffer it plays and its largest rate change.
+ */
+const gridProbe = () => {
+  type Rec = { t0: number; off0: number; rate0: number; events: [number, number][]; ctx: BaseAudioContext; buffer: AudioBuffer | null }
+  const w = window as unknown as { __recs: Rec[]; __skew: number; __read: (bpm: number) => unknown }
+  w.__recs = []; w.__skew = 0
+  const realNow = Date.now.bind(Date)
+  Date.now = () => realNow() + w.__skew
+  const start = AudioBufferSourceNode.prototype.start
+  AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, when?: number, offset?: number, ...rest: unknown[]) {
+    const rec: Rec = { t0: Math.max(when ?? 0, this.context.currentTime), off0: offset ?? 0, rate0: this.playbackRate.value, events: [], ctx: this.context, buffer: this.buffer }
+    ;(this.playbackRate as unknown as { __rec: Rec }).__rec = rec
+    w.__recs.push(rec)
+    return start.call(this, when, offset, ...(rest as []))
+  }
+  const setValue = AudioParam.prototype.setValueAtTime
+  AudioParam.prototype.setValueAtTime = function (this: AudioParam, value: number, time: number) {
+    ;(this as unknown as { __rec?: Rec }).__rec?.events.push([time, value])
+    return setValue.call(this, value, time)
+  }
+  const buffers: (AudioBuffer | null)[] = []
+  w.__read = (bpm: number) => {
+    const T = w.__recs.length ? w.__recs[w.__recs.length - 1].ctx.currentTime : 0
+    return {
+      wall: realNow(),
+      recs: w.__recs.map((r) => {
+        let pos = r.off0, t = r.t0, rate = r.rate0
+        for (const [et, v] of [...r.events].sort((a, b) => a[0] - b[0])) { if (et >= T) break; if (et > t) { pos += (et - t) * rate; t = et } rate = v }
+        pos += Math.max(0, T - t) * rate
+        if (!buffers.includes(r.buffer)) buffers.push(r.buffer)
+        return { beats: pos * bpm / 60, buffer: buffers.indexOf(r.buffer), maxRate: Math.max(Math.abs(r.rate0 - 1), ...r.events.map(([, v]) => Math.abs(v - 1))) }
+      }),
+    }
+  }
+}
+type ProbeRead = { wall: number; recs: { beats: number; buffer: number; maxRate: number }[] }
+
+/** the room's clock as a listener should follow it: seed, then each tempo anchor, read from a raw room socket */
+async function roomClock(url: string) {
+  let anchor: { doNow: number; beat: number; bpm: number } | null = null
+  const pongs: number[] = []
+  const off = () => { const raws = pongs.slice(2).sort((a, b) => a - b); return raws.length ? raws[Math.floor(raws.length / 2)] : 0 }
+  const ws = new WebSocket(url.replace(/^http/, 'ws'))
+  ws.onmessage = (event) => {
+    const m = JSON.parse(String(event.data)) as { type: string; t?: number; doNow?: number; beat?: number; bpm?: number; barClock?: { doNow: number; beat: number; bpm: number } }
+    if (m.type === 'seed' && m.barClock) anchor = m.barClock
+    if (m.type === 'tempo' && typeof m.beat === 'number' && typeof m.bpm === 'number') anchor = { doNow: Date.now() + off(), beat: m.beat, bpm: m.bpm }
+    if (m.type === 'pong' && typeof m.doNow === 'number' && typeof m.t === 'number') pongs.push(m.doNow - (m.t + Date.now()) / 2)
+  }
+  await new Promise<void>((resolve, reject) => { ws.onopen = () => resolve(); ws.onerror = () => reject(new Error('room clock socket failed')) })
+  ws.send(JSON.stringify({ type: 'hello' }))
+  const ping = () => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }
+  for (const delay of [0, 250, 500, 1000, 2000, 4000]) setTimeout(ping, delay)
+  const keepAlive = setInterval(ping, 15_000)
+  return {
+    beatAt: (wall: number) => anchor ? anchor.beat + (wall + off() - anchor.doNow) * anchor.bpm / 60000 : NaN,
+    close: () => { clearInterval(keepAlive); ws.close() },
+  }
 }
 
 const waitAudible = async (page: Page, ms = 12_000) => {
@@ -291,12 +359,11 @@ test.describe.serial('a live set', () => {
     // bpm x wall time): the sampling skew then cancels exactly instead of
     // leaking into the reading as milliseconds of fake drift
     const bpm = await app(performer!.page, (a) => a.project.bpm)
-    // The room clock runs on wall time and is anchored only on connect and on a
-    // tempo change; the performer's beat runs on its audio clock. A stall on the
-    // performer's audio thread (seen once on a CI runner: one ~20 ms step, flat
-    // either side) leaves its audio clock behind wall time for the rest of the set,
-    // and the room does not re-anchor to it, by choice: a listener only ever hears
-    // its own grid, and moving that grid means restarting every loop it plays. So
+    // The room clock runs on wall time; the performer's beat runs on its audio
+    // clock. A stall on the performer's audio thread (seen once on a CI runner: one
+    // ~20 ms step, flat either side) leaves its audio clock behind wall time; once
+    // that slip passes 5 ms the performer re-anchors the room and listeners ease to
+    // it (the stall tests below), but this probe keeps the seed grid alone. So
     // this check measures the protocol, not the performer's audio hardware: each
     // delta has the performer's own audio-clock slip since its first sample (wall ms
     // elapsed minus audio ms elapsed, read in the same sample as the beat) taken
@@ -348,6 +415,97 @@ test.describe.serial('a live set', () => {
       test.skip(true, `runner audio stack degraded (clock slope ${clockSlope.toFixed(3)}, states ${statesSeen.join(',')}); the grid assertion needs a sane clock`)
     }
     expect(spread, `listener clock vs performer over 70 s: bucket-median spread ${spread.toFixed(1)} ms over ${medians.length} buckets, seed bpm ${seedBpm} vs app ${bpm} [${medians.map((d) => d.toFixed(0)).join(', ')}], raw [${rawMedians.map((d) => d.toFixed(0)).join(', ')}], performer audio slip [${slipMedians.map((d) => d.toFixed(0)).join(', ')}], clock slope ${clockSlope?.toFixed(4)}, states [${statesSeen.join(',')}]`).toBeLessThanOrEqual(30)
+  })
+
+  // The stall tests share one probed listener (gridProbe) and a raw room socket
+  // beside it reading the room's clock, so each reading is what the page's loops
+  // actually play against where the room says the beat is: never the page's own view.
+  let probed: { page: Page; clock: Awaited<ReturnType<typeof roomClock>>; bpm: number; loopBeats: number; base: number } | undefined
+  const read = (page: Page, bpm: number) => page.evaluate((b) => (window as unknown as { __read: (bpm: number) => unknown }).__read(b), bpm) as Promise<ProbeRead>
+  const wrap = (beats: number, loopBeats: number) => ((beats % loopBeats) + loopBeats * 1.5) % loopBeats - loopBeats / 2
+  /** how far (ms) the newest loop source plays behind the room's clock, plus source count and largest rate change */
+  const lag = async () => {
+    const { page, clock, bpm, loopBeats } = probed!
+    const r = await read(page, bpm)
+    return { ms: wrap(clock.beatAt(r.wall) - r.recs[r.recs.length - 1].beats, loopBeats) * 60000 / bpm, starts: r.recs.length, maxRate: Math.max(...r.recs.map((x) => x.maxRate)) }
+  }
+  const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
+  const settled = async (n: number) => { const v: number[] = []; for (let i = 0; i < n; i++) { v.push((await lag()).ms); await probed!.page.waitForTimeout(250) } return median(v) }
+  /** the performer's audio clock reads `ms` further behind wall time, as after a stalled audio thread (0 puts it back) */
+  const stallPerformer = (ms: number) => performer!.page.evaluate((add) => {
+    type Tr = { positionBeat: (now?: number) => number; __base?: (now?: number) => number; __lag?: number }
+    const a = (window as unknown as { __tracksApp: { project: { bpm: number }; transport: Tr } }).__tracksApp, tr = a.transport
+    tr.__base ??= tr.positionBeat.bind(tr)
+    tr.__lag = add === 0 ? 0 : (tr.__lag ?? 0) + add * a.project.bpm / 60000
+    if (tr.__lag === 0) delete (tr as Partial<Tr>).positionBeat
+    else tr.positionBeat = (now?: number) => tr.__base!(now) - tr.__lag!
+  }, ms)
+
+  test('a 50 ms stall on the performer is eased out on the listener with no loop restarted', async ({ browser }) => {
+    test.setTimeout(180_000)
+    const bpm = await app(performer!.page, (a) => a.project.bpm)
+    const loopBeats = await app(performer!.page, (a) => (a.project.tracks[0].session[0] as unknown as { length: number }).length)
+    const page = await openListener(performer!.url, browser, gridProbe)
+    expect(await waitAudible(page), 'the probed listener hears the loop').toBe(true)
+    probed = { page, clock: await roomClock(performer!.url), bpm, loopBeats, base: 0 }
+    await page.waitForTimeout(6_000) // both clocks settle on their pongs
+    probed.base = await settled(12)
+    const before = (await lag()).starts
+    await stallPerformer(50)
+    const t0 = Date.now()
+    let moved = 0, caughtUp = -1
+    const recent: number[] = []
+    while (Date.now() - t0 < 75_000) {
+      recent.push((await lag()).ms - probed.base); if (recent.length > 8) recent.shift()
+      // medians over the last 2 s only: one stray reading is neither the move nor the catch-up
+      const level = recent.length === 8 ? median(recent) : 0
+      if (Math.abs(level) > Math.abs(moved)) moved = level
+      if (Math.abs(moved) >= 30 && Math.abs(level) <= 3 && recent.length === 8) { caughtUp = Date.now() - t0; break }
+      await page.waitForTimeout(250)
+    }
+    const end = await lag()
+    console.log(`STALL-50: moved ${moved.toFixed(1)} ms, back within 3 ms after ${(caughtUp / 1000).toFixed(1)} s, sources ${before} -> ${end.starts}, largest rate change ${(end.maxRate * 100).toFixed(3)}%`)
+    expect(Math.abs(moved), `the re-anchor reached the listener's room clock (largest move ${moved.toFixed(1)} ms)`).toBeGreaterThanOrEqual(30)
+    expect(caughtUp, `listener eased back within 3 ms of the room clock (last ${median(recent).toFixed(1)} ms)`).toBeGreaterThan(0)
+    expect(caughtUp, 'caught up within 60 s of the stall').toBeLessThanOrEqual(60_000)
+    expect(end.starts, 'no loop restarted while easing').toBe(before)
+    expect(end.maxRate, 'never eased by more than 0.1%').toBeLessThanOrEqual(0.001 + 1e-9)
+  })
+
+  test('a stall past a quarter second still re-sets the listener grid and restarts its loops', async () => {
+    test.setTimeout(90_000)
+    const before = (await lag()).starts
+    await stallPerformer(300)
+    await expect.poll(async () => (await lag()).starts, { timeout: 20_000 }).toBeGreaterThan(before)
+    await probed!.page.waitForTimeout(1_000)
+    const after = await settled(8)
+    console.log(`STALL-300: sources ${before} -> ${(await lag()).starts}, re-set grid ${after.toFixed(1)} ms vs ${probed!.base.toFixed(1)} ms before`)
+    expect(Math.abs(after - probed!.base), 'the re-set grid sits on the room clock again').toBeLessThanOrEqual(5)
+    await stallPerformer(0)
+    await probed!.page.waitForTimeout(8_000) // the performer re-anchors back (one more re-set) before the next test
+  })
+
+  test('a loop launched after the listener lost audio time sits on the grid of the loop already playing', async () => {
+    test.setTimeout(150_000)
+    const { page, bpm, loopBeats } = probed!
+    await page.evaluate(() => { (window as unknown as { __skew: number }).__skew = 40 }) // wall time 40 ms ahead of this page's audio clock
+    const row = performer!.page.locator('.looper-rows > .looper-row').nth(1)
+    await row.locator('.looper-rec').click()
+    await expect.poll(() => performer!.page.locator('.looper-rec-on').count(), { timeout: 15_000 }).toBe(1)
+    await app(performer!.page, (a) => { a.liveNoteOn(67, 0.9) })
+    await performer!.page.waitForTimeout(1400)
+    await app(performer!.page, (a) => { a.liveNoteOff(67) })
+    await expect.poll(() => app(performer!.page, (a) => (a.project.tracks[1]?.session[0] ? 1 : 0)), { timeout: 20_000 }).toBe(1)
+    await row.locator('.looper-pad').click()
+    await expect.poll(async () => (await read(page, bpm)).recs.some((r) => r.buffer > 0), { timeout: 30_000 }).toBe(true)
+    await page.waitForTimeout(1_000)
+    const r = await read(page, bpm)
+    const newest = (match: (buffer: number) => boolean) => [...r.recs].reverse().find((x) => match(x.buffer))!
+    const ms = wrap(newest((b) => b === 0).beats - newest((b) => b > 0).beats, loopBeats) * 60000 / bpm
+    console.log(`SECOND-LOOP: onset ${ms.toFixed(2)} ms off the first loop's grid after a 40 ms listener clock loss`)
+    expect(Math.abs(ms), 'the second loop plays on the first loop\'s grid').toBeLessThanOrEqual(2)
+    probed!.clock.close()
+    await page.context().close()
   })
 
   test('ending the room tells the listener in plain words', async ({ browser }) => {

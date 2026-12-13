@@ -9,6 +9,32 @@ import { seamFade } from './timing'
 export const LIVE_MAX_SECONDS = 60
 export const LIVE_OPUS_BPS = 96_000
 export const LIVE_AAC_BPS = 96_000
+/** past this much slip (ms, the median of SLIP_SAMPLES readings) the performer sends its beat again */
+export const SLIP_MS = 5
+const SLIP_SAMPLES = 9
+
+/**
+ * The performer's beat runs on its audio clock, which loses time in small steps when
+ * the audio thread misses a deadline; the room runs on wall time. Each reading is how
+ * far (ms) the beat has fallen behind where the last anchor says it should be; once
+ * the median of the last SLIP_SAMPLES passes SLIP_MS, returns the beat to re-anchor on
+ * (the anchor's beat less the median slip, which is steadier than one reading).
+ */
+export class SlipWatch {
+  private wall = 0
+  private beat = 0
+  private readings: number[] = []
+  anchor(wall: number, beat: number): void { this.wall = wall; this.beat = beat; this.readings = [] }
+  reset(): void { this.readings = [] }
+  read(wall: number, beat: number, bpm: number): number | null {
+    const perMs = bpm / 60_000, expected = this.beat + (wall - this.wall) * perMs
+    this.readings.push((expected - beat) / perMs)
+    if (this.readings.length > SLIP_SAMPLES) this.readings.shift()
+    if (this.readings.length < SLIP_SAMPLES) return null
+    const slip = [...this.readings].sort((a, b) => a - b)[SLIP_SAMPLES >> 1]
+    return Math.abs(slip) > SLIP_MS ? expected - slip * perMs : null
+  }
+}
 
 type LiveMessage = Record<string, unknown>
 
@@ -54,6 +80,8 @@ export async function startLive(app: DawApp): Promise<LiveSession> {
   let socket: WebSocket | null = null, seq = 0, count = 0, ended = false, started = false, retries = 0
   let retry: ReturnType<typeof setTimeout> | undefined
   let ping: ReturnType<typeof setInterval> | undefined
+  let slipTimer: ReturnType<typeof setInterval> | undefined
+  const slip = new SlipWatch()
   let queue = Promise.resolve()
   const observers = new Set<() => void>()
   const notify = (): void => { for (const fn of observers) fn() }
@@ -64,6 +92,18 @@ export async function startLive(app: DawApp): Promise<LiveSession> {
       if (!socket) console.error('Live send called with null socket')
       outbox.add(message)
     }
+  }
+  /** "my beat is `beat` now": the room anchors its clock there, and the slip watch measures from it */
+  const sendTempo = (beat: number): void => {
+    slip.anchor(Date.now(), beat)
+    send({ type: 'tempo', bpm: app.project.bpm, beat })
+  }
+  // read every half second, not with the 30 s ping: at the listeners' 0.1% easing a
+  // 50 ms slip takes 50 s to close, so it has to be seen within seconds
+  const watchSlip = (): void => {
+    if (!app.transport.playing || socket?.readyState !== WebSocket.OPEN) { slip.reset(); return }
+    const beat = slip.read(Date.now(), app.transport.positionBeat(), app.project.bpm)
+    if (beat !== null) sendTempo(beat)
   }
   const versions = new Map<string, number>()
   const sendLoop = (trackId: string, scene: number): void => {
@@ -152,7 +192,7 @@ export async function startLive(app: DawApp): Promise<LiveSession> {
   const onEvent = (): void => {
     if (lastBpm !== app.project.bpm) {
       lastBpm = app.project.bpm
-      send({ type: 'tempo', bpm: lastBpm, beat: app.transport.positionBeat() })
+      sendTempo(app.transport.positionBeat())
     }
     for (const tr of app.project.tracks) tr.session.forEach((clip, scene) => {
       if (!clip || clip.audio) return
@@ -177,7 +217,7 @@ export async function startLive(app: DawApp): Promise<LiveSession> {
       if (ended) return
       send({ type: 'end', reason })
       ended = true
-      clearTimeout(retry); clearInterval(ping)
+      clearTimeout(retry); clearInterval(ping); clearInterval(slipTimer)
       sessionStorage.removeItem(`tracks.live.${code}`)
       socket?.close()
       for (const event of events) app.off(event, onEvent)
@@ -200,7 +240,7 @@ export async function startLive(app: DawApp): Promise<LiveSession> {
       firstResolve = undefined; firstReject = undefined
       state.clear()
       send({ type: 'meta', songName: app.project.name, scene: app.looperScene, listenersCap: 100 })
-      send({ type: 'tempo', bpm: app.project.bpm, beat: app.transport.positionBeat() })
+      sendTempo(app.transport.positionBeat())
       for (const tr of app.project.tracks) tr.session.forEach((clip, scene) => {
         if (!clip) return
         sendLoop(tr.id, scene)
@@ -211,6 +251,7 @@ export async function startLive(app: DawApp): Promise<LiveSession> {
       reseedSignatures()
       outbox.flush(send)
       ping = setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }, 30_000)
+      clearInterval(slipTimer); slipTimer = setInterval(watchSlip, 500)
     }
     ws.onmessage = event => {
       try {
@@ -228,7 +269,7 @@ export async function startLive(app: DawApp): Promise<LiveSession> {
     }
     ws.onclose = () => {
       if (firstReject) { firstReject(new Error('network')); firstResolve = undefined; firstReject = undefined; session.end('connection failed') }
-      clearInterval(ping)
+      clearInterval(ping); clearInterval(slipTimer)
       if (!ended) { retry = setTimeout(connect, [1000, 2000, 5000, 10000][Math.min(retries++, 3)]) }
     }
   }
