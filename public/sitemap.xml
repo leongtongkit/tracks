@@ -121,6 +121,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://freetracks.app/blog/chord-inversions-voice-leading-browser</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://freetracks.app/blog/parallel-compression-explained</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

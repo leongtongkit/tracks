@@ -1,5 +1,17 @@
 [
   {
+    "slug": "chord-inversions-voice-leading-browser",
+    "title": "Chord inversions and voice leading: smoother chord changes in your browser",
+    "dek": "Flip chords into inversions so the notes move by a step instead of jumping, then hear the difference in the piano roll. Free, in your browser, nothing uploaded.",
+    "date": "2026-12-13",
+    "tags": [
+      "chords",
+      "theory",
+      "piano-roll"
+    ],
+    "readingTime": 6
+  },
+  {
     "slug": "parallel-compression-explained",
     "title": "Parallel compression explained: add punch without squashing your mix",
     "dek": "Blend a heavily compressed copy of a track under the original to get punch and weight while keeping the dynamics.",
