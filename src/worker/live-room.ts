@@ -102,6 +102,8 @@ export class LiveRoom {
       // `bpm`" - anchor at DO receipt time. Anchoring the beat under the OLD clock breaks
       // a Go-live started mid-session (the room clock was still at its init 0/120).
       room.clock = { anchorTime: Date.now(), anchorBeat: message.beat, bpm: message.bpm }
+      // listeners anchor on the room's own receipt time, not on when their tab got the message
+      message.doNow = room.clock.anchorTime
     }
     if (message.type === 'meta') { if (typeof message.songName !== 'string') return; message.songName = message.songName.slice(0, 200); message.listenersCap = 100 }
     room.seq = message.seq

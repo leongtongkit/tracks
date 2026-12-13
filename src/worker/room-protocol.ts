@@ -9,7 +9,7 @@ export type Move =
   | { type: 'echo'; slot: Slot; send: number; seq: number }
   | { type: 'xfade'; pos: number; seq: number }
   | { type: 'filter'; slot: Slot; params: Record<string, unknown>; seq: number }
-  | { type: 'tempo'; bpm: number; beat: number; seq: number }
+  | { type: 'tempo'; bpm: number; beat: number; seq: number; doNow?: number }
   | { type: 'meta'; songName: string; scene: number; listenersCap: number; seq: number }
   | { type: 'end'; reason: string; seq: number }
 export type ListenerMessage = { type: 'hello' } | { type: 'ping'; t: number }

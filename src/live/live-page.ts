@@ -153,7 +153,7 @@ function tick(): void {
 function apply(message: Move): void {
   if (message.type === 'tempo') {
     const restart = message.bpm !== bpm
-    anchorTime = Date.now() + (offset ?? 0); anchorBeat = message.beat; bpm = message.bpm
+    anchorTime = typeof message.doNow === 'number' ? message.doNow : Date.now() + (offset ?? 0); anchorBeat = message.beat; bpm = message.bpm
     // a new tempo restarts every loop at its new speed; the same tempo is the performer
     // re-anchoring its own clock, which the grid eases to with nothing restarted
     if (restart) { regrid(); for (const slot of slots.values()) clearSlot(slot) }

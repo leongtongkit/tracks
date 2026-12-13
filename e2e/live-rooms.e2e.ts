@@ -180,7 +180,7 @@ async function roomClock(url: string) {
   ws.onmessage = (event) => {
     const m = JSON.parse(String(event.data)) as { type: string; t?: number; doNow?: number; beat?: number; bpm?: number; barClock?: { doNow: number; beat: number; bpm: number } }
     if (m.type === 'seed' && m.barClock) anchor = m.barClock
-    if (m.type === 'tempo' && typeof m.beat === 'number' && typeof m.bpm === 'number') anchor = { doNow: Date.now() + off(), beat: m.beat, bpm: m.bpm }
+    if (m.type === 'tempo' && typeof m.beat === 'number' && typeof m.bpm === 'number') anchor = { doNow: typeof m.doNow === 'number' ? m.doNow : Date.now() + off(), beat: m.beat, bpm: m.bpm }
     if (m.type === 'pong' && typeof m.doNow === 'number' && typeof m.t === 'number') pongs.push(m.doNow - (m.t + Date.now()) / 2)
   }
   await new Promise<void>((resolve, reject) => { ws.onopen = () => resolve(); ws.onerror = () => reject(new Error('room clock socket failed')) })
