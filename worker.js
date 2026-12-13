@@ -5,6 +5,9 @@ import { handleFeedback } from './feedback-api.js'
 import { handleCoffeeOrder, handleCoffeeWebhook } from './coffee-api.js'
 import { redirectFor } from './site-redirect.js'
 
+export const EUROPE_COUNTRIES = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE GB CH'.split(' '))
+export function isEuropeVisitor(request) { return EUROPE_COUNTRIES.has(request.cf?.country) }
+
 // Only the small player (/embed) may be framed by other sites; every other
 // page may be framed only by freetracks.app itself.
 export function pageHeaders(path, contentType) {
@@ -60,7 +63,10 @@ export default {
     if (url.pathname === '/api/feedback') return handleFeedback(request, env)
     if (url.pathname === '/api/coffee/webhook') return handleCoffeeWebhook(request, env)
     if (url.pathname === '/api/coffee/order') return handleCoffeeOrder(request, env)
-    const response = await env.ASSETS.fetch(request)
+    let response = await env.ASSETS.fetch(request)
+    if (response.status === 200 && /text\/html/i.test(response.headers.get('content-type') || '') && isEuropeVisitor(request)) {
+      response = new HTMLRewriter().on('html', { element(element) { element.setAttribute('data-eu', '1') } }).transform(response)
+    }
     const headers = new Headers(response.headers)
     for (const [name, value] of Object.entries(pageHeaders(url.pathname, headers.get('content-type')))) headers.set(name, value)
     if (url.pathname === '/embed' || url.pathname === '/embed.html') headers.delete('X-Frame-Options')

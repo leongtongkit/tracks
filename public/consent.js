@@ -13,6 +13,9 @@
   // data-quiet (the embedded player): never show the panel, only re-apply a
   // choice this browser already made on the site.
   var QUIET = !!(document.currentScript && document.currentScript.hasAttribute('data-quiet'));
+  var EU = document.documentElement.getAttribute('data-eu') === '1';
+  var META = document.querySelector('meta[name="google-adsense-account"]');
+  var GOOGLE_CMP = EU && !QUIET && !!(META && META.getAttribute('content'));
 
   function readChoice() {
     try {
@@ -124,9 +127,61 @@
     var t = e.target && e.target.closest ? e.target.closest('[data-cookie-settings]') : null;
     if (!t) return;
     e.preventDefault();
-    showPanel();
+    if (GOOGLE_CMP && window.googlefc && typeof window.googlefc.showRevocationMessage === 'function') window.googlefc.showRevocationMessage();
+    else showPanel();
   }, true);
-  window.tracksConsent = { open: showPanel };
+  window.tracksConsent = { open: showPanel, europe: GOOGLE_CMP };
+
+  if (QUIET && EU) return;
+
+  if (GOOGLE_CMP) {
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { window.dataLayer.push(arguments); }
+    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
+    (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1;
+    if (!document.querySelector('script[src*="adsbygoogle.js"]')) {
+      var script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(META.getAttribute('content'));
+      script.crossOrigin = 'anonymous';
+      document.head.appendChild(script);
+    }
+    var decided = false;
+    var fellBack = false;
+    function fallback() {
+      if (fellBack || decided) return;
+      fellBack = true;
+      var saved = readChoice();
+      if (saved) {
+        applyToZaraz(saved.analytics);
+        try { window.dispatchEvent(new CustomEvent(EVENT, { detail: { analytics: saved.analytics } })); } catch (_) {}
+      } else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showPanel);
+      else showPanel();
+    }
+    function decide(granted) {
+      decided = true;
+      applyToZaraz(granted);
+      var v = granted ? 'granted' : 'denied';
+      gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+      try { window.dispatchEvent(new CustomEvent(EVENT, { detail: { analytics: granted, source: 'google' } })); } catch (_) {}
+    }
+    suppress();
+    var elapsed = 0;
+    function waitForCmp() {
+      if (typeof window.__tcfapi === 'function') {
+        window.__tcfapi('addEventListener', 2, function (tcData, success) {
+          if (!success || !tcData) return;
+          if (tcData.gdprApplies === false) fallback();
+          else if (tcData.eventStatus === 'tcloaded' || tcData.eventStatus === 'useractioncomplete') {
+            decide(!!(tcData.purpose && tcData.purpose.consents && tcData.purpose.consents[1]));
+          }
+        });
+      } else if (elapsed >= 8000) fallback();
+      else { elapsed += 250; setTimeout(waitForCmp, 250); }
+    }
+    waitForCmp();
+    return;
+  }
 
   suppress();
   var saved = readChoice();

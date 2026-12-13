@@ -9,7 +9,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join, relative } from 'node:path'
 import vm from 'node:vm'
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 
 const root = (p) => fileURLToPath(new URL('../../' + p, import.meta.url))
 const ADS_JS = readFileSync(root('public/ads.js'), 'utf8')
@@ -34,7 +34,7 @@ function makeEl(tag) {
 }
 
 // One browser tab: consent.js and ads.js loaded into a shared window.
-function openTab({ storedConsent = null } = {}) {
+function openTab({ storedConsent = null, eu = false, meta = false, quiet = false, cmp = false, cmpDelay = 0, slot = false } = {}) {
   const store = new Map()
   if (storedConsent !== null) {
     store.set('jfound_cookie_consent', JSON.stringify({ v: 2, essential: true, analytics: storedConsent }))
@@ -57,24 +57,37 @@ function openTab({ storedConsent = null } = {}) {
     return box
   }
 
+  const html = makeEl('html')
+  if (eu) html.setAttribute('data-eu', '1')
+  const adSlot = makeEl('div')
+  adSlot.setAttribute('data-ad-slot', 'landing-mid')
+  const metaEl = makeEl('meta')
+  metaEl.setAttribute('content', 'ca-pub-4201800488909351')
+  let cmpCallback
+  const set = vi.fn()
+  const showRevocationMessage = vi.fn()
   const ctx = {
     document: {
       readyState: 'complete',
-      head, body, documentElement: makeEl('html'),
+      head, body, documentElement: html,
+      currentScript: { hasAttribute: (name) => name === 'data-quiet' && quiet },
       createElement: (tag) => (tag === 'div' ? makeBox() : makeEl(tag)),
       getElementById: () => null,
       addEventListener(type, fn) { (docListeners[type] = docListeners[type] || []).push(fn) },
       // ads.js asks "is adsbygoogle already on the page?" before injecting
       querySelector: (sel) =>
-        (sel.includes('adsbygoogle')
+        (sel === 'meta[name="google-adsense-account"]' ? (meta ? metaEl : null) : sel.includes('adsbygoogle')
           ? head.children.find((c) => String(c.src || '').includes('adsbygoogle.js')) || null
           : null),
-      querySelectorAll: () => [],
+      querySelectorAll: (sel) => (slot && sel === '.ad-slot' ? [adSlot] : []),
     },
     localStorage: {
       getItem: (k) => (store.has(k) ? store.get(k) : null),
       setItem: (k, v) => store.set(k, String(v)),
     },
+    setTimeout,
+    zaraz: { consent: { APIReady: true, purposes: { a1: { name: 'Analytics' } }, set, sendQueuedEvents() {} } },
+    googlefc: { showRevocationMessage },
     location: { pathname: '/blog/' },
     MutationObserver: class { observe() {} },
     getComputedStyle: () => ({ display: 'none' }),
@@ -83,11 +96,16 @@ function openTab({ storedConsent = null } = {}) {
     dispatchEvent(e) { (listeners[e.type] || []).forEach((fn) => fn(e)); return true },
   }
   ctx.window = ctx
+  const installCmp = () => { ctx.__tcfapi = (command, version, cb) => { if (command === 'addEventListener' && version === 2) cmpCallback = cb } }
+  if (cmp && !cmpDelay) installCmp()
+  if (cmp && cmpDelay) setTimeout(installCmp, cmpDelay)
   vm.createContext(ctx)
   vm.runInContext(CONSENT_JS, ctx)
-  vm.runInContext(ADS_JS, ctx)
+  vm.runInContext(slot ? ADS_JS.replace("'landing-mid': ''", "'landing-mid': '123'") : ADS_JS, ctx)
 
   return {
+    ctx, set, showRevocationMessage, adSlot,
+    answer: (data, success = true) => cmpCallback(data, success),
     /** every script URL this tab has asked the network for */
     requestedScripts: () => head.children.map((c) => String(c.src || '')).filter(Boolean),
     adsenseRequested: () => head.children.some((c) => String(c.src || '').includes(ADSENSE_HOST)),
@@ -104,6 +122,96 @@ function openTab({ storedConsent = null } = {}) {
     },
   }
 }
+
+
+describe('European Google consent', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+  const answer = (granted, eventStatus = 'tcloaded') => ({ gdprApplies: true, eventStatus, purpose: { consents: { 1: granted } } })
+  const entry = (tab, kind) => tab.ctx.dataLayer.find((item) => item[1] === kind)
+
+  it('loads one paused tag and defaults to denied while the CMP answers', () => {
+    const tab = openTab({ eu: true, meta: true, cmp: true })
+    expect(tab.panelsShown()).toBe(0)
+    expect(tab.requestedScripts().filter((s) => s.includes(ADSENSE_HOST))).toHaveLength(1)
+    expect(tab.ctx.adsbygoogle.pauseAdRequests).toBe(1)
+    expect(Array.from(entry(tab, 'default')).slice(0, 2)).toEqual(['consent', 'default'])
+    expect({ ...entry(tab, 'default')[2] }).toEqual({ ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 })
+    tab.answer(answer(true))
+    vi.advanceTimersByTime(10000)
+    expect(tab.panelsShown()).toBe(0)
+  })
+  it('grants all purposes and unpauses without storing a choice', () => {
+    const tab = openTab({ eu: true, meta: true, cmp: true })
+    tab.answer(answer(true))
+    expect(tab.set).toHaveBeenLastCalledWith({ a1: true })
+    expect({ ...entry(tab, 'update')[2] }).toEqual({ ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' })
+    expect(tab.ctx.adsbygoogle.pauseAdRequests).toBe(0)
+    expect(tab.storedConsent()).toBeUndefined()
+  })
+  it('keeps ads paused on decline without filling slots or storing', () => {
+    const tab = openTab({ eu: true, meta: true, cmp: true, slot: true })
+    tab.answer(answer(false, 'useractioncomplete'))
+    expect(tab.set).toHaveBeenLastCalledWith({ a1: false })
+    expect(tab.ctx.adsbygoogle.pauseAdRequests).toBe(1)
+    expect(tab.ctx.adsbygoogle).toHaveLength(0)
+    expect(tab.adSlot.dataset.adFilled).toBeUndefined()
+    expect(tab.storedConsent()).toBeUndefined()
+  })
+  it('repauses on revocation without further slot fills', () => {
+    const tab = openTab({ eu: true, meta: true, cmp: true, slot: true })
+    tab.answer(answer(true))
+    expect(tab.ctx.adsbygoogle.pauseAdRequests).toBe(0)
+    const count = tab.ctx.adsbygoogle.length
+    expect(count).toBe(1)
+    expect(tab.adSlot.dataset.adFilled).toBe('1')
+    tab.answer(answer(false, 'useractioncomplete'))
+    expect(tab.set).toHaveBeenLastCalledWith({ a1: false })
+    expect(tab.ctx.adsbygoogle.pauseAdRequests).toBe(1)
+    expect(tab.ctx.adsbygoogle).toHaveLength(count)
+  })
+  it('falls back when GDPR does not apply and ALLOW unpauses', () => {
+    const tab = openTab({ eu: true, meta: true, cmp: true })
+    tab.answer({ gdprApplies: false })
+    expect(tab.panelsShown()).toBe(1)
+    tab.click('.cm-yes')
+    expect(tab.ctx.adsbygoogle.pauseAdRequests).toBe(0)
+  })
+  it('shows the fallback panel once after eight seconds', () => {
+    const tab = openTab({ eu: true, meta: true })
+    vi.advanceTimersByTime(10000)
+    expect(tab.panelsShown()).toBe(1)
+  })
+  it('can find a CMP installed after startup', () => {
+    const tab = openTab({ eu: true, meta: true, cmp: true, cmpDelay: 500 })
+    vi.advanceTimersByTime(500)
+    tab.answer(answer(true))
+    expect(tab.ctx.adsbygoogle.pauseAdRequests).toBe(0)
+  })
+  it('uses the normal panel without a meta tag', () => {
+    const tab = openTab({ eu: true })
+    expect(tab.panelsShown()).toBe(1)
+    expect(tab.adsenseRequested()).toBe(false)
+    tab.click('.cm-yes')
+    expect(tab.adsenseRequested()).toBe(true)
+  })
+  it('ignores a stored grant before the CMP answers', () => {
+    const tab = openTab({ eu: true, meta: true, cmp: true, storedConsent: true })
+    expect(tab.ctx.adsbygoogle.pauseAdRequests).toBe(1)
+    expect(tab.set).not.toHaveBeenCalled()
+  })
+  it('opens Google revocation settings', () => {
+    const tab = openTab({ eu: true, meta: true, cmp: true })
+    tab.clickCookieSettings()
+    expect(tab.showRevocationMessage).toHaveBeenCalledOnce()
+    expect(tab.panelsShown()).toBe(0)
+  })
+  it('does nothing for a quiet European page with a stored grant', () => {
+    const tab = openTab({ eu: true, meta: true, quiet: true, storedConsent: true })
+    expect(tab.panelsShown()).toBe(0)
+    expect(tab.set).not.toHaveBeenCalled()
+  })
+})
 
 describe('no ad network is contacted without consent', () => {
   it('requests nothing from Google before the visitor answers the panel', () => {

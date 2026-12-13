@@ -1,4 +1,6 @@
-// ads.js — network-agnostic, consent-gated ad loader for tracks.jfound.net.
+// ads.js — consent-gated ad loader for tracks.jfound.net.
+// In Europe, Google’s CMP loads first with ad requests paused.
+// Consent events control whether requests are paused and slots can fill.
 //
 // HOW IT WORKS
 //   • Every `.ad-slot` element in the page is a placeholder. Until ads are
@@ -32,6 +34,8 @@
     'studio': '',        // in-studio corner unit
   };
 
+  var europe = !!(window.tracksConsent && window.tracksConsent.europe);
+  var euGranted = false;
   var CONSENT_KEY = 'jfound_cookie_consent';
   var CONSENT_EVENT = 'jfound:consent'; // dispatched by consent.js in the writing tab
 
@@ -67,9 +71,7 @@
   var adsenseLoaded = false;
   function loadAdsense() {
     if (adsenseLoaded || !ADSENSE_CLIENT) return;
-    // Nothing may request adsbygoogle.js before this point: no page hardcodes the
-    // tag, so this consent-gated injection is the ONLY path to it. Guard anyway —
-    // a second copy on the page throws in adsbygoogle.
+    // The European CMP may already have loaded the tag; a second copy throws.
     if (document.querySelector('script[src*="adsbygoogle.js"]')) { adsenseLoaded = true; return; }
     adsenseLoaded = true;
     var s = document.createElement('script');
@@ -100,8 +102,11 @@
 
   function run() {
     ensureStudioSlot();
-    if (!consented()) return; // no consent → no network, placeholders stay
+    if (europe) {
+      if (!euGranted) { (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1; return; }
+    } else if (!consented()) return;
     loadAdsense();
+    if (europe) (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 0;
     var slots = document.querySelectorAll('.ad-slot');
     for (var i = 0; i < slots.length; i++) fillSlot(slots[i]);
   }
@@ -116,6 +121,6 @@
   //     consent.js dispatches this custom event right after it writes the key —
   //     without it, clicking ALLOW would show no ads until the next navigation.
   //   • other tabs: 'storage' fires there, so they pick the choice up too.
-  window.addEventListener(CONSENT_EVENT, run);
-  window.addEventListener('storage', function (e) { if (e.key === CONSENT_KEY) run(); });
+  window.addEventListener(CONSENT_EVENT, function (e) { if (europe) euGranted = !!(e && e.detail && e.detail.analytics); run(); });
+  window.addEventListener('storage', function (e) { if (!europe && e.key === CONSENT_KEY) run(); });
 })();
