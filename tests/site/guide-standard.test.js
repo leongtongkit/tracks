@@ -1,0 +1,65 @@
+// The guide standard (docs/guide-standard.md): every guide carries original material made in
+// Tracks (a studio screenshot and, where sound is the point, a playable example with a link that
+// opens it in the studio), and the genre guides do not share a skeleton of headings. Guides written
+// before the standard are listed in guides-not-rebuilt.json until they are rebuilt; that list only
+// shrinks, and every new guide must meet the standard from its first day.
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
+import { inflateRawSync } from 'node:zlib'
+import { describe, test, expect } from 'vitest'
+import { buildExample } from '../../src/daw/guide-example'
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const read = (rel) => readFileSync(join(root, rel), 'utf8')
+const posts = JSON.parse(read('public/blog/posts.json'))
+const pending = new Set(JSON.parse(read('tests/site/guides-not-rebuilt.json')))
+const article = (slug) => read(`public/blog/${slug}.html`).split('<article')[1]?.split('</article>')[0] ?? ''
+const attr = (tag, name) => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1]
+const FAQ = 'Frequently asked questions'
+const isGenreGuide = (slug) => /^(how-to-)?make-/.test(slug)
+const headings = (slug) => [...article(slug).matchAll(/<h[23][^>]*>([^<]*)</g)].map(m => m[1].replace(/\s+/g, ' ').trim())
+
+describe('guide standard', () => {
+  test('the not-yet-rebuilt list only names guides that exist', () => {
+    const slugs = new Set(posts.map(p => p.slug))
+    for (const slug of pending) expect(slugs.has(slug), slug).toBe(true)
+  })
+
+  const examples = readdirSync(join(root, 'examples/guides')).filter(f => f.endsWith('.json'))
+  test.each(examples)('example %s is a valid song description for a published guide', (file) => {
+    expect(() => buildExample(JSON.parse(read(`examples/guides/${file}`)))).not.toThrow()
+    expect(posts.some(p => `${p.slug}.json` === file), `${file} has no guide`).toBe(true)
+  })
+
+  const rebuilt = posts.map(p => p.slug).filter(slug => !pending.has(slug))
+  test.each(rebuilt)('%s carries its own picture or sound made in Tracks', (slug) => {
+    const body = article(slug)
+    const media = [...body.matchAll(/<(img|audio)\b[^>]*>/g)].map(m => m[0]).filter(tag => (attr(tag, 'src') ?? '').startsWith('/media/guides/'))
+    expect(media.length, 'no image or audio from /media/guides/').toBeGreaterThan(0)
+    for (const tag of media) {
+      expect(existsSync(join(root, 'public', attr(tag, 'src'))), `${attr(tag, 'src')} is missing`).toBe(true)
+      if (tag.startsWith('<img')) {
+        expect((attr(tag, 'alt') ?? '').length, `${attr(tag, 'src')} needs alt text`).toBeGreaterThan(10)
+        expect(attr(tag, 'width') && attr(tag, 'height'), `${attr(tag, 'src')} needs width and height`).toBeTruthy()
+      }
+    }
+    // every example audio is followed by a link that opens the same song in the studio
+    for (const m of body.matchAll(/<audio\b[^>]*src="\/media\/guides\/[^"]+"[^>]*>[\s\S]*?<a [^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)) {
+      expect(m[2].trim()).toBe('Open this example in the studio')
+      const hash = m[1].match(/^\/studio#s=1\.([A-Za-z0-9_-]+)$/)?.[1]
+      expect(hash, 'the link is not a studio share link').toBeTruthy()
+      const song = JSON.parse(inflateRawSync(Buffer.from(hash, 'base64url')).toString('utf8'))
+      expect(Array.isArray(song.tracks) && song.tracks.length > 0, 'the share link holds no song').toBe(true)
+    }
+  })
+
+  test(`no heading other than "${FAQ}" appears in more than 3 genre guides`, () => {
+    const genre = posts.map(p => p.slug).filter(isGenreGuide)
+    const count = new Map()
+    for (const slug of genre) for (const h of new Set(headings(slug))) if (h !== FAQ) count.set(h, (count.get(h) ?? 0) + 1)
+    // headings that only not-yet-rebuilt guides share are left until those guides are rebuilt
+    const offending = [...count].filter(([h, n]) => n > 3 && genre.some(slug => !pending.has(slug) && headings(slug).includes(h)))
+    expect(offending).toEqual([])
+  })
+})
