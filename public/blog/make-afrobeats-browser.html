@@ -21,15 +21,48 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make afrobeats music in your browser",
-        "description": "Build a complete afrobeats groove in the Tracks browser studio — program a log drum bassline, a rolling shaker pattern, laid-back kick and clap placement, and call-and-response vocal chops, then arrange and export.",
+        "description": "Build an 8-bar afrobeats loop in the browser at 106 BPM in A minor: a 909 kick in 3-3-2 spacing with claps on 2 and 4, rolling 16th-note shaker hats, a Marimba log drum bassline, EP Glow chord stabs and a Pop Pluck answer phrase.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Afrobeats typically sits between 100 and 115 BPM, giving the groove room to breathe without feeling rushed." },
-          { "@type": "HowToStep", "name": "Program the laid-back kick and clap", "text": "Open the 808 or 909 drum machine. Place the kick slightly behind the grid on beats 1 and 3, add a clap or rimshot on beat 3, and leave the pattern looser than a straight four-on-the-floor feel." },
-          { "@type": "HowToStep", "name": "Build a rolling shaker groove", "text": "Fill in a shaker or hi-hat pattern across straight 16th notes with a light swing and a velocity taper so it rolls continuously under the beat, giving afrobeats its constant forward motion." },
-          { "@type": "HowToStep", "name": "Write a log drum bassline", "text": "Add a synth track with a short, percussive, pitched tone. In the piano roll, write a syncopated bassline that dips and slides between two or three notes, landing off the kick rather than doubling it." },
-          { "@type": "HowToStep", "name": "Layer call-and-response vocal chops", "text": "Record or import short vocal phrases, chop them into one-shots with the sampler, and alternate a lead phrase with a short answering chop to build a call-and-response pattern across the groove." },
-          { "@type": "HowToStep", "name": "Arrange with a steady groove", "text": "Structure the track around an intro that establishes the log drum and shaker, a verse that adds vocals, and a hook where every layer locks in, keeping the groove consistent rather than dropping out." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Balance the log drum against the kick with light compression, keep the shaker from washing out the top end, glue the drum bus together, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set your tempo",
+            "text": "Set the song to a relaxed tempo between 100 and 115 BPM; the example uses 106 BPM in A minor."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program the 3-3-2 kick and clap",
+            "text": "On a 909 drum track, put kicks at the start of each 3 + 3 + 2 group of sixteenths (beats 0, 0.75, 1.5, 2, 2.75 and 3.5) and the clap on beats 2 and 4."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Build a rolling shaker groove",
+            "text": "On a second 909 track, fill closed hats on every 16th note with a repeating loud-soft velocity pattern and one open hat at the end of each bar."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write a log drum bassline",
+            "text": "Load the Marimba preset on a synth track and write short notes in the gaps around the kick, moving between the chord root, its fifth and its third."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add chords and a melody",
+            "text": "Play EP Glow chord stabs on Am, F, C and G, and answer them with a short Pop Pluck phrase on the A minor pentatonic."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add vocal chops",
+            "text": "Record or import a vocal phrase on an audio track and play the chops from the 16-pad sampler in a call-and-response pattern."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Arrange by layering",
+            "text": "Keep the groove running and build energy by adding and removing layers instead of stopping the beat."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mix and export",
+            "text": "Balance the log drum against the kick, duck it lightly with the sidechain if they clash, then export to WAV or MP3."
+          }
         ]
       }
     </script>
@@ -64,70 +97,80 @@
         <h1>How to make afrobeats music in your browser</h1>
         <p class="art-meta">By Tongkit Leong · August 7, 2026 · 8 min read</p>
 
-        <p class="lede">Afrobeats runs on a syncopated log drum bassline, a rolling shaker groove, and a laid-back kick pattern that sits just behind the beat, all held together by call-and-response vocal chops — and you can program every layer from scratch in the <a href="/studio">Tracks browser studio</a> with no software to install and no account to create.</p>
+        <p class="lede">Afrobeats runs on a syncopated log drum bassline, a rolling shaker groove and a kick that lands in a three-three-two pattern, with short call-and-response phrases on top. You can program every layer from scratch in the <a href="/studio">Tracks browser studio</a>, with no software to install and no account to create. The example below is an 8-bar loop at 106 BPM in A minor, and the rest of this guide builds it track by track.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of an afrobeats groove</h2>
-        <p>Afrobeats draws on highlife, dancehall, and West African percussion traditions, and a handful of recurring elements set it apart from other genres you might already know:</p>
+        <h2>What makes a beat sound like afrobeats</h2>
+        <p>Afrobeats draws on highlife, dancehall and West African percussion traditions. A handful of recurring elements set it apart from other genres you might already know:</p>
         <ul>
-          <li><strong>Log drum bassline</strong> — a short, percussive, pitched tone that slides and dips between two or three notes, acting as both bass and rhythm instrument at once.</li>
-          <li><strong>Rolling shaker groove</strong> — a continuous, lightly swung 16th-note pattern that gives the beat its constant forward motion, closer to a shaker or hi-hat roll than a stop-start rhythm.</li>
-          <li><strong>Laid-back kick and clap</strong> — the kick sits slightly behind the grid rather than locking rigidly to it, with a clap or rimshot anchoring beat 3.</li>
-          <li><strong>Call-and-response vocals</strong> — a lead vocal phrase answered by a short chopped response, a structure borrowed directly from West African vocal tradition.</li>
-          <li><strong>Steady, groove-forward arrangement</strong> — afrobeats tends to keep the core groove running throughout rather than stripping it back to nothing, building energy by layering instead of dropping out.</li>
+          <li><strong>Log drum bassline:</strong> a short, percussive, pitched tone that dips between two or three notes, acting as bass and rhythm instrument at once.</li>
+          <li><strong>Rolling shaker groove:</strong> a continuous, lightly swung 16th-note pattern that gives the beat its constant forward motion, closer to a shaker than a stop-start rhythm.</li>
+          <li><strong>A kick that skips:</strong> instead of four even thumps, the kick falls on a 3-3-2 spacing, with a clap or rimshot anchoring the backbeat.</li>
+          <li><strong>Call-and-response phrases:</strong> a lead phrase answered by a short reply, a structure borrowed directly from West African vocal tradition.</li>
+          <li><strong>A groove that keeps running:</strong> afrobeats tends to hold the core pattern throughout and build energy by layering instead of dropping out.</li>
         </ul>
-        <p>Tracks covers all of it out of the box — the 808/909 drum machine for the kick and shaker, a subtractive synth for the log drum, the sampler for vocal chops, and a mixer to glue the whole groove together.</p>
+        <p>Tracks covers all of it out of the box: the 909 drum kit for the kick, clap and shaker, a synth track for the log drum, audio tracks for vocals you record or import, the 16-pad sampler for playing chopped one-shots, and a mixer to glue the groove together.</p>
 
-        <h2>Step 1: Set your tempo</h2>
+        <h2>Pick a pocket tempo: 100 to 115 BPM</h2>
         <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar.</p>
         <ul>
-          <li><strong>Typical range:</strong> 100–115 BPM, noticeably slower and more relaxed than trap or house.</li>
-          <li><strong>106–108 BPM</strong> is a solid, genre-typical default if you're starting from scratch.</li>
-          <li>The groove should feel unhurried even when the shaker pattern underneath is busy — that contrast is part of the afrobeats pocket.</li>
+          <li><strong>Typical range:</strong> 100 to 115 BPM, noticeably slower and more relaxed than trap or house.</li>
+          <li><strong>106 BPM</strong> is a solid, genre-typical default, and it is what the example uses.</li>
+          <li>The groove should feel unhurried even when the shaker pattern underneath is busy. That contrast is part of the afrobeats pocket.</li>
         </ul>
 
-        <h2>Step 2: Program the laid-back kick and clap</h2>
-        <p>Add a track and open the drum machine. On a 16-step grid representing one bar, place kicks on beats 1 and 3, but nudge them a touch behind the grid line if your version of the sequencer allows manual timing offsets — the laid-back feel comes from the kick landing just a hair late rather than snapping precisely to the beat. Add a clap or rimshot on beat 3, layered with or just after the kick.</p>
-        <p>Resist the urge to fill the kick pattern out further. Afrobeats kicks are sparse compared to house or trap — the groove's energy comes from the shaker and log drum, not from a busy kick pattern.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-afrobeats-browser.jpg" width="1280" height="720" loading="lazy" alt="The studio at 106 BPM in A minor with five tracks: the Marimba log drum bass open in the piano roll with short notes in the gaps around the kick, above the 909 kick and clap, shaker hats panned R8, EP Glow chords panned L10 and a Pop Pluck melody" />
+          <figcaption>Press play and follow the low notes: the Marimba log drum lands on the off-beats (written F2 up to G3, sounding as written) while the 909 kick skips through its 3-3-2 spacing at 106 BPM. The chords are EP Glow and the short melody is Pop Pluck.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-afrobeats-browser.mp3"></audio>
+          <a href="/studio#s=1.7V1dj6M4Fv0rkZ-ZEjYQIG890mjV2h2ppVntS6seHHASFAIZIFVd26r_vjKQANX3THK3u2eqepiXSXXOtY_t-2Ff38Bn8SBWyhGFPhixEu82Vbk2uqkX26osH8wiKxbvFoesKCvhiPXxIFbSXTpib57E6rOoyrIRq9gRdaJzK98hnx3RZAfzW7a1oOJ0ECvfEakpxMq335nDsfxVH8Xq470VNYWpu88HXe1N1f-Rl-XRypeFWDXVyTiibnTViJXrCFOkYuUp21ilk72V-CyyVKyEUtp312EgLmP6V7ldpNXpsFjruhaO2GdWWNRPRbMTjjjqJtnZfh7ESl6EftVVdlhr4YhEN2ZbVk92dDrPTSMc8VBmibEyhzK16GOZPwlHbPPM_uneuYEdy6f_WFhtp-zZEWWdtCxNode5Sc9jetQPtoU6K4xwRJk07d-uI2pzyNoPG_uV_ZCbB5Pb5qPAEaciq-3MfBZJeSqalntqmpPFSuWI-lgZnVp08PzsjLrd6Lwe9asfb-42fBO93jtic7DYFxNd6SYre0U8NjuLltGz7TFvTGUFmqejJZeXj8dOU5JTU242YhW4ruuIytRloYukXeHI6uDDu0PHx71TrU382ypj-_Vz-71tVR9aLdatXriWuf3kO6Jux1kRRHps0GNVh7UyLVrZuRX5pmz1aapAlW6MWAWOaHS1NU1tmztmrYa7Qxeu09Fy20WiWnDvGG3YKf_UmmqV2q8-ijSrm7JqsrKwbiNrkupU74z1IcmurE52co87Xbf_kppcW-upzIOp1uLeGUv39t-rT1plrcLceY5oyuLM85B9Eiv5POlpKrjO7DAiR6TlY1Hrw9F6K38k2dOaSp2nIhrpzLk7q2uXQdBiY1Vbtt5ra72BP2mhG_20Aes821GGgSM2xqTrXq28oXfv-TJjUx-Z_ddaRcc5sU23RHoppazqHHTda9pWZ0U_ws65K6sSwrrLdjL2WSNWInIjMbLIeABYcDedbXPdx_epWBWnPHf6-LB0nUtHsSN00_TDcV3PDiI3uu7cZnT2-u1E2PnVaad-7f8_ftlD1650ROcNXEeUhal3tls7H1a9Z5FZ5O8pcm-tszwV6aa0UarbIXWi_TbH-uHK1KZ5X6TGeojn1lV01vxQ5qfOEdkNx1EXbReHk_Vuvaeqy7y8_GF-b010CKP1zuQb4YhNZb-S3uAHHPF7H9vPnsuOr5c8Gr3Piu0g2IbfqWRMSu6y7W7a6ZKQHfd674ikPBxfOuBdZecxT8XqJxld9g7exHnJie-ysIPem9OxCyjbNgigVt0713fEJi_Lqpv01PxSvww_-rK7CC7DCVyLrk2Rvmt77T7_3C3-qTmemnaf2vp3R6Qny_WzVYLK7lu6tb-0a723PjWldeSOSPLsONpIr70g8ELPE-N9d26KrQ1onj0ylI3pnXL_veWZnqr-U79l8ANHXPatrRZ3aHmnrsDDEVqRbQdqaHsE9kDTEdm0dxcOaEUzGRP36WFKepgB4CJJLku67YgcZsiawRANU9LDjK5SGaNj1pRLWlWCgBynBKoyWv1wCgcjjeiRSlq5fA8oLlIvj6ZD60vg0mNF-hLSjQdorB4YK9AwZKQ8HZO00gAzlUyliZmGqoBDApaqkEeiTVUBraFtVSGlAe4OOiVgrQp4JaDDCqkZrcOK1hqgwwopDa3DCnomoMMKuCagwwqpGT31HvBNINQgpQGxBvqmiQ7f231Jbeq6PQJ_vLcttEHZjaLIk5E3ZLf-mSX7hS7SRZLr45Dd6g5oKLv1vsiaaWrr1J3Fv0Ni64dLML2WtNaQbbB7UzUkG25LavnXk1reNKnloaTWOVElgz5TFQ6ZqjmvNee1vi6vdT5qtoktNUprjYX-j6xW7MZzVmsWmUXemMi3y2rNSa3XmNT6fimtxI_XUaQVI6VF7dW95WWvHo_29i7Y2o_g06P4HQuuGFQUk4rHoyJJcEwfkBhYnzFEnznEgDfEJYPKkkkl5FGhwfQMhgxsxBhixBxizFQojp1JtqExLS1mTKLk2ILk2LDkGrHkWjHH3CTX3iTT4CTHUUiOTUiOLUuuMUumNUuO2Umu3Umu4XEchuQYhuKYtOKatOIGT1b05FqeYlqe4jgNxTEMxbFpxbVpxbRpxbE8xbU8xbQ8xXEaimMYimPTimvTimnTHsfyPK7leVzL4zgN77phwNT4ch0HrpvKITX-207vTbXY6aaeE-M_bK9zYnxOjM-J8Tkx_rqTlrPILPJmEuOXas82cM258b9DbtzIQEfBJvjK3Lg_lMkE42OAe0cfv0Z4bwK_hvbVDan3cetjPHnMQNQljzo4HyHqsCAIUCcTGYi64lFXPOooTYKok4kMRN3jUQcZGEQdltcNp9hJyS-Huc9j7vOYo5wNmvRr4An1gEcdpIMQdVirCqiT2SNEfcmjvuRRR7kpRJ3MHiHqIY86SHsh6rC6klZ1MpWFmEc85hGPOUqUoUknM02IesyjDnJwiDosVUYBiRVMJTOaSmY4hTdskD4voHIjKjekwphKqzx9LQfZM4OqZEZVeO8HJ58VVyUzsKJbRUgfhlZEnxVcJTO6SmZ4hfeckD4rwEpmhEW3qJA-jLFA9VkxVjKDrGRGWXj5CiefFWclM9Ciq11IH4ZaRJ8VbCUz2kpmuIWXzZA-K-BKZsRFV9mQPoy5tOrTF9TwJMUMuYoZcuENODwHskKuYoZcdL8O6bOPsbxzLPcgyz3JcmMufSkP6TNjLqongPSZx1m6SgCyZ4ZcxQy5sAwBTj4r5CpmyEVFDpA-91hLV0VA-syYq5gxF5ZdQPqsmKuYMRcVdUD6zOMtXaoB2TNDrmKGXFgLAiefFXIVM-SiShNIn3vMpUtTYAqQGXM9ZsyFtS-QPivmesyYiyprIP2bjrm4XiYKVBxGZqiX-eXD4h95-biwV-PpzU9K66WmVTN781T_9c9J-5oClkmvTZXpYpuPe5Z_2LN6o6Uzk0elyVE5g1I3Fs-o649KC26snvH6cpi4L4exxRBV79C_LJ558WQ1WzFSiXMJxFw78_1qZy46Y3odvCjNUPjiv7LSmemz0oL5WWmvurBhFplF3k7xTNBXz_zUbgPm6pnXUz3T1eF-pwIaN0jCddrWnw8FMjcV0Mjx5j0YHpKzHG32SezSZWB9Ejs-c4QkC_ST1ZDkcQvap0_mFzSaj-AG-JjKLXCfhvuMpSGxYGlobEBiA9bSADRYGoQOSPSStzQAjpYGwQMaHpFU6CkksWBpaCxtNTFYGnr6ABosDULTVjO62kcT8rJ0gLU4EA8M53KXfsvyAHDMAC8VDfZYKwThMQs-IvPizpq3Rggf8_BLkJi6XPre4t1oMLAhAAahJ-TFHgBHwQfBgR1FPB-H8NCOEB7YkeJsDmgwWCMApi1U8fYHCA7WCMJpK1XcLQJ3j4DwwE4VvUsAM0mDaV9Hg4GvU2ijAGYRwWlfh-DA1ym0V0BziPDA1yE88nWK3i4AO-LsFwCY9nUK7RiAHfG2DBBO-zoP7RmAHSE8siOIn_g6eDGx1mES6M3oh7wfyuPiQ35K9ouDycv06dariYvc9HLi2P_TX_yb3vklLn_ij3qlfHEvoV7cSoQ3XkqcrxlsAuPqG1wuYDUFq_lO4sf8PW_nDc53EjaMj68kbMgYLhf-rJ_zzjcSs8gs8vZEvtmNxPLyc975PuJV3UcMlxHtzcQ3_kFvFKUyStyvfX9LOHqwTzz9b5LrV6TwsOWfPPKfOq2EisTSLzYYgzGr4ewqh1NITHZDv1PgtsGDFwyEdE-j33rRHU3TryF5tAMTC15lMkb_wRp6tDAYxqgsWN4wEvoVEjdqF3ijBKIWkVNGEwNvCblNwSYZrOCajo0TTNfUHrzQ47aVRK_3QH0tGaY7qheW1xYCvKnjtkWfZDWujmGSdAAr8UXK4f68_-12w_8D">Open this example in the studio</a>
+        </figure>
 
-        <h2>Step 3: Build a rolling shaker groove</h2>
-        <p>This is what gives an afrobeats beat its constant motion. Fill in a shaker or closed hi-hat sound across straight 16th notes for the full bar, then apply a light swing — see <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a> for how swing works in the Tracks piano roll and drum machine — so the pattern rolls instead of ticking mechanically.</p>
-        <p>Taper the velocity slightly across each group of four steps so some hits sit forward and others recede, which reads as a live, hand-played shaker rather than a static loop. Keep this layer running continuously through most of the arrangement; unlike a hi-hat roll that builds and releases, the afrobeats shaker groove is meant to feel steady and hypnotic.</p>
+        <h2>Kick in threes, clap on the backbeat</h2>
+        <p>Add a drum track and set its kit to 909. Think of a bar as sixteen steps. A straight house kick lands on steps 1, 5, 9 and 13. The afrobeats kick instead splits the bar into 3 + 3 + 2 + 3 + 3 + 2 steps, so it falls on steps 1, 4, 7, 9, 12 and 15. In the example that is six kicks (note 36) per bar at beats 0, 0.75, 1.5, 2, 2.75 and 3.5, with the two on the downbeats a little louder than the rest.</p>
+        <p>Put the clap (note 39) on the second and fourth beats of the bar. Keep the drum track to those two sounds: afrobeats kicks are sparse compared to house or trap, and the energy comes from the shaker and the log drum, not from a busy kick pattern. Hats go on a second drum track, so each part gets its own volume and pan.</p>
 
-        <h2>Step 4: Write a log drum bassline</h2>
-        <p>Add a new instrument track and open the subtractive synth. Set the oscillator to a short, percussive tone — a sine or triangle wave with a fast filter envelope that snaps the attack and decays quickly — so each note reads as a pitched drum hit rather than a sustained bass note.</p>
-        <p>Open the piano roll and write a syncopated pattern that dips between two or three notes a few semitones apart, landing in the gaps left by the kick rather than doubling it. The log drum is doing double duty here as both the bassline and a percussive rhythm element, so let it move more than a typical bassline would — short glides between adjacent notes give it the sliding, vocal-like quality that defines the sound.</p>
+        <h2>Shaker hats that roll</h2>
+        <p>This is what gives an afrobeats beat its constant motion. On a second 909 track, fill closed hi-hats (note 42) across straight 16th notes for the full bar. A real shaker is hand-played, so the hits are not equal: the example repeats a velocity pattern of 0.55, 0.30, 0.42, 0.32 across each group of four steps, so the first hit of each group sits forward and the rest recede. On the last 16th of every bar, one open hat (note 46) replaces the closed hit and gives the loop a small breath before it turns around.</p>
+        <p>Keep this layer running through most of the arrangement. Unlike a hi-hat roll that builds and releases, the afrobeats shaker is meant to feel steady and hypnotic. For extra looseness, see <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a>: the piano roll offers Swing 25%, 50% and 75% when you quantize.</p>
+
+        <h2>The log drum bassline</h2>
+        <p>Add an instrument track and load the Marimba preset. It is a sine with a touch of FM and a quick decay, so each note reads as a pitched knock rather than a sustained bass. Marimba plays at the pitch you write, with no octave shift, so the notes below sound exactly where the piano roll shows them. The bass here stays between F2 and G3. If you want real sub weight instead, a Sub Sine bass sounds two octaves below the note you write, so write it around MIDI 48 to 64 to hear it near C1 to E2.</p>
+        <p>Open the piano roll and write short notes of a quarter to a half beat. In the example, each bar uses five hits at beats 0.5, 1.25, 2.5, 3.25 and 3.75. The first two hit the chord root, the third jumps up a fifth, the fourth lands on the third of the chord, and the last returns to the root. The roots follow the chords: A, F, C, G. That means the pattern lands in the gaps around the kick instead of doubling it, and the sliding, vocal-like quality comes from the quick jump between those few notes.</p>
 
         <h3>Locking the log drum to the kick</h3>
-        <p>Loop the kick and log drum together and listen for collisions. If the log drum lands directly on top of a kick hit, offset it by a sixteenth note so the two read as a single interlocking pattern instead of competing low-end hits — the same principle covered in <a href="/blog/bassline-locks-with-kick">How to write a bassline that locks with the kick drum</a>.</p>
+        <p>Loop the kick and log drum together and listen for collisions. If the log drum lands directly on top of a kick hit, offset it by a sixteenth note so the two read as a single interlocking pattern instead of competing low-end hits. The same principle is covered in <a href="/blog/bassline-locks-with-kick">How to write a bassline that locks with the kick drum</a>.</p>
 
-        <h2>Step 5: Layer call-and-response vocal chops</h2>
-        <p>Record a short vocal phrase through your microphone, or import a vocal one-shot, then use the Tracks 16-pad sampler to chop it into individual hits — see <a href="/blog/sample-chopping-flip">How to chop and flip a sample into a beat</a> for the full chopping workflow.</p>
-        <p>Arrange a lead phrase on the downbeat, then trigger a shorter chopped response — a single word, an ad-lib, or a repeated syllable — in the gap that follows. Alternate between the two across the groove. This call-and-response pattern is one of the clearest fingerprints of afrobeats and works even with a handful of short, simple chops.</p>
+        <h2>Warm chords on the off-beats</h2>
+        <p>Chords in afrobeats are usually simple and a little bit rounded. The example loops Am, F, C, G for the first four bars, then Am, F, G, Am for the last four, one chord per bar. Add a keys track, pick the EP Glow preset (a soft sine electric piano with chorus), and write each chord as three notes around C4: A minor as A3, C4, E4, F as A3, C4, F4, C as G3, C4, E4 and G as G3, B3, D4. Play them as three short stabs per bar, on beats 0, 1.5 and 2.5, instead of one held block. That leaves room for the bass and makes the chords dance with the shaker.</p>
+
+        <h2>A short answer on top: melody and vocal chops</h2>
+        <p>The example uses Pop Pluck, a bright saw pluck with a short delay, for a melody built from the A minor pentatonic (A, C, D, E, G). It plays a phrase in bar 1, a shorter answer in bar 2, a longer run in bars 3 and 4, and the same shape again in bars 5 to 8 with the ending held on A. Phrases that ask and answer are the quickest way to give a loop a sense of conversation.</p>
+        <p>For vocals, use an audio track. Arm it, press Rec and sing or speak, and the take lands on the timeline when you stop, or use the Import audio button to bring in a vocal one-shot of your own. To play the chops from pads, add a pad bank with + Pads and drop them onto its 16 pads. Then follow <a href="/blog/sample-chopping-flip">How to chop and flip a sample into a beat</a> for the chopping workflow. Arrange a lead phrase on the downbeat, then a shorter answer (a single word, an ad-lib, a repeated syllable) in the gap that follows. Alternate the two across the groove. It works even with a handful of short, simple chops.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 6: Arrange with a steady groove</h2>
+        <h2>Arranging by adding layers, never by stopping</h2>
         <p>Afrobeats arrangements build by adding layers on top of a groove that keeps running, rather than stripping everything back between sections. A workable structure:</p>
         <ol>
-          <li><strong>Intro (4–8 bars):</strong> shaker and log drum alone, establishing the groove before anything else enters.</li>
-          <li><strong>Verse (8–16 bars):</strong> kick and clap enter, lead vocal phrase comes in over the groove.</li>
-          <li><strong>Pre-hook (4 bars):</strong> call-and-response vocal chops intensify, maybe a short percussion fill.</li>
-          <li><strong>Hook (8–16 bars):</strong> every layer running together — kick, shaker, log drum, and full vocal call-and-response.</li>
-          <li><strong>Breakdown (4–8 bars):</strong> drop the kick briefly, keep the shaker and log drum groove running underneath before building back in.</li>
+          <li><strong>Intro (4 to 8 bars):</strong> shaker and log drum alone, establishing the groove before anything else enters.</li>
+          <li><strong>Verse (8 to 16 bars):</strong> kick and clap enter, and the lead vocal phrase comes in over the groove.</li>
+          <li><strong>Pre-hook (4 bars):</strong> call-and-response chops intensify, maybe with a short percussion fill.</li>
+          <li><strong>Hook (8 to 16 bars):</strong> every layer running together: kick, shaker, log drum and the full call-and-response.</li>
+          <li><strong>Breakdown (4 to 8 bars):</strong> drop the kick briefly, keep the shaker and log drum running underneath, then build back in.</li>
         </ol>
-        <p>Use the Tracks timeline to duplicate sections and mute individual tracks so you can compare how the groove feels with and without each layer before committing to the final arrangement.</p>
+        <p>Use the Tracks timeline to duplicate sections and mute individual tracks, so you can compare how the groove feels with and without each layer before committing.</p>
 
-        <h2>Step 7: Mix and export</h2>
-        <p>Before exporting, balance levels in the Tracks mixer:</p>
+        <h2>Balancing the low end and the shaker</h2>
+        <p>The example sets the log drum at volume 0.85, the kick and clap at 0.8, the keys at 0.55 and the shaker at 0.5, with the shaker panned slightly right and the keys slightly left. From there, work down this list in the Tracks mixer:</p>
         <ol>
           <li>Compress the log drum with a fast attack and moderate ratio so its percussive snap stays consistent against the kick.</li>
-          <li>If the log drum and kick clash in the low end, add a light sidechain duck on the log drum triggered by the kick — see <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for how to set it up in Tracks.</li>
-          <li>Keep the shaker pattern from washing out the top end with a touch of high-shelf EQ cut if it feels harsh at full volume.</li>
-          <li>Group the kick, shaker, and log drum onto a drum bus and glue them together with light bus compression so the groove reads as one unit — see <a href="/blog/mix-group-buses-sends">How to use group buses and sends to organize a mix</a>.</li>
+          <li>If the log drum and kick clash in the low end, add a light sidechain duck on the log drum: in the mixer pick the kick track as the Sidechain source and raise Amt a little. See <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for how to set it up in Tracks.</li>
+          <li>Keep the shaker from washing out the top end with a touch of high-shelf EQ cut if it feels harsh at full volume.</li>
+          <li>Route the kick, shaker and log drum to a group bus and glue them together with light bus compression so the groove reads as one unit. See <a href="/blog/mix-group-buses-sends">How to use group buses and sends to organize a mix</a>.</li>
         </ol>
-        <p>Once the balance feels right, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the whole time; Tracks never uploads it anywhere.</p>
+        <p>Once the balance feels right, export to WAV for a clean master file or MP3 to share online. <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> has the full walkthrough. Your project stays in your browser the whole time, and Tracks never uploads it anywhere.</p>
 
         <h2>Frequently asked questions</h2>
 
@@ -135,18 +178,21 @@
         <p>Most afrobeats sits between 100 and 115 BPM, noticeably slower than genres like house or trap. The relaxed tempo is part of what gives the genre its laid-back, groove-forward feel even when the shaker pattern underneath is busy.</p>
 
         <h3>What is a log drum in afrobeats production?</h3>
-        <p>The log drum is a short, percussive, pitched instrument sound that carries both the bassline and a rhythmic role at once, sliding between a small handful of notes. In Tracks you can build one with the subtractive synth using a fast filter envelope and a short decay so each note snaps like a drum hit rather than sustaining like a bass note.</p>
+        <p>The log drum is a short, percussive, pitched sound that carries both the bassline and a rhythmic role at once, jumping between a small handful of notes. In Tracks, the Marimba preset on a synth track makes a good stand-in: short notes of a quarter to a half beat give a knock like a drum hit rather than a sustained bass note.</p>
 
-        <h3>Do I need real Afrobeat samples or drum kits?</h3>
-        <p>No. Tracks' built-in 808 and 909 drum machines cover the kick and clap sounds, the subtractive synth builds a convincing log drum tone, and the sampler handles shaker loops or vocal chops you record or import yourself. Afrobeats is defined far more by its rhythm and groove than by any specific sample pack.</p>
+        <h3>How do I get the 3-3-2 kick feel?</h3>
+        <p>Count a bar as sixteen steps and group them 3 + 3 + 2 + 3 + 3 + 2, then put a kick at the start of each group. On the 909 drum track that is beats 0, 0.75, 1.5, 2, 2.75 and 3.5 in a bar. Keep the clap on beats 2 and 4 so the pattern still has a clear backbeat to lean on.</p>
+
+        <h3>Do I need real afrobeats samples or drum kits?</h3>
+        <p>No. Tracks' built-in 808 and 909 drum kits cover the kick, clap and shaker sounds, and the synth presets build a convincing log drum and chords. You only need audio for vocal chops, which you record or import yourself and can play from the 16-pad sampler. Afrobeats is defined far more by its rhythm and groove than by any specific sample pack.</p>
 
         <h3>How is afrobeats different from Amapiano or dancehall?</h3>
-        <p>Afrobeats, Amapiano, and dancehall share West African and Caribbean roots and often overlap in tempo, but afrobeats leans on the log drum bassline and call-and-response vocals described here, while Amapiano is built around deep, rolling bass synths and jazzy piano chords, and dancehall centers on a distinct riddim-style drum pattern. The production techniques in this guide — the sampler, subtractive synth, and drum machine in Tracks — apply to all three; only the specific patterns and tones change.</p>
+        <p>Afrobeats, Amapiano and dancehall share West African and Caribbean roots and often overlap in tempo, but afrobeats leans on the log drum bassline and call-and-response phrases described here, while Amapiano is built around deep, rolling bass synths and jazzy piano chords, and dancehall centers on a distinct riddim-style drum pattern. The production techniques in this guide, the drum kit, synth tracks and audio tracks in Tracks, apply to all three; only the specific patterns and tones change.</p>
 
         <div class="cta-card">
           <div>
             <h3>Start building your afrobeats groove now</h3>
-            <p>Drum machine, synth, sampler, and mixer — everything you need, free in your browser, no account required.</p>
+            <p>Drum machine, synth, sampler, audio tracks and mixer: everything you need, free in your browser, no account required.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
