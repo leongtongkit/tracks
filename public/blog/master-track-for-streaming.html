@@ -7,7 +7,7 @@
     <meta name="description" content="Mastering a track for streaming means gain-staging your mix, gluing it together on a bus, and watching a loudness meter instead of guessing. Here is how to do it in the free Tracks browser studio." />
     <link rel="canonical" href="https://freetracks.app/blog/master-track-for-streaming" />
     <meta property="og:title" content="How to master a track for streaming: loudness basics" />
-    <meta property="og:description" content="Gain-stage your mix, glue it on a bus, and read the LUFS-M meter before you export — a plain guide to getting a track loud and clean for streaming, free in your browser." />
+    <meta property="og:description" content="Gain-stage your mix, glue it on a bus, and read the LUFS-M meter before you export: a plain guide to getting a track loud and clean for streaming, free in your browser." />
     <meta property="og:url" content="https://freetracks.app/blog/master-track-for-streaming" />
     <meta property="og:type" content="article" />
     <meta property="og:image" content="https://freetracks.app/og.png" />
@@ -21,13 +21,33 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to master a track for streaming: loudness basics",
-        "description": "Master a track for streaming in your browser using Tracks — finish the mix with headroom, glue the whole track on a bus, read the LUFS-M meter instead of guessing, and export a file that holds up on every platform.",
+        "description": "Master a track for streaming in your browser with Tracks: finish the mix with headroom, glue the whole track on a bus, read the LUFS-M meter instead of guessing, and export a file that holds up on every platform.",
         "step": [
-          { "@type": "HowToStep", "name": "Leave headroom before you master", "text": "Pull your master fader down so the loudest peak of the mix sits a few dB below 0 dB. Mastering can only shape a mix that isn't already slammed into the ceiling." },
-          { "@type": "HowToStep", "name": "Glue the mix on a bus", "text": "Create a bus track, route every track's output to it, and add a gentle EQ and a low-ratio compressor on that bus so the whole mix moves together instead of each track being processed alone." },
-          { "@type": "HowToStep", "name": "Watch the LUFS-M meter, not just the peak meter", "text": "Open the mixer and check the LUFS-M readout on the master strip while the track plays. It shows how loud the track actually sounds, which peak meters cannot tell you." },
-          { "@type": "HowToStep", "name": "Let the built-in limiter do its job", "text": "Tracks' master bus has a limiter that automatically catches peaks before they clip. Don't fight it by slamming the mix into it — give it a little headroom to work with." },
-          { "@type": "HowToStep", "name": "Export and reality-check the result", "text": "Bounce to WAV for the highest quality or MP3 to share quickly, then listen back on the platform or device your listeners will actually use." }
+          {
+            "@type": "HowToStep",
+            "name": "Leave headroom before you master",
+            "text": "Pull the track volumes down until the master meter peaks a few dB below the top. Mastering can only shape a mix that is not already pushed into the ceiling."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Glue the mix on a bus",
+            "text": "Create a bus track, route every track's output to it, and add a gentle EQ and a low-ratio compressor on that bus so the whole mix moves together instead of each track being processed alone."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Watch the LUFS-M meter, not just the peak meter",
+            "text": "Open the mixer and check the LUFS-M readout on the master strip while the track plays. It gives an approximate reading of how loud the track sounds, which a peak meter cannot tell you."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Let the built-in limiter do its job",
+            "text": "The master output ends in a fixed limiter: a fast compressor that starts squeezing peaks at about -6 dB with a 12:1 ratio. Do not slam the mix into it; leave it a little headroom to work with."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Export and reality-check the result",
+            "text": "Bounce to WAV for the highest quality or to MP3 (128, 192 or 320 kbps) to share quickly, then listen back on the platform or device your listeners will actually use."
+          }
         ]
       }
     </script>
@@ -62,45 +82,52 @@
         <h1>How to master a track for streaming: loudness basics</h1>
         <p class="art-meta">By Tongkit Leong · July 3, 2026 · 7 min read</p>
 
-        <p class="lede">To master a track for streaming: leave headroom on your mix bus, glue the whole track together with gentle EQ and compression on a bus, watch the LUFS-M loudness meter instead of just the peak meter, and let the built-in limiter catch the last few dB before you export — all free in the <a href="/studio">Tracks browser studio</a>, with no plugins to buy.</p>
+        <p class="lede">To master a track for streaming: leave headroom on your mix bus, glue the whole track together with gentle EQ and compression on a bus, watch the LUFS-M loudness meter instead of just the peak meter, and let the built-in limiter catch the last few dB before you export, all free in the <a href="/studio">Tracks browser studio</a>, with no plugins to buy.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>Mastering is not a mystery box — it's the last few decisions</h2>
+        <h2>Mastering is not a mystery box: it's the last few decisions</h2>
         <p>Mastering has a reputation as some secret final step that only specialists understand. In practice, for a track you made yourself and plan to upload to a streaming platform, it is a short list of practical decisions: make sure the mix has room to be processed, glue it together so it moves as one thing, check how loud it actually sounds, and stop it from clipping on the way out. You do not need a rack of outboard gear or an expensive plugin bundle to do this well.</p>
         <p>Tracks does not have a separate "mastering suite," and this guide won't pretend it does. What it has is a master bus with a built-in limiter and a real-time LUFS-M (momentary loudness) meter, plus group buses you can use to process the whole mix at once. That is enough to take a finished mix and get it ready for Spotify, YouTube, SoundCloud, or anywhere else, without leaving your browser.</p>
 
         <h2>Step 1: Leave headroom before you master anything</h2>
-        <p>The single most common mistake home producers make is finishing a mix with the master fader already brushing 0 dB, then wondering why mastering "does nothing" or makes things sound worse. A limiter or compressor can only shape a signal that has somewhere to go. If your mix is already at the ceiling, all a limiter can do is clip.</p>
-        <p>Before you touch anything else, check your master meter in the Tracks mixer while the loudest section of the track plays. If it is hitting the top of the meter, go back into the individual tracks and pull levels down — start with whichever track is fighting hardest for space, usually the kick, bass, or lead — until the master meter peaks a few dB below the top. That gap is the headroom your mastering step needs.</p>
+        <p>The single most common mistake home producers make is finishing a mix with the master meter already brushing 0 dB, then wondering why mastering "does nothing" or makes things sound worse. A limiter or compressor can only shape a signal that has somewhere to go. If your mix is already at the ceiling, all a limiter can do is clip.</p>
+        <p>Before you touch anything else, check your master meter in the Tracks mixer while the loudest section of the track plays. If it is hitting the top of the meter, go back into the individual tracks and pull levels down (start with whichever track is fighting hardest for space, usually the kick, bass, or lead) until the master meter peaks a few dB below the top. That gap is the headroom your mastering step needs.</p>
+
+        <figure class="guide-example">
+          <img src="/media/guides/master-track-for-streaming.jpg" width="1280" height="720" loading="lazy" alt="The Tracks studio with an 8-bar loop at 128 BPM in A minor on four tracks, 909 drums, a Fat Saw bass, House Stab chords and a Pop Pluck lead, with the mixer open below and the master strip at its right edge" />
+          <figcaption>An 8-bar, 128 BPM loop in A minor: 909 drums at 0.70, Fat Saw bass at 0.65, House Stab chords at 0.45 and a Pop Pluck lead at 0.50. Play it and watch the master meter and LUFS-M: the loudest peaks stay well under the top.</figcaption>
+          <audio controls preload="none" src="/media/guides/master-track-for-streaming.mp3"></audio>
+          <a href="/studio#s=1.7VzbbuM4Ev0Vg8_shkhdLOutZ2cX28AOMEAv9qWRB9qibSGSqNYl6WyQf1-ULpaUsEaqnfRMduOn2PGp4iFZdURVyX5kdyySnOUq0yxiv6iq1uWHUqv4YZMaU2ySfPNpkyW5KRln-yJjkZAhZ7f6gUWPrDSmZtGOs-qgUnDQIZ84q5NMf0lOAMqbjEUeZ7HOWeTBZzorzC-qYNHXGzDVua6615kqb3XZv4Hxwd7kLKrLRnNW1aqsWeRwpvOYRa4EZ6U63ILFI0tiFjHp-qHnByG7TGrn7DY_l01WMc5uEzBkcf-2UPXhDGPcsUhcDD7nSc04O6han0z5wCLWVBrmf2eSgwZ4ZmIAFiZ9YJyd0gTeOh8dH6bw_V8Aq1gknCfOTHVoyelc7VMdD1O5V3fgoVL3jDNzqNu3DmeVzpL2xTHJu_-k-k6n4H3LWZMnFSzHIzuYJq9b0rGuG4AKyVlVwNYB2H964pNBjyqt_p9HveHsmAH2-dilqhPThnisi_rMItiTY5LWugR4_VAAtdTcF6qCiDg0tTkeWeQ5jsNZqSuTq_zQ7m4IYXf3KevYOB_dNg3-CfHXvn1qPwevKmsDV7UxAUHR0hQ-Z1U_uRL-Sn_G5Rlc9mhvRD9xlh5NG07DmsLKtbPULPI5q1V50nUF7oqkjW1nHMLhHTOn3SWbB-cjwQes-fc2QcsYPvrK4qSqTVknJgexSOpD2VTnNnMOZ1M2bcadVZdLsU4VJE-p73S5Zzd8at1nfb-HcZm0EQMrXpt84Jkl31kknmYjzQ33CUwj5Cw293mlsgI0yptY9rTmVsNShGPMXIaDYLtMwm7mTcyCVrNOIAbezEM3-7kDkMx2llufs6PW8X6IrHF0CLJ-xebGVfJv3Yf5ATxPKbsQOFkr7WB1Uknez68XdAiIXhOjR3ab1J1qsklC7kYAgLvFbN11Lz_HLMqbNOX9NSFw-GWgHWeqrvvJOI4LU0i1qjrNDAelb2cCq6viLvjav19fjtD5FZx1YuBwZnJdnWFYEFcI7qvJ1eR9mtxAdpomj48GLlPdqagz7Y83oMKlrnT9OY_19-6KmCXfu2y-M2nTydAWMjFvR8gakLZBaUxqLm_0tzZDx8toddbpkXF2LOEj4Y4ywNm33u1woIPp9ZaFVrdJfhoN28vv3HJntTwnp_N80MBiOx31hrODyYrn6nsuYRnTmEUfRHg5OLgz7RIz6QJYpm51U3RXk1N7BcC8Oh8dj7NjakzZrXms_1o9v_aoy-nCv0zHdwBd6Tz-1B-b8vinbuebumhArHtx5yxugOkjREAJp5Zu4y9eQbpVUxtQcc4OaVJMTs6hlNrfCcmmB-1U5ye4lrlwk2Bq3Svy5fO46Q8nfDgsuAFnw0XDbyN4DhYXpLe7ILdTIMz9pV9PXtBTt4LCwQ4eaYRTLImGpNCQJNcuxbUdbJ-hS6LhUWh4JNdWLObaDrbP0CfRCCg0ApLrLcW1HWyf4ZZGA0GPRPwpPKSwDklMdhTXdrB9QXY09SBJmCBKE02bSOJEUydBkidB0ydBEigEjUyTJlGCpFGCJlKCpFIIGpkmTadQOJLGgiRsgqZsgiRtCBpZFpq4CZJcCZpeCZJgIWhkmjTJkiTJkjTJkiTJQtD2aUrigYp2oqJJliRJFoJGpkmTLBSO5LIkSZykSZwkSRyCRpaFJnGSJFmSJlmSJFkIGpkmTbIkSbIkTbIkSbIQNDJNmmS5JMlyaZLlkiQLQSM3SDTJQuGzXL6BAkSlq6otdH-9AQfd_Xd83PtH5Y2dq7-pevNF3W9-6noTffOqesjrM9q86m3m_at95-BH968-iBdNnQ9iqa3jTto63rSt482bSbRxF4d9Bz2snT9vYQnoKc1bWP7KHpY7NKWGHlbQd6WEtYclhpZX2MPBbsC_ty5WF7iXJhYsxdDF8uZ9pWsj6wc0skInvDayriZXk_8xk1drZAX-tZP1vjpZYueKveNvCZ2sycnduxzc_e1iZ8gKnnazJMWzS_Hs2cHuYifECp56DiietxTPoRXshYulfCt46lnYtxBxLex7iPlGNtFfLlpb0TPfyDYivpF9RHwjG4mENbKT9ugT9q3EfNv3EssZJB3tASiRfLRHoET2EvGN7CXim7SXkrSXEtlLxDeyl4hv0l5K0l66JGl1V2grWkDxAh17oSfGAsrfTVPpzZda7Td_OZsyXl1FGQ3nhZRb_fBHFFJeFhbmdZTgdxQ0SMP-oFG_NarUv13AmQ4M941_bilFus8eB35eSfHWVlJkXxpxh0qKXFVJGZ4GFu-3jvJOngbuMgWvoVws28fHrzWUN3GzejW5mrxBk1eroXjXGsqbrKG054IfVEU5xirw9nL3ilWUYHLUt4PhUrEe7FnBiyWXZTBCAwHbaSwWc5bBCA0EbKexWCZaAbZztoMRzos1pRVgOw07GKGxWK1aAbbTsIMRGsgNt08AkzwjsYEUzRAeCBohgqERJsiNP8LEjsaYIGiEyWKxbw16R0EH0o5eLCetQSNMkORFmCyWqtagESZ2NMaEJA0IGosTBI3EyWLRbAUaY0LL4sWC3Ao0xgRBI1fexcLtGjRyoSapz3KZdw0aYUI7MyyWkNegESakY8NyeXoN2p7FCBrJ4uVi9ho0wgTJYoTJYqF8DRphghwJECYkPUHQ2M6T9GS5ZL8CjR1dSaeC5XbACjTGZMWpAG01HPZSBoHvj62GX02x-TVtDrebf0AdemWf4WI1bzMU_b_-5B8coZbdr7848jtaDEIstBi2KzsMzx--HDoG4W8-qSnnYHltL7yH9gJ8nWTaXYAvJAztBXltL7yVOu7V5GryBk1erb1w7S68ye7C2Ftof7zsddsLgRKhJ4_Bf_NzI9745arA_iMiwobdSit2_KbpboQGVujsfnvi2LOiPQIJq19kcoGNsN3t1k4YcRxaCduXYkeY3ORnFkbGAfJgoUDWGHEtCRsy-fGBKVggT2YSSPukwJh8I39FKG8pyxGuD-Z5bW-RtLTmH5ZT1gREZiitGYg4RlIQc23PQWSG9uWwh4e0ZSESHhJJQ4yHNQ-xGVIS0bUlIqZ1WCJOSb-okNwMB_bu-P4f">Open this example in the studio</a>
+        </figure>
 
         <h2>Step 2: Glue the mix together on a bus</h2>
-        <p>A mix is a collection of separately processed tracks. Before it goes out the door, it helps to treat it as one signal for a moment. Tracks lets you create a bus track — a channel strip with no instrument of its own that other tracks route into — and that is the tool to use here.</p>
+        <p>A mix is a collection of separately processed tracks. Before it goes out the door, it helps to treat it as one signal for a moment. Tracks lets you create a bus track, which is a channel strip with no instrument of its own that other tracks route into, and that is the tool to use here.</p>
         <h3>How to set it up</h3>
         <ul>
           <li>Add a new track and set its kind to <strong>bus</strong>. Name it something like "Master Bus."</li>
           <li>In each track's mixer strip, set its output routing to send into that bus instead of straight to master.</li>
-          <li>On the bus itself, open the EQ and apply a very gentle, wide adjustment — for example a small dip around 300–400 Hz if the mix feels boxy, or a slight lift above 10 kHz for air. Small moves only; you already did the real EQ work on individual tracks.</li>
+          <li>On the bus itself, open the EQ and apply a very gentle, wide adjustment, for example a small dip around 300–400 Hz if the mix feels boxy, or a slight lift above 10 kHz for air. Small moves only; you already did the real EQ work on individual tracks.</li>
           <li>Add the compressor on the bus with a low ratio (around 1.5:1–2:1), a fast attack, and a medium release. Aim for no more than 1–2 dB of gain reduction on the loudest parts. This is "glue," not squashing.</li>
         </ul>
         <p>The bus then routes to master like any other track. You have effectively built a simple mastering chain without leaving the mixer you already know.</p>
 
         <h2>Step 3: Read the LUFS-M meter, not just the peak meter</h2>
-        <p>Open the mixer and look at the master strip. Alongside the peak meter, Tracks shows a <strong>LUFS-M</strong> readout — momentary loudness measured in LUFS (Loudness Units Full Scale). This matters because peak meters only tell you the single loudest instant in a signal, while LUFS approximates how loud a human actually perceives the track to be over a short window. Two tracks can hit the same peak level and sound very different in loudness — LUFS is the number that explains why.</p>
-        <p>Streaming platforms normalize loudness on playback, turning tracks up or down to a target level so a whole playlist feels consistent. That means chasing an extremely loud master no longer makes your track stand out — it just gets turned down more on playback, and if you got there by over-limiting, you're left with a squashed-sounding track for no benefit. Use the LUFS-M meter as a guide while your track plays through its loudest section: if it's reading well above what similar tracks in your genre sit at, you have room to back off the bus compressor or lower the gain slightly. If it's reading very quiet, you likely have too much headroom or too gentle a glue stage.</p>
+        <p>Open the mixer and look at the master strip. Alongside the peak meter, Tracks shows a <strong>LUFS-M</strong> readout: momentary loudness measured in LUFS (Loudness Units Full Scale), which Tracks calculates as an approximation. This matters because peak meters only tell you the single loudest instant in a signal, while LUFS approximates how loud a human actually perceives the track to be over a short window. Two tracks can hit the same peak level and sound very different in loudness, and LUFS is the number that explains why.</p>
+        <p>Streaming platforms normalize loudness on playback, turning tracks up or down to a target level so a whole playlist feels consistent. That means chasing an extremely loud master no longer makes your track stand out. It just gets turned down more on playback, and if you got there by over-limiting, you're left with a squashed-sounding track for no benefit. Use the LUFS-M meter as a guide while your track plays through its loudest section: if it's reading well above what similar tracks in your genre sit at, you have room to back off the bus compressor or lower the gain slightly. If it's reading very quiet, you likely have too much headroom or too gentle a glue stage.</p>
 
         <h3>Trust your ears alongside the number</h3>
-        <p>LUFS-M is a momentary reading, not an average over the whole song, so treat it as a rough gauge rather than a strict target. A verse and a drop will read differently even in a well-mastered track. Use it to catch obvious problems — a mix reading dramatically louder or quieter than a reference track you like — rather than trying to hit an exact figure to the decimal.</p>
+        <p>LUFS-M is a momentary reading, not an average over the whole song, so treat it as a rough gauge rather than a strict target. A verse and a drop will read differently even in a well-mastered track. Use it to catch obvious problems (a mix reading dramatically louder or quieter than a reference track you like) rather than trying to hit an exact figure to the decimal.</p>
 
         <h2>Step 4: Let the built-in limiter do the last job</h2>
-        <p>The Tracks master bus has a limiter sitting at the very end of the signal chain, before the final output. It exists to catch any peaks that slip past your gain staging and stop them from clipping. It is not a user-adjustable "loudness maximizer" you crank up to make a track louder — it is a safety net.</p>
-        <p>This is exactly why Step 1 matters. If you leave sensible headroom and glue the mix gently on a bus, the limiter barely has to work, and your track keeps its dynamics and punch. If you slam the mix into it hoping for a louder master, you'll hear the transients flatten and the track lose its impact — the classic "brickwalled" sound. For most home-produced tracks aimed at streaming, less limiting produces a better result than more.</p>
+        <p>The Tracks master bus has a limiter sitting at the very end of the signal chain, before the final output. It exists to catch any peaks that slip past your gain staging and stop them from clipping. It is not a user-adjustable "loudness maximizer" you crank up to make a track louder: it is a safety net. It starts squeezing peaks at about -6 dB with a 12:1 ratio, which is one more reason to keep the mix below that level.</p>
+        <p>This is exactly why Step 1 matters. If you leave sensible headroom and glue the mix gently on a bus, the limiter barely has to work, and your track keeps its dynamics and punch. If you slam the mix into it hoping for a louder master, you'll hear the transients flatten and the track lose its impact, the classic "brickwalled" sound. For most home-produced tracks aimed at streaming, less limiting produces a better result than more.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
         <h2>Step 5: Export and reality-check it</h2>
-        <p>Once the master bus is glued and the LUFS-M reading looks reasonable next to a reference track, export. Choose WAV if you're sending the file to a distributor or want the highest-quality archive copy, or MP3 at 320 kbps if you just need to share it quickly — see <a href="/blog/export-song-mp3-wav">how to export your song to MP3 or WAV</a> for the full walkthrough of Tracks' export options.</p>
-        <p>Then do the reality check that no meter can replace: listen to the exported file on the devices your listeners will actually use — phone speaker, earbuds, a car stereo, a laptop. A track that reads fine on a meter but disappears on a phone speaker usually needs more midrange presence on the kick and bass, not more loudness. If you haven't done a full mix pass yet, back up to <a href="/blog/how-to-mix-a-track-basics">EQ, compression, and reverb basics</a> before you master — mastering fixes small imbalances, not mixing problems.</p>
+        <p>Once the master bus is glued and the LUFS-M reading looks reasonable next to a reference track, export. Choose WAV if you're sending the file to a distributor or want the highest-quality archive copy, or MP3 at 320 kbps if you just need to share it quickly (the export setting offers 128, 192 or 320 kbps), see <a href="/blog/export-song-mp3-wav">how to export your song to MP3 or WAV</a> for the full walkthrough of Tracks' export options.</p>
+        <p>Then do the reality check that no meter can replace: listen to the exported file on the devices your listeners will actually use: phone speaker, earbuds, a car stereo, a laptop. A track that reads fine on a meter but disappears on a phone speaker usually needs more midrange presence on the kick and bass, not more loudness. If you haven't done a full mix pass yet, back up to <a href="/blog/how-to-mix-a-track-basics">EQ, compression, and reverb basics</a> before you master, because mastering fixes small imbalances, not mixing problems.</p>
 
         <h2>Common mastering mistakes and how to fix them</h2>
         <ul>
@@ -114,24 +141,24 @@
         <h2>Frequently asked questions</h2>
 
         <h3>What is LUFS and why does it matter for streaming?</h3>
-        <p>LUFS (Loudness Units Full Scale) is a measurement of perceived loudness rather than raw peak level. Streaming platforms use it to normalize playback volume across a catalog, which is why louder is no longer automatically better — it just means the platform turns your track down more. The LUFS-M meter on the Tracks master strip shows momentary loudness so you can compare your track's overall level to a reference rather than guessing from a peak meter alone.</p>
+        <p>LUFS (Loudness Units Full Scale) is a measurement of perceived loudness rather than raw peak level. Streaming platforms use it to normalize playback volume across a catalog, which is why louder is no longer automatically better: it just means the platform turns your track down more. The LUFS-M meter on the Tracks master strip shows momentary loudness so you can compare your track's overall level to a reference rather than guessing from a peak meter alone.</p>
 
         <h3>Do I need to hit an exact LUFS number?</h3>
         <p>No. Different platforms target slightly different loudness levels, and Tracks' LUFS-M reading is a momentary value, not an integrated average over the full song. Treat it as a sanity check against a reference track you like rather than a number to hit precisely.</p>
 
         <h3>Can I adjust the limiter's settings in Tracks?</h3>
-        <p>The limiter on the Tracks master bus is fixed — it's a safety net that catches peaks automatically, not a user-adjustable loudness maximizer. If you want more control over how the overall mix is shaped, do that upstream with a bus track carrying your own EQ and compressor, routed into master, as described above.</p>
+        <p>The limiter on the Tracks master bus is fixed: it's a safety net that catches peaks automatically, not a user-adjustable loudness maximizer. If you want more control over how the overall mix is shaped, do that upstream with a bus track carrying your own EQ and compressor, routed into master, as described above.</p>
 
         <h3>Should I still use a paid mastering service for a final release?</h3>
         <p>For a big release you're paying to distribute widely, a professional mastering engineer can still make a meaningful difference, especially on a very dense or difficult mix. For most tracks you're sharing online, uploading to a streaming platform, or using to build a portfolio, the gain-staging and bus-glue approach in this guide gets you a clean, competitive-sounding master for free.</p>
 
         <h3>MP3 or WAV for my final master?</h3>
-        <p>Export WAV as your archive copy — it's lossless, and most distributors and streaming platforms want a WAV or FLAC upload. Export MP3 at 320 kbps only when you need a smaller file to share quickly by message or email. See <a href="/blog/export-song-mp3-wav">how to export your song to MP3 or WAV</a> for the full breakdown.</p>
+        <p>Export WAV as your archive copy, since it's lossless, and most distributors and streaming platforms want a WAV or FLAC upload. Export MP3 at 320 kbps only when you need a smaller file to share quickly by message or email. See <a href="/blog/export-song-mp3-wav">how to export your song to MP3 or WAV</a> for the full breakdown.</p>
 
         <div class="cta-card">
           <div>
             <h3>Master your track for free</h3>
-            <p>Bus glue, a loudness meter, and a built-in limiter — all in the browser. No download, no account.</p>
+            <p>Bus glue, a loudness meter, and a built-in limiter, all in the browser. No download, no account.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
