@@ -164,9 +164,15 @@ test('every gesture in the mixing table does in the studio what the table says',
   await page.waitForTimeout(600)
   await rev.scrollIntoViewIfNeeded()
   const rb2 = (await rev.boundingBox())!
-  await page.mouse.move(rb2.x + rb2.width / 2, rb2.y + rb2.height / 2)
+  const cx = rb2.x + rb2.width / 2, cy = rb2.y + rb2.height / 2
+  await page.mouse.move(cx, cy)
   await page.mouse.down()
-  await page.mouse.move(rb2.x + rb2.width / 2, rb2.y - 44, { steps: 6 })
+  // three moves a quarter second apart (about half a beat at the demo's 112 BPM), so each
+  // lands well past the 16th-note window in which a new write replaces the last point
+  for (const dy of [15, 30, 45]) {
+    await page.mouse.move(cx, cy - dy)
+    await page.waitForTimeout(250)
+  }
   await page.mouse.up()
   await page.waitForTimeout(500)
   await page.keyboard.press('Space')
