@@ -62,7 +62,7 @@
         <h1>Vocal chain order explained: what order should effects go in?</h1>
         <p class="art-meta">By Tongkit Leong · July 25, 2026 · 8 min read</p>
 
-        <p class="lede">A vocal chain is the fixed order a signal passes through gate, EQ, de-esser, and compressor before it reaches the fader. In the <a href="/studio">Tracks browser studio</a>, every track's channel strip runs in that exact order — gate first, then EQ, then de-ess, then compression — and knowing why each stage sits where it does is the difference between a vocal that sounds mixed and one that just sounds processed.</p>
+        <p class="lede">A vocal chain is the fixed order a signal passes through gate, EQ, de-esser, and compressor before it reaches the fader. In the <a href="/studio">Tracks browser studio</a>, every track's channel strip runs in that exact order (gate first, then EQ, then de-ess, then compression), and knowing why each stage sits where it does is the difference between a vocal that sounds mixed and one that just sounds processed.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
@@ -71,7 +71,7 @@
         <p>That's what "vocal chain" means: not a list of effects, but a sequence. Get the sequence right and each stage does one job on a signal that's already been cleaned up by the stage before it. Get it wrong and you're stacking corrections on top of the mess the last effect left behind.</p>
 
         <h2>The order Tracks actually uses</h2>
-        <p>You don't choose this order in Tracks — it's built into every channel strip the same way, so you can rely on it instead of guessing. Here's the signal path from the moment audio enters a track to the moment it leaves for the master bus:</p>
+        <p>You don't choose this order in Tracks: it's built into every channel strip the same way, so you can rely on it instead of guessing. Here's the signal path from the moment audio enters a track to the moment it leaves for the master bus:</p>
         <div class="table-scroll">
           <table>
             <thead>
@@ -79,7 +79,7 @@
             </thead>
             <tbody>
               <tr><td>1. Gate</td><td>Mutes the signal below a threshold</td><td>Decides what counts as noise before anything reshapes the signal</td></tr>
-              <tr><td>2. EQ</td><td>3-band parametric shaping</td><td>Fixes tone before dynamics processing reacts to it</td></tr>
+              <tr><td>2. EQ</td><td>Parametric shaping (3 bands by default, up to 8)</td><td>Fixes tone before dynamics processing reacts to it</td></tr>
               <tr><td>3. De-ess</td><td>Dynamic cut on sibilant frequencies</td><td>Removes harsh S/T peaks before the compressor can react to them</td></tr>
               <tr><td>4. Compressor</td><td>Levels the dynamic range</td><td>Works on a signal that's already gated, EQ'd, and de-essed</td></tr>
               <tr><td>5. Fader + pan</td><td>Sets level and stereo position</td><td>The final, settled version of the signal</td></tr>
@@ -87,56 +87,63 @@
             </tbody>
           </table>
         </div>
-        <p>One detail worth calling out because it surprises people who've mixed on other platforms: the de-esser sits <strong>before</strong> the compressor, not after. A lot of hardware-inspired chains put de-essing last, on the theory that compression is what makes sibilance jump out in the first place, so you de-ess the result. Tracks does the opposite — it removes the harsh consonant peaks first, so the compressor is reacting to a smoother, more honest signal instead of getting tricked into extra gain reduction every time an S lands.</p>
-        <p>If you add anything from the Insert FX rack — drive, bitcrusher, chorus, phaser, or the insert versions of delay and reverb — those run at the very front, before the gate. That's covered in more detail in <a href="/blog/creative-fx-chorus-phaser-bitcrusher">chorus, phaser, distortion, and bitcrusher explained</a>. The reverb and delay <em>sends</em> described in the table above are a separate thing from those insert effects — they're shared buses every track can dial into, not a per-track insert.</p>
+        <p>One detail worth calling out because it surprises people who've mixed on other platforms: the de-esser sits <strong>before</strong> the compressor, not after. A lot of hardware-inspired chains put de-essing last, on the theory that compression is what makes sibilance jump out in the first place, so you de-ess the result. Tracks does the opposite: it removes the harsh consonant peaks first, so the compressor is reacting to a smoother, more honest signal instead of getting tricked into extra gain reduction every time an S lands.</p>
+        <p>If you add anything from the Insert FX rack (drive, bitcrusher, chorus, phaser, or the insert versions of delay and reverb), those run at the very front, before the gate. That's covered in more detail in <a href="/blog/creative-fx-chorus-phaser-bitcrusher">chorus, phaser, distortion, and bitcrusher explained</a>. The reverb and delay <em>sends</em> described in the table above are a separate thing from those insert effects. They're shared buses every track can dial into, not a per-track insert.</p>
 
         <h2>Building a full vocal chain, step by step</h2>
-        <p>Here's how to work through a raw vocal take from record to mix-ready, following the order the engine already enforces.</p>
+        <p>Here's how to work through a raw vocal take from record to mix-ready, following the order the engine already enforces. The example below has the same chain set on a lead synth, so you can hear the finished result before you build your own.</p>
+
+        <figure class="guide-example">
+          <img src="/media/guides/vocal-chain-order-explained.jpg" width="1280" height="720" loading="lazy" alt="The studio mixer at 88 BPM in A minor with the lead synth standing in for a vocal: its strip shows EQ high +2 and mid -2, the compressor on at -20 threshold and 4:1, the de-esser at amount 50 and 6.5k, and Rev 30 and Dly 12 sends, beside Warm Pad chords and a soft 808 beat" />
+          <figcaption>The studio can't ship a recorded voice, so a Retro Solo lead in A minor at 88 BPM stands in for the vocal, over Warm Pad chords and a soft 808 beat. Its strip is set in the real order: EQ with a 100 Hz high-pass, De-ess at Amt 50 and Frq 6.5k, a 4:1 compressor at -20 dB, then a 30% reverb send.</figcaption>
+          <audio controls preload="none" src="/media/guides/vocal-chain-order-explained.mp3"></audio>
+          <a href="/studio#s=1.7VlLb-Q2Ev4rjTrtAhxD1Fu6JUAOAyRAsLPIHgY-0CK7W7BEKiLVttfwf18U9bbVbmlnMEhm-tSvrx4slj7W13yGE6QuAclKASn8oTJW7LIjy-VO1VzUOyV3bFcIxoHAXVVCGscE7sUTpM9QK2UgTQjojBVoXuZS1fBCwOSl-JQfECSbElKfABcSUh9_E2WlfmMVpJ9v0VRIodv3JavvRd19KJSq0F5JSE3dCALasNpA6hAQkkNKQ3RWs-weLZ4h55BClHi-cHwHhiX9Khjf_eNkF6YNk_xDLv8JBO5zdAL6SZojEKiYyY4Y7wQpHYz_JUytdp9UoYBAxow4qPoJUugKclJ5JtCoVNyuX0kEHoocPzo3jo-LevwDYRpS6rwQUDqz6QrJ7grB-8U9sBN6MHXO5KEQQEBlxn7nENCizO2bfS7bbwpxEgWGiAg0MtdYpWfIVCONzZ8L0yCUugR0VWO6qXMTvLyQc5E1e3g3aDQJ6n9B0D0r9PqoX7LUWwL7ErGvY9fM5Mq2PReVOUKK-7LPCyNqhJunClMr1EPFtMaNb4za7yH1XMchUAutJJO48S624umnss3FufHso_Fv7En78cX-jj5ZaZuZ2a5wAgI2SRoQ0N3Sanx1g1kmr-Buh_ZH9AuBYq9sQ_UVxbrZNQpIAwKG1QdhNLqrctvjzhjCIW1mjt2jJQ_OzQYfWPFH-9Aid0D6GXiujapNriTyR26yutFHUWNRj6pusLrVkWn7DRcFe8LA4iTqO7glU-uOCbod5HVu-wUrbpTs8yzzR0jpyyzS3PAux2XEBLh6kJqVFfKWP7Hs0poRT1-JZGyYG78P59wgqXWLmAfr7fyJXWh57IB04A8ecNfb1c_iIovafY4I7IXgd31fuYMltlhXr3lsnf9XdC2eod-xPmj0grykuy47sFzi13HH8NTFdgBeN6UtxH1uIIXYiWHyMCYjAMFtKa279u1HDqlsioJ0p0TokCFQQoAZ0y3GcTxcQiGYbjkz7rnfrgRry3jbevb189sIrV9KoCUCh4CSQh8xLBYSW_tqcjX5MU1u8elUjeR7hYdUOye1pt2QgxxcCy3MR8nFY3salvlj-zSfVNG0LBTjkyhthLJBYuuZBqej_oP40z6h3RF6zA_H7gzd1_gTdUYaIPBnd_T1jIfL6ywrwe5zeRgMvdHwg2stKR6HC5YYUx9FsZ8GHa3dhbC3BDJVvpo2zbHGMhYcIzrD0ODPuSuecRee5yW7F02F-SGrH-wRMGPmieN2QtwXStVt2bn4Rb86fNgwXQT9gsLAQbAWkv_UHYL4_mebAlalMVWDnN1xPAHeYMLP2Ag1Di7t_g-ukcFZYxSSOYGsyKvJSJ3s3UhkPILpBF4IecADjYYEpDKiI-bhd97UtgSkHxjChEB3dMS2jVuohViwMwFH7gCOJmB3wW8Ujn6DCdZbduwP6HAC9pccu4sJB4t-J6sLp1mEHdYd3UbL-cZ9CosrmwCTt8DlatGlbYjGRJMp9sw-hIvloosb4S9v8JmNoMsFo_7bitHJ8m7xYdVCazsTfr5FU9uld3vucU7FKPz-w-py9zvjOxzpuF4r-XqzueCrFvVepYqnmd4Ltuq9S_rnAxZkGLqCYEECBaMEcmcSKP4CtXc5rDdRXuE0bPjd6D0avdJ7NqeZ4kPGXyH5kk7B9XovDqyEo_iozPWePdZ4d97qTjG0j9pV7H1LsRdMRNtE6wVfX-z1c0Gn9rwoeCX3gnfkXvfXWKv2sGcGvRdOFepV8F1NriY_hMlXE3zBdsFXqIdX2sv7PwUfdd5KxWSl4AsXbN_Re2912QcaD1ODN-MuOtd78UTvfaHa6_CX5d4o9r660hNJlHnM3a70PPvvQDstBNGiaFiC4hmxFvq-cpsl4K2HLue6BD2Ta7zkNVgN3eD1TAUGMbYig2Vssh4buhPsWS2W8IwmjN6NWuyT2ptd7MS7O8HMqMTageKcEvsoczNXYU07O357Gfa1bty-nRj6TiSY77yRYPH10u371mGvBFW8KMT-ajrseu3295mQryZXk7-NCguvKuzHUmEBc6I4ypztKmx6weKFixc9I3S8YPHHoX56FeNMLm4Wwd7s4mbA-mMO8Xhzs4y9mATdlIS73rG7eC01qVp0Bnw5C-_9UsSL0IsJe5ty8Ne3hL8-B39TDsGGlrjgdwbdlES43nG4pSXCTVlE61siWp9wtCmHeH1LxOtziDflkGxoiWR9Esk2qtpAgtTZ0hR0I2deIM14GXs56W2sSd31nUE3UCzdRpv0Am9GZ8CX89hGnXQDIVJ_U3ts4096gUDjZezlpNcw6Js_9257tdlqz_8B">Open this example in the studio</a>
+        </figure>
 
         <h3>Step 1: Record or import the take</h3>
-        <p>Get a vocal onto a track first — see <a href="/blog/record-vocals-in-browser">how to record vocals in your browser</a> if you haven't yet. Everything below assumes you're starting from a raw, unprocessed take with normal room noise between phrases.</p>
+        <p>Get a vocal onto a track first (see <a href="/blog/record-vocals-in-browser">how to record vocals in your browser</a> if you haven't yet). Everything below assumes you're starting from a raw, unprocessed take with normal room noise between phrases.</p>
 
         <h3>Step 2: Gate out the noise floor</h3>
         <p>Open that track's channel strip in the mixer and turn on the Gate. Set the threshold so it closes during silence between phrases but doesn't clip off quiet consonants at the start or end of a word. This runs first because it needs to judge the raw signal, not a version already brightened by EQ or pushed louder by compression makeup gain.</p>
 
         <h3>Step 3: EQ for tone</h3>
-        <p>High-pass the vocal around 80–100 Hz to remove rumble that has no business being there, then sweep a narrow band by ear to find and cut anything boxy or nasal — often somewhere around 800 Hz–1 kHz. Finish with a small, wide boost around 10–12 kHz for air if the vocal needs it. Cut before you boost; it does more of the actual work.</p>
+        <p>High-pass the vocal around 80–100 Hz to remove rumble that has no business being there, then sweep a narrow band by ear to find and cut anything boxy or nasal, often somewhere around 800 Hz–1 kHz. Finish with a small, wide boost around 10–12 kHz for air if the vocal needs it. Cut before you boost; it does more of the actual work.</p>
 
         <h3>Step 4: De-ess the sibilance</h3>
-        <p>Turn on De-ess and set the Frq dial to wherever the S and T sounds actually sit in this take — usually 5–8 kHz, though a bright mic or a naturally sharp voice can push it higher. Raise Amt until the hiss stops jumping out, and stop there. The full method is in <a href="/blog/de-esser-explained">de-esser explained</a>.</p>
+        <p>Turn on De-ess and set the Frq dial to wherever the S and T sounds actually sit in this take, usually 5–8 kHz, though a bright mic or a naturally sharp voice can push it higher. Raise Amt until the hiss stops jumping out, and stop there. The full method is in <a href="/blog/de-esser-explained">de-esser explained</a>.</p>
 
         <h3>Step 5: Compress for consistent level</h3>
         <p>With the signal already gated, tonally balanced, and de-essed, the compressor's job is simple: even out the natural loudness swings between a whispered line and a belted one. Start around a 4:1 ratio, an attack of 5–10 ms, and a release around 150 ms, targeting 4–8 dB of gain reduction on the loudest phrases. Raise the makeup gain afterward to bring the level back up to where it started.</p>
 
         <h3>Step 6: Place it in space with sends</h3>
-        <p>Raise the track's sendA (reverb) and sendB (delay) knobs to taste. Because these sends tap the signal after the fader, the amount of reverb or delay you hear scales naturally with how loud the vocal is sitting in the mix — turn the vocal down and the reverb comes down with it, instead of drowning a quiet passage in a wash of space it was never meant to have.</p>
+        <p>Raise the track's sendA (reverb) and sendB (delay) knobs to taste. Because these sends tap the signal after the fader, the amount of reverb or delay you hear scales naturally with how loud the vocal is sitting in the mix: turn the vocal down and the reverb comes down with it, instead of drowning a quiet passage in a wash of space it was never meant to have.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
         <h2>Where autotune fits</h2>
-        <p>Autotune isn't part of the channel strip chain at all — it's applied directly to the recorded clip before the clip ever reaches the mixer. Pitch-correct the take first (see <a href="/blog/autotune-in-browser-natural-or-robotic">autotune: natural correction or the robotic effect</a>), render it, and then run the corrected clip through the gate-EQ-de-ess-compressor chain described above. Tuning after mixing means re-tuning every time you tweak a mix setting; tuning before means the chain only ever has to deal with a signal that's already on pitch.</p>
+        <p>Autotune isn't part of the channel strip chain at all. It's applied directly to the recorded clip before the clip ever reaches the mixer. Pitch-correct the take first (see <a href="/blog/autotune-in-browser-natural-or-robotic">autotune: natural correction or the robotic effect</a>), render it, and then run the corrected clip through the gate-EQ-de-ess-compressor chain described above. Tuning after mixing means re-tuning every time you tweak a mix setting; tuning before means the chain only ever has to deal with a signal that's already on pitch.</p>
 
         <h2>Common vocal chain mistakes</h2>
         <ul>
           <li><strong>Compressing before gating.</strong> A compressor's makeup gain raises the noise floor along with everything else, which makes noise harder for the gate to catch cleanly afterward. Gate first.</li>
           <li><strong>Fixing sibilance with an EQ cut instead of a de-esser.</strong> A static EQ cut dulls the S sounds and every vowel in that frequency range equally. A de-esser only reacts when sibilance is actually present.</li>
-          <li><strong>Overcompressing to "fix" an uneven take.</strong> If a take needs more than 8–10 dB of gain reduction to sound even, the real fix is usually take comping — picking the best phrases from multiple passes — not a heavier compressor ratio. See <a href="/blog/take-comping-best-vocal-take">how to comp the best take from multiple recordings</a>.</li>
+          <li><strong>Overcompressing to "fix" an uneven take.</strong> If a take needs more than 8–10 dB of gain reduction to sound even, the real fix is usually take comping (picking the best phrases from multiple passes), not a heavier compressor ratio. See <a href="/blog/take-comping-best-vocal-take">how to comp the best take from multiple recordings</a>.</li>
           <li><strong>Dialing in reverb and delay before the dynamics are settled.</strong> Sends amplify whatever the dry signal is doing. A vocal with uneven level or leftover sibilance will carry both flaws straight into the reverb tail, so finish gate, EQ, de-ess, and compression first.</li>
         </ul>
 
         <h2>Frequently asked questions</h2>
 
         <h3>Can I reorder the gate, EQ, de-esser, and compressor in Tracks?</h3>
-        <p>No — that order is fixed in every channel strip, by design. It reflects a sequence that works for the overwhelming majority of vocal and instrument tracks, so you spend your time on settings instead of re-deriving signal flow from scratch on every project.</p>
+        <p>No. That order is fixed in every channel strip, by design. It reflects a sequence that works for the overwhelming majority of vocal and instrument tracks, so you spend your time on settings instead of re-deriving signal flow from scratch on every project.</p>
 
         <h3>Why does the de-esser come before the compressor instead of after?</h3>
-        <p>Because compression tends to make sibilance more audible, not less — it turns up the overall level, including the harsh consonant peaks. De-essing first removes those peaks before the compressor ever reacts to them, so the compressor isn't fooled into extra gain reduction every time an S or T lands.</p>
+        <p>Because compression tends to make sibilance more audible, not less: it turns up the overall level, including the harsh consonant peaks. De-essing first removes those peaks before the compressor ever reacts to them, so the compressor isn't fooled into extra gain reduction every time an S or T lands.</p>
 
         <h3>Do reverb and delay sends count as part of the chain?</h3>
-        <p>They're the last stop. Sends tap the signal after the fader and pan, so whatever you've already gated, EQ'd, de-essed, and compressed is what gets sent to the shared reverb and delay buses — not a separate, unprocessed copy of the track.</p>
+        <p>They're the last stop. Sends tap the signal after the fader and pan, so whatever you've already gated, EQ'd, de-essed, and compressed is what gets sent to the shared reverb and delay buses, not a separate, unprocessed copy of the track.</p>
 
         <h3>Is this the same order for every track, or just vocals?</h3>
-        <p>Every track in Tracks — vocal, synth, drum, or bass — runs through the same gate-EQ-de-ess-compressor-fader-sends order. It's called a "vocal chain" here because vocals are where all five stages typically get used together, but nothing about the order is vocal-specific.</p>
+        <p>Every track in Tracks (vocal, synth, drum, or bass) runs through the same gate-EQ-de-ess-compressor-fader-sends order. It's called a "vocal chain" here because vocals are where all five stages typically get used together, but nothing about the order is vocal-specific.</p>
 
         <h3>Can I do this in the Tracks browser studio?</h3>
         <p>Yes. Every track's channel strip has a built-in Gate, EQ, De-ess, and Compressor running in this order, plus reverb and delay sends — no plugins needed. Open the <a href="/studio">studio</a>, record or import a vocal, and work through the steps above. For the individual stages in more depth, see <a href="/blog/how-to-mix-a-track-basics">how to mix a track: EQ, compression, and reverb basics</a> and <a href="/blog/noise-gate-clean-recordings">how to use a noise gate to clean up noisy recordings</a>.</p>
@@ -144,7 +151,7 @@
         <div class="cta-card">
           <div>
             <h3>Build your vocal chain for free</h3>
-            <p>Gate, EQ, de-ess, and compress a vocal track in the Tracks mixer — no download, no account, nothing uploaded.</p>
+            <p>Gate, EQ, de-ess, and compress a vocal track in the Tracks mixer. No download, no account, nothing uploaded.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
