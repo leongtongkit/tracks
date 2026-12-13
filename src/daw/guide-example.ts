@@ -3,7 +3,8 @@
 // file stays small enough to read and edit by hand.
 
 import { PRESETS } from '../patch/presets'
-import { MAX_EQ_BANDS, beatsPerBar, defaultProject, newId, newTrack, type EqBand, type KeySig, type MixerState, type Project, type TempoEvent, type TrackData } from './project'
+import { AUTO_TARGETS } from './automation-targets'
+import { MAX_EQ_BANDS, beatsPerBar, defaultProject, newId, newTrack, type EqBand, type KeySig, type MixerState, type Project, type TempoEvent, type TrackData, type AutoTarget } from './project'
 
 /** One note: start beat, MIDI pitch, length in beats, velocity 0..1. */
 export type ExampleNote = [number, number, number, number]
@@ -34,6 +35,8 @@ export interface ExampleTrack {
   delay?: number
   /** sidechain: dip this track by amount 0..1 whenever the named track plays */
   duck?: { by: string; amount: number }
+  /** automation lanes: target (volume, pan, sendA = Reverb send, sendB = Delay send, eqLow/eqMid/eqHigh) to [beat, value] points inside that target's range */
+  auto?: Partial<Record<AutoTarget, [number, number][]>>
   notes: ExampleNote[]
 }
 
@@ -87,6 +90,15 @@ export function buildExample(spec: ExampleSong): Project {
       return { start, dur, pitch, vel }
     })
     track.clips = [{ id: newId(), start: 0, length: len, notes }]
+    for (const [key, points] of Object.entries(t.auto ?? {}) as [AutoTarget, [number, number][]][]) {
+      const meta = AUTO_TARGETS.find(m => m.key === key)
+      if (!meta) throw new Error(`track "${t.name}": auto.${key} is not an automation target`)
+      if (!Array.isArray(points) || points.length < 2) throw new Error(`track "${t.name}": auto.${key} needs at least 2 points`)
+      track.auto[key] = points.map(([beat, value]) => {
+        if (!(beat >= 0 && beat <= len && value >= meta.min && value <= meta.max)) throw new Error(`track "${t.name}": auto.${key} point ${beat}/${value} must be inside the ${spec.bars} bars and ${meta.min}..${meta.max}`)
+        return { beat, value }
+      }).sort((a, b) => a.beat - b.beat)
+    }
     return track
   })
   spec.tracks.forEach((t, i) => {

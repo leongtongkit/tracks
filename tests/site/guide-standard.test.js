@@ -41,6 +41,17 @@ describe('guide standard', () => {
     expect(() => buildExample(song([]))).toThrow(/1..8 bands/)
   })
 
+  test('an example track can carry automation points, and a point outside the song or range is refused', () => {
+    const song = (auto) => ({ name: 'Auto', bpm: 120, key: { root: 0, scale: 'major' }, bars: 2, tracks: [{ name: 'Pad', preset: 'Warm Pad', auto, notes: [[0, 60, 8, 0.7]] }] })
+    const p = buildExample(song({ sendA: [[4, 0.8], [0, 0.1]], volume: [[0, 0.5], [8, 0.9]] }))
+    expect(p.tracks[0].auto.sendA).toEqual([{ beat: 0, value: 0.1 }, { beat: 4, value: 0.8 }])
+    expect(p.tracks[0].auto.volume).toEqual([{ beat: 0, value: 0.5 }, { beat: 8, value: 0.9 }])
+    expect(() => buildExample(song({ sendA: [[0, 0.1], [9, 0.5]] }))).toThrow(/inside the 2 bars/)
+    expect(() => buildExample(song({ pan: [[0, -2], [4, 0]] }))).toThrow(/-1..1/)
+    expect(() => buildExample(song({ cutoff: [[0, 0], [4, 1]] }))).toThrow(/not an automation target/)
+    expect(() => buildExample(song({ volume: [[0, 0.5]] }))).toThrow(/at least 2 points/)
+  })
+
   test('an example track can set its compressor, gate, de-esser, sends and sidechain inside the studio ranges', () => {
     const kick = { name: 'Kick', kit: '909', notes: [[0, 36, 0.5, 0.9]] }
     const pad = (extra) => ({ name: 'Pad', preset: 'Warm Pad', notes: [[0, 60, 4, 0.7]], ...extra })
