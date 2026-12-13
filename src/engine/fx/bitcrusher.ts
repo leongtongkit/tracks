@@ -2,6 +2,10 @@ import { BaseFx } from './base'
 
 // Worklet-based bitcrusher with a WaveShaper quantize fallback if the
 // worklet module fails to load (no downsample in fallback mode).
+// The worklet is loaded and built the first time the effect is switched on, so a
+// song that never uses it loads no audio worklet: loading one moves WebKit's
+// rendering onto a worklet thread, and on Linux that move can leave the page
+// waiting on its audio output for good.
 
 const moduleLoaded = new WeakMap<BaseAudioContext, Promise<boolean>>()
 
@@ -19,7 +23,9 @@ function ensureModule(ctx: BaseAudioContext): Promise<boolean> {
 
 export class Bitcrusher extends BaseFx {
   readonly id = 'bitcrusher' as const
-  readonly ready: Promise<void>
+  // settles once the wet path is built; a crusher that has never been on has nothing to build
+  ready: Promise<void> = Promise.resolve()
+  private built = false
   private worklet: AudioWorkletNode | null = null
   private fallback: WaveShaperNode | null = null
   private pending: { bits: number; downsample: number }
@@ -27,6 +33,17 @@ export class Bitcrusher extends BaseFx {
   constructor(ctx: BaseAudioContext, cfg: { bits: number; downsample: number; mix: number }) {
     super(ctx, cfg.mix, 'crossfade')
     this.pending = { bits: cfg.bits, downsample: cfg.downsample }
+  }
+
+  override setEnabled(on: boolean): void {
+    if (on) this.build()
+    super.setEnabled(on)
+  }
+
+  private build(): void {
+    if (this.built) return
+    this.built = true
+    const ctx = this.ctx
     this.ready = ensureModule(ctx).then(ok => {
       if (ok) {
         this.worklet = new AudioWorkletNode(ctx, 'bitcrusher', {

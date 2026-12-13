@@ -11,7 +11,7 @@ import { Reverb } from './reverb'
 export class FxChain {
   readonly input: GainNode
   readonly output: GainNode
-  readonly ready: Promise<void>
+  private readonly bitcrusher: Bitcrusher
   private readonly modules: Map<FxId, FxModule>
   private order: FxId[]
 
@@ -19,7 +19,7 @@ export class FxChain {
     this.input = ctx.createGain()
     this.output = ctx.createGain()
     const fx = patch.fx
-    const bitcrusher = new Bitcrusher(ctx, fx.bitcrusher)
+    const bitcrusher = (this.bitcrusher = new Bitcrusher(ctx, fx.bitcrusher))
     this.modules = new Map<FxId, FxModule>([
       ['distortion', new Distortion(ctx, fx.distortion)],
       ['bitcrusher', bitcrusher],
@@ -28,10 +28,14 @@ export class FxChain {
       ['delay', new Delay(ctx, fx.delay)],
       ['reverb', new Reverb(ctx, fx.reverb)],
     ])
-    this.ready = bitcrusher.ready
     this.order = [...fx.order]
     this.wire()
     this.applyAll(patch, ctx.currentTime)
+  }
+
+  // the crusher builds its worklet when first switched on, so this is read after the patch is applied
+  get ready(): Promise<void> {
+    return this.bitcrusher.ready
   }
 
   setOrder(order: FxId[]): void {
