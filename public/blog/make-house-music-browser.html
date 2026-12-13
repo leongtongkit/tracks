@@ -21,15 +21,43 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make house music in your browser",
-        "description": "Build a complete house track in the Tracks browser studio — program a four-on-the-floor kick, off-beat hi-hats, a rolling bassline, chord stabs, and a filter-sweep build, then arrange and export.",
+        "description": "Build a four-bar house groove in the Tracks browser studio: a 909 kick on every beat, offbeat hats and claps, a short Sub Sine bass between the kicks and House Stab chords, then stretch it into an arrangement and export.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. House sits between 120 and 128 BPM, with 124 BPM as a dependable middle ground. Deep house often sits closer to 120, while tech house and bigger-room styles push toward 128." },
-          { "@type": "HowToStep", "name": "Program the four-on-the-floor kick", "text": "Open the 808 or 909 drum machine and place a kick on every quarter note — steps 1, 5, 9, and 13 of a 16-step grid. This even, unbroken pulse is what defines house music and everything else in the track locks around it." },
-          { "@type": "HowToStep", "name": "Add the off-beat hi-hat and clap", "text": "Place an open or closed hi-hat on the off-beats — steps 3, 7, 11, and 15 — to fill the gaps between kicks and push the groove forward. Layer a clap or snare on steps 5 and 13 for the backbeat, and program closed hi-hats on the remaining 16th notes at low velocity for texture." },
-          { "@type": "HowToStep", "name": "Write a rolling bassline", "text": "Add a synth track and open the piano roll. Write a short, repeating one- or two-bar bass pattern using a sawtooth or square wave, gated so it plucks in the gaps between kick hits rather than sustaining under them. Use a low-pass filter to keep the tone round rather than buzzy." },
-          { "@type": "HowToStep", "name": "Add chord stabs", "text": "On a second synth track, voice a two- or three-chord loop as short, rhythmic stabs rather than long pads. Layer a filter and a short decay so each stab punches in and fades before the next kick, then automate the filter cutoff to add movement over the course of a phrase." },
-          { "@type": "HowToStep", "name": "Build a filter-sweep breakdown", "text": "Duplicate a 16- or 32-bar section, drop the drums out, and automate a low-pass filter cutoff on the bassline or a chord loop rising over several bars into the next drop. This build-and-release shape is the core arrangement trick of house music." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Balance the kick and bassline first so they share the low end without fighting, add a compressor on the drum bus to glue the groove together, send the chord stabs to a reverb bus for space, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set the tempo",
+            "text": "Set the transport BPM to 124. Deep house often sits around 118–122 BPM, classic and tech house around 122–126, and bigger-room styles around 126–128."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program the four-on-the-floor kick",
+            "text": "Add a drum track, choose the 909 kit and put a kick on steps 1, 5, 9 and 13 of each 16-step bar, so every beat has a kick."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add hats and claps",
+            "text": "Put open hats on steps 3, 7, 11 and 15 between the kicks, a clap on steps 5 and 13, and quiet closed hats on a few other sixteenths for texture."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write a short bass between the kicks",
+            "text": "Add a Sub Sine track and write short notes halfway between the kicks, rooted on A for one bar and F for the next. Sub Sine sounds two octaves below the written notes, so written A3 plays as A1."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add chord stabs",
+            "text": "Add a House Stab track and place short A minor and F major chords halfway after beats 2 and 4 of each bar, so they punctuate the groove rather than hold under it."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Build a breakdown",
+            "text": "Extend the loop into 8- or 16-bar sections, take the drums out for a breakdown, and draw a rising volume or EQ automation curve on a chord track before the kick returns. Tracks automates volume, pan, sends and EQ, not the synth filter."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mix and export",
+            "text": "Balance kick and bass first, add a little reverb send to the chords, use a group bus compressor if you split the drums across tracks, then export WAV or MP3."
+          }
         ]
       }
     </script>
@@ -63,100 +91,78 @@
         <a class="art-back" href="/blog/">← All guides</a>
         <h1>How to make house music in your browser</h1>
         <p class="art-meta">By Tongkit Leong · July 24, 2026 · 8 min read</p>
-
-        <p class="lede">House music is built on a steady four-on-the-floor kick, off-beat hi-hats, a rolling bassline, and short chord stabs that build and release over long sections — and you can program all four from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
-        <p>Want a head start? <a href="/studio?template=house">Open the house starter song</a> in the studio and change it as you go.</p>
-
+        <p class="lede">A house groove can start with just three parts: a kick that marks every beat, a bassline that answers it, and short chords that punctuate the spaces. This four-bar example puts those parts together at 124 BPM in the <a href="/studio">Tracks browser studio</a>, with no software to install or account to create.</p>
+        <p>Listen to the example below and open it to see the actual notes. For another starting point, <a href="/studio?template=house">open the house starter song</a> and change it as you go.</p>
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a house track</h2>
-        <p>Before you open the drum machine, it helps to know what separates house from most other electronic genres:</p>
-        <ul>
-          <li><strong>Four-on-the-floor kick</strong> — a kick drum on every single beat, with no gaps. This unbroken pulse is the single most defining trait of house music.</li>
-          <li><strong>Off-beat hi-hats</strong> — hi-hats placed in the spaces between kicks, which is what makes a static kick pattern feel like it is moving forward.</li>
-          <li><strong>Rolling bassline</strong> — a short, repeating bass pattern that ducks or gates in the gaps around the kick instead of sustaining through it.</li>
-          <li><strong>Chord stabs or pads</strong> — short, rhythmic chord hits or longer atmospheric pads that carry the harmony and the emotional hook of the track.</li>
-          <li><strong>Long, gradual arrangement</strong> — house tracks build and release over 16- and 32-bar sections rather than changing every four bars, since they are built for continuous DJ mixing.</li>
-        </ul>
-        <p>Tracks has every tool you need for this built in — the 808/909 drum machine for the groove, a subtractive synth for the bass and stabs, a piano roll for writing it all, and automation for the filter sweeps that give house its signature build-up.</p>
+        <h2>Find the pocket between four kicks</h2>
+        <p>House gets its dependable dance pulse from four-on-the-floor: a kick on every quarter-note beat. The kick stays steady while hats, claps, bass and chords make the spaces around it feel lively. Offbeat hats provide forward motion, a short bass phrase repeats, and rhythmic stabs or longer pads carry harmony. Longer arrangements can build and release gradually over 16- or 32-bar phrases, leaving room for a DJ to mix.</p>
+        <p>In Tracks, set the transport BPM to 124 before programming. Deep house often sits around 118–122 BPM; classic and tech house often occupy 122–126, while bigger-room and progressive styles may reach 126–128. These are starting ranges, not borders. A few BPM changes the feel of the space between kick and hat, so settle on a tempo that makes you want to move before polishing the sound.</p>
+        <p>The example uses a 909 drum track, Sub Sine bass and House Stab chords in A minor. It is a four-bar loop rather than a complete arrangement: use it to hear the relationship between parts, then extend it into longer sections. Start with the drums alone and bring in one part at a time so you can hear what each adds.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-house-music-browser.jpg" width="1280" height="720" loading="lazy" alt="A four-bar 124 BPM house loop in Tracks with a 909 groove, a Sub Sine bass and House Stab chords, the chords open in the piano roll on the offbeats after beats 2 and 4" />
+          <figcaption>At 124 BPM, listen for the 909 kick on every beat, open hats between kicks, and the A minor and F major House Stab chords on the offbeats. The short Sub Sine bass notes also answer the kick.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-house-music-browser.mp3"></audio>
+          <a href="/studio#s=1.7VpLb9s4EP4rwZzZQNTLtm5dYIHtYU9Z7CXwgZZoW7AkqiLlJBvkvy-GlGXJJdsQ22DT1qfY1jfDj8PhvKJnOEIWEmhYzSGDP0Qv-U0r8gNXN2Vz8_GmLhvRAYFNW0NGw5jAgT9B9gydEAqyFQGZswplDfKFgCprflfuENT0NWQxgYI3kMX4jNet-JO1kN2vUZQ3XJrPNesOvBu-VEK0KC8ayFTXcwJSsU5BFhDgTQEZTVFZx_IDSjxDWUAGcRrElHIO435Wwepm1wlxxN8OJUpC0fW1BAItU_keFzlCRkeJT02pgEDOFN-J7gky6CVHAxxFmXOE16JAYCuqJyCwq0r8GtwGCe7h8W-EScho8EJAyFyz4w3bVLw47eWBHVGDZA9AQORKfw0ISF6X-sO2bMwvFT_yCrUvCPRNKdEez5CLvlGadMFVj1AaEpBtx1mB4OTlhUwW3bJK_syrrglsa8Rert0xVQrt3gVv1R4yPJNtWSneIVw9tUitEg8tk-gRea_EdgtZHAQBgY5L0bAm16e7RL87fqwNm-A20vfgL3RA_fVFP0etrNaey7RPoFNomjQhIIfNdfg3TGZcLuDhgI7P6BcC1VZodzrZFC2nd8khSwgo1u24kqiuLbVvB-clAmKYBfqUbBqCWw8daPNHfUO7Ah_dQ1FKJTpVigajRanyrpd7fXPyveh6feP2zNylglcML0_Hj7zbwJpMpYdrP5xh0ZXaY9DiSjQnnnX5CBl9ma00F9yUuI0lgUI8NJLVLQapeCI50JpLnUyxPPvMuBw627gJu1g8EUt10NphMIhnGszu5wowZupdLhICW86Lzcmzzqujkw0WmwvL8h8-uHmOmqeUI3ScmsnBz3asbIb9DREdHWKIidkzHEplwiZMLuTqDECwMaZWZz5-KiBr-qoiQ1JIAzIutCLAlBo2EwQRbqHiTJqYuTyFer0TtC4rjPPpv_dfrmD0UgImGAQERMPlHpfF4IrOfRW5ivyaImu8naJviq3ANGXKIiM6lDcYhTsuufrUFPzRZMS6fDS3-Siq3oQhjEIta_QSdY-x7RRqRCXGL_yzvqLnPCr3vNoCgW2Hj2h0jgMEPg_Z71TS4f4GyZazQ9nszoI6_84lV1bJfbnbzxdNLbLTVdcEclG3l-F336EdqwKyD3Q5Vg7RLHjRWexCWM0OvG9NOtnpFODSGtwGMYFtJURnjF7w3-Vl8mFjeZGM20kCREveFB-HuqkpfjNH36u2x2g9RHcCRY9Mn9EFOixbzMmPWjF2s14JDOME8qpsJ7VzUqQ0CBcLmJbaFW92mMxoSqARig8heXxe9Lo6wcdDtRClBE5ZQ3vwgL0NkzN8RMfhiI6SGTyxKY_PytNwAqceTOzY1YhdLKdgP9rUj3boQTv0YxL6MYk8mNixDgNGfrQjP9qxB-3Yj0nsx8QKdjCxYx0GTPxoJ360Uw_aqR-T1I_JwoOJHesw4MKP9sKP9tKD9tKPydKPycqDiR3rMODKj_bKM3T7ZBHqmUaobx7xSiR-mcQ3lXjmEuqTTKhnNqGe6YT65BMH2GVHz4xCPVMK9ckp1DOpUM-sQn3SigPssqNnYqGvyixrLK8ll1LPce7XqEBXlywKknS1WJ0ns3f95mZjxm7DXFY-NWrvnMsi_s6Mqyaz2UHDG8xmzVKngeWH8KsTy9UPMSf9SaazNPnWdPaVs9n4Yti6TIZpKw2vs9nrbPadzmaXwfI6m72KXEV-MJHvN5u9jmZ_rdFssU0SvglSj9HspFiPxlo9WZx7gVmb4YUOreg0tqMjL92xHR3Z0YkXOrXzDuzohZfupdcuV36nYz9Ml8Gp32lS-3G6Nkod5-mC2w_UZXT6mhN19pjFKl4UIZ28_WPeZsJasnh1n2lk7hTbzDvNA396o07zG73XBzrtvtL_0PN5LftGq37uWTdrrOlXm02ssP_fbjOMLrrN8OJNoDh5ZbsZDv1jdHoVKDy1m9ZXgehFu0nP6Gu7-VO2m-amuLvNUVK_O3btNt9FWX8VuYq8Q5Hv1m2m127zPXabt7ryeaOGM2BJki82_PUNp73pSM__fErnr9XY0IvQC53a0fYGxcXEjnYxcaAdTOzNTJp4oR287WgXb3sz62LiQDuY2NEuJvbW16XbjvbT7TodR5_sdFlPn_VzWkdb7TohF9zF3c_LHV24k4yf5zrgczJf9PjrU61pKs9_AQ">Open this example in the studio</a>
+        </figure>
 
-        <h2>Step 1: Set your tempo</h2>
-        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. House music sits in a fairly narrow tempo band:</p>
-        <ul>
-          <li><strong>Deep house:</strong> 118–122 BPM. Slower, warmer, more laid-back.</li>
-          <li><strong>Classic / tech house:</strong> 122–126 BPM. 124 BPM is a dependable starting point for most house subgenres.</li>
-          <li><strong>Bigger-room and progressive house:</strong> 126–128 BPM. More energy, more forward motion.</li>
-        </ul>
-        <p>Set the tempo before you write anything else — house grooves are felt in the pocket between the kick and hi-hats, and that feel changes noticeably even a few BPM in either direction.</p>
+        <h3>Give the 909 a steady floor</h3>
+        <p>Add a drum track and choose the 909 kit. On a 16-step bar where each step is a sixteenth note, put a kick on steps 1, 5, 9 and 13. Repeat that bar through the four-bar loop. Those four evenly spaced hits give everything else a reference; resist extra kicks or missing hits while learning the groove. Solo it for a few bars at your working volume and listen for an even pulse rather than a stutter.</p>
+        <p>If a kick has a long tail and successive hits blur together, choose or shape a shorter kick. The length of a kick matters because a bass note can be masked even after the kick's initial click has passed. Keep the foundation simple until the hats and bass are working; variation can come later in a longer arrangement.</p>
 
-        <h2>Step 2: Program the four-on-the-floor kick</h2>
-        <p>Add a track and open the drum machine. Working on a 16-step grid where each step is a sixteenth note, place the kick on steps 1, 5, 9, and 13 — one hit on every quarter note, with zero variation. Resist the urge to add extra kicks or skip a hit for now. The whole point of four-on-the-floor is that it never breaks, so the rest of the track has something completely predictable to move around.</p>
-        <p>Loop the kick alone for a few bars and listen to it at your working volume. It should feel like a steady heartbeat, not a stutter. If your kick sample has a long tail, shorten the decay slightly so consecutive hits don't blur into each other.</p>
+        <h3>Put air and backbeat around the kick</h3>
+        <p>On the same drum track, place open hats on steps 3, 7, 11 and 15, directly halfway between kicks. Put a clap on steps 5 and 13, the second and fourth beats. The example repeats this pattern each bar; its kick velocity is 0.9, open hat 0.62 and clap 0.78. The contrast lets the kick remain the anchor while the hats lift the gaps.</p>
+        <p>Add quieter closed hats for texture. Here they fall on steps 2, 6, 10 and 14 at velocity 0.35; try other sixteenth-note positions or vary their velocities for a less mechanical feel. You can substitute a snare for the clap or a closed hat for the open one. A quiet shaker or tambourine audio loop can add motion too, but turn it down if it obscures the kick and offbeat hat. Listen to the full bar, not each drum in isolation: the accents should support the dance pulse.</p>
 
-        <h2>Step 3: Add the off-beat hi-hat and clap</h2>
-        <p>Hi-hats are what turn a flat kick pattern into a groove. On the same drum machine track, program an open or closed hi-hat on steps 3, 7, 11, and 15 — directly between each kick hit. This is the classic house "off-beat" hat, and it is doing most of the rhythmic work in the track.</p>
-        <p>Layer a clap or snare on steps 5 and 13 for the backbeat — this gives the track a familiar two-and-four pulse underneath the kick. Fill in closed hi-hats on the remaining sixteenth-note steps at low velocity for texture, and vary the velocity across the pattern so it doesn't feel mechanically even. A shaker or tambourine loop on the sampler layered quietly under the hats adds extra motion without cluttering the pattern.</p>
+        <h2>Answer the kick with a short sub phrase</h2>
+        <p>Add an instrument track, select <strong>Sub Sine</strong>, and open its piano roll. The example is in A minor and alternates one bar rooted on A with one rooted on F, twice. In each A bar, write A3 (MIDI 57) halfway after beats 1, 2 and 4, and E4 (64) halfway after beat 3. In each F bar use F3 (53) in the same three places and C4 (60) after beat 3. Each note lasts 0.3 beats at velocity 0.72.</p>
+        <p>Those are the written piano-roll notes: Sub Sine's oscillator is two octaves lower, so A3 sounds as A1 and E4 as E2, while F3 and C4 sound as F1 and C2. The short notes leave a gap before the next kick. Repetition makes a bassline feel settled; use just a few notes and listen to how their lengths interact with the kick before adding decoration.</p>
+        <p>For a brighter, more aggressive alternative, try a sawtooth or square-wave bass with a low-pass filter. <strong>Fat Saw</strong> is a starting point: its oscillators sound one octave below written notes, so account for that when copying the pattern. A lower cutoff can round a buzzy sound; adjust it by ear, then compare against the kick at a comfortable level. A sustained bass line can work too, but it needs more attention to the overlap with the kick.</p>
 
-        <h2>Step 4: Write a rolling bassline</h2>
-        <p>Add a new instrument track and open the subtractive synth. Set the oscillator to a sawtooth or square wave and apply a low-pass filter with the cutoff around the midrange — this keeps the tone round and warm rather than buzzy and thin.</p>
-        <p>Open the piano roll on the bass track. Write a short, repeating one- or two-bar pattern using two or three notes, gated so each note is short and plucky rather than sustained. A common approach is to place a bass note right after each kick hit rather than on top of it, so the low end alternates between the kick's punch and the bass's tone instead of both fighting for the same space at the same instant. Keep the pattern simple and let it loop for the whole section — house basslines earn their groove through repetition, not complexity.</p>
+        <h3>Leave space in the low end</h3>
+        <p>Bring the bass up against the kick in the mixer. If the combination is muddy, try a modest EQ cut on the bass around the frequency where the kick is strongest, then bypass and compare: the kick should retain its punch while the bass still has weight. The right frequency depends on the sounds, so sweep carefully instead of assuming a fixed number.</p>
+        <p>For deliberate pumping, the mixer <strong>Duck</strong> section can dip a track whenever another track plays. Select a dedicated kick track as the bass's source and set <strong>Amt</strong> to taste. The example keeps all its drums on one track, so choosing 909 groove as the source would respond to hats and claps as well as kicks; it therefore leaves ducking off. Short offbeat notes already make room without extra processing. For more detail see <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a>.</p>
 
-        <h3>Filtering the bass to sit with the kick</h3>
-        <p>If the bass and kick feel muddy together, open the mixer and apply an EQ cut on the bass track around the frequency where the kick is loudest — usually somewhere in the low bass range. This carves out space so the kick's attack stays punchy and the bass fills in underneath it rather than competing with it.</p>
-
-        <h2>Step 5: Add chord stabs</h2>
-        <p>On a second synth track, voice a two- or three-chord loop. For house, the classic approach is a short, rhythmic stab rather than a held pad — set the amplitude envelope with a fast attack and a short decay so each chord punches in on the beat and fades out before the next kick, leaving space in the mix.</p>
-        <p>Simple two-chord loops go a long way in house music. Try alternating between two chords a whole step apart, or a minor chord moving to its relative major. Keep the voicing in the mid-to-upper register so it sits above the kick and bass instead of cluttering the low end. If you want a softer alternative, load a piano or pad SoundFont and play the same chords with a slower attack for a more atmospheric version of the same idea.</p>
-
-        <h2>Step 6: Build a filter-sweep breakdown</h2>
-        <p>House tracks are built for continuous playback, so the arrangement moves in long, gradual sections instead of quick changes. In the Tracks timeline, duplicate a 16- or 32-bar section of your track and drop the drums out, leaving just the bassline or a chord loop playing on its own.</p>
-        <p>Open the automation lane on that track and draw a rising curve on the filter cutoff parameter over the length of the breakdown, so the sound opens up gradually from muffled to bright over several bars. Bring the drums back in right as the filter reaches full brightness — that moment of the kick returning is the "drop," and it works because of the contrast the breakdown built up. See <a href="/blog/automation-in-your-mix">How to use automation to make your mix move</a> for more on drawing automation curves in Tracks.</p>
+        <h2>Make the chords punctuate the groove</h2>
+        <p>Add another instrument track and choose <strong>House Stab</strong>. In the piano roll, place short three-note chords halfway after beats 2 and 4 of each bar, aligned with two of the bass notes. Write A4, C5 and E5 (MIDI 69, 72, 76) in bars 1 and 3. For bars 2 and 4 use F4, A4 and C5 (65, 69, 72). These are A minor and F major, both drawn from A natural minor. Each hit lasts 0.3 beats at velocity 0.68.</p>
+        <p>House Stab combines two saw oscillators at the written octave with a square oscillator one octave below, so its lower layer sounds an octave beneath those written notes. The preset has a fast attack, short decay and delay; the short MIDI notes give the phrase a clipped shape while the sound can ring beyond a note. Listen to the chords against the bass roots: the harmony changes every bar even though the rhythmic pattern stays the same.</p>
+        <p>Two-chord loops can carry a long section when the rhythm has enough character. Try a minor chord and its relative major, or two chords a whole step apart, then move the voicing higher if it clouds the bass. You can make a softer version with a pad or a piano SoundFont and a slower attack; a SoundFont track requires you to load your own .sf2 bank. Longer pads fill more space than stabs, so leave gaps elsewhere if the groove begins to feel crowded.</p>
+        <p>To change the sound rather than the harmony, adjust the synth's filter and envelope by ear. A fast attack and short decay make a hit more percussive; a longer release lets it trail into the next beat. The example also uses a modest 0.12 reverb send. Too much reverb can blur offbeat accents, so compare it with the dry signal and keep the rhythm clear.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
-
-        <h2>Step 7: Arrange the full track</h2>
-        <p>A DJ-friendly house arrangement is longer and more repetitive than a pop song. A common structure looks like this:</p>
+        <h2>Stretch the loop into a house arrangement</h2>
+        <p>A four-bar loop is a useful sketch, but a DJ-friendly arrangement often develops over longer phrases. Duplicate and extend your clips in the timeline, then remove or reintroduce parts to make sections. Multiples of 8 or 16 bars are convenient for mixing and editing, not mandatory rules. One possible route is:</p>
         <ol>
-          <li><strong>Intro (16–32 bars):</strong> drums only, or drums with a stripped-down bassline, so a DJ has room to mix in.</li>
-          <li><strong>Build (16 bars):</strong> add the bassline and chord stabs, layer in percussion.</li>
-          <li><strong>Drop / main section (32 bars):</strong> the full arrangement — kick, hats, bass, stabs, and any lead or vocal element.</li>
-          <li><strong>Breakdown (16–32 bars):</strong> drums drop out, filter sweep rises, tension builds.</li>
-          <li><strong>Second drop (32 bars):</strong> full arrangement returns, often with a small variation from the first drop.</li>
-          <li><strong>Outro (16–32 bars):</strong> strip back down to drums or bass alone so a DJ has room to mix out.</li>
+          <li><strong>Intro, 16–32 bars:</strong> drums alone or with a stripped-down bassline give a DJ room to mix in.</li>
+          <li><strong>Build, 16 bars:</strong> bring in the bass, chord stabs and additional percussion gradually.</li>
+          <li><strong>Main section, 32 bars:</strong> let kick, hats, bass and stabs play together; add a lead or vocal if the track needs one.</li>
+          <li><strong>Breakdown, 16–32 bars:</strong> take the drums out and let the chords or bass carry the space, building tension before the return.</li>
+          <li><strong>Second drop, 32 bars:</strong> return the full groove with a small variation to reward the listener.</li>
+          <li><strong>Outro, 16–32 bars:</strong> strip back to drums or bass to leave room for a mix out.</li>
         </ol>
-        <p>These section lengths are conventions, not rules — but sticking close to multiples of 8 or 16 bars makes the track far easier for other producers or DJs to mix and edit.</p>
+        <p>Contrast is the useful idea behind a breakdown: remove the kick, let a quieter part hold attention, and bring the drums back at the start of a phrase. You can draw a rising volume automation curve on a chord track, or automate an EQ band for a change in tone, then return the beat. Tracks does not automate the synth's filter cutoff; set that filter by hand for a static sound instead. See <a href="/blog/automation-in-your-mix">How to use automation to make your mix move</a> for automation curves.</p>
+        <p>Listen across the transition rather than only at the drop. If the return feels weak, make more room before it instead of automatically making the kick louder. A small chord or percussion change in the second main section can keep the repetition engaging without losing the steady pulse that makes a house track easy to follow.</p>
 
-        <h2>Step 8: Mix and export</h2>
-        <p>Before you export, spend a few minutes balancing levels in the Tracks mixer:</p>
-        <ol>
-          <li>Balance the kick and bass first. They should occupy different parts of the low end rather than stacking directly on top of each other.</li>
-          <li>Apply a compressor on the drum bus with a fast attack and a moderate ratio to glue the kick, hats, and clap together into one tight groove.</li>
-          <li>Send the chord stabs to a reverb bus for space and depth, keeping the send subtle enough that the stabs stay rhythmically tight.</li>
-          <li>If your bassline feels like it's fighting the kick for room, try sidechain ducking on the bass track triggered by the kick — see <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for how to set it up.</li>
-        </ol>
-        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
+        <h2>Balance the house groove for export</h2>
+        <p>Start the mix with kick and bass, then add the clap and hats until their accents are clear without becoming harsh. Bring in the stabs and check that they sit above the low end. The mixer's <strong>Rev</strong> send feeds the shared reverb; use enough to give the chords depth while preserving the space before the next hit. Listen at a comfortable level and check that no single part hides the rhythm of another.</p>
+        <p>For shared drum processing, add a group bus, route the drum track to it, and try its compressor with a fast attack and moderate ratio. Compare with the compressor off: too much can flatten the kick transient or raise the hats too far. A single drum track also has its own compressor, so a bus is most useful when combining several drum tracks. Keep sidechain ducking optional and use a separate kick source if you want only the kick to trigger it.</p>
+        <p>When the balance feels right, export WAV for a clean master or MP3 for sharing; <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> covers the process. Your project stays in your browser. Before exporting a longer arrangement, play its beginning, breakdown, drop and ending to catch sudden level jumps or a reverb tail that covers the next section.</p>
 
         <h2>Frequently asked questions</h2>
-
-        <h3>What BPM is house music?</h3>
-        <p>Most house music sits between 120 and 128 BPM. Deep house tends to run 118–122 BPM, classic and tech house sit around 122–126 BPM, and bigger-room or progressive house pushes toward 126–128 BPM. 124 BPM is a safe, versatile starting point if you're not sure which subgenre you're aiming for.</p>
-
-        <h3>Why does house music always use a four-on-the-floor kick?</h3>
-        <p>The unbroken kick on every beat gives the track a constant, predictable pulse that DJs can beatmatch and mix easily, and it gives dancers a steady rhythm to move to without interruption. It's the one element that almost never changes across house subgenres, even as the bassline, chords, and production style shift dramatically.</p>
-
-        <h3>Do I need a sidechain to make a house bassline work?</h3>
-        <p>No, but it helps. Writing the bass pattern so its notes fall in the gaps between kick hits — rather than directly on top of them — solves most of the clash without any processing. Sidechain ducking is a useful extra tool when the bass is more sustained or when you want the classic pumping effect, but a well-written, gated bassline can sit cleanly with the kick on its own.</p>
-
+        <h3>What BPM suits a classic house groove?</h3>
+        <p>Try 124 BPM, as in this example, then move a few BPM either way until the kick and hats have the feel you want. House commonly spans around 120–128 BPM, with slower deep-house and faster progressive variations outside or near the ends of that range.</p>
+        <h3>Why is the kick so steady in house music?</h3>
+        <p>A kick on each beat gives dancers a predictable pulse and makes tracks easier to beatmatch. Other parts can vary around it, so a steady kick does not require the whole arrangement to be static.</p>
+        <h3>Does a house bassline need sidechain ducking?</h3>
+        <p>No. Short notes between kicks, like those in the example, can make space without processing. Ducking is useful for a sustained bass or an audible pumping effect; choose a kick-only source if you want the dip to follow just the kick.</p>
         <h3>How long should a house track be?</h3>
-        <p>A club-ready house track typically runs 5 to 7 minutes, with long intros and outros built for DJ mixing. If you're making a shorter version for streaming or social media, 3 to 4 minutes with a tighter arrangement works fine — just keep the same build-and-release structure, compressed into fewer bars.</p>
-
-        <h3>Can I use a MIDI keyboard to play the chords instead of clicking them in?</h3>
-        <p>Yes. Tracks supports Web MIDI, so if you have a MIDI keyboard connected over USB you can play the chord stabs live and record your performance directly into the piano roll. See <a href="/blog/use-midi-keyboard-browser">How to use a MIDI keyboard in a browser DAW</a> for the setup steps. Playing chords by hand often gives the stabs a more human timing feel than programming every hit on the grid.</p>
-
+        <p>A club-oriented arrangement might run five to seven minutes with long intros and outros for DJ mixing. A three- to four-minute version can use shorter sections while keeping the contrast between build, breakdown and return.</p>
+        <h3>Can I play house stabs on a MIDI keyboard?</h3>
+        <p>Yes. Tracks supports Web MIDI, so a connected USB MIDI keyboard can be used to play and record the chords; see <a href="/blog/use-midi-keyboard-browser">How to use a MIDI keyboard in a browser DAW</a> for setup. Playing by hand can give a different timing feel from drawing every note on the grid.</p>
         <div class="cta-card">
           <div>
-            <h3>Start building your house track now</h3>
-            <p>Drum machine, synth, piano roll, and automation — everything you need, free in your browser, no account required.</p>
+            <h3>Turn this house pocket into a track</h3>
+            <p>Try the drum machine, synth, piano roll and automation in your browser.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
