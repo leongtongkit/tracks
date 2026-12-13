@@ -1,0 +1,27 @@
+name: google-consent-check
+# One-off check of Google's consent message on the live site, as a European visitor sees it.
+# Runs only on pushes to this branch; it is not part of the deploy gate.
+on:
+  push:
+    branches: [google-consent-check]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/google-consent-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: google-consent-check
+          path: consent-check/
