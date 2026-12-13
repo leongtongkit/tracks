@@ -97,6 +97,13 @@ describe('the listener grid', () => {
     // beat 12 sits at audio time 2 on the grid loop a plays on; placing it by the wall clock would put it 40 ms early
     expect(Math.abs(starts.mock.calls[1][0] - 2)).toBeLessThan(0.002)
   })
+  it('anchors a re-anchor on the room time it carries, so one that reached a busy tab late restarts nothing', async () => {
+    await join(); receive(loop('a', 2)); await flush()
+    // the room got beat 9.2 400 ms ago: where it is now is beat 10, the grid loop a already plays on
+    receive({ type: 'tempo', bpm: 120, beat: 9.2, doNow: Date.now() - 400, seq: 3 })
+    vi.advanceTimersByTime(50); await flush()
+    expect(starts).toHaveBeenCalledOnce()
+  })
 })
 describe('a page with no room code', () => {
   it('says the session has ended and opens no socket', async () => {
