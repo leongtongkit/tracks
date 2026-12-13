@@ -180,8 +180,13 @@ const gridProbe = () => {
     return setValue.call(this, value, time)
   }
   const buffers: (AudioBuffer | null)[] = []
-  w.__read = (bpm: number) => {
-    const T = w.__recs.length ? w.__recs[w.__recs.length - 1].ctx.currentTime : 0
+  // The audio clock moves in blocks (Linux Firefox: several ms), so a read taken anywhere inside a block pairs
+  // the wall time with an audio time up to a block old. A read waits for the clock to move, so each pairing is fresh.
+  const tick = () => new Promise<void>((resolve) => { const c = new MessageChannel(); c.port1.onmessage = () => resolve(); c.port2.postMessage(0) })
+  w.__read = async (bpm: number) => {
+    const ctx = w.__recs.length ? w.__recs[w.__recs.length - 1].ctx : null
+    if (ctx) for (const c0 = ctx.currentTime, end = performance.now() + 100; ctx.currentTime === c0 && performance.now() < end;) await tick()
+    const T = ctx ? ctx.currentTime : 0
     return {
       wall: realNow(),
       room: Date.now() + pageOffset(),
@@ -528,7 +533,11 @@ test.describe.serial('a live set', () => {
   })
 
   test('a stall past a quarter second still re-sets the listener grid and restarts its loops', async () => {
-    test.setTimeout(90_000)
+    test.setTimeout(150_000)
+    // the base is read just before this stall, as the re-set grid is read after it: a base from before the
+    // 50 ms stall test is a minute old, and the room has re-anchored since
+    await steady()
+    const base = await settled(12)
     const before = (await lag()).starts
     const t0 = Date.now()
     await stallPerformer(300)
@@ -540,9 +549,10 @@ test.describe.serial('a live set', () => {
     const anchors = () => probed!.clock.anchors.filter((a) => a.at >= t0)
     const restarted = Date.now()
     for (const until = restarted + 30_000; Date.now() < until && Date.now() - Math.max(restarted, ...anchors().map((a) => a.at)) < 6_000;) await probed!.page.waitForTimeout(250)
+    await steady()
     const after = await settled(12)
-    console.log(`STALL-300: sources ${before} -> ${(await lag()).starts}, re-set grid ${after.toFixed(1)} ms vs ${probed!.base.toFixed(1)} ms before; room anchors since the stall: ${anchors().map((a) => `+${((a.at - t0) / 1000).toFixed(1)} s ${a.ms.toFixed(1)} ms`).join(', ') || 'none'}`)
-    expect(Math.abs(after - probed!.base), 'the re-set grid sits on the room clock again').toBeLessThanOrEqual(5)
+    console.log(`STALL-300: sources ${before} -> ${(await lag()).starts}, re-set grid ${after.toFixed(1)} ms vs ${base.toFixed(1)} ms just before; room anchors since the stall: ${anchors().map((a) => `+${((a.at - t0) / 1000).toFixed(1)} s ${a.ms.toFixed(1)} ms`).join(', ') || 'none'}`)
+    expect(Math.abs(after - base), 'the re-set grid sits on the room clock again').toBeLessThanOrEqual(5)
     await stallPerformer(0)
     await probed!.page.waitForTimeout(8_000) // the performer re-anchors back (one more re-set) before the next test
   })
