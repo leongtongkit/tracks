@@ -17,44 +17,49 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/site.css" />
         <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to make country music in your browser",
-  "description": "Build a country song: a steady train-beat backbeat, simple I-IV-V chords, a walking bass, a twangy lead and a clear, uncluttered mix.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "name": "Pick a tempo and key",
-      "text": "Open Tracks, set the BPM between 90 and 130 in 4/4, and choose a major key such as G or D so the chords stay simple."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Build a train-beat backbeat",
-      "text": "Program a kick on beats 1 and 3, a snare or rim on 2 and 4, and steady eighth-note hi-hats with soft velocity."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Write I-IV-V chords",
-      "text": "In G, play G, C and D on an acoustic guitar or piano SoundFont, one chord per bar, strummed as quarter or eighth notes."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Add a walking bass",
-      "text": "Play the chord root on beat 1 and the fifth on beat 3, adding a stepwise note into each chord change."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Write a twangy lead and a vocal-style melody",
-      "text": "Use a bright SoundFont or the synth with a short envelope. Use the major pentatonic scale and answer each vocal line with a short fill."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Mix and export",
-      "text": "Set faders first, high-pass the guitars, keep reverb short, then export a WAV or MP3."
-    }
-  ]
-}
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "How to make country music in your browser",
+        "description": "Build an 8-bar country verse in the browser at 112 BPM in G major: Nylon strums on G, C and D, a boom-chick Upright Bass with stepping notes, a 909 train beat and a Solo Violin fill between the lines.",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Pick a tempo and key",
+            "text": "Set 112 BPM in 4/4 and the key of G major; ballads sit near 70 to 90 BPM and two-steps at 120 to 140."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write the chord loop",
+            "text": "Use one chord per bar: G, G, C, G, G, C, D, G."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Strum the Nylon preset",
+            "text": "On a Nylon track, play full chords on beats 1 and 3 and softer upper notes on the offbeats, staggering the notes slightly."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add a boom-chick bass",
+            "text": "On an Upright Bass track, play the root on beat 1 and the fifth on beat 3, with a stepping note into each new chord."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program the train beat",
+            "text": "On a 909 drum track, put the kick on 1 and 3, the snare on 2 and 4 and closed hats on every eighth note."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write a violin fill",
+            "text": "Add a short Solo Violin line on the G major pentatonic scale in the gaps between vocal lines."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mix close and dry and export",
+            "text": "Keep the reverb short, high-pass the guitar so the bass has room, then export to WAV or MP3."
+          }
+        ]
+      }
     </script>
     <script type="application/ld+json">
 {
@@ -97,7 +102,7 @@
         <h1>How to make country music in your browser</h1>
         <p class="art-meta">By Tongkit Leong · November 29, 2026 · 7 min read</p>
 
-        <p class="lede">A country song is built on three simple major chords, a steady backbeat, a bass that walks between chord roots, and a melody you could sing. You can build all of it in the <a href="/studio">Tracks browser studio</a> for free, with no install and no account.</p>
+        <p class="lede">A country song is built on three simple major chords, a steady backbeat, a bass that walks between chord roots, and a melody you could sing. You can build all of it in the <a href="/studio">Tracks browser studio</a> for free, with no install and no account. This guide builds one 8-bar verse in G major at 112 BPM, with four tracks, and explains each choice as it goes.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
@@ -110,35 +115,46 @@
           <li><strong>Twang and fills.</strong> A bright lead plays short licks between the vocal lines, often on the major pentatonic scale.</li>
           <li><strong>A story in the melody.</strong> Verses move mostly by step, and the chorus repeats a clear hook.</li>
         </ul>
-        <p>Tracks covers each piece: a piano roll with velocity, 808/909 drum machines and a 16-pad sampler, a subtractive and FM synth, SoundFont (.sf2) playback for guitar, piano and strings, and a mixer with EQ, compression and reverb.</p>
+        <p>Tracks covers each piece: a piano roll with velocity, 808/909 drum machines, a sampler (<strong>+ Sampler</strong>) and a 16-pad bank (<strong>+ Pads</strong>), a subtractive and FM synth, SoundFont (.sf2) playback for guitar, piano and strings, and a mixer with EQ, compression and reverb.</p>
 
-        <h2>Step 1: Pick a tempo and key</h2>
-        <p>Open the <a href="/studio">studio</a> and set the BPM. Ballads sit around 70 to 90, mid-tempo songs near 100, and upbeat two-steps from 120 to 140. Stay in 4/4, or try 3/4 for a waltz, which the studio supports through its time signature setting (see <a href="/blog/time-signatures-explained">time signatures explained</a>).</p>
-        <p>Choose G or D major. Both give you bright, open-sounding chords. If you want a refresher on keys, read <a href="/blog/major-minor-scales-piano-roll">major and minor scales in the piano roll</a>.</p>
+        <h2>Choosing a speed and a key that sit still</h2>
+        <p>Ballads sit around 70 to 90 BPM, mid-tempo songs near 100, and upbeat two-steps from 120 to 140. The example uses 112, a comfortable swinging-walk speed, in 4/4. For a waltz, switch to 3/4 with the time signature setting (see <a href="/blog/time-signatures-explained">time signatures explained</a>).</p>
+        <p>The key is G major: its chords are G, C and D, and all three have open, ringing voicings. D major works the same way. If you want a refresher on keys, read <a href="/blog/major-minor-scales-piano-roll">major and minor scales in the piano roll</a>.</p>
 
-        <h2>Step 2: Build a train-beat backbeat</h2>
-        <p>Open a drum machine and program a simple pattern. Put the kick on beats 1 and 3 and a snare or rim click on beats 2 and 4. Add closed hi-hats or a shaker on every eighth note, with the off-beats at a lower velocity so it bounces instead of ticking.</p>
-        <p>Country drums stay out of the way. Keep the fills short, and add one at the end of every four or eight bars. The <a href="/blog/how-to-program-drum-fills">drum fills guide</a> shows how.</p>
+        <h2>The chord loop: G, G, C, G, G, C, D, G</h2>
+        <p>Eight bars, one chord per bar: two bars of G, a bar of C, back to G, then G, C, D and a landing on G. It is the classic verse shape, and the D in bar 7 is the tension that makes bar 8 feel like home. A chorus often lifts to C, G, D, G. More progressions are in <a href="/blog/chord-progressions-piano-roll">chord progressions in the piano roll</a>.</p>
 
-        <h2>Step 3: Write the chords</h2>
-        <p>Add an acoustic guitar or piano track from a SoundFont. In G, a verse can be G, C, G, D, one chord per bar. A chorus often lifts to C, G, D, G. Strum each chord as steady quarter or eighth notes, with the bottom note landing on the beat and the upper notes slightly softer.</p>
-        <p>To get a strummed feel, offset the notes of each chord by a few ticks and vary their velocity. The <a href="/blog/humanize-midi-explained">humanize MIDI guide</a> explains the idea. More progressions are in <a href="/blog/chord-progressions-piano-roll">chord progressions in the piano roll</a>.</p>
+        <h2>Strumming the Nylon preset</h2>
+        <p>Add a synth track and pick the <strong>Nylon</strong> preset from the pluck category. In the example the chords sit between G3 and A4: G is G3 B3 D4 G4, C is G3 C4 E4 G4, and D is A3 D4 F#4 A4. Nylon plays at the written pitch, so what you see in the piano roll is what you hear.</p>
+        <p>The strum is eighth-note based: a full four-note chord on beat 1 and beat 3, and three softer upper notes on 2, the "and" of 2, 4 and the "and" of 4. Downbeats sit at velocity 0.78 and the ups at about 0.55, which is what gives it a swing instead of a machine tick. To get the strummed feel, offset the notes of each chord by a few hundredths of a beat (the example staggers them by 0.03) and vary their velocity, or let the Humanize button in the piano roll do some of it. The <a href="/blog/humanize-midi-explained">humanize MIDI guide</a> explains the idea.</p>
 
-        <h2>Step 4: Add a walking bass</h2>
-        <p>Add a bass track, with a SoundFont acoustic or electric bass or a simple synth bass. On each chord, play the root on beat 1 and the fifth on beat 3. On the last beat before a chord change, add a note that steps toward the next root. That small movement is the signature of country bass.</p>
-        <p>Make sure the bass and kick do not fight. <a href="/blog/bassline-locks-with-kick">Locking the bassline to the kick</a> covers the details.</p>
+        <h2>Boom-chick: root and fifth on an Upright Bass</h2>
+        <p>Add a track with the <strong>Upright Bass</strong> preset. It sounds one octave below the written note, so the example writes the roots at G3, C3 and D3 (they sound as G2, C2 and D2) to keep the bass above the muddy range. Play the root on beat 1 and the fifth on beat 3: G then D, C then G, D then A.</p>
+        <p>On the last beat before a chord change, add a note that steps toward the next root. Bar 3 plays A before the G in bar 4, bar 6 plays E before the D, and bar 7 plays F# into the final G. That small movement is the signature of country bass. Make sure the bass and kick do not fight: <a href="/blog/bassline-locks-with-kick">locking the bassline to the kick</a> covers the details.</p>
 
-        <h2>Step 5: Write a twangy lead and a melody</h2>
-        <p>Write the vocal-style melody first, even if no one will sing it. Use the notes of the major pentatonic scale, such as G, A, B, D and E in G, and let it move mostly by step. Repeat the hook in the chorus.</p>
-        <p>Then add a lead track with a bright SoundFont or a synth with a short, plucky envelope (see <a href="/blog/adsr-envelope-explained">ADSR envelopes explained</a>). Use it for short fills in the gaps between vocal lines, not on top of them. Slides and quick runs up the pentatonic scale give the twang.</p>
+        <h2>The train beat on a 909 kit</h2>
+        <p>Use <strong>+ Drums</strong> and choose the 909 kit. Put the kick on beats 1 and 3, a snare on 2 and 4, and closed hats (pitch 42) on every eighth note. The on-beat hats sit at velocity 0.7 and the off-beats at 0.4, so the hats bounce instead of ticking.</p>
+        <p>Country drums stay out of the way. The example puts a crash on bar 1 and a short four-note snare roll on the last beat of bar 8, and nothing else. Keep your fills short and add one at the end of every four or eight bars. The <a href="/blog/how-to-program-drum-fills">drum fills guide</a> shows how.</p>
+
+        <figure class="guide-example">
+          <img src="/media/guides/make-country-music-browser.jpg" width="1280" height="720" loading="lazy" alt="An 8-bar country verse at 112 BPM in G major with the Upright bass open in the piano roll, playing the root on beat 1 and the fifth on beat 3 of each bar with a stepping note before chord changes, under the Nylon strum, Train beat and Violin fill tracks" />
+          <figcaption>Listen for the bass landing on beats 1 and 3 while the snare answers on 2 and 4, and for the violin answering the strum in bars 4 and 7 to 8. The song runs at 112 BPM in G major.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-country-music-browser.mp3"></audio>
+          <a href="/studio#s=1.7VxNc6Q4Ev0rDp1pB5KAAm4zGxsbfdi9zOxcOnygClUVa0AMH257O_zfNxKoKoSVDbnRHdHT5mSX66WUypQeT1LiL-yJxcJhZVIoFrO_6a5s65e7tk6y8m6vkvYuK-_-wRy2rwoWcy4c9qheWPyF1Vq3LN45rDkkOdgWyX90zV4d1maF-i07AajsChZ7DktVyWIPvlNFpf-ZVCz-9ACmqlTN8HuR1I-qHj_kWldgr0sWt3WnHNa0Sd2y2HWYKlMWSwGN1cnhESy-sCxlMRO-G6nID9l1PP96yXV517R1VzCHPWZgypqXsj0zh1VJezhDL08s5qYJc9ghadVJ1y8sZlXeHR6Zw550dlBgUOgUoJXOX5jDTnkGH91714dhPP8BsIbF3H11mG4OvYOqTPa5Si_D-Zw8QQttnSXlKVfMYfrQ9n9zHdaoIut_OWbl8JdcPakcuggd1pVZA3H5wg6Qrd73VLUdQCE_TVWrJAWw__rqTHo-Jnlz67pJPq_udfeX6PXBYccCsPO-66TNdD_NU1W1ZxZDYo5Z3qoa4O1LBa7l-nOVNA2kvmv18chi4bmuw2rV6DIpIfMcZt_TL8Xgi3vv9avhd5iG8DHwX3sANJoU_QRO-nnhQtejQdMPsoZP0jf8GLF8xPIBCz97tHh9dVh-1P10uoQTgtYPULHYd1ib1CfVNtBalfWz27314DqDV26fIFsL7j2hDQj3c79I6xS--sTSrGl13Wb9-tln7aHumrOqIaJnXXcQ2uqcNP1fUpUnsHhq9aTqPXtwptbjyh_Tl9ZZP1nupcNaXV78LLJnFvNXoyfTcJ_BMEKHpfpz2SRFBTzlTSxHt0yrSyjC23S5dgfz7DoIu5k3MQt63joBGXhGC8PozQaANvtR7nyHHZVK9-O0krfe5es1YiY7Zv-F6XnfT_EDNG2Y9VOnSJpxop2SrBxHONC6gCnB0ror-mA8Zi2LWegCkV5XY3QDAHgIZ9_c8OvHlMVll-fO-GQIXOfaUeSwpG3H4biuhEHkKmkG1gwvfN8HAuKbpMP0639-etvD0C532MAErsN0qZozdAvxgOm9mWwm79PkAVan7sr0qOEpNWijwXSUOMDDtWpU-7FM1fPwOCyy52E1P-m8G4hoByuxZPEHF3il6IDfRq5qdK6vH9Sf_SK9PUabs8qPzGHHGr7i8sYEDvtzbPnCXTDC0bJSyWNWnm6GrvvGMrJanrPT2ew0sNhOe31w2EEX1ZyCzzVEMk9Z_IGHV-EgDfriBnsBrEgeVVcNj5RT_xjAWnXvXc9hx1zregh7qv7ezB9AyVVf-Nfh-C6gG1Wmv_S9iuHDr0P-u7bq2l6C9xTvsBQEK1Cz7moQLkP6rw0DgSddq4HLHXbIs2qiopO9JzzvmLKp6M5VeYJnmoS9gm7VyMvX79OuHp8oo2bwfYdddFzYT-MRew_0_xYeofDAAg8ECo9s8J0dzq9Yz7e54vtT8NTzCX7iyxwfWPE7DO8vuBOY6CVvZvAlZ6ZwsZDRKXQ5oSZ6KZ8meimdE7Q1Hlg2JTGbkphNScqmpGVT0rLpEdanR1ufHm19erT1uRRCI-I-MaM-MaM-KaM-LaM-LaO2mCPrMyCtz4C0PgPS-txRsrkjZnNHzOaOlM0dLZs7WjZDwvoM7emE3RYCt-bTQ-GU9RlZB-naIx5hGfVQPCmjkT2jE3cCE73kzQxOyShfkkQGdjmlM_hSSmdwwhrlVkmEpZSjmgjJKSeLIkQVIVnlqCyyp5UTdRFfEkaGulwhjeZ4ysOUr5BHBp4kkDhVIXGqROI0jcSJIokTVRJfkkkGlvRU5Stk0gxOWbMkmcSpOolThRKnKSVOlEqcqJX4klgy1sgKuTTHk9bsCslk4EmiiVNVE6fKJk7TTZwonDhROfEl6WRgaWsWk07Iml0hnaZwq3RC84pqJyyvVPHEEfWE5RWVT0heifpJUI6UxAoBNcdTRLEgnioJkoYSVA0lqBpK0DSUIGooQT1bohwuIRIK0cYCU1B2bSxo50vCHhUsr6h-wvJK1U8C0U9YXlH9hOSVqJ-EVT9hawQRUNhzU2AKKsDx1tQiz3FhjyRCrwLVUAFuYI8lwvgC0VAIvwpUQwUofskfA2_VUMgyQSQUdsaLKagAhS8ldgq36ic0r6h-wvKK6icsr4h-wvKK6ickr6h-QvJKOXoSKwTUHE_RxoJ4-iRIGkpQNZSgaihB01CCqKEEUUNJwhmUXHEtN4MTtLGknUFJ0rWcpN7LSap-krSbOUm8mpOr9NMDXFk3qmn6-qhPD9DAcF17CHjoHfxb0eO_qzo7ndu7_VDNtqrq8WLz61gBdyt-HFuZ1z4WutRG7SMnFz-OpWeXYsAP_LtVPi7VXC50DZVU77H-MZqVP_ZJMAogpVkA6WH1j95Y0xiONY1yrGnk1gpIf0SLEe1dKiD9rQRyK4F8UwJ5qUnqayCnFZBTo60AcjPZTN6FybcrgPTHCkh3K3_8kcofv1_to9i77jERnF77yOFJ93aTFRobRAt2umWaYj1CuwGh3dCC9UJ7u3xhcEbDk8qBaOmIiNsigY2O20KBDY_bYoG2bAsG1rKwBQOLnFgYoNmytEUOOS2zzgsX8cIajB3ixc7mBXJwbgscFmVpC5wZZXRzy900lZLL2-b29-ubibet7SDLsK3txzJrzS1tN-jvb_8638_3Tt1PspP1XOpWVmJb2cvmFM47mnFwl93ptpfd9rI_5l42cqNtL7uZbCZ_MZNvtpcNtq3s-9rKHiJPup73f73GJ26XUPJ20RxNRP0Ee9sM2bcsF-gEeLs4M1_e87_eqjfdu1mdxTay673lFCfEQsSsu_8VTgiKE5ISCbneCUlxwiPMHW-9Dx7FB58SiIV2p074FCcCypQI1jsRUJzYUSKxW-_EjuJESJgS4XofQooPESUQ0XonIhJVLRGr_dBtDVnRKJPGmRTSJLEmX6LNCAEvukHiTU4iTk5gTk6iTr7EnfbT0DV-kOiTk_iTEwiUkxiUL1FohIAX3SBxKCeRKCewKCfRKF_iUfuR9ho_SFTKSVzKCWTKSWwqKDJVEMhUkMhUkMhUEMhU0CQoTYNSRCiJTQWJTQWBTQWJTQVFiQoCmQoSmQoSmQoCmQoSmQqSHhUENhUkNhUkNhUENhUkNhUUVSoIZCpIZCpIZCoIZCpIZCpJ0lQS2FSS2FQusem8IHdxfc0rbBfgZv1xX_nx9fzgd5b7ndqHh3R_u7P8I9N5Vt4dszxfW4_7m8713WBn3l02bZ2VJ1tFbq5OSWvW5HrbDeZPc4Mp5v-L9M0NJkjyNVeY0exKMvpeF5hw6Pz2-hF2MG_uH-_dcLvG_HmuMaf_lVQMnV_uMbei3M1kM3l3Jt_-IrNXZttd5o9zl3n_Hf8pqYh8vo-icP1tpnEIe9PwO44cldqwk-pH8wzW3nSAwC9gbm3Zvv-2v7prbtYpA7xuqe1OGA2H66HR1z0wHY6sDmPjk28vjo0XRt9swB4uz_9BDfwP">Open this example in the studio</a>
+        </figure>
+
+        <h2>A violin fill in the gaps</h2>
+        <p>The twang comes from a short lead played between the vocal lines, never over them. The example uses the <strong>Solo Violin</strong> preset (an Accordion preset works for a polka-flavoured version) on the major pentatonic scale of G: G, A, B, D and E. It plays B4, D5, E5 and D5 in bar 4, then A4 and B4 leading into a D5 in bar 7, and finishes on a long G4 in bar 8.</p>
+        <p>If you do not have a vocal, write the vocal-style melody first anyway: use the pentatonic notes, move mostly by step, and repeat the hook in the chorus. Then give the fill a short, plucky shape or a bright SoundFont (see <a href="/blog/adsr-envelope-explained">ADSR envelopes explained</a>). Slides and quick runs up the pentatonic scale give the twang.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 6: Mix and export</h2>
+        <h2>Keeping the mix close and dry</h2>
         <ol>
-          <li>Set the faders first: melody or vocal on top, chords just below, bass and drums supporting.</li>
-          <li>Add a high-pass filter to the guitar and piano so the bass has room.</li>
-          <li>Use a short, natural reverb. Country mixes sound close and clear, not washy.</li>
+          <li>Set the faders first: melody or vocal on top, chords just below, bass and drums supporting. The example sits at 0.75 for the bass, 0.7 for the Nylon, 0.6 for drums and the violin.</li>
+          <li>Pan the guitar a little left and the fill a little right (the example uses -0.2 and 0.25).</li>
+          <li>Add a high-pass filter in the EQ of the guitar and piano so the bass has room.</li>
+          <li>Use a short, natural reverb send (the example keeps the Nylon at 0.12). Country mixes sound close and clear, not washy.</li>
           <li>Compress the bass lightly so each note is even.</li>
         </ol>
         <p>When you are happy, export a WAV or MP3. The walkthrough is in <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a>. Your project stays in your browser the whole time, and Tracks never uploads it.</p>
@@ -152,7 +168,10 @@
         <p>Ballads run about 70 to 90 BPM, mid-tempo songs sit near 100, and upbeat songs run 120 to 140 BPM.</p>
 
         <h3>Can I make country music without a guitar?</h3>
-        <p>Yes. Use an acoustic guitar SoundFont and play the chords on the piano roll or with a MIDI keyboard. See <a href="/blog/use-midi-keyboard-browser">how to use a MIDI keyboard in a browser DAW</a>.</p>
+        <p>Yes. The Nylon preset above plays the strum, or load a guitar SoundFont and play the chords on the piano roll or with a MIDI keyboard. See <a href="/blog/use-midi-keyboard-browser">how to use a MIDI keyboard in a browser DAW</a>.</p>
+
+        <h3>How do I make the bass sound like a country bass?</h3>
+        <p>Use a short, round bass such as Upright Bass, play the root on beat 1 and the fifth on beat 3, and add a stepwise note before each chord change.</p>
 
         <h3>Can I record my own vocals?</h3>
         <p>Yes. Tracks records from your microphone, with a count-in and take comping. <a href="/blog/record-vocals-in-browser">Recording vocals in the browser</a> walks through it.</p>
