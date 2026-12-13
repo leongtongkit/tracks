@@ -17,49 +17,49 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/site.css" />
             <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to make blues music in your browser",
-  "description": "Build a 12-bar blues with seventh chords, a shuffle groove, a walking bass, a pentatonic lead and a turnaround.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "name": "Pick a key and tempo",
-      "text": "Open Tracks, set the BPM between 70 and 120 in 4/4, and choose a key such as A, E or G so the chords sit in a comfortable range."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Lay out the 12 bars",
-      "text": "Use the 12-bar form on the I, IV and V chords: four bars of I, two of IV, two of I, one of V, one of IV, then two bars of I and V as a turnaround."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Use seventh chords",
-      "text": "Play dominant seventh chords such as A7, D7 and E7 on a piano or electric guitar SoundFont, with a left-hand root and a right-hand rhythm."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Program a shuffle groove",
-      "text": "Put the snare on beats 2 and 4, play the hi-hat or ride as triplet pairs, and apply swing so the second note of each pair lands late."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Write a walking bass",
-      "text": "Play four notes per bar, starting on the root and moving through the chord tones and a passing note into the next chord."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Add a call-and-response lead",
-      "text": "Use the minor pentatonic scale with the flat fifth as a blue note, play a short phrase, leave a gap, then answer it."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Mix and export",
-      "text": "Set faders first, keep the mix warm and dry-ish with a short room reverb, then export a WAV or MP3."
-    }
-  ]
-}
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "How to make blues music in your browser",
+        "description": "Build a 12-bar blues in A at 84 BPM in the browser: A7, D7 and E7 piano stabs with a shuffle written into the notes, a walking Upright Bass and a Soft Sax phrase on the A minor pentatonic with the flat five.",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Set the tempo and key",
+            "text": "Set the tempo to 84 BPM and the key to A."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Lay out the 12 bars",
+            "text": "Write A7, D7 and E7 across twelve bars in the classic order, ending on E7 as the turnaround."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write the shuffle",
+            "text": "Place each off-beat late, about two thirds of the way through the beat, or quantize with Swing 75% on a 1/8 grid."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add piano stabs",
+            "text": "Play short A7, D7 and E7 chords on House Piano in the gaps of the shuffle."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Walk the bass",
+            "text": "On an Upright Bass track, walk up and down through each chord's notes, one per beat."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Play the blue note",
+            "text": "Answer the piano with a Soft Sax phrase on the A minor pentatonic, adding the flat five (Eb)."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mix and export",
+            "text": "Keep the parts close and warm, then export the song as MP3 or WAV."
+          }
+        ]
+      }
     </script>
     <script type="application/ld+json">
 {
@@ -106,55 +106,59 @@
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>What makes a track sound like blues</h2>
-        <ul>
-          <li><strong>The 12-bar form.</strong> A repeating twelve-bar chord pattern. Learn it once and you can write hundreds of songs.</li>
-          <li><strong>Seventh chords.</strong> Dominant sevenths (A7, D7, E7) give the genre its slightly unresolved sound.</li>
-          <li><strong>A shuffle feel.</strong> Beats split into uneven triplet pairs, so the groove rolls instead of marching.</li>
-          <li><strong>A walking bass.</strong> Four notes per bar that move between chords.</li>
-          <li><strong>Blue notes.</strong> The minor pentatonic scale, plus the flattened fifth for tension.</li>
-          <li><strong>Call and response.</strong> A phrase, a gap, then an answer.</li>
-        </ul>
-        <p>Tracks gives you the pieces: a piano roll with velocity, 808/909 drum machines and a 16-pad sampler, a synth, SoundFont (.sf2) playback for piano, organ, guitar and bass sounds, swing and quantize, and a mixer with EQ, compression and reverb. It has no guitar amp simulator, so pick a good electric guitar or piano SoundFont and add a little saturation.</p>
+        <h2>Three chords, a long-short pulse and a lot of space</h2>
+        <p>Blues is built from a few ideas that never change. A twelve-bar chord loop. Dominant seventh chords (A7, D7, E7) that sound slightly unresolved. A shuffle, where every beat splits into a long note and a short one so the groove rolls instead of marching. A bass that walks. A lead that uses the minor pentatonic scale plus one flattened note, and that talks in short phrases with gaps between them.</p>
+        <p>Tracks has the pieces for all of it: a piano roll with velocity, 808 and 909 drum machines, a 16-pad sampler, a synth with built-in instrument presets, SoundFont (.sf2) playback for piano, organ, guitar and bass sounds, Swing and Quantize, and a mixer with EQ, compression and reverb. It has no guitar amp simulator, so for guitar tones pick a good electric guitar SoundFont and add a little saturation. The example below needs no SoundFont: it uses four built-in sounds.</p>
 
-        <h2>Step 1: Pick a key and tempo</h2>
-        <p>Open the <a href="/studio">studio</a> and set the BPM. Slow blues sits near 60 to 80, a mid-tempo shuffle runs 90 to 120, and a fast jump-blues number can reach 150. Stay in 4/4.</p>
-        <p>A, E and G are classic blues keys because they fit guitar and piano well. This guide uses A.</p>
+        <h2>Set 84 BPM and pick the key of A</h2>
+        <p>Open the <a href="/studio">studio</a> and set the BPM. Slow blues sits near 60 to 80, a mid-tempo shuffle runs 90 to 120, and a fast jump-blues number can reach 150. The example is at 84 BPM in 4/4, slow enough to hear every swung note and fast enough that the twelve bars do not drag.</p>
+        <p>A, E and G are the classic blues keys because they fit guitar and piano well. This guide uses A, so the three chords are A7, D7 and E7.</p>
 
-        <h2>Step 2: Lay out the 12 bars</h2>
-        <p>The 12-bar blues uses three chords, built on the first (I), fourth (IV) and fifth (V) notes of the key. In A, that is A, D and E. The bars go like this:</p>
+        <h2>Twelve bars, bar by bar</h2>
+        <p>The 12-bar blues uses the chords built on the first (I), fourth (IV) and fifth (V) notes of the key. In A that is A, D and E. In the example the bars go like this:</p>
         <ul>
           <li><strong>Bars 1 to 4:</strong> A7</li>
           <li><strong>Bars 5 and 6:</strong> D7</li>
           <li><strong>Bars 7 and 8:</strong> A7</li>
           <li><strong>Bar 9:</strong> E7</li>
           <li><strong>Bar 10:</strong> D7</li>
-          <li><strong>Bars 11 and 12:</strong> A7, then E7 in bar 12 as the turnaround that pulls you back to the top</li>
+          <li><strong>Bar 11:</strong> A7</li>
+          <li><strong>Bar 12:</strong> E7, the turnaround that pulls you back to bar 1</li>
         </ul>
-        <p>Set your loop to twelve bars so you can hear the whole form repeat. For more on how chord progressions work, see <a href="/blog/chord-progressions-piano-roll">chord progressions in the piano roll</a>.</p>
+        <p>Set the loop to twelve bars so you hear the whole form repeat. If you want the chords themselves explained, see <a href="/blog/chord-progressions-piano-roll">chord progressions in the piano roll</a>.</p>
 
-        <h2>Step 3: Play the chords</h2>
-        <p>Add a track with a piano or electric piano SoundFont. A7 is A, C#, E and G. D7 is D, F#, A and C. E7 is E, G#, B and D. Play the root low with your left hand, and short stabs of the other notes on the offbeats with your right.</p>
-        <p>Vary velocity so the stabs do not sound mechanical. The <a href="/blog/velocity-editing-piano-roll">velocity editing guide</a> shows how. If you have a keyboard, you can play the part live: see <a href="/blog/use-midi-keyboard-browser">how to use a MIDI keyboard in a browser DAW</a>.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-blues-browser.jpg" width="1280" height="720" loading="lazy" alt="The studio with the Upright Bass walk open in the piano roll at 84 BPM in A: a walking line that steps up and down through each chord one note per beat, above the House Piano comp, Soft Sax phrase and 808 shuffle tracks across 12 bars" />
+          <figcaption>Twelve bars at 84 BPM: House Piano stabs, a walking Upright Bass, a Soft Sax phrase and an 808 shuffle. Listen for the off-beat notes landing late, and for the bass climbing A, C#, E, F# and then stepping into D in bar 5.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-blues-browser.mp3"></audio>
+          <a href="/studio#s=1.7Z1Lj9tGFoX_SqPWTIP14EPaJcAAk0WAAJmZTdALtljqJloiFZJq22P4vw-KoiSqc0_Ek9gYI5Y3drvPLRarPt46vGJRH9WrWppI1cXWq6XS5rvHor173Ox9d1fVd99Hd93zfr3e-Luiv8vd3Q8__6Qi9bjbqmXuIvXiP6jlR9U2Ta-Wi0h1q2IT2tlWddOqT5Hqq63_pXoKonq_VUsXqdLXaunC7_x21_xU7NTy14cQ6mvfHf69LdoX344_bJpmF-KbWi37du8j1fVF26tlHClfl2rp8tBYW6xeQsRHVZVqqUq_eNR5lqnTuf1711ZPz_3dD0XX3b0rNi8qUi9VaEB1H-r-WUVqV_Sr53CsV7XUYqCK1Kro_VPTflBL9Xj4n9emWvkQtm3K4eybulGRetpU4cf4PtZJOKf3_wm6Ti11_ClSTbcaeuvr4nHjy-O5vSteQxNdVXsVqWbVDz9_pyPV-W01nPQ6_C78Y-Nf_SYcII_Uvq66MEIf1arZ1_3Q_9L3-yDVJlLdrvVFGcTJp08ROmzfVkX9tCEObZO_cOx1sekm51y8mxw3_sPDZuRRHyK13gbt22O3RV81wyVQ-l3_rJZhbtbVpvdtkPcfdqFrm-bdbpz9fd-s12q5iONItb5r6qJe-XESfP36_fbQmfjeDpfHvwKX4cdAvK9fQ6PFdgC6GNiIwyUxxndjXBv-1slFT0Z1MqrNqHaj2oShVZt1M0B1SVFb9F4tk0j1Rfvk-y40t6sG1OPzIeLo0LF4mCOphfieaCOM-Pvhum3L8KtfVVl1fdP2VVOHFFL1q3bfPfs2DOpz0-7D6O6ei274n9Jvig_hwP7Vt4_qIZpGj8lgnMGyrQZewsD1TX3s57Z6r5b608WRLgMfq3AaeaTK5l3dFdtdSF1uEjl26zLqOBT5mZjT4QJqp5OQw9wkLB1S2VNICe6ihcPZXzYQMulwllkSqbX35eMIlj0f3X46jdhlcFf914-Qr0LL0y7bAM626EbOnoqqHs9vSPPaBCBU2e63w1C8VL1aqjzO1eRyXJwFQXwYzKG5wz9_LNWy3m820bhUpHF0OtAiUkXfjycTxwF_v_FFd0id-XEBGM4kjG5RHuAb_v7190c4tKsjdUgFcaSa2nfP4bAh1wW4byG3kG8z5CFcnc2-LtdNWKUOZukQOrqdkIVb3_n-x7r07w_r4bZ6f7iaX5vNfntMf7uiHo6w3YfUdsw0zaY5_eB_G67Q8yLaPfvNWkVq3YZfaXtOA5H6bVzXjz4vnN4YufPFS1U_nQPj-HeRCzHyuXp6vjxoKsROj_oQqVWz3b3Nvs9tGMZNGQxRfrIN9iJ36YvUFWTb4sXvd4fV5GlYAVCr8X0wAutN07SHMS_9P7q3a09xMhfJ6XSSOKg7X5ffj6apLn84zPy-3-1Dsh6Te6TKfejpx0BAG0zLYeJPrYbUXez7JmTxSK021W5iqE0aL8p1Egby7L83vn4Ka5nLI1U3vR8z8un35b4d52b0Ci6J1NG0DvwepFqSLk7SNJlojaBNzEmbTaRWkjq5WTe_twnR23R-bzOit_n83i6I3mppzkB3tTRpqL9amjUEgzRtsMfSvKEeMxOnxZmL5R4zU6eluUsyucfS5KGGjTh5co8NM3lGvOTkHhvmmjPERWeYyTPEZWeYyTPEhWeYK88SV54VJ0-Dhq_ky2mPrTh5KWhYvPIWco-lyYMNE1eeZSbPEleeZa48Ryx1jlnrHLHYOWq1u5I2L3rMTJ4TJ0-mwomTl00bfgh-rPNdN9z3__oQogc7krtSr2Jdnut7_2z2nb_7uSrq5m5wcDPLe5O4y-rei_8gVfd2zebDRXWPLu4JVbYr1a6_UmS7rCteqbGlt9Le0uZXa3vusraXotqeGat1i7FaFzp_KNdJtT09qpOj-iS-lfa-aGnvcIkcR2IxKdHZi9rarbJ3q-zdQm4hX2PIZ6vspWNl77vhQ6Zbce9bKO4tyoWLM2f_THEvPVv3RLT5kjTV86VuvlS-z4jv0_R8q2Gl_rpkhn7S6Xl6R-oXsv58x5hLfU-vSCfdvip186ULUWrmcyFJAReiVOZClMpcGJILpEdcQD3gAuoBF3Y-F5IUcCFKZS5EqcyFm8-FJAVciFKZC1EK6hIkF0iPuIB6wAXUAy6S-VxIUsCFKJW5EKUyF-l8LiQp4EKUylyIUpmLlOQC6REXUA-4gHrARTafC0kKuBClMheiVOYin8-FJAVciFKZC1Eqc5GTXCA94gLqARdQD7hYzOdCkgIuRKnMhSiVudCE8RS1gAxZK6Mha2U2NGs-YQCiAwcAPHAA8p-MAWUcKGNBCQ-qCRMqahEjhA2VtYAR1ojCAMgIa0VxAGKEMKOiFjFC2FFZCxghDKmoRYwQllTWAkZYUwoDICOsLcUBiBHCmIpaxAhhTWUtYEQ0p-BJDdFHxoQWPLMialOgRYxkYEKgg4zZAMMGpCBANKmZPD-in4wJrSG0qawVjSpgRPSUgBFRCxgRtYARaFYRI9BNIkZgAGIEBiBGRMMKGBG9JWBE1AJGRK3MiBE9K3h-SvSWMiOyFjzlJGplRgz0rIARGIAYwQGAERwAGDGiZ5UZEbWAEVkrMyJrASOiZwWMiN4SMCJqASOiFjACPStiBDpKxAgMQIzAAMSI6FkBI6K3BIyIWsCIqAWMEJ5V1KLqOuFZZS2or7OeFQbACjvrWXEA8KyG8KyiFnhWWSt7VlkLPn8hCqqiFjFClFRlLWCELarCAMgIW1bFAYgRorAqahEjRGlV1gJGiOKqqEWMEOVVWQsYYQusMAAywpZYcQBihCiyilrECFFmlbUyI5aos4pawIislRmRteAJc7bOCgMQIzgAMIID0Oe5RJ1V1KJPdIk6q6wFjBDeUtaCeRe1-XxtBthjHSUOQFMOA3IyIEMUEt5S1oJ5F7X5fG0G2BP9ImCE8KGyFjAiaREj0CAiRlgLigMQIygAMiL6RcAI4UNlLWBE0iJGiDqrqAX3vrIWsEfUWS1bZ4UB6N4XByAK2TqrFT2rfO8rasG9r6wF7BF1VkvUWUUtYoSos8pawAhbZ4UBkBG2zooDECNEnVXUIkaIOquslRlxhGcVtegpM8KzylrwnBnrWWEAfNKM9aw4AHhWR3hWUQs8q6yV1yVZC55DJJ4NELWIEcLfylrACPtsAAyAjLAmFwcgRohnA0QtYoTwt7IWMEJ4VlkL5p3wrKIWeFbHelYcgKac9awwAHlWR3hWWQvmnfCsohZ4Vkd4S1kLGBG1gBFJixhhHSUOQIzAAMQICoCMEN5S1gJGRC1gRNJeMAK3rJuyzFZxZs5b1n9p1v3dL8X7u91zGzYWzdyxfgy73K6-q3Ze2K6-8U9Ff_k6Sku_jZLYvp1-tq3qv-2LlngTpflGt6sb_Wa7ur72KkoLtqu_fbdknhxfRZkL29XTN-qJ-M9sV18IW83v4-S2Y_3v8zLK8e29hx3r9_KedZPeNq3fQm4h30bI59u0nhzfR3nbtP51bVq_D09cf6l967Fxukjz7K_tW5-WXubs084mtxzyPu3J7Rh49B81_cdbpXUY5qP0XATN5RdZplKP52x0ndZFpI2lZtINNHjig-uTPr8Ro_FAL1HM5p-lzsjTPD1PfTHc8svRxOdqwaTDh1gRUKcHSM3V4ZY_B0_FPuMPnRPQ-LF4pq827aShO_d5cbXEBQjBBSX0hruEuA4SkpBT5UXLV0KOqwCFe1yUi-kXU-RxfvyWjXMF4OBfUQXgx7rqL-_-94dblc__sroveS_8_7kD_5vc97uY_QoKdN9_uvHXxzfPZedvlbh9B8Xttv_2prrbTf8t5Bbytd30376D4mu84_9yt_uZXWVxtl78mdt9czbq7nwXkOD7fSPprXy_P6NxTTZumMYN2bhlGrdk4-cxP7dtQbHC_LE2k4d7ogVP_M6XOmYoHDkUCdN4QjaeMo2nZOMZ03hGNu4IQlKCkGT-tGfzpTkzFDk5FAum8QWboKj0p-n8xyVANgPmBCX6StLJ5DG_OveaSDqaStmazdmaStqazdqaSoSazYSaSoWazYX6ykKSg1OdseoQa4kmEtBwihd_pAGaBDu5uD5nNNnkr6nsr9n0r6mMqtmUqqmcqumkemVFysGpzkCNWJQ0kcQMtQwYdhkw1DJgaCPMOWE2rRoqrRo2rRrKDTN22BBLkyGSmKEWAsMuBIZaCAy7EBgqMxo2MxoqMxo2MxrGGRvGGhtiaTJEHjJULjdsLjdULjdsLrdUZrRsZrRUZrR0ZmQcsmUcsiFWF8vcl-s3pkekB5geSy0Elq6JcEURdiGwVFq1bFq1VFq1bFq1jL-2jL-2xNJkiSRmqYXAsguBpRYCyy4Elkqrlk2rlkqrlk6rjEW2jEW2xNJkiSTmqIXAsQuBoxYCxy4EjsqMjs2MjsqMjs2MjrHIjrHIjliaHFMz5orGbC53VC53bC53VGZ0bGZ0VGZ0dO2YsciOsciOWF0ckYeGU5z-EekBpud4bUwGZrpp9XePmT0cn3w4PAfxPw">Open this example in the studio</a>
+        </figure>
 
-        <h2>Step 4: Program a shuffle groove</h2>
-        <p>Open a drum machine. Put the snare on beats 2 and 4 and the kick on beat 1, with a softer kick on the "and" of 3. Play the hi-hat or ride as pairs: a long note, then a short note, three to the beat.</p>
-        <p>The easiest way to get that feel is to program straight eighth notes and apply swing, which delays every second note. Turn it up until the groove rolls. <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a> covers the settings. Keep ghost notes on the snare quiet, as in <a href="/blog/ghost-notes-snare-groove-browser">ghost notes and snare grooves</a>.</p>
+        <h2>Write the shuffle into the notes</h2>
+        <p>A shuffle is a triplet feel: each beat is cut into three parts and you play the first and the third. The second note of every pair lands two thirds of the way through the beat instead of halfway, so it sounds late.</p>
+        <p>The 808 track in the example does this. The kick plays on beats 1 and 3 and the snare on beats 2 and 4. The closed hat (pitch 42) plays a pair on every beat: a firmer hit on the beat and a quieter one at 2/3 of a beat. Bars 4, 8 and 12 add a very soft snare just before the next bar to push the loop round.</p>
+        <p>The piano roll cannot draw a note exactly two thirds of a beat in, because its finest Grid step is 1/32. The easy route is to draw straight eighths with Grid at 1/8, then set the swing menu next to Quantize and press <strong>Quantize</strong>. Swing 75% delays every off-beat eighth by 0.1875 beat, which is close to a true triplet (0.1667). Swing 50% gives a looser, lazier lilt. The example song has its off-beats written at the exact triplet point, so it is a touch tighter than a quantized version. <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a> covers the settings. Keep any ghost notes on the snare quiet, as in <a href="/blog/ghost-notes-snare-groove-browser">ghost notes and snare grooves</a>.</p>
+        <p>Use the same swing on every part. If the hats are shuffled and the piano is straight, the two fight each other.</p>
 
-        <h2>Step 5: Write a walking bass</h2>
-        <p>Add a bass track and play four quarter notes per bar. On A7, a classic line goes A, C#, E, F#, then lands on the next chord. The first note is almost always the root, and the last note leads into the next chord by a half or whole step.</p>
-        <p>Use the same swing as the drums so they move together. See <a href="/blog/bassline-locks-with-kick">locking the bassline to the kick</a> for more.</p>
+        <h2>Piano stabs on A7, D7 and E7</h2>
+        <p>The chord track uses the House Piano preset, but an electric piano or piano SoundFont works the same way. A7 is A, C#, E and G. D7 is D, F#, A and C. E7 is E, G#, B and D. The bass is already playing the root, so the piano stays in the middle of the keyboard and plays a close voicing: G3, C#4, E4, A4 for A7, A3, C4, D4, F#4 for D7, and D4, E4, G#4, B4 for E7.</p>
+        <p>The rhythm is simple. On beats 1 and 3 the chord is followed by a quieter stab on the swung off-beat, and beats 2 and 4 get a single firmer chord. Velocity runs from 0.45 to 0.7, which keeps the part from sounding mechanical. The <a href="/blog/velocity-editing-piano-roll">velocity editing guide</a> shows how to shape it. If you have a keyboard you can play the part live: see <a href="/blog/use-midi-keyboard-browser">how to use a MIDI keyboard in a browser DAW</a>.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 6: Add a call-and-response lead</h2>
-        <p>Add a guitar, harmonica-style or synth lead. The A minor pentatonic scale is A, C, D, E and G. Add the flat fifth (E flat) as a passing note for that classic bluesy bend.</p>
-        <p>Play a short phrase of two to four notes in the first two bars, leave the rest of the four-bar phrase empty, then answer it with a variation. Repeat the first idea in bars 5 and 6 on the IV chord, and finish with a stronger line over the turnaround. If you want to know why this works, read <a href="/blog/make-a-melody-no-theory">how to make a melody without music theory</a>.</p>
+        <h2>A walking upright bass</h2>
+        <p>The bass plays four quarter notes in every bar, and the Upright Bass preset sounds one octave below the note you write. The line is written between A2 and B3 in the piano roll, so you hear it from A1 up to B2. Writing it an octave higher than you want to hear is the point.</p>
+        <p>On A7 the classic walk is A, C#, E, F#: root, third, fifth, sixth. D7 uses D, F#, A, F#, and E7 uses E, G#, B, G#. The first note of each bar is the root. The last note of the bar should lead into the next chord by a half or whole step: in bar 4 the line ends on C#, one semitone under the D of bar 5, and in bar 8 it ends on D#, one semitone under the E of bar 9.</p>
+        <p>Give the bass its longest velocity on beat 1 (0.8 here) and a little less on the others. Because the drums are shuffled and the bass is straight quarters, the bass is the steady floor the swing sits on. See <a href="/blog/bassline-locks-with-kick">locking the bassline to the kick</a> for more.</p>
 
-        <h2>Step 7: Mix and export</h2>
+        <h2>The blue note: a minor pentatonic phrase with a flat five</h2>
+        <p>The lead is a Soft Sax. It sounds at the written pitch with a quieter layer one octave below. The A minor pentatonic scale is A, C, D, E and G. The blue note is the flat five, E flat, played as a quick passing note between D and E. In bar 1 the phrase goes A4, C5, D5, E flat 5, then holds E5. That slide up through the blue note is what makes it sound like blues rather than a plain scale.</p>
+        <p>Play short phrases and leave gaps. The example phrase fills bars 1 and 2 and then goes quiet for bars 3 and 4. The sax answers on the D7 chord in bars 5 and 6 by turning the idea downwards, sits out through bars 7 and 8, and plays its strongest line over the E7 in bar 9, reaching G5 for the loudest note in the song (velocity 0.9). A last variation over the turnaround in bar 12 pulls everything back to the top. If you want to know why this works, read <a href="/blog/make-a-melody-no-theory">how to make a melody without music theory</a>.</p>
+
+        <h2>Keep it close and warm, then export</h2>
         <ol>
-          <li>Set the faders first: lead on top, drums and keys next, bass underneath.</li>
-          <li>High-pass the keys and lead so the bass has room.</li>
+          <li>Set the faders first: sax on top, drums and piano next, bass underneath. The example has the piano at 0.6, the sax at 0.65 and a little reverb (0.15) on the sax only.</li>
+          <li>High-pass the piano and the sax so the bass has room.</li>
           <li>Compress the drums lightly and keep the snare fairly natural.</li>
           <li>Use a short room reverb. Blues sounds best close and warm.</li>
         </ol>
@@ -165,11 +169,14 @@
         <h3>What is the 12-bar blues?</h3>
         <p>A chord pattern of twelve bars that uses the I, IV and V chords and repeats for the length of the song. Thousands of blues and rock songs use it.</p>
 
-        <h3>What is a shuffle rhythm?</h3>
-        <p>A groove where each beat is split into a long note followed by a short one, like the first and third notes of a triplet. Swing on straight eighth notes gives the same feel.</p>
+        <h3>How do I get a shuffle rhythm in the piano roll?</h3>
+        <p>Draw straight eighth notes with Grid at 1/8, choose Swing 75% next to Quantize and press Quantize. Every second eighth moves late toward a triplet. The result is a long note followed by a short one, which is the shuffle feel.</p>
 
         <h3>What scale is used in blues?</h3>
         <p>The minor pentatonic scale, often with the flattened fifth added as a blue note. Over a major-sounding chord progression, it still sounds right because of the tension it creates.</p>
+
+        <h3>Why does my upright bass sound so low?</h3>
+        <p>The Upright Bass preset plays one octave below the note you write. A bass written around A2 to B3 sounds around A1 to B2. Write it higher in the piano roll if it vanishes on small speakers.</p>
 
         <h3>Can I record a real guitar or harmonica?</h3>
         <p>Yes. Tracks records from your microphone or audio interface input in the browser. See <a href="/blog/record-instrument-browser-daw">recording an instrument in a browser DAW</a>.</p>
