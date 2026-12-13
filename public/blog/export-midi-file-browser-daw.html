@@ -24,8 +24,8 @@
         "description": "Export a standard MIDI file from the Tracks browser studio so your notes, velocities, and timing can move into another DAW, a notation app, or a hardware synth.",
         "step": [
           { "@type": "HowToStep", "name": "Finish arranging the notes you want to export", "text": "MIDI export carries what is in your piano roll and clip lanes — finalize note timing, velocity, and quantize before exporting, since audio effects will not travel with the file." },
-          { "@type": "HowToStep", "name": "Choose MIDI export instead of WAV or MP3", "text": "Open the export menu in Tracks and select the standard MIDI file option instead of an audio bounce." },
-          { "@type": "HowToStep", "name": "Export the whole song or a single track", "text": "Export the full multi-track arrangement as one MIDI file, or export a single instrument track alone if you only need one part." },
+          { "@type": "HowToStep", "name": "Choose MIDI export instead of WAV or MP3", "text": "Press the MIDI button in the Tracks toolbar, next to the WAV and MP3 buttons, to download a standard MIDI file instead of an audio bounce." },
+          { "@type": "HowToStep", "name": "Get every note track in one file", "text": "Tracks exports every note track of the arrangement as one multi-track MIDI file; if you only need one part, keep that track after importing the file into the other program." },
           { "@type": "HowToStep", "name": "Open the file in its destination", "text": "Import the .mid file into another DAW, a notation program, or send it to a hardware synth or MIDI controller that reads standard MIDI files." },
           { "@type": "HowToStep", "name": "Re-assign sounds on the other end", "text": "Because MIDI carries notes and not audio, load or select an instrument sound in the destination program so the notes play back correctly." }
         ]
@@ -62,7 +62,7 @@
         <h1>How to export a MIDI file from your browser DAW</h1>
         <p class="art-meta">By Tongkit Leong · July 7, 2026 · 6 min read</p>
 
-        <p class="lede">A standard MIDI file (.mid) stores the notes, velocities, and timing of your song — not the audio — so you can move an arrangement out of <a href="/studio">Tracks</a> and into another DAW, a notation app, or a piece of hardware. Open the export menu in Tracks, choose the MIDI option instead of WAV or MP3, and you get a file that any MIDI-compatible program can read.</p>
+        <p class="lede">A standard MIDI file (.mid) stores the notes, velocities, and timing of your song — not the audio — so you can move an arrangement out of <a href="/studio">Tracks</a> and into another DAW, a notation app, or a piece of hardware. Choose the MIDI button in the Tracks toolbar instead of WAV or MP3, and you get a file that MIDI-compatible programs can read.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
@@ -88,11 +88,17 @@
         <h3>Step 1: Finish the notes before you export</h3>
         <p>MIDI export carries whatever is in your piano roll and clip lanes at the moment you export — note pitch, timing, velocity, and length. Anything you have not committed to notes will not appear in the file, so quantize, adjust velocities, and finalize your arrangement first. Audio-only elements — a recorded vocal take, a sampled drum loop, anything captured through a microphone — are not notes and will not be part of the MIDI export at all, since MIDI only describes performances, not recorded sound.</p>
 
-        <h3>Step 2: Open the export menu and choose MIDI</h3>
-        <p>In Tracks, the export menu offers a standard MIDI file alongside the WAV and MP3 audio bounce options. Select the MIDI option instead of an audio format.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/export-midi-file-browser-daw.jpg" width="1280" height="720" loading="lazy" alt="Tracks studio with three tracks, C major chords, Bass line and 808 drums, filling four bars under a toolbar that includes the MIDI button, and the chord clip open in the piano roll: four three-note chords, one per bar." />
+          <figcaption>Four bars at 110 BPM: C, A minor, F and G chords on House Piano, a Sub Sine bass line, and 808 kick, snare and closed hi-hat. Press MIDI in the toolbar and all three come out as tracks in one .mid file, with their notes, timing and velocities; the House Piano and 808 sounds stay in Tracks.</figcaption>
+          <a href="/studio#s=1.7VlLb6RGEP4rozr3WjDAmOG2GyXKHiJF2iiX1Rx66GaGGLrZ7mZsx5r_HlXztsGYJKskG06G4at3UV2feYILRFsCguYcIvhBlmpzpEpvjNzwh0IqAwSORQ6R6zoE7vgjRE-gpDQQOQR0TDOUy-lvUsGVgElz_ik9IUiUOUQ-AcYFRD4-43khf6IFRJ8PKMoF19V1TtUdV_VNJmWB8lJAZFTJCWhDVWWPCwaRu0NlisZ3KPEEKYMIYs6C3d7fQRvLdxvr1SY-S8U0ELhLURr0ozBnIFBQE5_R0AUit5X6UZaab35OqZBAIKaGn6R6hAhDRyUXmcYcpXLJEF_I7BEInLIUb50bJ8BwHn5FmIbIda4EpI6to1zQY8ZZE9Y9vaAGo1IqThkHAjI29jfMLM9Te5Gkovol4xeeoYnbgEApUo0JeoJYlsLYCBg3JWLdLQFdKE4ZooPrlUyZ1vT-Vau7nlXvr1hNaKbfbnYQ7EKrBwJJjtjnthU1qbS9znhhzhBhZZI0M1wh3DwW6Fom7wuqsdBxaWSSQOSFjkNAcS0FFbGtcYiNeHmfV944N759MX7BjsRbbE8uLqiV5raVqe0MB23j1Z6Axr_ovMKL7cCVGu3W6KBBt-ArgSyRtqWajGLebIwcooCAoerEjUZtRWrb3OksOKTyy7E1GtNgjb5VB2b8wb6wiuGjz8BSbaQyqRQ4PFITq1KfucKknqUqMbvFmWr7C-MZxRdI8QtXRziQvnQ9BeoKMpXafrnxCBgpGj_z9AEi9zqwNBQ8phhGSIDJe6FpXuDM8nuStVuDodNkYt81DBq2Ms6Nd21jGNpqxPye2M6OsBPOA7_VEFyb4IcKcIJaC_iaJ5yzY91WXjCwXidsKKzT33nd4zFq7hKEQlccTbrushNNRd3M1XzfYj8AU2VuM3GXGoggdELovY37DoDgKpdWXXX5kUEkyiwj9RGxc0hraE-AGlMH4zgehpBxqquxGTaD30aC2aWs6j379_NLC5Vel0A1CRwCUnB9RrNYQeztVWQV-X-KHPDtlKVgicQzqlqSKtF60cEhrLjm5qNg_KE6DvP0oXqbLzIr8-asK6iwFvISR1szaWQm2xv-xb6h3RmqzzxLgECi8JHrdWOAwJf6WG9GLYZXSxac3qXi1Ak6zgvJ_ajkOT2dh0Z3I7J9qwcCscyL59P3rDCNGYPonRu2W4M3mF3uYHQhLKd3vCyqw-RkT4Aprc6N4xNIMilVlXPGv9f6GZ62q0XQhhM4iNZcsPf1ziTYh6rypSlKY7dwO9wJsBI9fcIOULiyVIVvteLopqWROMUJxFla9Bbp8NZ3wyQJoL93Z1yc8CxzdwSENLyeyO1zViqIPPS2XhVw8Lfrqm3gV7B-h52D3nbQbQ_rz7gwi-1c2IVz2P2ou-GMC94cNuhc2M9hey64PSwulC_AwX48D6Pg3XY8EePgXjX86wFfKc21tpvb5wNK247yEsYYZ0lHzT5QrTdZtXG-iZV9Ko-bTxW-R8mO1ab-91OyehluGMq77asUZf-fIEbfCB1zgzk6NiRj3hQZ82t6ta3pVRjU_ModZWPBM7jfsLFgpWNfl449I1Zhj1gFAza18rGVj60iq8i_UWTlYysf-3N8bO_4NE5cZzkfc22zVLuCt2tX9bBPArYjWN97nTgNsB1r6dOF3Rh0go-FY1h3VK07E9o4v5mIbZAHdyw4L-xrnuQ31Lu9PfJg3_Gb0Ak31bnc8pvmdpzffBSpGXKbstrHvgK3-eY4xjfCbHxn9kOT90Zu05AVt_l2dNuxlZXbrNxm5TYrt1lFVpGV26zc5p_kNluXhcHRYcu5DS4nYwyg_-XEHcWGo8xiO6M37H_E8hYo9hc4HCzQu1vi8O0CxeECh_cL9LpzpRt47C4pnjtXvUFXLKmeO1e-odNLCjiaDr_7_BYEc63cB8-18pTi0WRMKB7NxZTi0VRMKB7t5SnFo708oXi0l6cUjzbzhOLxZp6s3pLyjTfzpOolBRzv5knV8yV88S-RQ7OnV1v7Hw">Open this example in the studio</a>
+        </figure>
 
-        <h3>Step 3: Decide between the full song and a single track</h3>
-        <p>You can export the whole arrangement as one multi-track MIDI file, with each instrument on its own channel, or export a single track alone if you only need one part — for example, pulling out just the bassline to rework in another program while leaving the rest of the song in Tracks.</p>
+        <h3>Step 2: Press MIDI in the toolbar</h3>
+        <p>In the Tracks toolbar, the MIDI button sits alongside the WAV and MP3 audio bounce options. Select MIDI to download a standard MIDI file instead of an audio format.</p>
+
+        <h3>Step 3: Know that every note track goes into one file</h3>
+        <p>Tracks exports the whole arrangement as one multi-track MIDI file. Melodic tracks receive channels in sequence, while drum tracks share the General MIDI percussion channel; if you only need the bassline, choose that track after importing the file into the destination program.</p>
 
         <h3>Step 4: Bring the file into its destination</h3>
         <p>Once you have the .mid file, import it wherever it is headed: another DAW's import dialog, a notation program, or a hardware synth's file loader. Because MIDI is a long-standing, universal format, virtually every music program and a great deal of hardware can read it without conversion.</p>
@@ -113,7 +119,7 @@
         <h2>Frequently asked questions</h2>
 
         <h3>Will my drum machine patterns export as MIDI too?</h3>
-        <p>Yes. Drum machine patterns are note data the same way a synth or piano roll part is, so they export as MIDI notes on their own channel, ready to trigger a different drum kit or sampler in another program.</p>
+        <p>Yes. Drum machine patterns are note data the same way a synth or piano roll part is, so they export as MIDI notes on the General MIDI percussion channel, ready to trigger a different drum kit or sampler in another program.</p>
 
         <h3>Does MIDI export include my mixer settings — EQ, compression, reverb?</h3>
         <p>No. Mixer processing shapes audio, and a MIDI file has no audio in it. If you need the processed sound itself, export audio instead — see <a href="/blog/how-to-mix-a-track-basics">how to mix a track: EQ, compression, and reverb basics</a> for what those settings do before you decide which export you need.</p>
