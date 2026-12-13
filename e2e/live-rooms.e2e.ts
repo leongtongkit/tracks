@@ -527,13 +527,18 @@ test.describe.serial('a live set', () => {
   test('a stall past a quarter second still re-sets the listener grid and restarts its loops', async () => {
     test.setTimeout(90_000)
     const before = (await lag()).starts
+    const t0 = Date.now()
     await stallPerformer(300)
     await expect.poll(async () => (await lag()).starts, { timeout: 20_000 }).toBeGreaterThan(before)
     // read the re-set grid as the base was read: settled, then a median. A re-set pins the grid on one
-    // reading of the audio clock, which moves in blocks (Linux Firefox: several ms); steering smooths that out within seconds
-    await probed!.page.waitForTimeout(6_000)
+    // reading of the audio clock, which moves in blocks (Linux Firefox: several ms); steering smooths that out within seconds.
+    // The read waits for 6 s with no new room anchor: a performer re-anchors again whenever its own slip passes 5 ms,
+    // and a reading taken while the grid is still easing onto that is not where the re-set put it
+    const anchors = () => probed!.clock.anchors.filter((a) => a.at >= t0)
+    const restarted = Date.now()
+    for (const until = restarted + 30_000; Date.now() < until && Date.now() - Math.max(restarted, ...anchors().map((a) => a.at)) < 6_000;) await probed!.page.waitForTimeout(250)
     const after = await settled(12)
-    console.log(`STALL-300: sources ${before} -> ${(await lag()).starts}, re-set grid ${after.toFixed(1)} ms vs ${probed!.base.toFixed(1)} ms before`)
+    console.log(`STALL-300: sources ${before} -> ${(await lag()).starts}, re-set grid ${after.toFixed(1)} ms vs ${probed!.base.toFixed(1)} ms before; room anchors since the stall: ${anchors().map((a) => `+${((a.at - t0) / 1000).toFixed(1)} s ${a.ms.toFixed(1)} ms`).join(', ') || 'none'}`)
     expect(Math.abs(after - probed!.base), 'the re-set grid sits on the room clock again').toBeLessThanOrEqual(5)
     await stallPerformer(0)
     await probed!.page.waitForTimeout(8_000) // the performer re-anchors back (one more re-set) before the next test
