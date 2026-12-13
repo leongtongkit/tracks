@@ -21,15 +21,43 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make ambient music in your browser",
-        "description": "Build a complete ambient track in the Tracks browser studio — a slow drone bed, a reverb-drenched evolving chord pad, sparse melodic texture, and gentle automation swells, then arrange and export.",
+        "description": "Build an ambient piece in the Tracks browser studio from a slow pad, a sparse bell texture and a low drone, shaped by reverb sends and slow volume, send and EQ automation, then arrange and export.",
         "step": [
-          { "@type": "HowToStep", "name": "Set a slow tempo, or skip the grid entirely", "text": "Open Tracks and set the BPM low, usually 50 to 75, mainly to keep note lengths and automation lanes readable — ambient rarely locks to a felt pulse the way dance genres do." },
-          { "@type": "HowToStep", "name": "Build a drone bed", "text": "Add a synth track, choose a sine or soft triangle wave, and hold a single low note or a slow-moving two-note interval for the length of the whole track using very long note durations in the piano roll." },
-          { "@type": "HowToStep", "name": "Layer an evolving pad chord", "text": "On a second synth track, voice a slow, open chord with a long attack and long release, then send it heavily to a long-decay reverb bus so the notes blur into a continuous wash rather than sounding like discrete hits." },
-          { "@type": "HowToStep", "name": "Add sparse melodic texture", "text": "On a third track, place a handful of isolated notes or a soft SoundFont instrument spaced several bars apart, each one drenched in reverb and delay so it feels like a fragment drifting through the mix rather than a lead." },
-          { "@type": "HowToStep", "name": "Automate slow movement", "text": "Open automation lanes on the pad and drone tracks and draw slow filter cutoff or volume swells over 16 or 32 bars so the texture breathes and shifts instead of sitting static." },
-          { "@type": "HowToStep", "name": "Arrange without a verse-chorus structure", "text": "Block the track into long sections on the Tracks timeline — build, sustain, and fade — that change by adding or removing layers rather than by changing the beat or the chords." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Keep levels low and even, watch that reverb sends don't build up into a wall of noise, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set a slow tempo",
+            "text": "Set the BPM low, such as 70, mostly so note lengths and automation lanes stay readable; ambient rarely has a felt pulse."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Lay down a held pad",
+            "text": "Add a synth track with a soft pad preset such as Warm Pad and hold slow, open chords for a bar or more each, with a generous reverb send so the changes blur."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add a sparse texture",
+            "text": "On a second track, place a few isolated notes from a bell preset such as Glass Bell, bars apart, sent to reverb and delay so each one drifts."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Hold a low drone",
+            "text": "On a third track, hold one low note under everything with a quiet Sub Sine, which sounds two octaves below the written note."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Automate slow movement",
+            "text": "Draw slow volume, reverb send or EQ band automation over 16 or 32 bars so the texture breathes; filter cutoff is not an automation target."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Arrange by density",
+            "text": "Block the piece into long sections that add or remove layers rather than change the beat."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mix and export",
+            "text": "Keep levels low and even, pull back reverb sends if the wash turns muddy, then export to WAV or MP3."
+          }
         ]
       }
     </script>
@@ -68,42 +96,53 @@
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>What makes a track feel ambient</h2>
+        <h2>A landscape of sustained sound</h2>
         <p>Ambient production works almost opposite to most of the genres people ask about — there's usually no kick drum driving the track, no verse-chorus arc, and no hook to hum back. What replaces all that is texture and patience. A handful of choices consistently produce that feeling:</p>
         <ul>
           <li><strong>A sustained low drone</strong> — one note, or a very slow two-note interval, held for the length of the whole track as a foundation everything else floats over.</li>
           <li><strong>Reverb-soaked pads</strong> — chords with a slow attack and a very long release, sent hard to reverb so individual notes dissolve into a continuous wash instead of sounding like discrete hits.</li>
           <li><strong>Sparse, isolated fragments</strong> — a few notes, a plucked SoundFont sound, or a short recorded phrase, spaced out by bars of silence so each one feels like it's drifting through the space rather than driving it.</li>
-          <li><strong>Slow automation instead of rhythm</strong> — filter cutoffs, volumes, and reverb sends that move gradually over 16, 32, or even 64 bars, giving the track motion without a pulse.</li>
+          <li><strong>Slow automation instead of rhythm</strong> — volume, pan, EQ bands, and reverb sends that move gradually over 16, 32, or even 64 bars, giving the track motion without a pulse.</li>
           <li><strong>Structure by density, not by section</strong> — the track builds and fades by adding or removing layers, not by switching to a different chord progression or beat.</li>
         </ul>
-        <p>Tracks covers all of this with tools already built in — the subtractive and FM synth for the drone and pad, the 16-pad sampler or SoundFont playback for texture, reverb and delay sends for the wash, and automation lanes on every parameter for the slow movement.</p>
+        <p>Tracks offers synth presets for the drone and pad, a sampler or SoundFont playback for texture, reverb and delay sends for the wash, and mixer automation for slow movement. SoundFont playback requires a SoundFont bank you supply.</p>
 
-        <h2>Step 1: Set a slow tempo, or skip the grid entirely</h2>
+        <h2>A slow grid for long breaths</h2>
         <p>Open the <a href="/studio">Tracks studio</a> and set the BPM low — 50 to 75 is a common range. Ambient rarely has a beat you actually feel, so the tempo mostly exists to keep your note lengths and automation lanes readable on the timeline, not to set a groove. If you're building something that's entirely drone and pad with no rhythmic element at all, the exact number matters even less; pick something low and move on.</p>
 
-        <h2>Step 2: Build a drone bed</h2>
+        <h2>Hold four chords across eight bars</h2>
+        <p>On a synth track, voice a slow, open chord — spread the notes wide rather than stacking them tightly, and lean toward suspended or open-fifth voicings that don't resolve strongly in either direction. Set a long attack and a long release on the amplitude envelope so each chord fades in and out rather than starting and stopping cleanly.</p>
+        <p>Send the pad heavily to a reverb bus with a long decay time. This is the single most important move in ambient production: enough reverb turns a handful of chord changes into a continuous, shifting wash where individual notes are hard to pick out. See <a href="/blog/reverb-delay-explained">Reverb and delay explained</a> for how the sends work in Tracks, and don't be shy about pushing the send further than you would on a pop or electronic mix.</p>
+
+        <p>Build the example at 70 BPM in C major, with eight bars and no drums. On the first track, <strong>Warm Pad chords</strong>, choose Warm Pad and draw three notes for almost two bars at a time: C4–E4–G4 in bars 1–2, C4–F4–A4 in bars 3–4, B3–D4–G4 in bars 5–6, and C4–E4–G4 in bars 7–8. These are C, F, G and C chords in close inversions; the shared notes make each change feel gradual. Warm Pad sounds at the written octave. Set its volume to 0.65 and reverb send to 0.6, then listen to how its slow attack and release soften the changes.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-ambient-music-browser.jpg" width="1280" height="720" loading="lazy" alt="An eight-bar 70 BPM ambient piece in Tracks: slow held Warm Pad chords open in the piano roll above a few sparse Glass Bell notes and one long low Sub Sine drone" />
+          <figcaption>Listen to Warm Pad hold each chord for nearly two bars at 70 BPM while the sparse Glass Bell notes trail into reverb. The pad's reverb send is 0.6 and the bell's is 0.75.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-ambient-music-browser.mp3"></audio>
+          <a href="/studio#s=1.7Vnfb9s2EP5XjHtmDUqWZFlvKTYMBTZgQIftIfADLdK2ZopUScpJFvh_H46SbMl2GnttgHb1Uyzpu5863t0XPcMWspCAYqWADO7KRSGUG1mpH0ayWK0dEFhUJWRTSmAjniB7BqO1g4wSsDmTKFWyv7WBHQFXlOJjsUKQqkvIIgJcKMgifCbKSv_GKsju5ygqlLDN75KZjTDthdS6QnmtIHOmFgSsY6axJxSHbBKiMsPyDUo8Q8Ehgzzm-WTBFrCP5C9mytHvjI_ytTbcAoFNgeJgn5RbA4GKuXyNlraQBSdiQCBnTqy0eYIMKn9jq4tcoESpOWIrLZ-AwEoWeEnHNMZYHv9EmIUsoDsC2ubeS6HYQgrexfTAtqjBsgcgoHPnLzGjoiz8j2WhBGTvgoiAFFshUX8cE6hVYTE1z5DrWjnIYkyxqxEdhgRsZQTjiE53O_Jf7b5udnIwGyR9s8nQ7JJJe7ld2jM7PWM16FkdBBvvdnMCyxKxx7YNc4X2Rc5F5daQ4XtZFtIJg3D3VKFrUj9UzGKd5LXTyyVkwZRSAkZYrZjKReuTUNu7svGGjoPYH4o_sBrxerLzAFTLSl_GDG_PCDReErD-1cQEDGTBOB14wvBW2GLTFpu00Hi3IyCX2ldTl05Mmg9Q-EJwzKyEs6irKnx104N-ShqfqH9B5zR4By_Vgel-9AfVcHx0D7ywThtXaIU9o3C5qe1aGMzoWpsaU1utmfV3uJAMz44RW2EWMCd96fb0t6-Pm8IXy3hCwGnV-VkWj5AFu4GloeCiwDBSAlw_KMvKCntV1JNs3Ro0m14mumrZW6PjKN7tgxga6-Sinlzie9cKe0G0V4EamuiHCrB1-iinMYGlEHzR1dTBPJZXm7Fhhyz-weOPNcNFjqrpOOl5jaVTMtuW2YoVqq0w39mDEEsCuKlLn4xN4SCDlKbQO42zAwDBTTq9uubnBw6ZqqUk7XRIKNkbmhFgzrXhUDrBIKRgtmmaadfzfSIwv4w35ef_3p9aaPQGBJpOQAloJewazWI-sLxvIjeRH1NkjqdT14ovNc6oZj9qRNsVB_uwEVa4D4qLx2YclsVjc5q3WtZNI8IGUjHlTZQ1dre2U1kt9f5CfPJH9DBE7VrIJRBYGnwUTA59gMCndoZ2nQvjayUrwTaFWh0EKT2RnJ2VXBer9dBocka2b3VOINdlddyA1wbzKDmuXel-bZgMmlcw6F0IK9lG1FUzUFZ-CLyklY5pRGAptTZN0rn42dojPNvvFvE-nJgi2grF77qxIhR_37z82lW18zu47-8EeI2-PmMRGNxamne_14vdm9VOYyMnkMui6q3RTCzZJGIR9LduKdQKB9oEaYJ2om3K--e8NpBNcZy0CwP2_nZsJKGv4c9goyuw0_PY9AofzmLjK7Cz81hcgk_A8TXgJLwG_EIqwuiKXJwHv_BCzoMHbszxZFlhrV_i7uco7cuK82iR5HFyYGc_FdYx5UYLIeXF3OwXyawdvRdSDtnZornzBvSs2Y47vhJ8lq8kV_KVl8nZ0GrYWZ2eszr5AqvfMzcL6Qk5S4_I2eQibkaxp_OWeVkfpudb4TE1Q2jckrMWitu-8dc3dvbG7OyIZqVn6dkbsLPmZHbkLHqRmoXxK9ws7HGzuE_pbtzsJnIT-SFEvho3m6Q3bvZNcjP8511HznAkfl16Rmc0jRfx7HJ6FrZLe7Bf2acHmhH3WQY9QfaoTjSAzk6VBgdo2icN01No0tf6ImVYRsFkls-iA2X4VT-MuNF-I7qILnysF6OPzQbVJwvNIvnmZOFd-NkNevZd7O3_F7YQv0YWLqQK0dH-337IoePgRhdudOFLP-Z0M7xhDH2-cKMLN5GbyI8m8vXowo0tfJNsIXi7LzlpwoN0MeXXf8nB7w2nHw4GBCB5BXqy1c-7MdMMnX8B">Open this example in the studio</a>
+        </figure>
+        <h3>A second colour for the same harmony</h3>
+        <p>A soft string, choir, or pad SoundFont layered quietly underneath or on top of the synth pad adds a second, slightly different texture without adding a second idea — it's still the same slow chord, just with more grain to it. Keep it low in the mix so it thickens the pad rather than competing with it.</p>
+
+        <h2>A low note beneath the changing chords</h2>
         <p>Add a synth track and open the subtractive synth. Choose a sine or soft triangle wave — you want something with almost no edge to it — and set a low-pass filter with the cutoff turned well down so the tone stays round and distant rather than bright.</p>
         <p>In the piano roll, hold a single low note for the length of the entire track, or write a very slow alternation between two notes a fifth or an octave apart, each held for many bars. This drone is the floor everything else sits on, so it should be felt more than noticed — keep its volume well under the pad and texture layers.</p>
 
-        <h2>Step 3: Layer an evolving pad chord</h2>
-        <p>On a second synth track, voice a slow, open chord — spread the notes wide rather than stacking them tightly, and lean toward suspended or open-fifth voicings that don't resolve strongly in either direction. Set a long attack and a long release on the amplitude envelope so each chord fades in and out rather than starting and stopping cleanly.</p>
-        <p>Send the pad heavily to a reverb bus with a long decay time. This is the single most important move in ambient production: enough reverb turns a handful of chord changes into a continuous, shifting wash where individual notes are hard to pick out. See <a href="/blog/reverb-delay-explained">Reverb and delay explained</a> for how the sends work in Tracks, and don't be shy about pushing the send further than you would on a pop or electronic mix.</p>
+        <p>For the example, add <strong>Low drone</strong> with Sub Sine at volume 0.3 and reverb send 0.1. Hold written C4 for bars 1–4 and again for bars 5–8. Sub Sine sounds two octaves below the piano-roll note, so these notes sound as C2; that quiet root sits under both the C and F chords and adds tension under G before the return.</p>
 
-        <h3>Adding a second texture layer</h3>
-        <p>A soft string, choir, or pad SoundFont layered quietly underneath or on top of the synth pad adds a second, slightly different texture without adding a second idea — it's still the same slow chord, just with more grain to it. Keep it low in the mix so it thickens the pad rather than competing with it.</p>
+        <h2>Let isolated bells drift through</h2>
+        <p>On another track, place a handful of isolated notes — a soft mallet or bell SoundFont, or a sample played through the sampler — spaced several bars apart rather than in a repeating pattern. Each one should feel like a fragment that drifted into the mix and out again, not a melody you could hum back.</p>
+        <p>Send this layer to both reverb and delay so each note trails off into a cloud of repeats rather than stopping abruptly. If you have a recording of a real instrument, a field recording, or a spoken phrase, this is also a good place for it — record it in with the <a href="/studio">studio's</a> mic input, then use the clip’s Warp control to follow tempo changes: Stretch preserves pitch, while Repitch changes speed and pitch together. See <a href="/blog/time-stretch-repitch-browser">Time-stretch and repitch in the browser</a> for how that works.</p>
 
-        <h2>Step 4: Add sparse melodic texture</h2>
-        <p>On a third track, place a handful of isolated notes — a soft mallet or bell SoundFont, or a patch from the 16-pad sampler — spaced several bars apart rather than in a repeating pattern. Each one should feel like a fragment that drifted into the mix and out again, not a melody you could hum back.</p>
-        <p>Send this layer to both reverb and delay so each note trails off into a cloud of repeats rather than stopping abruptly. If you have a recording of a real instrument, a field recording, or a spoken phrase, this is also a good place for it — record it in with the <a href="/studio">studio's</a> mic input, then time-stretch or repitch it to sit inside the track's key and mood. See <a href="/blog/time-stretch-repitch-browser">Time-stretch and repitch in the browser</a> for how that works.</p>
+        <p>For <strong>Distant bells</strong>, choose Glass Bell and place written C5, A4, B4 and E5 at beats 3, 11, 20 and 28, each one beat long. The preset's strongest oscillator sounds an octave above those written notes, with a quieter higher layer. Set volume to 0.38, reverb send to 0.75 and delay send to 0.3. The gaps matter as much as the notes: let the tails occupy the space before adding anything else.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 5: Automate slow movement</h2>
-        <p>Static layers get boring fast, even in a genre built on stillness. Open the automation lane on the pad track and draw the filter cutoff rising and falling gradually over 16 or 32 bars, so the tone opens up and closes back down like something breathing. Do the same with a reverb send level, or with the drone's volume, so no single parameter sits completely flat for the whole track.</p>
+        <h2>Make the wash breathe over time</h2>
+        <p>Static layers get boring fast, even in a genre built on stillness. Open the automation lane on the pad track and draw its volume rising and falling gradually over 16 or 32 bars, so the layer breathes. Do the same with a reverb send level or the drone’s volume; Tracks also offers pan, delay send and EQ band automation. Filter cutoff itself is not an automation target.</p>
         <p>The key difference from automation in a beat-driven genre is timescale — instead of a swell over one phrase, think in terms of the whole track. See <a href="/blog/automation-in-your-mix">Automation in your mix</a> for the general mechanics of drawing and editing automation curves in Tracks.</p>
 
-        <h2>Step 6: Arrange without a verse-chorus structure</h2>
+        <h2>Shape a longer piece by changing density</h2>
         <p>Ambient tracks rarely use pop song structure. A shape that works well instead:</p>
         <ol>
           <li><strong>Build (30–60 seconds):</strong> the drone enters alone, then the pad fades in underneath it.</li>
@@ -113,7 +152,7 @@
         </ol>
         <p>Block these sections out on the Tracks timeline as long, simple regions — see <a href="/blog/song-structure-arrangement">How to arrange a song</a> if you want the general approach to structuring a track before you specialize it for ambient's slower pacing.</p>
 
-        <h2>Step 7: Mix and export</h2>
+        <h2>Keep the ambient wash clear</h2>
         <p>Ambient mixing is less about separation and more about not letting the wash collapse into noise:</p>
         <ol>
           <li>Keep the drone quiet enough that it's felt as low-end weight, not heard as a distinct note.</li>
@@ -135,15 +174,15 @@
         <p>Longer than most genres — 4 to 8 minutes is common, and some pieces run much longer, because the genre relies on patience and slow change rather than a compact hook. Start with something in the 4-to-6-minute range while you're learning the pacing.</p>
 
         <h3>Can I use field recordings or my own voice in an ambient track?</h3>
-        <p>Yes. Record any source through the <a href="/studio">studio's</a> mic input, then use time-stretch, repitch, reverb, and delay to fold it into the texture. A recorded phrase pitched down and drenched in reverb is a classic ambient move.</p>
+        <p>Yes. Record a source through the <a href="/studio">studio's</a> mic input, then use the clip’s Warp control, reverb, and delay to fold it into the texture. Repitch follows tempo changes with pitch and speed together, while Stretch preserves pitch. A recorded phrase pitched down and drenched in reverb is a classic ambient move.</p>
 
         <h3>Why does everything sound muddy when I add more layers?</h3>
         <p>It's almost always the reverb sends stacking up. Each layer sounds fine sent to reverb on its own, but three or four sent hard to the same long-decay bus can blur into an indistinct wash. Pull back the send on whichever layer matters least at that moment, or automate sends to drop out during the busiest sections.</p>
 
         <div class="cta-card">
           <div>
-            <h3>Start building your ambient track now</h3>
-            <p>Synths, reverb and delay sends, and automation on every parameter — everything you need, free in your browser, no account required.</p>
+            <h3>Open a space for your own ambient piece</h3>
+            <p>Synths, reverb and delay sends, and mixer automation — everything you need, free in your browser, no account required.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
