@@ -76,7 +76,7 @@
         <ul>
           <li>You add a <strong>SoundFont</strong> track, which is its own track type alongside synth, drums, sampler, and audio tracks.</li>
           <li>You load a <code>.sf2</code> file from your device. Tracks parses it and stores the raw bytes locally in your browser — nothing is uploaded anywhere.</li>
-          <li>A preset dropdown lists every instrument the bank contains, labeled by bank and program number plus its name, so you can pick the one you want to play on that track.</li>
+          <li>A preset dropdown lists every instrument the bank contains, labeled by program number and name, with the bank number when nonzero, so you can pick the one you want to play on that track.</li>
           <li>Once a preset is selected, the track behaves like any other instrument track: write notes in the piano roll, play it live from a MIDI keyboard, and mix it with EQ, compression, and sends.</li>
         </ul>
         <p>One honest limitation worth knowing before you build a project around it: because the <code>.sf2</code> file itself stays local to your browser, it isn't embedded when you save or share a <code>.tracks.json</code> project file. If you hand that project file to someone else, they'll need to load the same SoundFont bank on their end for the SoundFont tracks to sound right. Bounced audio exports (WAV/MP3) aren't affected by this — once you export, the sound is baked into the file the same as any other track.</p>
@@ -106,6 +106,12 @@
 
         <h3>Step 2: Load a .sf2 bank</h3>
         <p>Click <strong>Load .sf2</strong> on that track and choose a SoundFont file from your device. Tracks parses it and shows you how many presets and samples it contains, confirming it loaded correctly.</p>
+
+        <figure class="guide-example">
+          <img src="/media/guides/soundfont-instruments-explained.jpg" width="1280" height="720" loading="lazy" alt="Tracks studio with a SoundFont track called SoundFont piano holding a four-bar part; its Instrument tab says No SoundFont loaded, shows a Load .sf2 button, and notes that SoundFonts stay on this device." />
+          <figcaption>A SoundFont track before a bank is loaded: the Instrument tab says No SoundFont loaded, offers Load .sf2, and notes that SoundFonts stay on this device. The example's four-bar part in C major (C, Am, F and G chords, each answered by two single notes) is already written on the track: open it, load any .sf2 of your own, pick a preset and press play.</figcaption>
+          <a href="/studio#s=1.7VZNb-M2EP0rwZzZQLIlf_C2LVogh5626CXwgRZHNmuJ1JKUkzTwfy-GlGQpkZPttd2TRfPNJx8f5xXOwBcMtKgROHw1rZa_Ge3vGiW0uVP67hdgsG9q4GmSMDjhC_BXsMZ44AkDV4iKDGvxl7FwYeBVjV_VgUC6rYFnDCRq4BntYd2Y30UD_HFHpqjRxe9a2BPablEZ05C90cC9bZGB88LGeKgl8HRFzqwoTmTxCkoCByH2abLZC7hVDDA4KTIHRxul0R4YNMIXR4p2Bp4Opg9a0WYhPB6MfQEOrUMLDM5GFUjw2kgCNqZ6AQaHStEyuU9yKub5T4I56tmFgXFFSBO12Fco-6KexJk8OPEEDEzhw5JairUKH6XS8Z8Kz1iR9zWDVitHjXmFwrTah6Ql-pag6YKBaywKSeD8cmGjoKWo3H856o5BWRP2bWwrvDKB5BIbfwROZ1KqyqMluH9pKLXKPDXCOTr01puyBJ4lRHiLzmihi3C6GyLg-Usds0nul-FC_EFMDMtL2Cevog4UFoETRIqQZpozcF1xln4X-SSXN_BFh86u6AuDqjSBTn1PqXOhSgSeM_DCHtA7cteowO3kGiJhMbMknNKch-T-X_ignj-Hq2olbT2CVM4b65XRJBvKF7Z1x3BziqOxLfW3OYp4lyRWgi6PxTPaPezY2Lq7_90ZSqsCY6jj3ug-z1o9A08vk0hTw72iMjYMpHnSTtQNqVU2suzSmlr1rdhcOTOEI7INRcybZSOzVVCvA4lBNvEQq586IPEMVa5zBiWi3PfMukYnknUdmxo79Td2NC_I8zjlJRGnFq7j2UEo3dUXpX1BhABp2zq04qQ8cNgkGxhdyO0VQODYzOAufj5I4LqtKta9DquEDYG2DIT3XTFJsqQSKhQuauam1_xQCXVXyEi-8Pv4PkL0mzKIYpAwMBrdkcKSuBK5f5j8MPl_muzodg4jDo_zUTTtxhtSYYsO_YOW-BxfxFo9x9t8NlVb9_LXCB0i1C1JW680pjLDAr-FG3p9Rt0RqxIYlJa20uVVBhh86x6_frSj8jrLBsVJ6cPVMDy_U8vtrOVRHY7ToKsZ23HUHYPC1M1b9T1aamMlgf-UbobBYTnRrnQiXQSrxQnbJr4mh_AC3PKa3CcZg7IyxsaeS_zVvX17xDBd5EM5eUJoh1p-6cYmLX-OJ9_6pvVhAA_izkC2lOkrMcDS1BIPfvBK0i1ab0jFGRSVakYz9DbBdL_OtjAeuSvUB3rL0hUDbTx2ijzsy9YCTwNZ4qxAwt8PcYtA4A-w2YBdbT7Drq9-R9BFD511uhohl--R8y6zT6r6DHoj_ix2O9-s1YdV5SPk-j1yO5vq5vurmoXm80c1i71RVZq8Tzafb1aafm9d6WImg3w7n-0seLW4kcMseH2jtux9wrf85h8zcUcK5dC5MAk_xmV4BeL09Q8">Open this example in the studio</a>
+        </figure>
 
         <h3>Step 3: Pick a preset</h3>
         <p>Open the preset dropdown and choose the instrument you want from the bank. A General MIDI bank will typically give you a full set — grand piano, electric piano, strings, brass, organ, guitar, and more — all in one file.</p>
