@@ -3,7 +3,7 @@
 // file stays small enough to read and edit by hand.
 
 import { PRESETS } from '../patch/presets'
-import { MAX_EQ_BANDS, beatsPerBar, defaultProject, newId, newTrack, type EqBand, type KeySig, type MixerState, type Project, type TrackData } from './project'
+import { MAX_EQ_BANDS, beatsPerBar, defaultProject, newId, newTrack, type EqBand, type KeySig, type MixerState, type Project, type TempoEvent, type TrackData } from './project'
 
 /** One note: start beat, MIDI pitch, length in beats, velocity 0..1. */
 export type ExampleNote = [number, number, number, number]
@@ -42,6 +42,8 @@ export interface ExampleSong {
   bpm: number
   key: KeySig
   timeSig?: { num: number; den: number }
+  /** tempo changes after beat 0, as the ruler's tempo flags make them (beat 0 is bpm) */
+  tempoMap?: TempoEvent[]
   bars: number
   tracks: ExampleTrack[]
 }
@@ -59,6 +61,11 @@ export function buildExample(spec: ExampleSong): Project {
   if (spec.timeSig) p.timeSig = spec.timeSig
   const len = spec.bars * beatsPerBar(p.timeSig)
   p.loop = { on: true, start: 0, end: len }
+  for (const ev of spec.tempoMap ?? []) {
+    if (!(ev.beat > 0 && ev.beat < len)) throw new Error(`tempo change at beat ${ev.beat} is not inside the example`)
+    if (!(Number.isInteger(ev.bpm) && ev.bpm >= 20 && ev.bpm <= 240)) throw new Error(`tempo change bpm ${ev.bpm} is not a whole number 20..240`)
+  }
+  p.tempoMap = [...(spec.tempoMap ?? [])].sort((a, b) => a.beat - b.beat)
   p.tracks = spec.tracks.map((t): TrackData => {
     if (!t.notes?.length) throw new Error(`track "${t.name}" has no notes`)
     if ([t.kit, t.preset, t.soundfont].filter(Boolean).length > 1) throw new Error(`track "${t.name}" can be a kit, a preset or a SoundFont, not more than one`)

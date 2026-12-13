@@ -55,6 +55,15 @@ describe('guide standard', () => {
     expect(() => buildExample(song([kick, pad({ duck: { by: 'Nobody', amount: 0.5 } })]))).toThrow(/another track/)
   })
 
+  test('an example can carry tempo changes like the ruler makes them, inside the example only', () => {
+    const song = (tempoMap) => ({ name: 'Tempo', bpm: 90, key: { root: 0, scale: 'major' }, bars: 4, tempoMap, tracks: [{ name: 'Kick', kit: '808', notes: [[0, 36, 0.25, 0.8]] }] })
+    expect(buildExample(song(undefined)).tempoMap).toEqual([])
+    expect(buildExample(song([{ beat: 12, bpm: 120 }, { beat: 8, bpm: 100 }])).tempoMap).toEqual([{ beat: 8, bpm: 100 }, { beat: 12, bpm: 120 }])
+    expect(() => buildExample(song([{ beat: 0, bpm: 100 }]))).toThrow(/not inside the example/)
+    expect(() => buildExample(song([{ beat: 16, bpm: 100 }]))).toThrow(/not inside the example/)
+    expect(() => buildExample(song([{ beat: 8, bpm: 300 }]))).toThrow(/20..240/)
+  })
+
   test('an example track can be a SoundFont track with no bank loaded, but not also a preset or a kit', () => {
     const song = (track) => ({ name: 'Bank', bpm: 90, key: { root: 0, scale: 'major' }, bars: 1, tracks: [{ name: 'Piano', notes: [[0, 60, 1, 0.7]], ...track }] })
     const p = buildExample(song({ soundfont: true }))
