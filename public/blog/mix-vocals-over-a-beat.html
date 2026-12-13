@@ -21,14 +21,38 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to mix vocals over a beat so they sit in the track",
-        "description": "Mix a recorded vocal over a beat using level, EQ, compression, de-essing, and reverb and delay sends so it sits in the track.",
+        "description": "Mix a vocal over a beat in the Tracks browser studio: set its level, high-pass it with the EQ, tame S sounds with the de-esser, compress it, then place it with the reverb and delay sends and check it against a reference.",
         "step": [
-          { "@type": "HowToStep", "name": "Set the vocal level against the beat first", "text": "Pull the vocal fader up until every word is clear over the drums, before touching any effect." },
-          { "@type": "HowToStep", "name": "Cut rumble and mud with EQ", "text": "Add a high-pass filter below roughly 80 Hz and cut boxy low mids so the vocal stops competing with the bass and kick." },
-          { "@type": "HowToStep", "name": "Even out the level with compression", "text": "Use the compressor to tame the loudest syllables so the vocal stays steady through quiet and loud lines." },
-          { "@type": "HowToStep", "name": "Add a de-esser and a little brightness", "text": "Tame harsh S sounds, then add gentle high-end lift so the words stay clear over cymbals." },
-          { "@type": "HowToStep", "name": "Place the vocal with reverb and delay sends", "text": "Send a small amount to a short reverb and a tempo-synced delay so the vocal sits inside the beat rather than on top of it." },
-          { "@type": "HowToStep", "name": "Check against a reference and in mono", "text": "Compare against a finished song in the same genre and listen in mono to confirm the vocal stays centered and clear." }
+          {
+            "@type": "HowToStep",
+            "name": "Set the level first",
+            "text": "Balance the vocal fader against the beat before adding any effects, so every word is audible without the vocal sitting on top."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Clean the low end with EQ",
+            "text": "Click edit in the vocal's EQ section and add a high-pass around 80-120 Hz; cut a little around 2-3 kHz on chords or other parts that crowd the voice."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Compress so every word stays audible",
+            "text": "Turn on Comp and set threshold, ratio, attack and release so quiet words come up and loud ones are held back, then add make-up gain."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Tame the S sounds",
+            "text": "Turn on De-ess and set its amount and frequency by ear. In Tracks the de-esser runs after the EQ and before the compressor."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Place it with sends",
+            "text": "Add a little Rev and Dly send so the vocal sits in the same space as the beat without washing out."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Check against a reference",
+            "text": "Compare with a finished song at the same loudness and listen on a phone speaker to make sure the vocal stays clear."
+          }
         ]
       }
     </script>
@@ -83,19 +107,26 @@
         </ul>
         <p>These are starting points. Sweep the band while the beat plays and stop where the voice gets clearer, not just brighter. The <a href="/blog/eq-cheat-sheet-by-instrument">EQ cheat sheet by instrument</a> lists the usual ranges.</p>
 
+        <figure class="guide-example">
+          <img src="/media/guides/mix-vocals-over-a-beat.jpg" width="1280" height="720" loading="lazy" alt="The Tracks mixer for a Soft Sax lead standing in for a vocal, with Comp and De-ess on, above House Piano chords with a 3 dB cut, Sub Sine bass and an 808 beat" />
+          <figcaption>Soft Sax stands in for a lead vocal over the beat; its EQ has a 100 Hz high-pass, Comp is set to a 3:1 ratio, and De-ess is on. Listen for the lead against the chords, which have a 3 dB cut at 2.5 kHz, with small Rev and Dly sends on the lead.</figcaption>
+          <audio controls preload="none" src="/media/guides/mix-vocals-over-a-beat.mp3"></audio>
+          <a href="/studio#s=1.7VtNb9s8Ev4rxpzZQNSXZd3eBRbYHhZYoIv3UuRAW5StjSSqIuUkG-S_L4b6ohI6DtMuttvqFNt65uFwyBnOU6pPcIbUJ1CzikMKf4oDKz9J9VjyTclZthFn3m7YZs-ZAgL7poJ05xO444-QPkErhILUIyAPrET7iv1LtPBMQBUV_1IcEVR3FaQhgYzXkIb4jFeN-DtrIP16i6a85rL_XLH2jrfDl1KIBu1FDalqO05AKtb24_E6g5TGSNaywx1aPEGRQQpeHIfhgXGY5vRF5GrzhT3oCQGBuwKNQT7W6gQEGqYOJxznDCl9ZQQEDkzxo2gfIYWmaJD4LIoDR5NKZAgu-ZEpAQSOZYE_eDdegJN5-BOBElLqPRMQ8qDd5DXblzwbJ3XPzsgh2T0QEAelv2JIeVXoD3lR97-U_MxLZI8JdHUhMTBPcBBdrbTrGVcdQqlPQDYtzjb1bqLnZ3Jx0G8da7kx7if65sB-9B0j56yUH5vv1nHUWwJ5hdiXY7dMFULv94w36gQprktelIq3CFePjV5Ocd8wKXHpOyXyHFKfeh6BlktRsxqXnt4kuAnPf1S9N95NoJPin7gb9ddn_RxZWaW3MdP7IiKgvUSX8W8SEWjxA00WrvTo-AXaAD8TKHOhN9QYUYybniOHNCKgWHvkSiJbU-g9vptH8EjvF7qkl8lGogd8TeNZaPqgP-h8bTN89BWyQirRqkLUWDoKdWg7eeItxvUk2g4D3JyY1L9kvGSPODA_83YPt8S0HorAsIhZW-gtgyFXoh79rIoHSOnzYqSl4b7AaSQEMnFfS1Y1WLJCw3Jwa2k1hiKZN800HO62aRJ2s9Awi3UJO2JFCBcM_eyXBFhB9Sy3EYGc82w_bq15dNxlQ8SWhbL4N4fUv9Eb_YDUps9-jLunYnLYa0dW1MMMdYGnvoeArO0qHYy7QkEKiZeAkZO7GYDgPpyarv_4OYO07sqSDIdE7JFpoB0BptQwHQ9rZctLzmRfOpOx9OtAYHxZ1m8__ffr6xF6XkqgrwceAVFzecJhMR64vVeT1eT3NLnF7BRdneUCT6q-TepNh14H63DLJVef64w_9IdiVTz02XwWZVeNBbBhtR6h6rC4DYVKilJMX_g3naHDSXoqjqfhKM1bfKTP0aEMEPg2HO5j4cIz5CCqF12fOrU4nzLD9iSZDvFgUUToooYgrGJ3vGvwqMbSftTleFlgZ17vxgsJ5KUQbT_9jP9VyqUbbDrqw3E2ceQhWPI6-0MP6_df_jLWMdGpplO6L9bFlkDWocNPuCItNhL9QkzcWEpZpwRWVQKHsmiM1vZAIz_f8gDMTrjk9RFPFxoTqIXiQ4Wcnmed7hjwEBmO73hLYGysYr2jejC1gncz2DfA_gCmNzN260_YxICGNl4Duw0NcHTNCQMbW3wwJ2dik2u8kQHeXfHYnB31bJEIZ-IF2LcyU3ssaOAQDBpejcYt5pfkUuqe6ustWuuNFcZeFORhMmumv4lO8s0_ClaLDXZFmXyvcDIsl9rpjj9Ki3ZqRPm4UE6Rq3JSbcHqY8nfLye-R8U4ibbYGDX4TbVTkLzQTt4r7RQutVN8QTt5_iCHdoMcQud1evgW7YRHQjY0vj16An9EO9lFzyqcLMKpT5ExEjtDAAUL5fIz6aaxl-mFk1U2BatqWk1Wk9_D5Ieppsh3l00NZ3dFfZxUkx_NsulToHUTvayaXsubD8mm7xRNA35WTdEF1TRLph-tlzK2jb3Ay9z1UmD20N7UQ8emArJiQwfs1o4NHXywYi_4YMXu7NjEwQcrNnLAXvBh0komOHIBx74LeLEcF6VSxoP8kCSecb3U7Tdfippv9n3f-77rpcFoKZEGhh8vkYbmdLrl8d-UDLv_C6Hyi8gjGl2TR--7WMJafOFmyaqOXl5EhaM6ilZ5tN4rrfroZ2lEV5PV5Cc0-WH6CFtFV31Uint54mU-XysFb14rkYvKinqvL6R2Vku8yloOGlts37jMWmXZ0EJzzmKW5x-QZdQuRxZXLLaLKRNrUUQmNNraaW13TSbWInIW0ODChZBtaibYJlsW2OgCsXVyBviyxNlRL0_oIZ8lTuIl4xuAg7rpD-lL6uZzXailsun6buy_oGx-OYXxi-ia0Lt67fPOV-YmqULHm5ztrFVWZbMqm1XZrMpmNVlNVmWzKpv_qbJhnPIs2H9A2fT_tWLoFoJ4ftPMfC2NWsHJ2zroIrOBDVyIQxeXIxfm-MYOj-1v6W1duBMXr3cuzPTqGppgpzWkVxdxsT2clpGGbtGmTktpxGTChvN1XLS4HDUdsaFDew5cJaYuxL4Dse9CHDgQBy7EoQNx6EJ8BbogjlyIYwfi2IV460C8dSFOHIgTF-KdA_HOKUFcUo-65Z5T8jllH3VJP-qUf9QlAalTBlKXFKROOUhdkpC-Iwtf_XPf7ShCe0n6Hw">Open this example in the studio</a>
+        </figure>
+
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
         <h2>Step 3: Compress so every word stays audible</h2>
         <p>Rap and sung vocals both swing between whispers and shouts. Add the compressor and lower the threshold until the loudest words trigger a few dB of gain reduction. A moderate ratio, a fast-ish attack, and a release that lets the compressor recover between phrases is a sensible start. You are aiming for a vocal that stays in front without anyone noticing the compressor. For the controls in detail, see <a href="/blog/compressor-vs-limiter-explained">compressor vs limiter explained</a>.</p>
 
         <h2>Step 4: Tame the S sounds</h2>
-        <p>Compression and a high-end lift both make sibilance (harsh S and T sounds) louder. Add the de-esser after them and reduce the band until the hiss stops cutting through. See <a href="/blog/de-esser-explained">the de-esser guide</a> for how to find the right frequency.</p>
+        <p>Compression and a high-end lift both make sibilance (harsh S and T sounds) louder. Turn on De-ess and adjust its amount and frequency until the hiss stops cutting through. In Tracks, the de-esser follows the EQ and precedes the compressor in the signal path. See <a href="/blog/de-esser-explained">the de-esser guide</a> for how to find the right frequency.</p>
 
         <h2>Step 5: Place it with reverb and delay sends</h2>
         <p>Use the send controls rather than putting reverb directly on the track. Send a small amount of the vocal to a short reverb, which gives it a sense of space, and a second send to a tempo-synced delay for echoes that land on the beat. Keep both low enough that you only notice them when you mute them. If the vocal gets washed out, shorten the reverb or cut the send level. More on this in <a href="/blog/reverb-delay-explained">reverb and delay explained</a>.</p>
 
-        <h2>Step 6: Check against a reference and in mono</h2>
-        <p>Drop a finished song in your genre onto a spare track and flip between it and your mix at the same loudness. Ask whether your vocal is louder, darker, or more distant than theirs. Then fold your mix to mono to confirm the vocal stays centered and clear. The <a href="/blog/reference-track-mixing">reference track guide</a> shows the method.</p>
+        <h2>Step 6: Check against a reference and on a small speaker</h2>
+        <p>Drop a finished song in your genre onto a spare track and flip between it and your mix at the same loudness. Ask whether your vocal is louder, darker, or more distant than theirs. Then play it on a phone speaker or a single earbud, where the low end and stereo width mostly disappear, to confirm the vocal stays clear. The <a href="/blog/reference-track-mixing">reference track guide</a> shows the method.</p>
 
         <h2>Common mistakes</h2>
         <ul>
@@ -108,7 +139,7 @@
         <h2>Frequently asked questions</h2>
 
         <h3>What order should vocal effects go in?</h3>
-        <p>EQ to clean, compression to even out, de-esser to control harshness, then reverb and delay on sends. The <a href="/blog/vocal-chain-order-explained">vocal chain order guide</a> explains why.</p>
+        <p>In Tracks, EQ cleans first, the de-esser controls harshness before compression evens out the level, and reverb and delay sit on sends. The <a href="/blog/vocal-chain-order-explained">vocal chain order guide</a> explains why.</p>
 
         <h3>How loud should the vocal be compared to the beat?</h3>
         <p>Loud enough that the words are clear on small speakers without straining, and not so loud that it floats above the music. Check on headphones and a phone speaker.</p>
