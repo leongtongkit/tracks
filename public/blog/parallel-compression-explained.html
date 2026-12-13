@@ -24,10 +24,10 @@
         "description": "Blend a heavily compressed copy of a track under the original in the Tracks browser studio to add punch and density while keeping natural dynamics.",
         "step": [
           { "@type": "HowToStep", "name": "Make a copy of the track", "text": "Copy the clips from your drum, bass or vocal track onto a second track, so you have an untouched original and a duplicate that will carry the heavy compression." },
-          { "@type": "HowToStep", "name": "Compress the copy hard", "text": "Add a compressor to the copy only. Use a high ratio (6:1 to 10:1), a low threshold so it works constantly, and a fast attack so it clamps transients." },
+          { "@type": "HowToStep", "name": "Compress the copy hard", "text": "Turn on the compressor on the copy only, with the Comp button on its mixer strip. Use a high ratio (6:1 to 10:1), a low threshold so it works constantly, and a fast attack so it clamps transients." },
           { "@type": "HowToStep", "name": "Blend it under the original", "text": "Start the compressed copy's fader all the way down and raise it slowly until the track feels thicker and punchier, then stop." },
           { "@type": "HowToStep", "name": "Check against the original", "text": "Mute and unmute the copy at matched loudness, and make sure the blend sounds better, not just louder." },
-          { "@type": "HowToStep", "name": "Group and glue", "text": "Put both tracks on one group bus so a single fader moves the combined sound, and automate that bus if the section needs it." }
+          { "@type": "HowToStep", "name": "Group and glue", "text": "Put both tracks on one group bus so a single fader moves the combined sound." }
         ]
       }
     </script>
@@ -81,12 +81,18 @@
         <p>If a sound already feels dense, skip it. Parallel compression adds density, so more of it is not the fix for a crowded mix. For that, see <a href="/blog/fix-muddy-mix-browser">how to fix a muddy mix</a>.</p>
 
         <h2>How to do it in Tracks</h2>
+        <figure class="guide-example">
+          <img src="/media/guides/parallel-compression-explained.jpg" width="1280" height="720" loading="lazy" alt="The Tracks mixer with two drum strips playing the same beat: Drums with its compressor off and its fader at 75, and Drums crush with Comp on at Thr -40, Rat 10:1, Atk 1 ms, Rel 80 ms and Mk 300, its fader at 35" />
+          <figcaption>Listen to four bars at 96 BPM: the same 909 beat plays on two tracks. Drums stays clean at 75; Drums crush is compressed hard (threshold -40, ratio 10:1, 1 ms attack) and blended in at 35, which lifts the quiet ghost snares under the clean hits. A Sub Sine bass plays along.</figcaption>
+          <audio controls preload="none" src="/media/guides/parallel-compression-explained.mp3"></audio>
+          <a href="/studio#s=1.7VpNb-M2EP0rwZy5gagvy7rtonvYQ4ECW_QS-ECLtC1EIlWRcpIG-e_FkJItZeV1WbTAJqtTrPjNcIYcvhk9-BmOkIcEJKsF5PAba1lVieqGt12tb0p58_mmLqVqgcC2qSFfpwTuxRPkz9AqZSCPCeiCVWjsgC8ETFmLr-UeQbKrLYYLCXmM34m6Ub-yBvK7DZoKKbT7XLP2XrT9Q6VUg_ZKQm7aThDQhrUG8oCAkBxymqKzlhX3aPEMJYcctiLhkQgTOCX0C-YBBO5LNALePzbMFAf0f4ScnsBfZGmAQMGM2Kv2CXLotMDUj6osBMJrxRHYqOoJCOyrEh-D2yDB8B__QJiGnAYvBJQubGBCsm0l-JDGAzuiB80egIAqjH0MCGhRl_bDrpTuP5U4igq9rwh0stS4Fc9QqE4aGzQXpkMoDQnophWMIzh5eSGjRXes0u951Q2BXY3Y12u3zJTKljYXjTlAjmeyKysjWoSbpwZDq9RDwzRWRNEZtdtBHgdBQKAVWkkmC3u6GZbc8WPtogluI3sFfsfas48v9nv0ympbtMzWBBaFDZMmBHSfXIt_w2QSyyt42KPjM_qFQLVTtpyGPcWds1kKyBMChrV7YTS6a0pb28F5iYC4yAJ7SnMeglsPH7jnj_Zythy_ugNeaqNaUyqJPFGaou30wd6c4qDazt64A3N3iYuK4eVpxVG0W9iQsXV_4_sz5G1pKwZ33Cg5xFmXj5DTl8lKU8NtiWlkBLh6kJrVDfJTPLLsw5paDVuRnWvmtBwW2ymJebN4ZJZavtojGcQTDy77qQOkS5vlKiGwE4Jvh8o6r45F1u_Y1FiXf4m-zAv0PA45wsKpme7rbM9K2ednuZyGWBA9J-bPcF8ayGEdrGF0IddnAILdZlp37uMXDrnsqor0_SANyGmhNQFmTJ9MEESYQiWYdpyZDSxvM8HdZdwVn_179-0Kzi8l4MggIKCk0AdcFskVi3sxWUx-TpMN3k7VSb5T2KbcRORM-_EGWbgVWpgvkotH1xHr8tHd5qOqOkdDyEINk3aJukNuG6hGVer0IP60V_TcR_VBVDsgsGvxKxqdeYDAn333G6Y5zK-3bAS7L-X-bGj779RyPWt5KPeH6aLpjO141Q2BQtXNa_o9tLiPFYf8A81Ok0M0IS864S6E1exedI1rJ3vbAi55DW6DmMCuUqp1m87FZ_26-bDTeJGc0kkCRGsh-cd-bpL8kzv6zjQdsnXP7gR4h5E-Ywm0OLa4kz95Re5mnVFI4wSKqmxGYzNdbYt1EAcwnrIrIffYzGhKQCojeko-fc-7fjohw7QQpQSGrmEr2GHDK9hsjMXsv4tejdB0FpudPScjcOQDpvYWDPg5eDR2fXsFHI59BzPYODxh4wl21vMIHc1vx1XH1Mdx6OE49HEceTie3-QLjmOP-kw96jP1qs957IWSW_mAE6_6XHnVZ-xxKLHPoVyBxtMEPRynHo5TH8crD8fzm3zBceZRn_Qa2WYTsFeFrr1I0Ytv114lSucJ6VKNZh4Hk_kczNrD8dqLnH1on_rxvhfxezE_vda8J4V6jXUnhRr7tXq_9u3FvDTyK9V5brpUqtSne1Kv9kl9-if1aqDUpwtQrzZAffrAhc2euN7gYK-F1lZButuguZtrQxHyXRS8koNvrGi0iMLvdtVFFF5E4UUUXkThH1uwW0wWkzcjCkc_iyjsBrKxJhwHp8EBX-LG5EW_Ia9BFY7egSocFWHKt9tFFV5U4UUVXlThRRVeVOFFFV5U4UUVXlTht6wKpyIWYZiwsyr8yal9vRysn6Q5XJSDv3bbm69OJRtJwlvn4X-QhN1Sg076IfyuULp-E_LsOxGFaXJNFP6HknD8SuPNkl7kpeEiCS-S8A8qCWdBtkjCi8li8sZM_jNJOP1JFOHlZ8L94My3Baci_Bc_E7Zvl8OQHsxrvKd5fhY6fus7vw3RMzQ6Q-dkq0kEybyKNxdBMhtBOhfBaj6CbCaCizLNTAiXXn2DmRhGb5ur2bfNSRDZhVfwuSCy-SDiuSCScRDfvIZthuHAjQp_Aw">Open this example in the studio</a>
+        </figure>
 
         <h3>Step 1: Copy the track</h3>
-        <p>Copy the clips from the track you want to thicken onto a second track. Name the copy something like "Drums crush" so you can tell them apart. Both tracks should line up exactly, because any offset between them causes phase problems.</p>
+        <p>Copy the clips from the track you want to thicken onto a second track. Add the second track with the same instrument (for drums, + Drums and the same kit). Then select the original clip and press Cmd C (Ctrl C on Windows). Tracks pastes onto the track of the selected clip, so double-click the new track's lane to give it an empty clip, which selects it, press |&lt; to move the playhead to the start, and press Cmd V. Name the copy something like "Drums crush" so you can tell them apart. Both tracks should line up exactly, because any offset between them causes phase problems.</p>
 
         <h3>Step 2: Compress the copy hard</h3>
-        <p>Add a compressor to the copy only. Typical starting points:</p>
+        <p>Turn on the compressor on the copy only: in the Mixer tab, press Comp on the copy's channel strip and set its Thr, Rat, Atk and Rel dials. Typical starting points:</p>
         <ul>
           <li><strong>Ratio:</strong> 6:1 to 10:1.</li>
           <li><strong>Threshold:</strong> low enough that the compressor is working almost all the time, with 10 dB or more of gain reduction on the loudest hits.</li>
@@ -101,7 +107,7 @@
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
         <h3>Step 4: Check it honestly</h3>
-        <p>Louder always sounds better at first. Mute and unmute the copy, and when you do, pull the master level back so the loudness matches. If the blend still sounds better, keep it. If not, lower the copy or drop it.</p>
+        <p>Louder always sounds better at first. Mute and unmute the copy with its M button, and when you do, lower the clean track's fader a little so the loudness matches; the master strip in Tracks has a meter but no fader. If the blend still sounds better, keep it. If not, lower the copy or drop it.</p>
 
         <h3>Step 5: Group the pair</h3>
         <p>Route both tracks to one group bus so a single fader controls the combined sound. This keeps your balance intact when you change the level later. Our guide to <a href="/blog/mix-group-buses-sends">group buses and sends</a> covers the routing.</p>
