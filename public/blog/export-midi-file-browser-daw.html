@@ -62,13 +62,13 @@
         <h1>How to export a MIDI file from your browser DAW</h1>
         <p class="art-meta">By Tongkit Leong · July 7, 2026 · 6 min read</p>
 
-        <p class="lede">A standard MIDI file (.mid) stores the notes, velocities, and timing of your song — not the audio — so you can move an arrangement out of <a href="/studio">Tracks</a> and into another DAW, a notation app, or a piece of hardware. Choose the MIDI button in the Tracks toolbar instead of WAV or MP3, and you get a file that MIDI-compatible programs can read.</p>
+        <p class="lede">A standard MIDI file (.mid) stores the notes, velocities, and timing of your song, not the audio, so you can move an arrangement out of <a href="/studio">Tracks</a> and into another DAW, a notation app, or a piece of hardware. Choose the MIDI button in the Tracks toolbar instead of WAV or MP3, and you get a file that MIDI-compatible programs can read.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
         <h2>What a MIDI export actually contains</h2>
-        <p>It helps to be clear about what MIDI is before exporting one. A MIDI file is a set of instructions — which note played, how hard it was hit, when it started, and when it ended — for every track in your project. It does not contain any audio at all. No synth tone, no drum sample, no EQ or compression you applied, no reverb tail. All of that lives in Tracks' engine and stays behind when you export MIDI.</p>
-        <p>That trade-off is exactly why MIDI export exists as a separate option from <a href="/blog/export-song-mp3-wav">exporting to MP3 or WAV</a>. A WAV or MP3 bounce is a finished recording — what you hear is what anyone gets. A MIDI file is closer to sheet music: it is a precise, editable record of what was played, ready to be reinterpreted by whatever instrument or software opens it next.</p>
+        <p>Before you export, it helps to know what MIDI is. A MIDI file is a set of instructions for every track in your project: which note played, how hard it was hit, when it started, and when it ended. It does not contain any audio at all. No synth tone, no drum sample, no EQ or compression you applied, no reverb tail. All of that lives in Tracks' engine and stays behind when you export MIDI.</p>
+        <p>That trade-off is exactly why MIDI export exists as a separate option from <a href="/blog/export-song-mp3-wav">exporting to MP3 or WAV</a>. A WAV or MP3 bounce is a finished recording: what you hear is what anyone gets. A MIDI file is closer to sheet music: it is a precise, editable record of what was played, ready to be reinterpreted by whatever instrument or software opens it next.</p>
 
         <h2>When you want MIDI instead of audio</h2>
         <p>Reach for MIDI export rather than an audio bounce when:</p>
@@ -76,17 +76,17 @@
           <li><strong>You are moving the project into a different DAW</strong> that has instruments or plugins Tracks does not, and you want to keep editing the notes rather than starting over.</li>
           <li><strong>You want to print the arrangement as sheet music.</strong> Notation software reads MIDI natively and can turn a piano roll part into standard notation.</li>
           <li><strong>You are sending the part to a hardware synth or another MIDI controller</strong> that can play back a standard MIDI file directly.</li>
-          <li><strong>You want a backup of the performance itself</strong> — the exact notes and timing — independent of whichever synth or sample happened to be assigned to the track at the time.</li>
+          <li><strong>You want a backup of the performance itself</strong> (the exact notes and timing), independent of whichever synth or sample happened to be assigned to the track at the time.</li>
           <li><strong>You are collaborating with someone who works in a different program</strong> and needs the parts, not a locked-down recording of them.</li>
         </ul>
-        <p>If your goal is instead to share a finished track for listening, upload to a streaming platform, or send to a mastering engineer, you want an audio bounce — see <a href="/blog/export-song-mp3-wav">how to export your song to MP3 or WAV</a> for that path.</p>
+        <p>If your goal is instead to share a finished track for listening, upload to a streaming platform, or send to a mastering engineer, you want an audio bounce, so see <a href="/blog/export-song-mp3-wav">how to export your song to MP3 or WAV</a> for that path.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
         <h2>How to export a MIDI file in Tracks</h2>
 
         <h3>Step 1: Finish the notes before you export</h3>
-        <p>MIDI export carries whatever is in your piano roll and clip lanes at the moment you export — note pitch, timing, velocity, and length. Anything you have not committed to notes will not appear in the file, so quantize, adjust velocities, and finalize your arrangement first. Audio-only elements — a recorded vocal take, a sampled drum loop, anything captured through a microphone — are not notes and will not be part of the MIDI export at all, since MIDI only describes performances, not recorded sound.</p>
+        <p>MIDI export carries whatever is in your piano roll and clip lanes at the moment you export: note pitch, timing, velocity, and length. Anything you have not committed to notes will not appear in the file, so quantize, adjust velocities, and finalize your arrangement first. Audio-only elements (a recorded vocal take, a sampled drum loop, anything captured through a microphone) are not notes and will not be part of the MIDI export at all, since MIDI only describes performances, not recorded sound.</p>
 
         <figure class="guide-example">
           <img src="/media/guides/export-midi-file-browser-daw.jpg" width="1280" height="720" loading="lazy" alt="Tracks studio with three tracks, C major chords, Bass line and 808 drums, filling four bars under a toolbar that includes the MIDI button, and the chord clip open in the piano roll: four three-note chords, one per bar." />
@@ -101,18 +101,18 @@
         <p>Tracks exports the whole arrangement as one multi-track MIDI file. Melodic tracks receive channels in sequence, while drum tracks share the General MIDI percussion channel; if you only need the bassline, choose that track after importing the file into the destination program.</p>
 
         <h3>Step 4: Bring the file into its destination</h3>
-        <p>Once you have the .mid file, import it wherever it is headed: another DAW's import dialog, a notation program, or a hardware synth's file loader. Because MIDI is a long-standing, universal format, virtually every music program and a great deal of hardware can read it without conversion.</p>
+        <p>Once you have the .mid file, import it wherever it is headed: another DAW's import dialog, a notation program, or a hardware synth's file loader. MIDI is a long-standing, universal format, so virtually every music program and a great deal of hardware can read it without conversion.</p>
 
         <h3>Step 5: Re-assign an instrument on the other end</h3>
-        <p>Since the file carries no audio, the destination program needs its own instrument sound loaded before the notes will make noise — a synth patch, a sampled piano, whatever fits. This is normal and not a sign anything went wrong with the export; it is simply how MIDI works everywhere, not something specific to Tracks.</p>
+        <p>Since the file carries no audio, the destination program needs its own instrument sound loaded before the notes will make noise: a synth patch, a sampled piano, whatever fits. This is normal and doesn't mean the export went wrong. MIDI works this way everywhere, not only in Tracks.</p>
 
         <h2>MIDI export vs. the other ways to save a Tracks project</h2>
         <p>Tracks gives you a few different ways to get work out of the browser, and each does a different job:</p>
         <ul>
-          <li><strong>WAV or MP3</strong> — a finished audio recording of the mix, for listening or releasing. See <a href="/blog/export-song-mp3-wav">exporting to MP3 or WAV</a>.</li>
-          <li><strong>Per-track stems</strong> — separate audio files for each track, useful for handing a mix to someone else without giving them the whole editable project.</li>
-          <li><strong>Standard MIDI file</strong> — the notes and timing only, with no audio, for moving performances into other software or hardware.</li>
-          <li><strong>A self-contained .tracks.json project file</strong> — the full editable project, including every track, effect setting, and arrangement decision, meant for opening back up in Tracks itself later or on another device.</li>
+          <li><strong>WAV or MP3</strong>: a finished audio recording of the mix, for listening or releasing. See <a href="/blog/export-song-mp3-wav">exporting to MP3 or WAV</a>.</li>
+          <li><strong>Per-track stems</strong>: separate audio files for each track, useful for handing a mix to someone else without giving them the whole editable project.</li>
+          <li><strong>Standard MIDI file</strong>: the notes and timing only, with no audio, for moving performances into other software or hardware.</li>
+          <li><strong>A self-contained .tracks.json project file</strong>: the full editable project, including every track, effect setting, and arrangement decision, meant for opening back up in Tracks itself later or on another device.</li>
         </ul>
         <p>If you are not sure which one you need: choose audio to share a finished sound, choose MIDI to share the notes, and keep the .tracks.json file as your own working backup.</p>
 
@@ -122,21 +122,21 @@
         <p>Yes. Drum machine patterns are note data the same way a synth or piano roll part is, so they export as MIDI notes on the General MIDI percussion channel, ready to trigger a different drum kit or sampler in another program.</p>
 
         <h3>Does MIDI export include my mixer settings — EQ, compression, reverb?</h3>
-        <p>No. Mixer processing shapes audio, and a MIDI file has no audio in it. If you need the processed sound itself, export audio instead — see <a href="/blog/how-to-mix-a-track-basics">how to mix a track: EQ, compression, and reverb basics</a> for what those settings do before you decide which export you need.</p>
+        <p>No. Mixer processing shapes audio, and a MIDI file has no audio in it. If you need the processed sound itself, export audio instead, and see <a href="/blog/how-to-mix-a-track-basics">how to mix a track: EQ, compression, and reverb basics</a> for what those settings do before you decide which export you need.</p>
 
         <h3>Can I import a MIDI file I made elsewhere back into Tracks?</h3>
-        <p>Yes — use the same Open button you use for a saved project, but pick a .mid file instead. See <a href="/blog/import-midi-file-browser-daw">how to import a MIDI file into your browser DAW</a> for the full walkthrough.</p>
+        <p>Yes. Use the same Open button you use for a saved project, but pick a .mid file instead. See <a href="/blog/import-midi-file-browser-daw">how to import a MIDI file into your browser DAW</a> for the full walkthrough.</p>
 
         <h3>I recorded with a MIDI keyboard — does that change anything about exporting?</h3>
-        <p>No — once a part is recorded into a track, it exports the same way whether it was played in on a MIDI keyboard or drawn by hand in the piano roll. See <a href="/blog/use-midi-keyboard-browser">how to use a MIDI keyboard in a browser DAW</a> if you have not connected a keyboard yet.</p>
+        <p>No. Once a part is recorded into a track, it exports the same way whether it was played in on a MIDI keyboard or drawn by hand in the piano roll. See <a href="/blog/use-midi-keyboard-browser">how to use a MIDI keyboard in a browser DAW</a> if you have not connected a keyboard yet.</p>
 
         <h3>Is any of this uploaded anywhere?</h3>
-        <p>No. Tracks runs entirely in your browser, and both MIDI and audio exports are generated and saved locally on your device — nothing is sent to a server at any point.</p>
+        <p>No. Tracks runs entirely in your browser, and both MIDI and audio exports are generated and saved locally on your device, and nothing is sent to a server at any point.</p>
 
         <div class="cta-card">
           <div>
             <h3>Export your notes, not just your audio</h3>
-            <p>Standard MIDI export, WAV/MP3 bounces, and per-track stems — all free, all in the browser.</p>
+            <p>Standard MIDI export, WAV/MP3 bounces, and per-track stems, all free and all in the browser.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
