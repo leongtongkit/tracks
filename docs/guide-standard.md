@@ -34,7 +34,7 @@ The tool opens the song in the local studio the way a visitor's share link does,
 `public/media/guides/<slug>.jpg` (the studio with the song, 1280 by 720) and
 `public/media/guides/<slug>.mp3` (Tracks' own MP3 export at 128 kbps), and prints the share link
 for "Open this example in the studio". `--no-audio` skips the MP3 for screenshot-only guides;
-`--focus "<track name>"` opens that track's notes in the piano roll under the arrangement (best
+`--focus "<track name>"` opens that track's notes under the arrangement, in the drum grid for drums and the piano roll otherwise (best
 for a part within about an octave, since the piano roll shows about 11 rows).
 `--panel instrument|sounds|mixer` then switches the bottom panel to that tab (Instrument and Sounds
 show the first track), and `--show "<label>"` scrolls it until the control with that label sits in

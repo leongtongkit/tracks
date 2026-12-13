@@ -79,8 +79,11 @@ try {
     if (index === -1) throw new Error(`no track named "${focus}" in the example`)
     await page.locator('.clip').nth(index).click()
     await page.locator('[data-track="clip.panel.clip"]').click()
-    // centre the track's notes in the piano roll (it opens with the highest note near the top)
     await page.waitForTimeout(400)
+  }
+  if (focus && song.tracks.find(t => t.name === focus).kind !== 'drums') {
+    // centre the track's notes in the piano roll (it opens with the highest note near the top); drums open the drum grid instead
+    const index = song.tracks.findIndex(t => t.name === focus)
     const pitches = song.tracks[index].clips[0].notes.map(n => n.pitch)
     await page.locator('.proll-scroll').evaluate((el, [lo, hi]) => {
       const KEY_H = 13, PITCH_MAX = 107 // the piano roll's row height and top pitch

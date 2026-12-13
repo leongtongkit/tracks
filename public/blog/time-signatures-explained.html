@@ -58,7 +58,7 @@
         <h1>Time signatures explained: 3/4, 6/8, 7/8 and more in your browser</h1>
         <p class="art-meta">By Tongkit Leong · September 30, 2026 · 7 min read</p>
 
-        <p class="lede">A time signature is two numbers: the top one says how many beats are in each bar, and the bottom one says which note value counts as a beat. In the <a href="/studio">Tracks browser studio</a> you pick one from the Sig menu in the transport bar, and the ruler, grid, and metronome accent all follow it.</p>
+        <p class="lede">A time signature is two numbers: the top one says how many beats are in each bar, and the bottom one says which note value counts as a beat. In the <a href="/studio">Tracks browser studio</a> you pick one from the Sig menu in the transport bar, and the ruler and grid follow it, and the metronome accents downbeats that fall on a quarter-note click.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
@@ -72,7 +72,7 @@
         <h3>Step 2: Pick a signature before you write</h3>
         <p>Choose it first, so your bars line up with the grid while you draw notes. You can change it later, but existing notes stay where they are in time. Only the bar lines move.</p>
         <h3>Step 3: Turn on the metronome</h3>
-        <p>Press the <strong>Click</strong> button. The metronome clicks on every quarter-note beat and puts an accent on the first beat of each bar, so you hear where "one" is.</p>
+        <p>Press the <strong>Click</strong> button. The metronome clicks on every quarter-note beat and accents a bar’s first beat when it falls on a click. In 7/8, alternate bar starts fall between clicks.</p>
         <h3>Step 4: Loop one bar or two and build the groove</h3>
         <p>Set a loop over a bar or two and program drums in the <a href="/blog/free-online-drum-machine">drum machine</a> or the piano roll. Put your kick on beat one, and let the pattern repeat until it feels natural.</p>
 
@@ -88,8 +88,15 @@
         </ul>
 
         <h2>How the eighth-note signatures work in Tracks</h2>
-        <p>Tracks counts beats in quarter notes. A bar in 6/8 is worth three quarter notes, 7/8 is three and a half, and 12/8 is six. That means the ruler shows the correct bar length, but the metronome still clicks once per quarter note, with the accent on the bar's first beat.</p>
+        <p>Tracks counts beats in quarter notes. A bar in 6/8 is worth three quarter notes, 7/8 is three and a half, and 12/8 is six. That means the ruler shows the correct bar length, but the metronome still clicks once per quarter note, accenting bar starts that fall on a click.</p>
         <p>For 6/8, that gives you a click on 1, 2, and 3 of each bar, where each click spans two eighth notes. To feel the two groups of three, place your kick on the bar's downbeat and your snare on the half-way point, one and a half quarter notes in. Draw those notes on a finer grid so they land on the eighth-note positions.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/time-signatures-explained.jpg" width="1280" height="720" loading="lazy" alt="The studio with Sig set to 6/8 at 90 BPM: the ruler marks four 6/8 bars, and the piano roll shows the chords in two groups of three eighth notes per bar, the first of each bar played harder" />
+          <figcaption>Four bars of 6/8 at 90 BPM. Listen for two pulses per bar: the kick on each bar's first beat and the snare a dotted quarter note later, with House Piano chords on the same two groups of three eighth notes.</figcaption>
+          <audio controls preload="none" src="/media/guides/time-signatures-explained.mp3"></audio>
+          <a href="/studio#s=1.7VdNb-M2EP0rwZy5AWVZsqXbFijQHAoUaNFL4AMjUjZridSSlBM38H8vhpRsKZGxNnb3sI1Plqw3n5wZznuFHeQzAorVAnJIPy3v3LO-WxvdNvZOl3duY4QAAk9NDXlGCWzFHvJXMFo7yCkBW7AKRWv2jzZwIOBkLf6UawSptoY8JcCFgnyJ30Td6N9ZA_njCkWFEjY818xsheleKq0blNcKcmdaQcA6ZoI9oTjk0QyVGVZsUeIVJIccnhazKM4K9HYQDjdtbYHAVqIg9K8Nc8UGbewgj44CD0o6IFAwJ9ba7CGH1goDBHZaFgLhteYIbHS1BwLrSuIrvacJhvDyN8Is5BE9ENC28M4JxZ4qwftQntkONVj2DAR04fwrJlLU0j-UUoV_KrETFWpfEGiVtJiOVyh0q5x3mgvXIjSaEbCNEYwjODkcyMBoySr7f7a6IlDWiH1r2zAntS9uLhq3gRzPpJSVEwbhbt-ga5V-bpjFiihap8sS8jmllIARViumCn-6Syy73ec6eEPvY98Gf2H9-deD_45aWe0Ll_mawKLwbkYJAdsFZ_B3lox8eQOfdej5CX0gUJXal1OfU8ycj1JAnhBwzKyFs6iukb626ckEJcEz6k9pSgO9v0IH5vzFN6jh-OkRuLROGye1wlkhXWFau_GdU2y0aX3HbVjoJS4qhs1jxE6YJ1iRoXTX9d0ZciN9xWDGnVa9n7V8gTw6jCyNBZ8khrEkwPWzsqxucEbNB5KdW2OpPhXLU80czWGxHYOYFpsPxFI_s9Y4DOYjDSH6sQIcmT7KRUKgFII_9ZV1so5F1mVsLGzlv6Ir8wI1D12OsXBqZrs6WzOpuvj8PI9mWBDdTMxfYSsd5JDRDAYNmZ0ACA7J9OrC4wOHXLVVRbo7IaXkaCgjwJzrgqE0xhAqwWyYmct-0vtIMLuMh-Lzv4_vLQS9EYEwDCgBrYTdoFkcrljcN5GbyMcUWWF36lbxUuM1FbaiINqtNziFjbDCPSguXsKNWMuX0M07XbVhDC2wE5W3ULc42vpJoyt9fBFffIeerlG7EVUJBEqDn6L4NAYIfOnU9gsdhtdJNoJtpVqfBP31O5bMJiU3cr0ZG00nZIdWVwQKXTdvp-_GYBorDvmnaHlcHOLR7IpGowthNduKtgm3ydrfAOe00ns6J1BWWpuQcy5-tW_vHnbcLpJjOAlFtBWKf-7WJsV_CSffuqZ1fu32w50Ab9HTV6wAg1tLOPijVhzdrHUapziBopLNYHNmdMEjniUwXLQrodZ4l-HGpbQT3UQ-fuet6ZaVbleIUwL9neHrN0AjDOg9eHkEL5IBOr5c8fwqxenlihdXKc6uSAW9QPMKy9QKa_069LhCeX9KNCpTTsvFmN_gIsMHBMfulducJTi_6daKuz8kU3rMc7Zib38Iz3FGMrWuxOUEIPkG3nEVxUoHVuNvsfoTs514-VW2Mx-znfQc25l19CXr6As6Hyp9iuxEHbqnRtERfOM6P5TrhBbpM5ENOEs8Ihsfgeos6fJGdW4iN5GfTOS7UZ00uXGdj8V1yjQuE0r59VwnGqzsOPn7FW6w4E9C55dDF5PQE4M640KSfB09vwq9mEbHl6diEppcDs0mofOrUnEGnVyFzqbR6QQ2mXZ6CprOLodOV8Vi0t3kjLvT6IEXl6DPVEV2eVVMQqcbZBJ6pkHodR1yBn6uRc7AR9l4x9pX_f4Ytsn_AA">Open this example in the studio</a>
+        </figure>
+
         <p>A 7/8 bar is three and a half quarter notes, so the click and the bar line drift apart. Rely on the ruler's bar lines and count eighth notes against them, and use the metronome as a steady pulse rather than a bar counter.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
@@ -109,7 +116,7 @@
         <p>Both have the same total length of three quarter notes per bar. In 3/4 you feel three even beats. In 6/8 you feel two long beats, each split into three. The tempo and the accents make the difference.</p>
 
         <h3>Does changing the time signature change the tempo?</h3>
-        <p>No. BPM stays the same. Only the bar length shown on the ruler and grid, and the metronome accent, change.</p>
+        <p>No. BPM stays the same. The bar length shown on the ruler and grid changes, as do the bar starts eligible for a metronome accent.</p>
 
         <h3>Will my existing notes move if I change it?</h3>
         <p>No. Notes keep their position in time. The bar lines move around them, so some notes may now land on different beats of the bar.</p>
