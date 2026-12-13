@@ -120,7 +120,8 @@ jobs:
             if [ "$(curl -fsS --max-time 5 "$url/build.txt")" != "$GITHUB_SHA" ]; then echo "Build mismatch: $url"; exit 1; fi
           done
       - uses: actions/upload-artifact@v4
-        if: failure()
+        # also when a test failed once and passed on retry: its trace is the only record of why
+        if: failure() || hashFiles('test-results/**/trace.zip') != ''
         with:
           name: playwright-results-chromium
           path: |
@@ -167,7 +168,8 @@ jobs:
             if [ "$(curl -fsS --max-time 5 "$url/build.txt")" != "$GITHUB_SHA" ]; then echo "Build mismatch: $url"; exit 1; fi
           done
       - uses: actions/upload-artifact@v4
-        if: failure()
+        # also when a test failed once and passed on retry: its trace is the only record of why
+        if: failure() || hashFiles('test-results/**/trace.zip') != ''
         with:
           name: playwright-results-engines
           path: |

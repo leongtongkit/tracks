@@ -324,7 +324,12 @@ test('a press during the run stops it, leaves the original untouched, and the ne
   test.setTimeout(300_000)
   const problems = watchPageErrors(page)
   await emptySong(page)
-  await importClip(page, 'noisy-voice.wav', wav(noisyAh(44100), 44100))
+  // four takes back to back (24 s), so the run lasts long enough to press during it
+  // even on a fast machine, where one 6 s take cleans in under a second
+  const take = noisyAh(44100)
+  const long = new Float32Array(take.length * 4)
+  for (let k = 0; k < 4; k++) long.set(take, k * take.length)
+  await importClip(page, 'noisy-voice.wav', wav(long, 44100))
   const bar = page.locator('.clip-bar')
   await expect(bar).toBeVisible({ timeout: 15_000 })
   const originalId = (await clipState(page)).audio!.sampleId

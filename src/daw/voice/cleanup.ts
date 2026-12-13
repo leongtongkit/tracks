@@ -33,6 +33,9 @@ function runCleaner(channels: Float32Array[], rate: number, onProgress: (stage: 
   worker ??= new Worker(new URL('./cleanup-worker.ts', import.meta.url), { type: 'module' })
   const w = worker
   const id = nextId++
+  // a press while the switch reads its progress always stops the run, even
+  // when the worker finished before the cancel reached it
+  let cancelled = false
   const promise = new Promise<Float32Array[]>((resolve, reject) => {
     const done = () => {
       w.removeEventListener('message', onMessage)
@@ -43,7 +46,8 @@ function runCleaner(channels: Float32Array[], rate: number, onProgress: (stage: 
       if (m.id !== id) return
       if (m.type === 'progress') return onProgress(m.stage, m.frac)
       done()
-      if (m.type === 'done') resolve(m.channels)
+      if (m.type === 'done' && !cancelled) resolve(m.channels)
+      else if (m.type === 'done') reject(new Error('abort'))
       else reject(new Error(m.type === 'aborted' ? 'abort' : m.stage))
     }
     const onError = (e: ErrorEvent) => {
@@ -59,7 +63,7 @@ function runCleaner(channels: Float32Array[], rate: number, onProgress: (stage: 
     const transfer = channels.map(c => c.buffer as ArrayBuffer)
     w.postMessage({ id, type: 'clean', channels, rate } satisfies CleanupRequest, transfer)
   })
-  return { promise, cancel: () => w.postMessage({ id, type: 'cancel' } satisfies CleanupRequest) }
+  return { promise, cancel: () => { cancelled = true; w.postMessage({ id, type: 'cancel' } satisfies CleanupRequest) } }
 }
 
 /** Swaps the region to the cleaned sample (the original id is kept in
