@@ -23,13 +23,41 @@
         "name": "How to make trap music in your browser",
         "description": "Build a complete trap beat in the Tracks browser studio — program a half-time snare, a sliding 808 bassline, rapid hi-hat rolls, and a dark melodic loop, then arrange and export.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Trap typically runs 130 to 150 BPM, but is usually felt in half-time, so the snare hits like it's at 65 to 75 BPM even though the grid is running twice as fast." },
-          { "@type": "HowToStep", "name": "Program the half-time snare and kick", "text": "Open the 808 or 909 drum machine. Place the snare or clap on beat 3 only, not beats 2 and 4, to get the half-time feel. Place kicks around the snare in a syncopated pattern rather than on the downbeat every time." },
-          { "@type": "HowToStep", "name": "Program hi-hat rolls", "text": "Fill in closed hi-hats across the 16th-note grid, then convert clusters of steps into fast 32nd- or 64th-note rolls by subdividing a single step into multiple shorter hits with a slight velocity taper up or down." },
-          { "@type": "HowToStep", "name": "Write a sliding 808 bassline", "text": "Add a synth track tuned to a sine or lightly saturated low tone. In the piano roll, write a bassline that follows the chord root notes, then glide between notes a semitone or more apart so the pitch slides continuously rather than jumping — the signature 808 slide." },
-          { "@type": "HowToStep", "name": "Add a dark melodic loop", "text": "On a separate track, use a plucked synth, bell, or minor-key SoundFont patch to loop a short, moody two- to four-note phrase, usually in a minor or Phrygian-flavored scale, and layer it an octave above the 808 for contrast." },
-          { "@type": "HowToStep", "name": "Arrange with drops and space", "text": "Structure the beat around an intro with just hats and melody, a verse where drums enter, and a hook or drop where the 808 and hats hit full density. Cut elements out for a bar before big transitions to make the drop land harder." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Compress the 808 for consistent low-end punch, sidechain it lightly against the kick so both stay defined, keep hi-hat rolls from clipping with a limiter, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set your tempo",
+            "text": "Open Tracks and set the BPM in the transport bar. Trap typically runs 130 to 150 BPM, but is usually felt in half-time, so the snare hits like it's at 65 to 75 BPM even though the grid is running twice as fast."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program the half-time snare and kick",
+            "text": "Open the 808 or 909 drum machine. Place the snare or clap on beat 3 only, not beats 2 and 4, to get the half-time feel. Place kicks around the snare in a syncopated pattern rather than on the downbeat every time."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program hi-hat rolls",
+            "text": "Fill in closed hi-hats across the 16-step drum grid, then switch the drum clip to its Piano roll view, set the Grid menu to 1/32, and draw short bursts of hats one 32nd note apart with a slight velocity taper up or down."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write a sliding 808 bassline",
+            "text": "Add a synth track with the Sub Sine preset. In the piano roll, write a bassline that follows the chord root notes, holding each for most of a bar. For the 808 slide, switch the track's voice mode to legato on its Instrument panel, raise Glide, and overlap two notes of different pitches so the pitch slides instead of jumping."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add a dark melodic loop",
+            "text": "On a separate track, use a plucked synth, bell, or minor-key SoundFont patch to loop a short, moody two- to four-note phrase, usually in a minor or Phrygian-flavored scale, and layer it an octave above the 808 for contrast."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Arrange with drops and space",
+            "text": "Structure the beat around an intro with just hats and melody, a verse where drums enter, and a hook or drop where the 808 and hats hit full density. Cut elements out for a bar before big transitions to make the drop land harder."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mix and export",
+            "text": "Compress the 808 for consistent low-end punch, duck it lightly from the kick track so both stay defined, keep busy hi-hat rolls from pushing the level too hard, then export to WAV or MP3."
+          }
         ]
       }
     </script>
@@ -68,7 +96,7 @@
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a trap beat</h2>
+        <h2>What gives this trap loop its weight</h2>
         <p>Before you open the drum machine, it helps to know what separates trap from most other beat-driven genres:</p>
         <ul>
           <li><strong>Half-time feel</strong> — the snare or clap lands on beat 3 of a bar instead of beats 2 and 4, so the groove feels roughly half as fast as the tempo actually is.</li>
@@ -77,42 +105,59 @@
           <li><strong>Dark, minimal melody</strong> — short, moody plucked or bell-like phrases, often in a minor key, that repeat with little variation and leave space for the drums.</li>
           <li><strong>Drop-and-space arrangement</strong> — sections built around contrast, with sparse intros and verses that clear out just before a hook hits at full density.</li>
         </ul>
-        <p>Tracks has everything this needs built in — the 808/909 drum machine for the rolls and snare, a subtractive synth for the sliding bass, a piano roll for writing it all, and a mixer with sidechain ducking for keeping the low end tight.</p>
+        <p>Tracks has an 808/909 drum machine for the hats and snare, a synth for the bass, a piano roll for writing the notes, and a mixer with sidechain ducking for shaping the low end.</p>
 
-        <h2>Step 1: Set your tempo</h2>
+        <h2>A 140 BPM grid with a slower pulse</h2>
         <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. Trap tempos look fast on paper but are felt slow because of the half-time snare:</p>
         <ul>
           <li><strong>Typical range:</strong> 130–150 BPM on the grid, which feels like 65–75 BPM at the half-time snare.</li>
-          <li><strong>140 BPM</strong> is the most common trap tempo and a safe default if you're not sure where to start.</li>
+          <li><strong>140 BPM</strong> is a useful trap tempo and a safe default if you're not sure where to start.</li>
           <li><strong>Darker, slower trap</strong> sits closer to 130–135 BPM; brighter, more energetic trap pushes toward 145–150 BPM.</li>
         </ul>
-        <p>Set the tempo before writing the hi-hat rolls — the exact BPM changes how many 32nd notes fit in a roll and how frantic it feels.</p>
+        <p>Set the tempo before writing the hi-hat rolls: the grid division determines how many notes fit, while BPM changes how quickly those notes are heard.</p>
 
-        <h2>Step 2: Program the half-time snare and kick</h2>
+        <p>Our four-bar example uses A minor at 140 BPM. Its 808 drums, Sub Sine bass and FM Bell phrase are a compact starting loop, not a complete arrangement. Start playback and listen for the slow backbeat underneath the fast hats; the open hats give the end of each bar a little lift.</p>
+
+        <h2>Put the clap behind the syncopated kick</h2>
         <p>Add a track and open the drum machine. On a 16-step grid representing one bar, place the snare or clap on step 9 only — beat 3 — and leave beats 2 and 4 empty. This single placement is what gives trap its distinctive half-time pocket; skipping it and hitting every backbeat instantly makes a pattern feel like a different genre.</p>
         <p>Place kicks in a syncopated pattern around the snare rather than locking to the downbeat every bar. A common approach is a kick on step 1, a second kick a sixteenth or eighth note before the snare hit to push into it, and an occasional kick late in the bar for variation. Loop the kick and snare alone for a few bars — the pattern should feel like it's dragging its feet slightly, not rushing.</p>
 
-        <h2>Step 3: Program hi-hat rolls</h2>
-        <p>Hi-hat rolls are what fills the space the sparse kick-and-snare pattern leaves behind. Start by placing closed hi-hats across the 16-step grid at a steady, moderate density — not every step, just enough to establish a pulse.</p>
-        <p>Then pick two or three spots per bar and turn a single step into a roll: subdivide that one sixteenth-note slot into three, four, or more even faster hits, tapering the velocity up toward the end of the roll so it feels like it's building into the next hit. Rolls that build in speed and volume as they approach a downbeat read as intentional; rolls with flat, unchanging velocity tend to sound mechanical. Vary where the rolls land from bar to bar so the pattern doesn't feel like it's on a fixed loop.</p>
+        <p>In the example, the 808 kit plays both snare and clap on beat 3 of every bar. Kicks land on beat 1, with extra kicks before or after the backbeat and near the end of the bar. The two alternating kick patterns give the four bars movement while the snare and clap hold the same slow center.</p>
 
-        <h3>Open hats for accents</h3>
+        <h2>Make sixteenths flutter into rolls</h2>
+        <p>Hi-hat rolls are what fills the space the sparse kick-and-snare pattern leaves behind. Start by placing closed hi-hats across the 16-step grid at a steady, moderate density — not every step, just enough to establish a pulse.</p>
+        <p>For a faster burst, open the drum clip and select <strong>Piano roll</strong> above it, then set its <strong>Grid</strong> menu to <strong>1/32</strong>. Draw separate closed-hat notes one 32nd note apart; taper their velocities up toward a downbeat or down toward the end of the roll. Rolls that build in speed and volume as they approach a downbeat read as intentional; rolls with flat, unchanging velocity tend to sound mechanical. Vary where the rolls land from bar to bar so the pattern doesn't feel like it's on a fixed loop.</p>
+
+        <figure class="guide-example">
+          <img src="/media/guides/make-trap-beats-browser.jpg" width="1280" height="720" loading="lazy" alt="The 808 drums clip in Piano roll view: closed hats run in sixteenths with tight 1/32 clusters and an open hat once a bar, under four bars of drums, Sub Sine bass and bell" />
+          <figcaption>Listen to the 140 BPM loop: the snare and clap land on beat 3 while closed hats run in sixteenths with quieter 1/32 additions. Sub Sine holds the bass roots beneath the FM Bell phrase.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-trap-beats-browser.mp3"></audio>
+          <a href="/studio#s=1.7VpLj9s4DP4rAc_qwPLbvrXYXWwPPXWxl0EOii0nRmzL9SMzs4P57wtKTmxPnSZcbIG2k9PE448USVHUxzDPcIDYZlCJUkIMf4oie9flpVx1jahXebV6vyrzSjXAYFOXEHPXYrCXTxA_Q6NUB3HEoE1EgdIG-cIANXzOtwiq-hJil0EqK4hdfCfLWn0SNcT3axSVlWzN51I0e9kMD4VSNcqrCuKu6SWDthNNB7HFQFYpxNxHZY1I9ijxDHkKMSRZ6AeOtOHkUWiFq7TpyxYY7HMUhONjLbpkh2scIOYngY9V3gGDRHRyq5oniKFvJfp_UHkiEV6qFIG1Kp6AwbbI8dG6szx04fFvhLUQc-uFgWoTbZysxKaQ6dGVB3FADa14AAYq6fSjxaCVZa4_ZHll_lPIgyxQe8Cgr_IWw_EMieqrThudyq5HKLcZtHUjRYpg7-WFTRbNRNH-yquuGWQlYl-v3YguVzq_U1l3O4hxT7K86GSD8O6pRtMK9VCLFjMi6TuVZRC7lmUxaGSrKlElendDTLvD-9JYY905-hj8hfmnH1_0e9QqSp24QucEJoU2k3sM2sG5Bv_a3syWV3B7QLsj-oVBkSmdTseYYuS0lxJij0Enmq3sWlRX5zq3rXEJixnLLL1LSxqsO4IOjPmjPqBNiq_uIc3bTjVdriosFnmXNH270ycn2amm1yduJ8xZSmUh8PA08iCbDazZVHo49cMepk2uMwYj3qnqaGeZP0LMX2YrzQU3OboRMkjVQ9WKssYa5U4kB7PmUsdQhGPOnJbDZDs5sSzmTsR8XbO2WAzcmQbj_VwBlkztZeAxyKRMN8fMGlfHJBsiNhdu83_kkOYJap6a7GDilKId8mwr8mrwzxR0GxNiqInxM-zzzlRNmBzIaAQg2ARTqzMfP6YQV31RsOFO8C12WihiILpucMayHHShkKI1NTM8VnrtCUZXpCb59N_7r1cwejkDUwwsBqqS7Q6XxeKKyX0TuYm8TZE1nk7VV2mm8JoyrMiIDvQGq3AjW9l9rFL5aG7EMn80p_mgit6UoQBPYqVXKHssbcdKowp1epBf9Akdr9F2J4sMGGQNvuLOWAYYfBnUHgkdujdI1lLs82o7Currdy4ZLUru8u1uvqi_IDtddc0gUWX9uvruGgxjkUL8jocn4uDMaheflS6ElWIv-9rcJlt9A5zTat1ZLoOsUKoxMU_l7-3ru0ec2IV3csezEN3KKn0_0KYq_WB2vu_qHov1UNwZpD1a-owZ0CBrMRt_0oqlW_SdwirOICnyesKcMxnaqfB8mBLtQlZbvMu4z6BSnRwq8ul92jcDWRm4guMzON4ZOn9fQ_kJ6tonqBdOsXe29224683gNHRAgXOC3ZxmN5_YvRi_wD-Dvka3P7EF79ivBZy57bSw3IXBRf32RMBecjU8YUPvEjYaw7IIvbw9Nm17bFLAbVr8HILdzkI43DFLZmqnLl7OKYcWEYcUEYcWEff6WuISgufSXHRJLro0Fy9gZ3Z7NLs9kt3e1O7LaeLR3PQJR30Ru3zUfUL0fFr0fFL0fFo4AoLdwfVHPbjjtAof0GISmD6Uop-SUwEp5AEt5OH1tSQk7E5Ii2BIcjGkuRgR7I5odkekjYxIXkZUXhIRw0LlJXyRw56pVsvg5XLFKYyXEykvp3FeTiW9JNbLry9anNMICqdSaiJLprLeRWa6XFg4hZpyIjflNHLKieyUU-gpJ7JITqOR3KGRFU7knXyReJ4rAIvgMwWAQlM5kadyGlHlRKbKKVSVL23PuQLgUWkLJzJh7lGJC_dojTiNa_Or2PMav5VqZdvq6cf9GhXoL2UC1xJZEohxnPm536w2Zlg1TDPbp6rbnZ1mIv6zGfJMJpqDhu8w0TRLHcd87-xvzvmin2K6-IvMNLl3aaZ55UTTfTWiDL1hRsnt20TzNtG8TTRvE82byE3kR5to-t5tpPm2RpoykT4Pow19pOngTTeQBS8Yu8GFMcQM6oxNw-yrwwUsXigLak9fHMz0elO9Z7uFKEwljyJv7BZ-E81-tZFFcW278Men1QcDn3YL5j_fvVu4QKC9n4K3_yjdggn08dDrpvVE_rzrOobo8q8g7St7Bq6bAK4JpPa0wSd3qV_gQ78QTqB4Rm7Nwq1ZeN0sDD8MN72CWXzoFvxRyru1CzeRm8jbEPnf2gXv1i68sXZBuCKTfuT8l19AuiOvPzMPWoAG4xBgOmKYTve8ETwOJPzlX05dtMG73gZ_2YZg2YZwyYZg0YboehtmY-7LgZiMXC9aMRlxTszgy2a4y2a4UzO-6snWR5JgKMO_">Open this example in the studio</a>
+        </figure>
+        <p>The example fills the bar with closed hats at sixteenth-note intervals. In bars 1 and 3 it adds quieter hits between the regular hats around beat 2; in bars 2 and 4 the additions move later in the bar. Each added hit follows a louder regular hat, giving the small bursts a downward velocity taper. Zoom in on those notes in Piano roll to see their spacing: the added hits start an eighth of a beat after their neighbors.</p>
+
+        <h3>A little open-hat air</h3>
         <p>Sprinkle in the occasional open hi-hat on an off-beat step to add a splashy accent between rolls. Keep these rare — one or two per bar at most — so they read as a deliberate accent rather than clutter.</p>
 
-        <h2>Step 4: Write a sliding 808 bassline</h2>
-        <p>Add a new instrument track and open the subtractive synth. Set the oscillator to a sine wave, or a sine with a touch of saturation from the distortion effect for grit, and keep the filter open so the low end stays full and round.</p>
-        <p>Open the piano roll on the 808 track. Write a bassline that follows the root notes of your chord progression, holding each note for most of a bar rather than chopping it into short notes. Where two consecutive notes are a semitone or more apart, use a pitch glide between them instead of a hard cut — this continuous slide from one pitch to the next is the signature 808 sound, and it's what separates a trap bassline from a plain sub-bass part. Keep the pattern simple; one sliding note per chord change carries most trap basslines on its own.</p>
-
-        <h3>Doubling as the kick</h3>
-        <p>In many trap beats, the 808 note itself supplies most of the low-end punch and the kick drum sample is used mainly for its transient click. If your 808 and kick are clashing, try trimming the kick's low end with an EQ cut and letting the 808 carry the sustained low frequencies instead.</p>
-
-        <h2>Step 5: Add a dark melodic loop</h2>
+        <h2>A bell phrase over A minor roots</h2>
         <p>On a separate track, use a plucked synth patch, a bell-like FM tone, or a minor-key piano SoundFont to write a short, moody two- to four-note phrase. See <a href="/blog/soundfont-instruments-explained">SoundFont instruments explained</a> if you want a realistic piano or bell sound rather than a synthesized one. Minor keys, and specifically the darker sound of a flattened second or sixth degree, are what give trap melodies their tense, moody character.</p>
         <p>Loop the phrase with little to no variation across a whole section — trap melodies typically repeat rather than develop, since the energy of the track comes from the drums and arrangement rather than melodic movement. Voice the loop an octave or more above the 808 so the two elements occupy separate registers instead of colliding.</p>
 
+        <p>Choose <strong>FM Bell</strong> for the example melody. In bar 1, place A4, C5 and E5; in bar 2, use A4, C5 and F5. Bar 3 uses G4, C5 and E5, and bar 4 uses G4, B4 and D5. Each three-note fragment fits the root below it, suggesting Am, F, C and G respectively without requiring a full chord track.</p>
+        <p>Leave the first two notes short and let the third ring a little longer. The same rhythmic shape repeats each bar, but the changing top note and last-bar B give the loop a sense of motion. Try muting the bell briefly while listening to the drums and bass, then bring it back: the space between phrases should still leave the backbeat easy to hear.</p>
+
+        <h2>Sustain the roots beneath the drums</h2>
+        <p>Add a synth track and choose <strong>Sub Sine</strong> for a rounded low tone. For extra grit, experiment with the synth’s distortion effect; keep enough low end for the bass to support the kick.</p>
+        <p>Open the piano roll on the 808 track. Write a bassline that follows the root notes of your chord progression, holding each note for most of a bar rather than chopping it into short notes. The example holds plain notes with no slide. To add the classic continuous pitch glide, select the bass track, open <strong>Instrument</strong>, switch its voice mode to <strong>legato</strong>, raise <strong>Glide</strong>, and overlap two notes of different pitches. Keep the pattern simple and listen to how the glide time changes the transition.</p>
+
+        <p>For this loop, hold A3, F3, C4 and G3 in the piano roll for 3.6 beats apiece, one root per bar. Sub Sine plays two octaves below the written note, so you hear A1, F1, C2 and G1. Those roots imply an Am–F–C–G progression; leave the short gaps before each new note so the low end breathes. A slide is an optional edit to this example, not something already set in its saved bass part.</p>
+
+        <h3>Let the kick attack and sub sustain share space</h3>
+        <p>In many trap beats, the 808 note itself supplies most of the low-end punch and the kick drum sample is used mainly for its transient click. If your 808 and kick are clashing, try trimming the kick's low end with an EQ cut and letting the 808 carry the sustained low frequencies instead.</p>
+
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 6: Arrange with drops and space</h2>
+        <h2>Turn the trap loop into a drop</h2>
         <p>Trap arrangements lean on contrast — the drums hitting hard only lands if something sparser came right before it. A common structure looks like this:</p>
         <ol>
           <li><strong>Intro (4–8 bars):</strong> melody and maybe hats only, no 808 or full drum pattern yet.</li>
@@ -121,35 +166,35 @@
           <li><strong>Hook / drop (8–16 bars):</strong> everything hits at once, hi-hat rolls at their busiest, 808 at its loudest.</li>
           <li><strong>Bridge or breakdown (4–8 bars):</strong> pull back again before the final hook.</li>
         </ol>
-        <p>The exact bar counts matter less than the contrast: a beat that's dense the whole way through has nowhere left to build to. Use the Tracks timeline to duplicate and mute sections so you can audition different amounts of space before committing.</p>
+        <p>Use the four-bar example as the full-density material, then build the intro and pre-hook by removing parts from copies of the loop. The exact bar counts matter less than the contrast: a beat that's dense the whole way through has nowhere left to build to. Use the Tracks timeline to duplicate and mute sections so you can audition different amounts of space before committing.</p>
 
-        <h2>Step 7: Mix and export</h2>
+        <h2>Keep the hats and sub under control</h2>
         <p>Before you export, spend a few minutes balancing levels in the Tracks mixer:</p>
         <ol>
           <li>Compress the 808 track with a moderate ratio and a slower attack so the front of each slide stays punchy while the sustain gets evened out.</li>
-          <li>If the 808 and kick are still fighting for room, try a light sidechain duck on the 808 triggered by the kick — see <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for how to set it up in Tracks.</li>
-          <li>Keep an eye on the hi-hat rolls; fast, dense hits add up quickly and can clip. A limiter on the drum bus, or on the master track, keeps the peaks from a busy roll from distorting.</li>
-          <li>Send the melodic loop to a reverb bus for a bit of atmosphere, but keep it subtle so the loop stays rhythmically tight against the drums.</li>
+          <li>If the 808 and kick are still fighting for room, try a light sidechain duck on the bass triggered by a separate kick track — see <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for how to set it up in Tracks.</li>
+          <li>Keep an eye on the hi-hat rolls; fast, dense hits add up quickly and can clip. Lower the drum level or the velocities if a busy roll pushes the balance too hard; the mixer also has a limiter protecting the master output.</li>
+          <li>Turn up the bell track’s <strong>Rev</strong> send a little for atmosphere, but keep it subtle so the loop stays rhythmically tight against the drums.</li>
         </ol>
-        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
+        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Tracks saves the project in your browser, not on a server.</p>
 
         <h2>Frequently asked questions</h2>
 
         <h3>What BPM is trap music?</h3>
-        <p>Most trap sits between 130 and 150 BPM on the grid, with 140 BPM the most common default. Because the snare falls in a half-time pattern, the track is usually felt closer to 65–75 BPM, which is why trap can sound both fast and laid-back at the same time.</p>
+        <p>Most trap sits between 130 and 150 BPM on the grid, with 140 BPM a useful starting point. Because the snare falls in a half-time pattern, the track is usually felt closer to 65–75 BPM, which is why trap can sound both fast and laid-back at the same time.</p>
 
         <h3>Why does the snare only hit once per bar instead of twice?</h3>
         <p>Placing the snare or clap only on beat 3 is what creates trap's half-time feel. Hitting beats 2 and 4 as well turns the same tempo and drum sounds into a completely different, more upbeat-feeling groove — the half-time snare is one of the clearest signatures separating trap from other 130+ BPM styles.</p>
 
         <h3>How do I get the 808 slide effect without a dedicated 808 plugin?</h3>
-        <p>Write the bassline in the piano roll with a sine-wave synth, then use a pitch glide between consecutive notes that are a semitone or more apart instead of leaving a hard cut. The glide time and the pitch interval both affect how dramatic the slide sounds — shorter glides and smaller intervals give a subtler slide, while longer glides across a wider interval give the classic swooping trap sound.</p>
+        <p>Write the bassline in the piano roll with Sub Sine, then select legato on its Instrument panel, raise Glide, and overlap two notes of different pitches. The glide time and the pitch interval both affect how dramatic the slide sounds — shorter glides and smaller intervals give a subtler slide, while longer glides across a wider interval give the classic swooping trap sound.</p>
 
         <h3>Do I need real 808 or trap drum samples?</h3>
         <p>No. Tracks' built-in 808 and 909 drum machines cover the core kick, snare, clap, and hi-hat sounds trap is built on, and the sampler lets you load your own one-shots if you want a specific sound. The genre is defined far more by the pattern — half-time snare, syncopated kick, hi-hat rolls — than by any one specific drum sample.</p>
 
         <div class="cta-card">
           <div>
-            <h3>Start building your trap beat now</h3>
+            <h3>Build your own half-time pocket</h3>
             <p>Drum machine, synth, piano roll, and mixer — everything you need, free in your browser, no account required.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
