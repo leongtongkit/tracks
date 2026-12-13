@@ -21,14 +21,43 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make boom bap in your browser",
-        "description": "Build a complete boom bap instrumental in the Tracks browser studio — program a chunky swung drum break, chop a soul or jazz sample into a loop, and add a dusty vinyl-crackle texture, then mix and export.",
+        "description": "Build a four-bar boom bap loop in the Tracks browser studio: a 909 break with a late extra hat, House Piano chord stabs standing in for a chopped soul sample and Upright Bass roots at 90 BPM in C minor, then chop your own recording, arrange the loop and export it.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Boom bap typically sits between 85 and 95 BPM." },
-          { "@type": "HowToStep", "name": "Program the chunky, swung drum break", "text": "Open the drum machine and lay down a punchy kick-and-snare pattern, then dial in swing so the hi-hats sit behind the grid instead of falling exactly on it." },
-          { "@type": "HowToStep", "name": "Chop and loop a soul or jazz sample", "text": "Load a sample into the 16-pad sampler, chop it into short slices, and assign the slices to pads so you can play back a flipped melodic loop." },
-          { "@type": "HowToStep", "name": "Add a simple bassline", "text": "Add a synth track and write a plain, root-note-following bassline that locks to the kick instead of competing with the sample's low end." },
-          { "@type": "HowToStep", "name": "Add a dusty, lo-fi texture", "text": "Use the bitcrusher and light saturation on the sample track to bring back the crackle and grit of a sampled vinyl record." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Balance the kick and bass, keep the sample loop and drums locked together, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set the tempo",
+            "text": "Set the studio to 90 BPM in C minor; boom bap usually sits around 85 to 95 BPM."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program the 909 break",
+            "text": "Put the kick on beat 1, the last sixteenth before beat 3 and the offbeat after beat 3, the snare on beats 2 and 4, and closed hats on every eighth note with quieter offbeats."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Lean the hats",
+            "text": "Add one quiet extra hat slightly late after beat 4, or apply Swing 25% with Quantize and compare it with straight timing."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Play a soul-style phrase",
+            "text": "On a House Piano track, play two short stabs per bar of Cm7, Fm7, A♭maj7 and Gm7 as a stand-in for a chopped sample."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Chop your own audio",
+            "text": "Record or import audio you have the rights to use, set Stretch with its Orig BPM if needed, and use Slice to pads to rearrange the chops on a 16-pad track."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add the bass",
+            "text": "On an Upright Bass track, play each chord root on beat 1 and the offbeat after beat 3; it sounds an octave below the written notes."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Arrange, mix and export",
+            "text": "Copy the loop into intro, verse, hook, breakdown and outro sections, balance the piano against the snare, then export WAV or MP3."
+          }
         ]
       }
     </script>
@@ -62,95 +91,62 @@
         <a class="art-back" href="/blog/">← All guides</a>
         <h1>How to make boom bap in your browser</h1>
         <p class="art-meta">By Tongkit Leong · August 20, 2026 · 8 min read</p>
-
-        <p class="lede">Boom bap is built from a chunky, swung kick-and-snare break, a chopped soul or jazz sample looped into a hook, and a dusty, lo-fi texture on top — all sitting around 85 to 95 BPM — and you can program all three from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
-        <p>Want a head start? <a href="/studio?template=hiphop">Open the hip-hop starter song</a> in the studio and change it as you go.</p>
-
+        <p class="lede">A boom bap pocket needs a weighty kick, a cracking backbeat and a short phrase that rewards repetition. This four-bar beat uses a 909 kit, a soul-style piano loop and a round bass at 90 BPM in C minor. Build it in the <a href="/studio">Tracks browser studio</a>, then use it as a starting point for your own arrangement.</p>
+        <p>Want another starting point? <a href="/studio?template=hiphop">Open the hip-hop starter song</a> and change it as you go. The example below is a separate, deliberately small loop, so you can hear how the parts fit before making a longer beat.</p>
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
-
-        <h2>The anatomy of a boom bap track</h2>
-        <p>Boom bap gets its name from the sound of its two most important drum hits — a booming kick and a snappy, cracking snare (the "bap") — and it's the production style that defined East Coast hip-hop through the late '80s and '90s. Modern producers still reach for it because it's built from a small number of clear, deliberate parts:</p>
-        <ul>
-          <li><strong>A tempo around 85 to 95 BPM</strong> — slower and heavier-feeling than trap or drill, closer to a relaxed walking pace than a rush.</li>
-          <li><strong>A chunky, swung drum break</strong> — a kick and snare with real weight behind them, played with enough swing that the groove leans back instead of sitting dead-on-grid.</li>
-          <li><strong>A chopped sample loop</strong> — a short phrase pulled from a soul, jazz, or funk record, sliced into pieces and reassembled into a new melodic hook rather than looped whole.</li>
-          <li><strong>A simple, supportive bassline</strong> — usually just the sample's own root notes reinforced, not a separate melody competing for attention.</li>
-          <li><strong>A dusty, lo-fi texture</strong> — the crackle, hiss, and slight distortion of a sampled vinyl record, often added on purpose even when the source is digital.</li>
-        </ul>
-        <p>Tracks has what you need for this built in — the drum machine for the break, the 16-pad sampler for chopping and flipping a sample, a subtractive synth for the bassline, and the bitcrusher for the dusty top end.</p>
-
-        <h2>Step 1: Set your tempo</h2>
-        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar to somewhere between 85 and 95. Slower boom bap, closer to 85, tends to feel heavier and more head-nodding; faster boom bap, closer to 95, feels a touch more urgent without ever approaching the energy of trap or drill. Pick a number in that range and stay there — boom bap doesn't use tempo changes within a track.</p>
-
-        <h2>Step 2: Program the chunky, swung drum break</h2>
-        <p>Add a track and open the drum machine. Start with a kick on beat one and a snare or clap on beat three — the classic "boom... bap" backbone — then layer in a steady 8th or 16th-note hi-hat pattern underneath. Keep the kick and snare simple and let their tone do the work rather than piling on extra hits.</p>
-        <p>Swing is what separates a boom bap break from a stiff, modern trap pattern. Push the hi-hat swing up so the off-beat hats land slightly late instead of exactly on the grid — this is what gives the classic MPC-sampler "head-nod" feel. See <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a> for how much swing to dial in and why it makes a static pattern feel human.</p>
-
-        <h3>Drum tone</h3>
-        <p>Boom bap kicks and snares are usually punchy and a little compressed rather than clean and hi-fi — a short, tight kick and a cracking, slightly saturated snare read more authentic than a modern, ultra-clean drum sound. Light compression on the drum bus helps glue the kick and snare together into one solid hit.</p>
-
-        <h2>Step 3: Chop and loop a soul or jazz sample</h2>
-        <p>Add a new track and open the 16-pad sampler. Load a sample — a soul, jazz, or funk phrase with some harmonic movement works best — and chop it into short slices at the sampler's natural breakpoints: a chord change, a horn hit, a vocal phrase. Assign each slice to a pad so you can trigger them in a new order.</p>
-        <p>This is the "flip" — rearranging the chopped slices into a new 2- or 4-bar loop that didn't exist in the original recording. Reordering pieces, repeating a favorite slice, or dropping one out entirely all count. See <a href="/blog/sample-chopping-flip">How to chop and flip a sample</a> for the full mechanics of slicing, pad-mapping, and building a loop this way in Tracks.</p>
-
-        <h3>Keeping the chop in time</h3>
-        <p>If the source sample's tempo doesn't match your project BPM, use time-stretching to bring it into the pocket before you chop it, so every slice lines up cleanly with your drum break. See <a href="/blog/time-stretch-repitch-browser">Time-stretch and repitch explained</a> for how that works without changing the pitch.</p>
-
-        <h2>Step 4: Add a simple bassline</h2>
-        <p>Add a synth track and keep the bassline deliberately plain — its job is to reinforce the sample's own low end and lock to the kick, not to introduce a new melody. Open the piano roll and write a part that mostly follows the sample loop's root notes, landing right on or just after each kick hit.</p>
-        <p>See <a href="/blog/bassline-locks-with-kick">How to lock a bassline to the kick</a> for the mechanics of keeping bass and kick from smearing into each other in a low-tempo groove like this one.</p>
-
+        <h2>The head-nod: a 909 break at 90 BPM</h2>
+        <p>Boom bap takes its name from the sound of a booming kick and a snappy snare. The style was central to East Coast hip-hop in the late 1980s and 1990s; its appeal is still the way a few deliberate parts make a heavy, relaxed groove. Around 85–95 BPM is a useful starting range: near 85 can feel heavier, while 95 has a little more urgency. Set the transport to 90 BPM for this example and let the loop repeat at that tempo.</p>
+        <p>Add a drum track with the 909 kit. In each bar put the kick on beat 1, the last sixteenth before beat 3, and the eighth-note offbeat after beat 3. Put the snare on beats 2 and 4. The kick has room to answer the backbeat instead of marking every beat; the consistent snares give a listener somewhere to nod. Repeat that pattern for four bars before trying small variations.</p>
+        <p>Add closed hats on eighth notes across each bar, with the offbeats quieter than the downbeats. The example also places a quieter extra hat just after the sixteenth following beat 4: at 3.32 beats from the start of each bar, a little later than the straight 3.25 position. This small delay gives the hats a swung touch while the main eighths and snares stay steady. Listen to the whole break rather than judging the extra hit in isolation: the point is a relaxed pulse, not an obvious stumble.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-boom-bap-browser.jpg" width="1280" height="720" loading="lazy" alt="The Tracks studio with a four-bar 90 BPM boom bap loop: 909 break, Soul piano and Round bass tracks, and the drum clip open in its piano roll with kicks on beat 1 and before and after beat 3, snares on 2 and 4 and eighth-note hats." />
+          <figcaption>Listen to the 909 snares on beats 2 and 4 and the quieter late hat in each bar. House Piano and Upright Bass complete the four-bar C minor loop at 90 BPM.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-boom-bap-browser.mp3"></audio>
+          <a href="/studio#s=1.7VpNb9s4EP0rxpzZQNS3dGsXC2wPCyz261LkQEu0LVgiVZFykg3y3xdDybaUinXYD2C78SlW9Gb4SA3fUA96hAPkPgHBGg45vJOyWa1Zu2plsed6VYnVT6umErIDAuu2gTzzCOz5A-SP0EmpIfcIqILVGD0AnwjoquF_VFsEib6BPCRQcgF5iPd408pfWQv5h1sM5YKr4XfDuj3vxotayhbjpYBcdz0noDTrhvG4KCGnMSbrWLHHiEeoSsghyXiypkEKpxllXrZad5ztgcC-wkAou75RQKBlutjhGAfI6Sngvag0ECiY5lvZPUAOveI4_YOsCo7wRpYIbGX9AAS2dYWX3o0X4RTu_0aYgpx6TwSkKgw5Lti65uVxKnfsgBkUuwMCstDmEheSN5X5sanE8J-aH3iN2RMCvagULscjFLIX2pAuue4RSn0Cqu04KxEcPT2RyaAbVqv_86i3BDYNYp-P3TFdSVPfJW_1DnJ8Jpuq1rxDuH5okVot71qmsCKKXsvNBvLQ8zwCHVdSMFGYp5ti2R3eNgMb7yYw2-BPrD9z-WTuY1bWmMJlpiawKAxNGhFQ4-Q6_OtHMy7P4P6IDs_oJwL1RppyOq4prpyZJYc8IqBZt-VaYbq2MrXtnYfwyMDMM09pKYN345AD1_zebNCuxFsfoKyUlp2upECtqHTR9Wpndk6xk11vdtyODXup5DXDzdPxA-_WcEum0eOuH59h2VWmYnDFtRRHnk11Dzl9mo00D1xXOI2UQCnvhGJNixoVTiJHWvOo41Kk55o5DYfFdprEclg4CYuNZm1RDMJZhmH28wQomWaWSURgw3m5PlbWeXQssnHF5sGq-oePZV5g5inlAAunYWqssy2rxDg_o-fUx4IYNTF_hH2lB9WEyYbMzgAED4tp0g0_35eQi76uydgTYo-cBsoIMK3HyXhegFOoOVODZqZHpTczwdVl5VB85u-HT0cY8lICgxh4BKTgaofDorhicV9DriGvM-QWd6fsRbmR2KaGU9EQOh5vUIU7rrh-L0p-P3TEprofdvNB1v0gQ4mPW1GYIZoete0oNbKWpwv-0WzRcx9VO15vgMCmw1s0OOsAgY9j9zue6HB-Y2TL2b4S23Og6b_zyGwxcldtd_NB44XY6ai3BArZtM_ld9fhOtYl5G9oejo5BDPxojPtQljD9rxvh3ayNS3AltW78UICm1rKblj0kv-snjcfdjpeRKfpRB6iFRfl2_HcJMp3w6PvddujWo_qTqDskekjlkCHx5bhyZ-yonazXkuUcQJFXbWTo3PE_SyMSg-mJ-2aiy02MxoTEFLzUZJP98u-Ox5uxtNCEBM4dg1TwQOW3mBf-yw8iSZ4_-YSPA2n6RfB6RmcTsCBC3gySf8EDv0TOJqBp6wX4aG_zPpybuqW23fJ7bvlDlxyB465b4JL1INp-tChCCPHIozdinAZbKmrxAUcuix46Lbgl8Cz3JFb7tgld-yWO3HJnTjmdizC1KEIM8cipJ5bFWYuhUWdhDN1WfLUbckzl9yZo846iTh1VXE3GXfUcUoda5H6DsVIA9dqDB0bs1OzpU4SSp16HHVsctSpy1HHNkedJJ06ajp1EnXqqOo0elFJ3uJRW3GljKfz4RYzmJPmJonLbB1NTNo_ZF-v2ooJeXZp1YPQO6tL-4vsFV_9NoZMzNo9f1DfxazVXcXEtuYvdzGjrzBPnXzieDJq8DWj_sCWbZBetGzDuWUb2yxbf_Rgs9GDRfKDCbvk2NIRffR36Ql8NWy_q2E7bJHjSmQT4zWYOaavwa9NvfTq115DriE_WMg382vjq1_7yvxaltLYZ5vwS_za5HRkR-Ufm0Y8PeMvYgMHbPJybGLhMH1hu8zYgrZwtqAtrJfRNt6hA-tFrIXzIjZywKbL2NhpnS1oC2cL2sLagrbwTh1YL2ItnBexlspYxFr4zoyly5RtcAtrG9xC3Aa3cfeXwL4L2PLMl8E21ktg2z6cuSYvYG2B23hb4Dbmy_A5d6tlsg7StAjW2dky-R1PDav18BL8Isvkr7artju9eje-OJ89kzHLc8-kkcZcOXsm1P0Lt-F19eghvKGfNRHSb2WYLHg1F4Z-rbZJ5vqhW2hzTcLRB0lHHyQYfRB6_c7tP2WbXL9zu_om15BryA8dcv3O7eqbfKFvUqZhsE7CL_rOLV16aUtsTkF8ER0uZY6WsfFyZgs6XcqcLmNnr4LxZbi_lDuxgMPl3DP4J689t8feO3TifwE">Open this example in the studio</a>
+        </figure>
+        <h3>Give the hats a little lean</h3>
+        <p>The written timing in this loop already includes the late extra hats; you do not need to quantize it again. For a different pattern, the piano roll offers a grid and swing choices alongside <strong>Quantize</strong>. Try an appropriate subdivision and <strong>Swing 25%</strong>, then compare it with straight timing. Quantize moves note starts throughout the clip, so check the kick and snare afterwards as well as the hats. See <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a> for more on the relationship between grid and groove.</p>
+        <p>A punchy, short kick and a cracking snare generally leave more room for the loop than a long kick tail and a wash of extra hits. If you layer drums later, a little compression on a group bus can help them feel cohesive. Keep the attack audible and compare the result at the same perceived level: more compression is not automatically a stronger beat.</p>
+        <h2>A soul-style phrase played on House Piano</h2>
+        <p>A chopped soul, jazz or funk phrase can provide a boom bap hook, but this example uses played notes as a stand-in for a chopped sample. Add a track with the <strong>House Piano</strong> preset and write two short chord stabs per bar, at beat 1 and the offbeat after beat 3. Each lasts 0.7 beats. Their repeated rhythm suggests a rearranged phrase while leaving gaps for the drums; it is not an imported recording or an actual sample chop.</p>
+        <p>In the piano roll, use these written notes, one chord per bar: C4–E♭4–G4–B♭4 for C minor seventh; C4–E♭4–F4–A♭4 for F minor seventh; C4–E♭4–G4–A♭4 for A♭ major seventh; and D4–F4–G4–B♭4 for G minor seventh. These are the pitches House Piano sounds, too. The four chords all use notes from C natural minor; their inversions keep the voicings close together and give the loop a smooth, soul-style color.</p>
+        <p>Try muting the second stab for a bar, or shift its voicing by an octave after you have heard the original. Repeating a favorite fragment, leaving a gap, or changing the order of phrases can make a small loop feel like a performance. Keep enough repetition for a listener to recognize the hook; a new chord on every eighth note can obscure the pocket.</p>
+        <h3>Turn your own recording into chops</h3>
+        <p>To work with actual audio, record a phrase you played or import audio you have rights to use. On an audio track, arm it and record, or use <strong>Import audio</strong>; select the resulting clip and choose <strong>Slice to pads</strong>. Tracks detects transients, creates a new 16-pad track and a clip that initially replays the chops in their original timing. Reorder, repeat or omit the pad notes to make a new two- or four-bar phrase. If no transients are found, try a source with clearer attacks. The guide to <a href="/blog/sample-chopping-flip">chopping and flipping a sample</a> goes deeper into building a loop.</p>
+        <p>If your recording's tempo differs from the song, select its audio clip and use <strong>Stretch</strong> with the correct <strong>Orig BPM</strong> so it follows the project tempo while preserving pitch. Check its timing by ear before slicing, especially at the start and end of the phrase. The <a href="/blog/time-stretch-repitch-browser">time-stretch and repitch guide</a> explains the difference between preserving pitch and letting speed change it.</p>
+        <h2>Low roots that follow the break</h2>
+        <p>Add <strong>Upright Bass</strong> on a separate track. Its oscillators sound an octave below the notes you write, so written C4, F4, A♭4 and G4 sound as C3, F3, A♭3 and G3. In the example, each bar has its root on beat 1 and again on the offbeat after beat 3, matching two of the kick positions. The first note lasts 0.8 beats and the second 0.6, leaving space before the next bar.</p>
+        <p>The roots follow the four piano chords without filling every gap. The bass and kick meet at those attacks, but their short lengths leave the snare clear. If the low end blurs, shorten a bass note, change its timing slightly, or reduce one part's level before adding another effect. The <a href="/blog/bassline-locks-with-kick">bass and kick guide</a> covers this relationship in more detail.</p>
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
-
-        <h2>Step 5: Add a dusty, lo-fi texture</h2>
-        <p>Part of the boom bap sound is the texture of an old sampler chewing on a vinyl record — crackle, a slightly narrowed frequency range, and a touch of grit. Add a bitcrusher to the sample track and dial it in gently; you're after character, not obvious digital distortion. A little saturation or light high-frequency roll-off on the same track pushes it further toward "sampled record" and away from "clean digital file." See <a href="/blog/creative-fx-chorus-phaser-bitcrusher">Creative FX: chorus, phaser, and bitcrusher</a> for how to dial in texture effects without overdoing them.</p>
-        <p>Keep this treatment on the sample loop, not the drums or bass — dirtying up the whole mix at once tends to just sound muddy rather than vintage.</p>
-
-        <h2>Step 6: Arrange the track</h2>
-        <p>Boom bap arrangements are usually loop-based and built around the sample flip rather than a long, evolving structure. A dependable shape looks like this:</p>
+        <h2>Make the loop feel worn without hiding it</h2>
+        <p>Older sampled records can have a narrow frequency range, distortion, hiss or crackle. Tracks has no dedicated vinyl-crackle or tape effect, and none is present in this example. You can instead soften the piano's high frequencies with mixer EQ or experiment with the instrument's bitcrusher for a little digital grit; neither creates authentic record noise. A recording of your own texture is another possible layer if you have the rights to it.</p>
+        <p>Use processing gently and compare it with the unprocessed part. Too much distortion can flatten the chord attacks, while too much high-frequency reduction can bury the hook beneath the drums. Start by treating the melodic part rather than the whole mix, and keep the kick and bass distinct. The <a href="/blog/creative-fx-chorus-phaser-bitcrusher">creative effects guide</a> has more on bitcrusher settings.</p>
+        <h2>Stretch the pocket into a boom bap arrangement</h2>
+        <p>The four-bar example is the core, not a finished arrangement. Boom bap often relies on a repeating phrase with changes in density rather than constant new material. Try the following shape on the timeline, adjusting section lengths to fit an instrumental or a vocal:</p>
         <ol>
-          <li><strong>Intro (4–8 bars):</strong> drums alone, or drums with a stripped-down version of the sample loop, to establish the groove.</li>
-          <li><strong>Verse (16 bars):</strong> the full loop — drums, sample, and bass together — repeating with minimal variation under a rap vocal or as a standalone instrumental.</li>
-          <li><strong>Hook (8 bars):</strong> a variation on the sample flip, a different chop order, or a filtered-down version for contrast.</li>
-          <li><strong>Breakdown (4 bars):</strong> drop the drums out and let the sample loop play alone before the next verse re-enters.</li>
-          <li><strong>Outro (4–8 bars):</strong> fade or strip elements back to just the drum break.</li>
+          <li><strong>Intro, 4–8 bars:</strong> begin with drums alone or a stripped-down piano phrase. A short opening lets the listener learn the sound before the full low end arrives.</li>
+          <li><strong>Verse, 16 bars:</strong> repeat the full piano, bass and drum loop. Leave space for a rap vocal, or let the instrumental groove stand on its own; a small drum variation can mark the end of a phrase.</li>
+          <li><strong>Hook, 8 bars:</strong> change the order of your chops, alter a piano voicing, or use a filtered variation for contrast. Keep the pulse recognizable so the transition still feels connected.</li>
+          <li><strong>Breakdown, 4 bars:</strong> drop the drums and let the melodic loop play alone. The empty space makes the next entrance feel larger without requiring another instrument.</li>
+          <li><strong>Outro, 4–8 bars:</strong> strip the arrangement back to the break or fade the parts. Leave the ending long enough for the last phrase to resolve.</li>
         </ol>
-        <p>See <a href="/blog/song-structure-arrangement">How to arrange a song</a> for building sections like these from scratch on the Tracks timeline.</p>
-
-        <h2>Step 7: Mix and export</h2>
-        <p>Before you export, spend a few minutes balancing levels in the Tracks mixer:</p>
-        <ol>
-          <li>Balance the kick and bass first — with a low tempo and few elements, a weak low end is the fastest way for a boom bap beat to feel thin.</li>
-          <li>Make sure the sample loop and drum break feel locked together rather than fighting for the same frequency range; a little EQ carving on the sample around the kick's fundamental usually fixes this.</li>
-          <li>Keep the overall mix a touch darker and less bright than a modern pop mix — boom bap leans warm, not glossy.</li>
-          <li>Use the mixer's group buses if you're layering multiple drum or sample tracks, so you can balance the whole break against the whole sample loop as two units. See <a href="/blog/mix-group-buses-sends">Mix group buses and sends explained</a>.</li>
-        </ol>
-        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
-
+        <p>Copy the loop into sections, then remove or vary parts instead of writing every bar from scratch. Listen across section boundaries, not only inside the loop: an extra kick before a return or a silent beat can make an otherwise familiar repetition feel intentional. See <a href="/blog/song-structure-arrangement">how to arrange a song</a> for working with sections on the Tracks timeline.</p>
+        <h2>Balance the break against the piano</h2>
+        <p>In the mixer, start with kick and bass at a comfortable listening level. Raise the piano until its chord changes are clear without masking the snare. If the lower piano notes crowd the kick's fundamental, use a little EQ to make space and compare the result in context. A warm, slightly darker balance can suit this style, but keep enough attack for the beat to speak.</p>
+        <p>If you add separate layers, route related tracks through group buses using each track's <strong>Out</strong> menu. That lets you balance layered drums or melodic parts together and apply shared EQ or compression; see <a href="/blog/mix-group-buses-sends">group buses and sends</a>. Leave headroom and listen again after any bus processing, since a louder group can change the apparent balance.</p>
+        <p>When the balance feels right, use <strong>Export WAV</strong> for a clean master file or <strong>MP3</strong> for a smaller file to share. The <a href="/blog/export-song-mp3-wav">export walkthrough</a> covers the choices. Keep your project as well so you can revisit the groove, the section changes and the balance later.</p>
         <h2>Frequently asked questions</h2>
-
         <h3>What BPM is boom bap?</h3>
-        <p>Most boom bap sits between 85 and 95 BPM. That's noticeably slower than trap or drill, which is part of why the genre feels heavier and more head-nodding rather than urgent.</p>
-
+        <p>Around 85–95 BPM is a useful starting range, and this example runs at 90. Try both ends and listen to how the same kick and snare feel before deciding where your own beat sits.</p>
         <h3>Do I need an actual vinyl sample to make boom bap?</h3>
-        <p>No. The genre's texture comes from technique, not source material — chopping a phrase into new slices, adding swing to the drums, and applying a bitcrusher or light saturation will get you most of the way there even starting from a clean digital sample or a part you played yourself.</p>
-
-        <h3>Why does my chopped sample sound out of time with the drums?</h3>
-        <p>Usually a tempo mismatch between the source sample and your project. Time-stretch the sample to your project BPM before you chop it, so every slice already lines up with the grid instead of drifting against the drum break.</p>
-
+        <p>No. This example uses House Piano notes as a stand-in for a chopped phrase, with no sample or vinyl noise. You can also record your own phrase or import audio you have rights to use, then slice and rearrange it.</p>
+        <h3>Why does my boom bap chop sound out of time?</h3>
+        <p>The source recording and project may have different tempos, or a slice may start before the attack you want. Check the clip's original BPM and Stretch setting, then listen to the chops against the kick and snare and adjust their placement.</p>
         <h3>How much swing should I use on a boom bap beat?</h3>
-        <p>Enough that the hi-hats clearly sit behind the beat rather than dead-on-grid, but not so much that the groove starts to feel unstable. Start around a moderate swing amount and adjust by ear against the kick and snare — see <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a> for reference amounts.</p>
-
+        <p>Use enough that the offbeat has a relaxed feel without losing the pulse. Try Swing 25% with Quantize as a starting point, then compare it with straight timing; the example instead writes one extra hat slightly late in each bar.</p>
         <h3>Can I make boom bap without a rap vocal?</h3>
-        <p>Yes. Boom bap instrumentals are a complete genre on their own and are commonly released and played without any vocal at all. A finished, mixed instrumental built in Tracks is a valid end point, and also a solid base if you later want to record a vocal over it.</p>
-
-        <div class="cta-card">
-          <div>
-            <h3>Start building your boom bap beat now</h3>
-            <p>Drum machine, 16-pad sampler, and mixer — everything you need, free in your browser, no account required.</p>
-          </div>
-          <a class="btn-primary" href="/studio">Open the studio →</a>
-        </div>
+        <p>Yes. The repeating drums, harmony and bass can make a complete instrumental, and variations in the arrangement can keep it moving. You can also leave space and add a recorded vocal later.</p>
+        <div class="cta-card"><div><h3>Build your own boom bap pocket</h3><p>Start with the drum break, then add a played phrase or a recording of your own.</p></div><a class="btn-primary" href="/studio">Open the studio →</a></div>
       </article>
     </main>
 
