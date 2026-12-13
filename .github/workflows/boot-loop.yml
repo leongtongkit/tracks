@@ -1,0 +1,35 @@
+name: boot loop
+on:
+  push:
+    branches: [webkit-boot-loop]
+permissions:
+  contents: read
+jobs:
+  loop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: |
+          sudo apt-get install -y pulseaudio gdb
+          pulseaudio -D --exit-idle-time=-1
+          pactl info 2>&1 | head -6 || true
+          pulseaudio --check && echo "pulseaudio running" || echo "pulseaudio not running"
+      - run: npx playwright test e2e/boot-loop-phone-engines.e2e.ts --project=webkit-live --repeat-each=250 --workers=1 --retries=0 --reporter=dot
+        env:
+          TRACKS_URL: https://tracks-jfound-staging.leongtongkit.workers.dev
+          CI: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boot-loop-${{ matrix.shard }}
+          path: test-results/
