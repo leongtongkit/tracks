@@ -21,15 +21,43 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "Make lo-fi hip-hop in your browser",
-        "description": "Build a complete lo-fi hip-hop track in the Tracks browser studio — program a swinging drum pattern, write a warm bass line, add dusty chord pads, shape the tone with EQ, and export to WAV or MP3.",
+        "description": "Build a four-bar lo-fi hip hop loop in the Tracks browser studio from EP Glow seventh chords with a gentle EQ high cut, a dusty 808 beat with late offbeats and a soft Sub Sine bass, then extend and export it.",
         "step": [
-          { "@type": "HowToStep", "name": "Set tempo and time signature", "text": "Set your project tempo between 70 and 90 BPM. 75–82 BPM is the sweet spot for classic lo-fi hip-hop. Keep the time signature at 4/4." },
-          { "@type": "HowToStep", "name": "Program a swinging drum pattern", "text": "Open the 808 drum machine. Program a kick on beat 1 and a snare on beat 3. Add hi-hats on every eighth note, then enable swing in the drum machine and set it to around 55–65% to get the shuffled, humanized feel that defines the genre." },
-          { "@type": "HowToStep", "name": "Write a bass line in the piano roll", "text": "Add a synth track and open the piano roll. Write a simple four- or eight-bar bass line that follows the root notes of your chord progression. Keep the notes short and staccato. Low-pass filter the synth so the bass stays warm and round below 200 Hz." },
-          { "@type": "HowToStep", "name": "Add chord pads with SoundFont or FM synth", "text": "Add another track and load a piano or electric piano SoundFont (.sf2), or use the FM synth with a soft, muted preset. Write a two- or four-bar chord loop — jazz voicings like minor 7ths and major 7ths work well. Keep the velocity low and the notes long." },
-          { "@type": "HowToStep", "name": "Shape the lo-fi tone with EQ", "text": "On the chord track, open the parametric EQ and apply a gentle low-pass filter, cutting above 8–10 kHz. This rolls off the bright, sharp highs and gives the chords that dusty, tape-worn quality. Apply a similar cut to the drum bus above 10–12 kHz." },
-          { "@type": "HowToStep", "name": "Add reverb and load a texture sample", "text": "Route the chords and any melodic lead to a reverb send with a medium room size (1.5–2 s decay). For a vinyl texture, load a vinyl crackle audio file into the 16-pad sampler, place it on a new track, and bring its level low in the mixer so it sits under everything else." },
-          { "@type": "HowToStep", "name": "Export your track", "text": "When the loop feels right, extend the arrangement to 2–3 minutes by duplicating sections in the timeline. Export to WAV for the lossless master or MP3 to share online." }
+          {
+            "@type": "HowToStep",
+            "name": "Set the tempo",
+            "text": "Set the BPM between 70 and 90, such as 78, in 4/4."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program a relaxed beat",
+            "text": "On an 808 drum track, write a lazy kick and snare with closed hats, keeping velocities uneven and nudging offbeats slightly late. In a note clip, Grid 1/8 with a Swing setting and Quantize shifts the offbeats for you."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write the chords",
+            "text": "Add an EP Glow track, whose preset already has chorus and reverb on, and write relaxed seventh and ninth chords."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Soften the tone",
+            "text": "Open the chord track's EQ and add a gentle low-pass around 9 kHz so the top end turns dusty."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add a soft bass",
+            "text": "Add a Sub Sine track, which sounds two octaves below the written note, and follow the chord roots with short notes."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add texture only if you have it",
+            "text": "Tape hiss and vinyl crackle are not built-in sounds; Crush in the Instrument panel's Insert FX roughens the tone, and a crackle recording you have the rights to can go on an audio track."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Extend and export",
+            "text": "Duplicate the loop into a longer arrangement, then export to WAV or MP3."
+          }
         ]
       }
     </script>
@@ -63,100 +91,67 @@
         <a class="art-back" href="/blog/">← All guides</a>
         <h1>Make lo-fi hip-hop in your browser</h1>
         <p class="art-meta">By Tongkit Leong · June 20, 2026 · 7 min read</p>
-
-        <p class="lede">Lo-fi hip-hop comes down to four elements: a slow, swinging drum groove, a warm bass line, a soft chord loop with the high end rolled off, and some ambient texture underneath — and you can build all four in the <a href="/studio">Tracks browser studio</a> in a single session, with no downloads and no account.</p>
-        <p>Want a head start? <a href="/studio?template=lofi">Open the lo-fi starter song</a> in the studio and change it as you go.</p>
-
+        <p class="lede">A soft electric piano, a loose backbeat and a bass that leaves room for both can make a lo-fi hip-hop loop feel settled without making it static. Build this four-bar example in the <a href="/studio">Tracks browser studio</a>, then use its small variations to make a longer piece.</p>
+        <p>For another starting point, <a href="/studio?template=lofi">open the lo-fi starter song</a> and change it as you go. The example below uses a different progression, so you can compare how a change in harmony affects the same relaxed pace.</p>
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>What makes a track sound lo-fi</h2>
-        <p>Lo-fi hip-hop has a distinctive sound that is easier to describe than you might expect. It is slow — usually 70 to 90 BPM. The drums swing rather than sit on a rigid grid. The chords are muted and warm, with the treble rolled off so they sound like they are playing through an old cassette tape. And there is often a background texture — vinyl crackle, tape hiss, rain — that sits so low in the mix you feel it more than hear it.</p>
-        <p>None of this requires special hardware or expensive plugins. A drum machine, a synth or piano sample, a parametric EQ, and a reverb send are enough. Tracks has all of them built in and runs in any browser tab.</p>
-
-        <h2>Step 1: Set your tempo</h2>
-        <p>Open the <a href="/studio">Tracks studio</a> and set the project tempo in the transport bar. For lo-fi hip-hop, 75–82 BPM is the most common range. Slower tempos feel more relaxed and melancholic; anything above 90 BPM starts to drift into regular boom-bap territory. Keep the time signature at 4/4.</p>
-        <p>Once the tempo is set, turn on the metronome click and let it run for a few bars so you can feel the pace. Lo-fi is supposed to feel unhurried, so if the click feels rushed, drop the BPM by 5 and try again.</p>
-
-        <h2>Step 2: Program the drums with swing</h2>
-        <p>The drum pattern is the backbone of the track, and the swing setting is what separates a lo-fi beat from a flat, mechanical one. Open the 808 drum machine and program a basic pattern:</p>
+        <h2>Four hazy chords at 78 BPM</h2>
+        <p>Lo-fi hip-hop often sits around 70–90 BPM, with muted chords, unhurried drums and a warm low end. Set the tempo to 78 BPM in the transport and keep 4/4 time. Turn on <strong>Click</strong> and listen for a few bars: if your own idea feels rushed, try dropping the tempo by five BPM. The pulse should leave enough space for the snare and chord tails to breathe.</p>
+        <p>Add an instrument track called <strong>Evening keys</strong> and choose <strong>EP Glow</strong>. Its main oscillator plays at the written pitch, with a quieter layer an octave above; chorus and reverb are already on in the preset. This makes a soft electric-key starting point without loading a piano file. Play gently: the example uses velocities from 0.46 to 0.52 and holds each chord for 3.7 beats, leaving a small gap before the next one.</p>
+        <p>In the piano roll, enter the following notes, starting each chord on beat 1 of its bar. All four chords fit C major, and the close voicings keep the notes within a single octave. The first and last share several notes, giving the loop a smooth seam when it repeats.</p>
         <ul>
-          <li><strong>Kick:</strong> beat 1, and optionally a ghost hit on the "and" of beat 3 for variation.</li>
-          <li><strong>Snare:</strong> beat 3 only (not the typical 2 and 4 of upbeat hip-hop — lo-fi leans heavier on beats 1 and 3).</li>
-          <li><strong>Closed hi-hat:</strong> every eighth note (all eight steps of an 8-step grid, or all 16 of a 16-step grid if you want finer control).</li>
-          <li><strong>Open hi-hat:</strong> a single hit on the "and" of beat 2 or beat 4, not on every bar.</li>
+          <li>Bar 1: C4, E4, G4, B4 — Cmaj7.</li>
+          <li>Bar 2: B3, D4, F4, A4 — G9 without its root; the bass supplies G.</li>
+          <li>Bar 3: C4, E4, G4, A4 — Am7 in inversion.</li>
+          <li>Bar 4: C4, E4, F4, A4 — Fmaj7 in inversion.</li>
         </ul>
-        <p>After the pattern is in, enable swing and set the swing percentage to around 55–65%. This nudges every off-beat hit slightly later than the grid, creating the lazy, human-feeling groove that defines the genre. You can also lower the velocity on alternating hi-hats — the drum machine lets you set velocity per step — so the pattern breathes rather than hammers at the same level on every hit.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-lofi-hip-hop.jpg" width="1280" height="720" loading="lazy" alt="A four-bar 78 BPM lo-fi hip hop loop in Tracks: relaxed EP Glow seventh chords open in the piano roll above a dusty 808 beat and a soft Sub Sine bass" />
+          <figcaption>At 78 BPM, EP Glow holds four close C-major voicings while late 808 hats and a soft Sub Sine bass make a relaxed pocket. Listen for the G root under the second bar's rootless G9.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-lofi-hip-hop.mp3"></audio>
+          <a href="/studio#s=1.7VpNb-M2EP0rwZy5Aakvy7pt20WxQAsUSNHLIgfaom3VEqmSlLNp4P9eDCXZUiIl4bZBt12f1lq9GQ7J4eO8iR7gAFlAQPJKQAY_qXeb4kochCzk9qqQV98DgVVdQbZICezFPWQPoJWykFECZs1LtKr470rDkYAtKnFTbBEkmwqyiEAuJGQRvhNVrX7mNWSfbtFUSGHa3xXXe6G7h1KpGu2VhMzqRhAwlut2PCFzyFiCzjRf79HiAYocMkgimrCVYHCayYduDntxb4DAvkBbMPfS7oBAze16h8McIGNnm1-ufizVHRBYcyu2St9DBp2DgyrWAi0qlSO2VuU9ENiWBT7SaxrjRD7_hjADGaNHAsqsXYhC8lUp8n5Cd_yAHkwhBRBQa-uecT1FVbgfG3yFP0pxECW6XxBoZGFwVR5grRppXeC5sA1CWUDA1FrwHMHx8UjmRrW64HJbDkdmz44c_I2RN7w0gwnzuzeb7y2BTYXYR7PW3BaqM63tzk0oOOKIpRUaDex9jcGV6q7mBnd63Vi12UAWBZQS0MIoyeXabXKKOXh4X7Xx0OsgdofiV8xGfA6PDoBueeXSmLvcoCEBF-mSgHHAmIBuQx_G0qFZh456dAcOj0cC5Ua5pBpnkeZWQBYTsFxvhTXorS5cktPzCJS0cVG3TVMe6LWHD1z0z-6w6hxffYK8MFZpWyiJvFHYtW7MTmhc1Z3SDS5vvePG_U8uSo5HSIuD0Cu4JUPrjgG6BMp14VIGV8Iq2cdZFZ8hY8fRSGPDVYHTSAnk6k4aXtXIV9HAsgtrRDj9SiwGSdPb0Gvksm4O47F6s2hgljj62iIjnD3gnreTHztA9nSTXMQENkLkqz6t4pMtZli3YGOSLP7EY4Grkos1uh7GHASYORU3XZ5teSG7fHbkzgLMCMh1U7m12BcWMkhpCoMjuTwDENyupnPX_vyYQyabsiTdBZFQchpoSYBb203HHQctSsFNS51pT_tuIXB9ed5mn_v309MRWr-MQEsHlICSwuxwWFwPzO6LycXk2zS5xdOpGplvFF5TbYnUmnaFDtKwFkbYjzIXyBBHRxXtaT6osql6Aqy5dCNUDZJbR1RGler0IP5wJ_TJNbrR-GZJ6ZkGCPzRue2JC6-Qtarqx0y40zihMofsHUtPt3g4YhE2IhGEVXwvmrol9q1j4zmv9JpGBDalUrqdfS4-GPMIz0_3fNxPJ4kpoo2Q-fuuhJH5d-0eNLZurKuGHc0SyBuM9AH3QmP90G7BySuSKG-sQj4lsC6LelDQ5htGRbRcw7D-LYXc4r3CEgJSWdFx4-l93mjIQrdt7bWNFNyxdxy4VHoGG3lgF6_HLtgJGyUDbDSBjZfTfqewSeCBjT2wy-l4U4_1ncTOrO8kdmZ9J7Ez8WKJ_OqAp8EzEU-DZ5Z4GjyK-RZZwAhjXOH36Rat3SFgOaVUbDZnVfdDY-z9VVuGnERd_zgt6j7Kwo4VXdPWn2-g6N5Q4Pw7suprEXPnEhvvgeBcYb9SytEXpVz4SiUXd9qMxZ04W3TiLJiUcj086NDRGX3Rcm-q5R6psnSgyuKRFPuaxFxfYDk1Fwy03NDoIuUuJheTb8LkH5NySfpFWs7sRLk5iTkWPqvlyMmyFnxfyO3ZcEIFLictd8V2Nx40uSjIL1KQIQ95wujCX0G2S9FVC2FyKtXTcFDXB5Pg9AReDEVAcI234LPO43hCR9JrrA07cHQWfFE6BF_H6Qv4MBoqEh_nzNN54OM88HQe-jgPPZ1HPruf-Oz-wv2d5PW7H_lMM_KcZuzjPPZ0nvg4TzydL3ycLzydpz67z6aZYmb7GfU8_S8FPppo6jnRpY_zpS-1eBEX82YuP-ry5S42zelzSTBNGHNJEHuSAPNiUuZLpcyLS5kvmTIvDmO-JMa8WIz50tjYYIA_71WYzrftFsuU5zQatO1u1MZemWb12g8xbprV1U3byhj07VZtU-fNv8R4FzzbzVr-J3po_5POHYtf6ty9sm8XPWrEpf0XGCy49O0ufbtL3-7St7uYXEy-ur5dfOnbfVt9u4AtV3lI6Zf07c6yavCH_mTczxpo8ej84UU8LR1GjTuXi0-_I1hOtm7SKd_JuLkyGUoy2y6ZDmXgfhRKOhXKYjqU5Uwo0axwn4llMR3LQMwOgglntiiciYbOqseZaMJhNE_k2m1fQLTlxF8">Open this example in the studio</a>
+        </figure>
+        <p>These are starting points, not a rule that every chord must last a whole bar. A shorter first chord can leave a breath before a second attack, while a longer release lets one colour overlap the next. Listen to the highest note as well as the root: moving that note by one scale step can make a repeated progression feel like a melody even before you add a lead.</p>
+        <p>Other useful loops include Fmaj7–Em7–Am7–Dm7 and Cm7–Fm7–Bbmaj7–Ebmaj7. Minor sevenths, major sevenths and dominant sevenths add colour beyond a three-note chord. Try a two- or four-bar idea, then repeat it to fill eight or sixteen bars while you work on the rhythm. A SoundFont piano or electric piano is another option if you have an .sf2 file; EP Glow needs no separate bank.</p>
 
-        <h2>Step 3: Write a bass line</h2>
-        <p>Add a new instrument track and choose the subtractive synth. Set the oscillator to a sine or triangle wave for a round, smooth bass tone. In the piano roll, write a simple bass line that follows the root notes of the chord progression you will build in the next step. Keep these principles in mind:</p>
-        <ul>
-          <li>Short, staccato notes work better than long ones. Hit the root on beat 1 and add a passing note going into beat 3.</li>
-          <li>Stay below C3 (middle C minus one octave) so the bass does not compete with the chord voicings.</li>
-          <li>Quantize lightly — minor rhythmic imprecision sounds intentional at these tempos.</li>
-        </ul>
-        <p>Open the parametric EQ on the bass track and apply a low-pass filter, cutting everything above 200–250 Hz. This keeps the bass warm and focused rather than buzzy or bright. You can also apply a gentle compressor with a slow attack (30–40 ms) to let the initial note thump through while keeping the sustain even.</p>
+        <h2>A backbeat that gives the keys room</h2>
+        <p>Add an <strong>808</strong> drum track named <strong>Dusty drums</strong>. This example puts the kick on beat 1 and the snare on beat 3 of each bar, a spacious half-time backbeat. A second, quieter kick lands at beat 3.75 in bars 1 and 3 and beat 4.25 in bars 2 and 4, counting the first beat as 1. Those extra kicks change the shape of the phrase without filling every gap.</p>
+        <p>Add closed hats in eighth notes, but move each offbeat 0.08 beats late. The alternating velocities are 0.48 and 0.34, so the hats have a pulse rather than eight identical accents. In the final bar, an open hat at 4.58 adds a quiet lift into the repeat. Start with the kick and snare alone, then bring in hats; if the groove feels busy, remove a hit instead of raising every other part.</p>
+        <p>To experiment with swing in a note clip, choose <strong>Grid</strong> 1/8 in the piano-roll clip bar, choose <strong>Swing 25%</strong>, <strong>Swing 50%</strong> or <strong>Swing 75%</strong>, and press <strong>Quantize</strong>. The choice affects where Quantize moves offbeats; it is not a continuously adjustable percentage on the 808 drum machine. <strong>Humanize</strong> adds subtle timing and velocity variation. Compare each change with the original: too much movement can blur the kick and snare, while small differences can make repeated hats less rigid.</p>
+        <p>The example's late hats are placed directly in its notes, so you can hear their delay even without applying Quantize. An open hat on an occasional offbeat, a quieter kick before the snare or a missing hat can all mark the end of a phrase. Keep the snare recognisable and let the keys occupy the gaps. A 16th-note grid gives finer placement than an eighth-note grid, but it does not require twice as many hats.</p>
 
-        <h2>Step 4: Add chord pads</h2>
-        <p>This is where the emotional character of the track comes from. Lo-fi hip-hop favors jazzy, lush voicings: minor 7ths (Dm7, Am7, Cm7), major 7ths (Fmaj7, Gmaj7), and dominant 7ths. These chords have four or more notes and sound warm rather than stark.</p>
+        <h2>Let the sub follow the harmony</h2>
+        <p>Add <strong>Soft sub</strong> with the <strong>Sub Sine</strong> preset. Its oscillator sounds two octaves below the written piano-roll note: written C4 sounds C2. The example writes C4 and G3 in bar 1, G3 and D4 in bar 2, A3 and E4 in bar 3, and F3 and C4 in bar 4. These sound as C2 and G1, G1 and D2, A1 and E2, then F1 and C2. The root on each first beat anchors the corresponding chord, and the shorter fifth provides movement.</p>
+        <p>Each bar has three notes rather than a continuous low drone. Their lengths are 0.8, 0.4 and 0.65 beats, and velocities range from 0.48 to 0.68. Leave a little silence around the kick and listen on headphones or speakers that reproduce bass; a very small speaker may not reveal the lowest notes clearly. If the low end masks the kick, shorten or lower the bass before reaching for another effect.</p>
+        <p>A sine or triangle oscillator is a useful alternative for a round bass. Follow chord roots first, then try a passing note as a transition into the next bar. Short, staccato notes can make the groove more articulate; a sustained note makes it calmer. Judge the sounding octave as well as the written one, since a preset can transpose its oscillators. A gentle compressor with a slower attack can retain the initial thump while evening the sustain, but listen for the point where it removes the dynamics you wanted.</p>
 
-        <h3>Using a SoundFont for a piano sound</h3>
-        <p>Add an instrument track and load a piano or electric piano SoundFont (.sf2) file. A Rhodes or Wurlitzer-style electric piano is the most classic lo-fi sound. If you do not have a SoundFont file, the FM synth in Tracks with a low operator ratio and slow attack envelope gets close to the same warm, muted quality.</p>
-        <p>In the piano roll, write a two- or four-bar chord loop. Keep the velocity low — around 50–65 out of 127 — and let the notes sustain across the full bar. You want the chords to bloom slowly rather than attack sharply.</p>
-
-        <h3>Simple chord progressions that work</h3>
-        <p>You do not need complex theory to find something that sounds right. A few progressions that work reliably:</p>
-        <ul>
-          <li><strong>Dm7 – Gmaj7 – Cmaj7 – Am7:</strong> a smooth four-chord loop with a melancholic feel.</li>
-          <li><strong>Fmaj7 – Em7 – Am7 – Dm7:</strong> descending, pensive, and easy to write a melody over.</li>
-          <li><strong>Cm7 – Fm7 – Bbmaj7 – Ebmaj7:</strong> a minor key loop that feels more urban and moody.</li>
-        </ul>
-        <p>Write the pattern in the piano roll, duplicate it to fill 8 or 16 bars in the arrangement view, and move on to shaping the tone.</p>
-
-        <h2>Step 5: Shape the lo-fi tone with EQ</h2>
-        <p>This step is what makes the track sound lo-fi rather than clean and modern. Open the parametric EQ on the chord track and apply a gentle low-pass filter — set the cutoff at 8–10 kHz and a moderate slope. This cuts the bright, crystalline top end and makes the chords sound like they are playing through an old tape machine. The effect is subtle but unmistakable when you compare the track with it on and off.</p>
-        <p>On the drum bus (or on each drum track individually if you prefer more control), apply a similar cut above 10–12 kHz. The hi-hats should sound slightly softened — present and rhythmic, but not bright and cutting. If the kick or snare sound too clean and modern, a gentle high-shelf cut above 6 kHz takes some of the studio polish off.</p>
-        <p>You can also cut some of the very low sub frequencies on the chord track — anything below 120 Hz — using a high-pass filter, so the bass track has room to breathe in the low end without the chords adding mud.</p>
-
-        <h2>Step 6: Reverb and vinyl texture</h2>
-        <p>Route the chord track to a reverb send in the Tracks mixer. A medium-size room with 1.5–2.5 seconds of decay time and 20 ms of pre-delay keeps the chords spacious without smearing them. Route the melodic lead, if you have one, to the same send. Keep the kick, snare, and bass dry — reverb on low-frequency sources makes the mix muddy and loose.</p>
-
-        <h3>Adding a vinyl texture</h3>
-        <p>If you want the classic lo-fi vinyl crackle, find a free vinyl noise or vinyl crackle audio file online (many free sample packs include them). Load it into the 16-pad sampler in Tracks and place it on a new track in the arrangement. Set the level in the mixer so the crackle is barely audible when the music is playing — you should notice the track feels strangely sterile when you mute it, but not consciously hear the crackle when it is on. That is the right level.</p>
-        <p>A few other lo-fi texture moves worth trying: automate the EQ cutoff on the chord track to drop slightly on certain bars; add a slow tremolo-style volume automation on the chord track that dips by 1–2 dB rhythmically; or route the main melodic element through a delay send with a dotted-eighth note time, one repeat, and a lot of high-frequency damping on the feedback.</p>
+        <h2>Soften the edges without losing the groove</h2>
+        <p>The keys in this example have a mixer EQ <strong>Low pass</strong> band at 9 kHz. A high cut can take the sharpest edge off a part while keeping the chord movement audible. Compare the band on and off and adjust by ear: an 8–10 kHz starting point can be subtle, and the right cutoff depends on the sound. EP Glow already has a filtered tone, so a large cut may do less than it would on a brighter patch.</p>
+        <p>For drums, try a gentler high cut around 10–12 kHz or a high-shelf reduction around 6 kHz if the hats or snare sound too polished. Apply the cut to a drum channel, and compare at a similar level. Avoid removing so much high end that the hats stop defining the rhythm. A <strong>High pass</strong> on the keys around 120 Hz can also leave space for the bass; the best setting depends on the voicing and how the whole mix sounds.</p>
+        <p>EP Glow's own chorus and reverb already add width and a tail. If another melodic part needs space, use the mixer reverb send sparingly and listen to how its tail overlaps the next chord. Keeping the kick and sub relatively dry usually preserves their definition. A delay send on a lead can provide an answer between phrases; use a restrained repeat so the delay does not compete with the next snare.</p>
+        <p>Tape hiss, vinyl crackle and wow are not built-in sounds. For a rougher approximation inside Tracks, try <strong>Crush</strong> in <strong>Insert FX</strong> on the Instrument panel and combine a subtle amount with an EQ high cut. This changes the tone; it does not create actual tape hiss or vinyl noise. For those textures, import a recording you have the rights to onto an audio track and keep it low enough that it supports the music rather than covering the groove.</p>
+        <p>Listen with and without the texture. A low layer can be noticeable mainly when muted, but it should not conceal the kick or turn every quiet moment into a loud hiss. Rain or other ambient recordings can serve the same role if you have permission to use them. For movement without a noise recording, try gentle volume or EQ automation on the keys, or leave a bar less crowded so the tails become more apparent.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
-
-        <h2>Step 7: Extend and export</h2>
-        <p>A lo-fi track that only plays for 30 seconds is not very useful. In the Tracks timeline, select all the clips from your two- or four-bar loop and duplicate them to fill 2–3 minutes. Add subtle variation — a filter sweep on the chords at the halfway point, a bar where the hi-hats drop out, an extra percussion hit in the last quarter of the track. These small touches make the track feel alive rather than mechanical.</p>
-        <p>When you are satisfied with the arrangement, use the export function to bounce the full mix to WAV for a lossless master, or MP3 if you are sharing it immediately. Your project stays in your browser — nothing is uploaded to a server. See <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the step-by-step on choosing export settings.</p>
+        <h2>Turn the intimate loop into a longer listen</h2>
+        <p>Duplicate the two- or four-bar clips in the arrangement to make an eight- or sixteen-bar section, then extend your sections toward a two- or three-minute piece if that suits the song. Repetition is part of the appeal, but a small change helps the listener hear where a phrase begins again. For example, remove the hats for one bar, add one percussion hit near the end of a section, or let the keys play alone before the drums return.</p>
+        <p>Use the four-bar example as a reference for density: the chords sustain, the sub makes short statements, and the drum accents leave spaces between them. If adding a melody, answer the highest chord note with a short phrase rather than playing through every bar. Bring a new layer in quietly, then mute it to check whether it adds something the existing parts do not already say.</p>
+        <p>A quieter opening and a return to the full groove can give the track shape without requiring a dramatic drop. Try a filter or EQ change partway through, then restore the earlier tone so the return has a clear purpose. Save your project file regularly and use WAV for a lossless master or MP3 for sharing. See <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the export choices.</p>
 
         <h2>Frequently asked questions</h2>
-
-        <h3>What BPM is lo-fi hip-hop?</h3>
-        <p>Most lo-fi hip-hop sits between 70 and 90 BPM. The most common range is 75–82 BPM. Slower tempos feel more relaxed and meditative; anything above 90 starts to feel more energetic and drifts toward traditional boom-bap or chill hop. Set your tempo and let it run for a minute before programming anything — the feel of the tempo matters more than the exact number.</p>
-
-        <h3>Do I need jazz theory to make lo-fi chords?</h3>
-        <p>No. You need to know that the genre uses four-note chords with the 7th added — and that minor 7ths and major 7ths are the most common. If you do not know how to build those, try this: pick any root note, count up four half-steps for the second note, count up three more for the third, count up four more for the fourth. That gives you a minor 7th chord. For a major 7th, count four, then three, then four half-steps. Drag those four notes into the piano roll and loop them. Adjust by ear until it sounds right.</p>
-
-        <h3>How do I make the drums sound less robotic?</h3>
-        <p>Two controls make the biggest difference: swing and velocity. Enable swing in the drum machine and raise it to 55–65%. Then open the velocity editor and vary the hi-hat velocities — make every other hit quieter, or vary them randomly so no two consecutive hits are the same volume. A little velocity variation on the kick and snare also helps. The goal is not perfect randomness — it is just enough imprecision that the pattern does not sound like it was generated by a calculator.</p>
-
-        <h3>Can I use a sample loop instead of programming drums?</h3>
-        <p>Yes. Load the drum loop audio file into the 16-pad sampler or drag it into an audio track in the arrangement view. Use the time-stretch feature to match the loop's tempo to your project tempo. Once it is locked in, you can layer additional drum hits from the 808 drum machine on top — often adding a stronger kick underneath a sampled loop improves the punch without replacing the feel of the original loop.</p>
-
-        <h3>What is the difference between lo-fi and chill hop?</h3>
-        <p>The terms are often used interchangeably but chill hop tends to be slightly faster (85–100 BPM) and cleaner-sounding — it may not have the deliberate tape degradation and vinyl crackle of classic lo-fi. Lo-fi hip-hop explicitly mimics the imperfections of vintage recording equipment. In practice, both genres use the same core tools: jazz-inflected chords, a swinging drum groove, and a relaxed, unhurried tempo.</p>
-
-        <h3>Does Tracks save my project automatically?</h3>
-        <p>Your project is saved locally in your browser's storage and never leaves your device. There is no cloud backup. To make sure you do not lose work, export your project file (the .tracks.json format) to your downloads folder regularly, especially before closing the tab. You can reload it later by importing the project file back into the studio.</p>
-
-        <div class="cta-card">
-          <div>
-            <h3>Build your lo-fi beat now</h3>
-            <p>Drum machine, piano roll, EQ, reverb, sampler — everything you need, free in your browser.</p>
-          </div>
-          <a class="btn-primary" href="/studio">Open the studio →</a>
-        </div>
+        <h3>What BPM suits lo-fi hip-hop?</h3>
+        <p>A common range is 70–90 BPM, with 75–82 BPM a useful place to start. The example uses 78 BPM, but a slower pulse may make your particular chords feel more spacious. Let the click run for a few bars and choose the pace by feel.</p>
+        <h3>Do I need jazz theory for lo-fi chords?</h3>
+        <p>No. For a minor seventh, start at the root and count up 3, then 4, then 3 semitones; for a major seventh, count 4, then 3, then 4. Enter the notes, listen, and try inversions that keep neighbouring chords close together. The example also uses a rootless G9 voicing, with the bass playing the root.</p>
+        <h3>How can lo-fi drums feel less robotic?</h3>
+        <p>Vary hat velocities and place offbeats slightly late, as in this example. In a note clip you can also choose a swing setting and press Quantize, or try Humanize for subtle timing and velocity variation. Preserve a clear kick and snare so the looseness still has a pulse.</p>
+        <h3>Can a recorded drum loop make a lo-fi beat?</h3>
+        <p>Yes: import audio you have the rights to on an audio track, then layer programmed 808 hits if you want more kick or snare definition. Match the source and project tempos by ear and check the loop seam. A recorded loop has its own timing and tone, so listen before adding swing to the parts around it.</p>
+        <h3>How does lo-fi hip-hop differ from chill hop?</h3>
+        <p>The labels overlap, and both often use jazz-coloured chords and relaxed beats. Chill hop can sound cleaner or more energetic, while lo-fi often emphasises a muted, imperfect recording character. Those are tendencies rather than strict boundaries.</p>
+        <h3>How can I keep a lo-fi project for later?</h3>
+        <p>Export the project file regularly so you have a copy to import later, especially before clearing browser storage. Keep the audio files you have permission to use as well as your exported mix. A project file preserves your work for editing; WAV and MP3 are for listening and sharing.</p>
+        <div class="cta-card"><div><h3>Make your own hazy pocket</h3><p>Shape the keys, drums and bass in the browser studio.</p></div><a class="btn-primary" href="/studio">Open the studio →</a></div>
       </article>
     </main>
 
