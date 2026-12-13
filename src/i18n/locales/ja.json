@@ -1471,5 +1471,8 @@
   "“{whole}” in bar {barNumber} of the {name} part mixes , and ' octave marks.": "{name}パートの{barNumber}小節目の「{whole}」に、オクターブ記号の , と ' が混在しています。",
   "“{word}” is not a beatbox sound. Use B t tss Pf K ^K ! P! kch m, and . for a rest.": "「{word}」はビートボックスの音ではありません。B t tss Pf K ^K ! P! kch m を使い、休符は . です。",
   "“{word}”: a hum note goes from 0 to 127.": "「{word}」：ハミングの音は0から127までです。",
-  "■ playing": "■ 再生中"
+  "■ playing": "■ 再生中",
+  "About": "Tracksについて",
+  "Contact": "お問い合わせ",
+  "Terms": "利用規約"
 }

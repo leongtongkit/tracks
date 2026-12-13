@@ -515,7 +515,9 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `sheet.length_8` | length 8 (sheet-music.html) |
 | `sheet.lyrics_text` | lyrics text (sheet-music.html) |
 | `sheet.melody_track` | Sheet: melody track |
+| `sheet.nav_about` | nav about (sheet-music.html) |
 | `sheet.nav_community` | nav community (sheet-music.html) |
+| `sheet.nav_contact` | nav contact (sheet-music.html) |
 | `sheet.nav_cookie_settings` | nav cookie settings (sheet-music.html) |
 | `sheet.nav_feedback` | nav feedback (sheet-music.html) |
 | `sheet.nav_guides` | nav guides (sheet-music.html) |
@@ -523,6 +525,7 @@ Repeated controls share one id (every track's mute button is `track.mute`).
 | `sheet.nav_home` | nav home (sheet-music.html) |
 | `sheet.nav_privacy` | nav privacy (sheet-music.html) |
 | `sheet.nav_studio` | nav studio (sheet-music.html) |
+| `sheet.nav_terms` | nav terms (sheet-music.html) |
 | `sheet.nav_yue_guide` | nav yue guide (sheet-music.html) |
 | `sheet.new_bars` | new bars (sheet-music.html) |
 | `sheet.new_bpm` | new bpm (sheet-music.html) |

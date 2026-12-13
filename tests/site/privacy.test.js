@@ -70,6 +70,7 @@ describe('every page with the site footer links Privacy, Cookie settings and Sen
       expect(foot).toMatch(new RegExp(`<a [^>]*href="/privacy"[^>]*>${words('Privacy')}</a>`))
       expect(foot).toMatch(new RegExp(`<a [^>]*data-cookie-settings[^>]*>${words('Cookie settings')}</a>`))
       expect(foot).toMatch(new RegExp(`<a [^>]*href="/feedback"[^>]*>${words('Send feedback')}</a>`))
+      for (const path of ['/about', '/contact', '/terms']) expect(foot).toMatch(new RegExp(`<a [^>]*href="${path}"[^>]*>[^<]+</a>`))
     })
   }
 })

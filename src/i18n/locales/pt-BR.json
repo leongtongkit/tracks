@@ -1471,5 +1471,8 @@
   "“{whole}” in bar {barNumber} of the {name} part mixes , and ' octave marks.": "“{whole}” no compasso {barNumber} da parte {name} mistura marcas de oitava , e '.",
   "“{word}” is not a beatbox sound. Use B t tss Pf K ^K ! P! kch m, and . for a rest.": "“{word}” não é um som de beatbox. Use B t tss Pf K ^K ! P! kch m, e . para uma pausa.",
   "“{word}”: a hum note goes from 0 to 127.": "“{word}”: uma nota cantarolada vai de 0 a 127.",
-  "■ playing": "■ reproduzindo"
+  "■ playing": "■ reproduzindo",
+  "About": "Sobre",
+  "Contact": "Contato",
+  "Terms": "Termos"
 }

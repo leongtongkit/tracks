@@ -1471,5 +1471,8 @@
   "“{whole}” in bar {barNumber} of the {name} part mixes , and ' octave marks.": "„{whole}“ in Takt {barNumber} der {name}-Stimme mischt die Oktavzeichen , und '.",
   "“{word}” is not a beatbox sound. Use B t tss Pf K ^K ! P! kch m, and . for a rest.": "„{word}“ ist kein Beatbox-Klang. Verwende B t tss Pf K ^K ! P! kch m und . für eine Pause.",
   "“{word}”: a hum note goes from 0 to 127.": "„{word}“: Eine Summnote reicht von 0 bis 127.",
-  "■ playing": "■ spielt"
+  "■ playing": "■ spielt",
+  "About": "Über Tracks",
+  "Contact": "Kontakt",
+  "Terms": "Nutzungsbedingungen"
 }

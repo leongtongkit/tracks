@@ -736,6 +736,15 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://freetracks.app/about</loc>
+  </url>
+  <url>
+    <loc>https://freetracks.app/contact</loc>
+  </url>
+  <url>
+    <loc>https://freetracks.app/terms</loc>
+  </url>
+  <url>
     <loc>https://freetracks.app/blog/bpm-by-genre-cheat-sheet</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
