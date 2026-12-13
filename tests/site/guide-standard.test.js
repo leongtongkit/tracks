@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path'
 import { inflateRawSync } from 'node:zlib'
 import { describe, test, expect } from 'vitest'
 import { buildExample } from '../../src/daw/guide-example'
+import { PRESETS } from '../../src/patch/presets'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const read = (rel) => readFileSync(join(root, rel), 'utf8')
@@ -83,6 +84,28 @@ describe('guide standard', () => {
       expect(hash, 'the link is not a studio share link').toBeTruthy()
       const song = JSON.parse(inflateRawSync(Buffer.from(hash, 'base64url')).toString('utf8'))
       expect(Array.isArray(song.tracks) && song.tracks.length > 0, 'the share link holds no song').toBe(true)
+    }
+  })
+
+  // A preset plays at its oscillators' octave: Sub Sine sounds two octaves under the written
+  // note, so a bass written where it should sound comes out below hearing.
+  const octave = new Map(PRESETS.map(d => [d.name, d.patch.osc?.length ? Math.max(...d.patch.osc.map(o => o.octave ?? 0)) : 0]))
+  test.each(examples)('every synth part of example %s sounds at C1 or above', (file) => {
+    for (const t of JSON.parse(read(`examples/guides/${file}`)).tracks) {
+      if (!t.preset || !t.notes.length) continue
+      const sounding = t.notes.map(n => n[1] + 12 * octave.get(t.preset)).sort((a, b) => a - b)
+      expect(sounding[Math.floor(sounding.length / 2)], `"${t.name}" (${t.preset}) sounds below C1: write it higher`).toBeGreaterThanOrEqual(24)
+    }
+  })
+
+  test.each(examples)('the studio link in the guide for %s holds that example\'s notes', (file) => {
+    const slug = file.replace(/\.json$/, '')
+    const hash = article(slug).match(/href="\/studio#s=1\.([A-Za-z0-9_-]+)"/)?.[1]
+    expect(hash, 'the guide has no studio share link').toBeTruthy()
+    const shared = JSON.parse(inflateRawSync(Buffer.from(hash, 'base64url')).toString('utf8'))
+    for (const t of JSON.parse(read(`examples/guides/${file}`)).tracks) {
+      const got = shared.tracks.find(s => s.name === t.name)?.clips.flatMap(c => c.notes.map(n => `${c.start + n.start}:${n.pitch}`)).sort()
+      expect(got, `"${t.name}" in the link differs from the example file: run the example tool with --write`).toEqual(t.notes.map(n => `${n[0]}:${n[1]}`).sort())
     }
   })
 
