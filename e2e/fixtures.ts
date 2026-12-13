@@ -167,15 +167,31 @@ interface AppShape {
 
 /** Open the studio, wait until the app is booted, and unlock audio the way a visitor does. */
 export async function openStudio(page: Page, path = '/studio'): Promise<void> {
+  const errors: string[] = []
+  bootErrors.set(page, errors)
+  page.on('pageerror', e => errors.push(String(e)))
   await page.goto(TRACKS_URL + path)
   await waitForStudio(page)
 }
+
+// page errors seen while openStudio loaded the page, so a boot that never finishes can say why
+const bootErrors = new WeakMap<Page, string[]>()
 
 export async function waitForStudio(page: Page): Promise<void> {
   // a loaded CI runner can take well past the 10s default to boot the studio
   // once; the bar is "the studio appears", not "within 10 seconds"
   await expect(page.locator('.transport-bar')).toBeVisible({ timeout: 30_000 })
-  await page.waitForFunction(() => Boolean((window as unknown as { __tracksApp?: unknown }).__tracksApp))
+  // the app hook is set in the same pass that draws the toolbar, so it should already be there.
+  // Check on a timer rather than on animation frames, and if it never comes, fail with what the
+  // page knew instead of running out the whole test timeout with no reason
+  try {
+    await page.waitForFunction(() => Boolean((window as unknown as { __tracksApp?: unknown }).__tracksApp), undefined, { polling: 250, timeout: 60_000 })
+  } catch (e) {
+    const state = await page.evaluate(() => ({ url: location.href, readyState: document.readyState, hidden: document.hidden }))
+      .catch(err => String(err))
+    const errors = bootErrors.get(page) ?? ['(page opened outside openStudio: errors not recorded)']
+    throw new Error(`the studio drew its toolbar but never finished booting. page: ${JSON.stringify(state)}. page errors: ${JSON.stringify(errors)}. ${String(e)}`)
+  }
   const scrim = page.locator('#scrim')
   if (await scrim.isVisible()) {
     await scrim.click({ position: { x: 5, y: 5 } })
