@@ -85,20 +85,20 @@
         <h1>Sidechain compression explained (the "pumping" effect)</h1>
         <p class="art-meta">By Tongkit Leong · June 24, 2026 · 7 min read</p>
 
-        <p class="lede">Sidechain compression makes one track automatically duck in volume every time a different track hits — the technique behind the pumping, breathing rhythm you hear in house, dance, and pop music. You can set it up in the <a href="/studio">Tracks browser studio</a> using the built-in sidechain ducking control in the mixer, with no plugins and no download required.</p>
+        <p class="lede">Sidechain compression makes one track automatically duck in volume every time a different track hits. It's the technique behind the pumping, breathing rhythm you hear in house, dance, and pop music. You can set it up in the <a href="/studio">Tracks browser studio</a> using the built-in sidechain ducking control in the mixer, with no plugins and no download required.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
         <h2>What is sidechain compression?</h2>
         <p>A standard compressor listens to the signal it is processing and turns down the volume when that signal gets too loud. A sidechain compressor does something different: it listens to a separate "trigger" signal and uses that signal to control the gain of a different track.</p>
-        <p>The most common setup is kick drum as the trigger, bass synth or chord pad as the target. Every time the kick hits, the compressor on the bass briefly ducks the bass's volume — then lets it back up before the next kick. The result is a rhythmic push-and-pull that makes the kick feel punchy and present even in a dense mix, because the bass is literally stepping aside every time the kick lands.</p>
-        <p>When the effect is exaggerated — with a lot of gain reduction and a slow release — the whole mix seems to "breathe" in time with the kick. That is the pumping effect. In subtler doses it simply creates space for the kick to punch through without the bass and kick clashing in the low end.</p>
+        <p>The most common setup is kick drum as the trigger, bass synth or chord pad as the target. Every time the kick hits, the compressor on the bass briefly ducks the bass's volume, then lets it back up before the next kick. The result is a rhythmic push-and-pull that makes the kick feel punchy and present even in a dense mix, because the bass is literally stepping aside every time the kick lands.</p>
+        <p>When the effect is exaggerated, with a lot of gain reduction and a slow release, the whole mix seems to "breathe" in time with the kick. That is the pumping effect. In subtler doses it simply creates space for the kick to punch through without the bass and kick clashing in the low end.</p>
 
         <h2>Why producers use sidechain compression</h2>
         <p>The low end of a mix only has so much room. A kick drum and a bass synth both live in the 60–200 Hz range. If they both play at full volume simultaneously, they compete: the kick loses its attack, the bass sounds unsteady, and the whole mix feels thick and undefined on small speakers.</p>
-        <p>Sidechain compression solves this without you having to choose between the kick and the bass. The bass plays at full volume most of the time. The moment the kick hits, the bass ducks just enough to let the kick's transient cut through cleanly. When the kick is done, the bass comes back up. Done right, the listener does not notice the duck consciously — they just feel that the kick is big and the bass is solid.</p>
+        <p>Sidechain compression solves this without making you choose between the kick and the bass. The bass plays at full volume most of the time. The moment the kick hits, the bass ducks just enough to let the kick's transient cut through cleanly. When the kick is done, the bass comes back up. Done right, the listener does not notice the duck consciously. They just feel that the kick is big and the bass is solid.</p>
         <p>A second reason is groove. When the sidechain release is tuned to the tempo, the rhythmic swelling of the sidechained track adds forward motion to the track. This is especially common in house and techno, where the pumping feel is a deliberate aesthetic choice rather than just a mixing fix.</p>
-        <p>Third, sidechain is used for vocal ducking in broadcast and podcasting — background music automatically lowers when someone starts talking, then rises again during silence. The principle is identical.</p>
+        <p>Third, sidechain is used for vocal ducking in broadcast and podcasting, where background music automatically lowers when someone starts talking, then rises again during silence. The principle is identical.</p>
 
         <h2>How to set up sidechain ducking in Tracks</h2>
         <p>Tracks has sidechain ducking built into every channel strip of the mixer, in a small section labelled Duck. It is simpler than a full sidechain compressor: you choose the trigger track and set one amount. There is no threshold, ratio, attack or release to set. Here is how to wire it up.</p>
@@ -131,13 +131,13 @@
         <h2>Common sidechain setups</h2>
 
         <h3>Kick into bass (functional sidechain)</h3>
-        <p>The most common and useful setup. In a sidechain compressor, use a ratio of 4:1, attack 2–5 ms and a release tuned to your tempo; in Tracks, duck the bass by the kick at an Amt of about 40. The goal is a cleaner low end — the pumping feel is a side effect, not the point. This works on every genre.</p>
+        <p>This is the most common and useful setup. In a sidechain compressor, use a ratio of 4:1, attack 2–5 ms and a release tuned to your tempo; in Tracks, duck the bass by the kick at an Amt of about 40. The goal is a cleaner low end. The pumping feel is a side effect, not the point. This works on every genre.</p>
 
         <h3>Kick into chord pads (dance music pump)</h3>
         <p>Route the kick into a compressor on your chord pad or synth pad. In a compressor, use a higher ratio (6:1–10:1), a fast attack and a slower release (300–500 ms); in Tracks, use an Amt of 70 or more and a kick with a long tail, or a ghost trigger. This is the classic house music pumping effect. The pads visibly swell and duck with the kick pattern, which gives the track its rhythmic energy even in sections with no melody changes.</p>
 
         <h3>Kick into the full mix bus (advanced)</h3>
-        <p>Applying subtle sidechain ducking on the master bus with the kick as the trigger glues the whole mix together rhythmically. Use a very low ratio (2:1), a threshold set so only 2–4 dB of gain reduction occurs, and a fast release. This technique requires care — too much and everything sounds like it is pumping in an uncontrolled way. Used lightly, it makes the kick feel enormous without boosting it at all. Tracks cannot duck its master strip, but you can get close: add a group bus with + Group, route every track except the kick into it with each strip's Out menu, and duck the group by the kick at a low Amt.</p>
+        <p>Applying subtle sidechain ducking on the master bus with the kick as the trigger glues the whole mix together rhythmically. Use a very low ratio (2:1), a threshold set so only 2–4 dB of gain reduction occurs, and a fast release. This technique requires care, because too much and everything sounds like it is pumping in an uncontrolled way. Used lightly, it makes the kick feel enormous without boosting it at all. Tracks cannot duck its master strip, but you can get close: add a group bus with + Group, route every track except the kick into it with each strip's Out menu, and duck the group by the kick at a low Amt.</p>
 
         <h3>Vocal ducking (music under speech)</h3>
         <p>Set the vocal track as the sidechain trigger and route it into the compressor on the music or background track. The music will lower automatically whenever the vocal is present and rise during vocal gaps. This is standard practice in podcasts and video backgrounds. With a compressor, use a longer attack (10–20 ms) so the duck is smooth rather than abrupt, and a release of 200–400 ms so the music fades back up gradually. In Tracks, duck the music track by the voice track at an Amt of about 50; the music dips while the voice is speaking.</p>
@@ -157,27 +157,27 @@
         <h2>Frequently asked questions</h2>
 
         <h3>What is the difference between sidechain compression and volume automation?</h3>
-        <p>Volume automation draws a static curve that lowers the volume at fixed points in time. Sidechain compression responds dynamically to whatever the trigger track is doing — so if the kick pattern changes (for example, in a breakdown), the ducking changes automatically. Volume automation gives you precise manual control; sidechain compression tracks the music in real time. Both can achieve a similar sound, but sidechain is faster to set up and adapts to tempo changes or variation in the kick pattern.</p>
+        <p>Volume automation draws a static curve that lowers the volume at fixed points in time. Sidechain compression responds dynamically to whatever the trigger track is doing, so if the kick pattern changes (for example, in a breakdown), the ducking changes automatically. Volume automation gives you precise manual control; sidechain compression tracks the music in real time. Both can achieve a similar sound, but sidechain is faster to set up and adapts to tempo changes or variation in the kick pattern.</p>
 
         <h3>Can I sidechain to something other than a kick drum?</h3>
-        <p>Yes. You can use any track as the trigger. A common setup is to sidechain a reverb return channel to the lead vocal — the reverb ducks whenever the dry vocal plays, so the reverb tail does not muddy the vocal's articulation, but it swells out in the gaps. Another option is to sidechain background pads to a hi-hat for a subtle rhythmic texture. The trigger can be any audio signal. In Tracks, any track can be the trigger for any other track or group, but the reverb and delay returns are shared effects rather than tracks, so they cannot be ducked.</p>
+        <p>Yes. You can use any track as the trigger. A common setup is to sidechain a reverb return channel to the lead vocal. The reverb ducks whenever the dry vocal plays, so the reverb tail does not muddy the vocal's articulation, but it swells out in the gaps. Another option is to sidechain background pads to a hi-hat for a subtle rhythmic texture. The trigger can be any audio signal. In Tracks, any track can be the trigger for any other track or group, but the reverb and delay returns are shared effects rather than tracks, so they cannot be ducked.</p>
 
         <h3>Does sidechain compression affect what I hear from the kick?</h3>
         <p>No. The kick drum track plays at its own fader level and is not processed by the sidechain compressor or Duck section you set up on the bass or pad track. Only the target track (the one the compressor is applied to) is affected. The kick's signal is read as a trigger but is not modified.</p>
 
         <h3>What is "ghost sidechain" or "invisible sidechain"?</h3>
-        <p>Ghost sidechain means routing a kick drum pattern to the sidechain input but muting the kick track so it never plays in the mix — only the ducking effect remains. This lets you get the rhythmic pumping feel without an audible kick, which some producers use to add movement to pads or synths in a non-percussive track. In Tracks, you can set this up by choosing the kick as the Duck trigger and then muting the kick track: Tracks reads the trigger before its mute button, so the ducking carries on.</p>
+        <p>Ghost sidechain means routing a kick drum pattern to the sidechain input but muting the kick track so it never plays in the mix, so only the ducking effect remains. This lets you get the rhythmic pumping feel without an audible kick, which some producers use to add movement to pads or synths in a non-percussive track. In Tracks, you can set this up by choosing the kick as the Duck trigger and then muting the kick track: Tracks reads the trigger before its mute button, so the ducking carries on.</p>
 
         <h3>Is sidechain the same as ducking?</h3>
         <p>"Ducking" is the general term for one track lowering in response to another. Sidechain compression is the most common way to achieve it. Some DAWs call the feature ducking directly; in Tracks it is the Duck section of each channel strip. The effect is the same: a target track automatically reduces its volume whenever the trigger track plays.</p>
 
         <h3>Can I do this in the Tracks browser studio?</h3>
-        <p>Yes. Tracks has sidechain ducking built into the mixer — you can pick any track as the trigger in the Duck section of any other track's channel strip. No plugins needed. Open the <a href="/studio">studio</a>, set up your kick and bass, and follow the steps above. For more on using compression generally, see <a href="/blog/how-to-mix-a-track-basics">How to mix a track: EQ, compression, and reverb basics</a>. If you need a kick pattern to trigger the sidechain, see <a href="/blog/free-online-drum-machine">Free online drum machine: program beats with no software</a>.</p>
+        <p>Yes. Tracks has sidechain ducking built into the mixer, and you can pick any track as the trigger in the Duck section of any other track's channel strip. No plugins needed. Open the <a href="/studio">studio</a>, set up your kick and bass, and follow the steps above. For more on using compression generally, see <a href="/blog/how-to-mix-a-track-basics">How to mix a track: EQ, compression, and reverb basics</a>. If you need a kick pattern to trigger the sidechain, see <a href="/blog/free-online-drum-machine">Free online drum machine: program beats with no software</a>.</p>
 
         <div class="cta-card">
           <div>
             <h3>Try sidechain ducking for free</h3>
-            <p>Set up kick-triggered sidechain compression in the Tracks mixer — no download, no account, nothing uploaded.</p>
+            <p>Set up kick-triggered sidechain compression in the Tracks mixer. No download, no account, nothing uploaded.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
