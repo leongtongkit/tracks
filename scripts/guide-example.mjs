@@ -124,6 +124,9 @@ try {
     // a dialog opened by --click (such as Share) would cover the export buttons
     const close = page.getByRole('dialog').getByRole('button', { name: 'Close' })
     if (await close.isVisible().catch(() => false)) await close.click()
+    // the studio's own panels (Session, Songs) close with their help-close button
+    const panelClose = page.locator('.help-overlay:not(.hidden) .help-close').first()
+    if (await panelClose.isVisible().catch(() => false)) await panelClose.click()
     const [download] = await Promise.all([
       page.waitForEvent('download', { timeout: 120_000 }),
       page.getByRole('button', { name: 'MP3', exact: true }).click(),
