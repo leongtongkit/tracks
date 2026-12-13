@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import type { Browser, BrowserContext, Page } from '@playwright/test'
+import type { Browser, BrowserContext, Page, Route } from '@playwright/test'
 import { TRACKS_URL, expect, test } from './fixtures'
 
 // Visitors in the EEA, the UK and Switzerland get Google's own consent message (served by the AdSense
@@ -42,12 +42,14 @@ async function visitor(browser: Browser, viewport: { width: number; height: numb
     adsense.push(route.request().url())
     return route.fulfill({ status: 200, contentType: 'application/javascript', body: FAKE_CMP })
   })
+  // Firefox asks for zstd, which the test runner cannot decode: fetch the real files uncompressed
+  const plain = (route: Route) => route.fetch({ headers: { ...route.request().headers(), 'accept-encoding': 'identity' } })
   await context.route(`${TRACKS_URL}/ads.js`, async route => {
-    const real = await route.fetch()
+    const real = await plain(route)
     return real.ok() ? route.fulfill({ response: real }) : route.fulfill({ status: 200, contentType: 'application/javascript', body: ADS_JS })
   })
   await context.route(`${TRACKS_URL}${PAGE}`, async route => {
-    const real = await route.fetch()
+    const real = await plain(route)
     let body = await real.text()
     if (!body.includes('google-adsense-account')) body = body.replace('<head>', '<head>\n    <meta name="google-adsense-account" content="ca-pub-4201800488909351" />')
     if (!body.includes('/ads.js')) body = body.replace('<script src="/consent.js" defer></script>', '<script src="/consent.js" defer></script>\n    <script src="/ads.js" defer></script>')
