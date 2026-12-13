@@ -17,44 +17,44 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/site.css" />
         <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to make holiday music in your browser",
-  "description": "Build a holiday song: a sleigh-bell rhythm, a bell melody, warm major chords, and a bright, uncluttered mix.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "name": "Pick a tempo and key",
-      "text": "Open Tracks, set the BPM between 90 and 130 in 4/4, and work in a major key such as C or G so the tune sounds warm and familiar."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Add a sleigh-bell rhythm",
-      "text": "Use a shaker, tambourine, or hi-hat sample on a steady eighth-note pattern with softer off-beats, plus a gentle kick on beats 1 and 3."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Write the chords",
-      "text": "Use a simple progression such as I, vi, IV, V on a piano or SoundFont strings track, with a held chord per bar."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Write a bell melody",
-      "text": "On a glockenspiel or bell SoundFont, write a short stepwise melody using notes from the key, and repeat it with a small change."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Add warmth and sparkle",
-      "text": "Layer a soft pad or strings under the chords and add a light reverb to the bells."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Mix and export",
-      "text": "Balance the faders, high-pass the bells, keep reverb short enough to stay clear, and export a WAV or MP3."
-    }
-  ]
-}
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "How to make holiday music in your browser",
+        "description": "Build a four-bar holiday phrase in C major at 104 BPM: a Glass Bell melody, an even Shaker jingle with a soft kick, and String Ensemble chords, then extend and mix it.",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Pick a tempo and key",
+            "text": "Set the BPM to 104 in 4/4 and choose C major, whose notes are all white keys. Slower ballads sit around 90–110 BPM and playful songs around 120–130."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write a bell melody",
+            "text": "Add a Glass Bell track and write a short stepwise quarter-note tune that ends bars on notes of their chords. Glass Bell sounds an octave above the written notes, so written C4 is heard mostly as C5."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Make the jingle pulse with Shaker",
+            "text": "On an 808 drum track, put the Shaker pad on every eighth note, a little louder on the beats, with a soft kick on beats 1 and 3. Tracks has no sleigh-bell pad; load your own bell recording into the sampler for real bells."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Hold warm chords",
+            "text": "On a String Ensemble track, hold C, A minor, F and G for a bar each (I–vi–IV–V in C) so the slow attack can bloom under the bells."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Turn the loop into a song",
+            "text": "Repeat the phrase with a changed ending, drop the Shaker or melody for a short contrast, then bring everything back for the last phrase."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mix and export",
+            "text": "Set the melody on top, chords under it and the jingle quietest, use the EQ High pass on bells and strings if the low end clouds, listen before adding reverb because Glass Bell already has some, then export WAV or MP3."
+          }
+        ]
+      }
     </script>
     <script type="application/ld+json">
 {
@@ -97,67 +97,62 @@
         <h1>How to make holiday music in your browser</h1>
         <p class="art-meta">By Tongkit Leong · November 28, 2026 · 7 min read</p>
 
-        <p class="lede">A holiday song is a simple major-key tune with a steady sleigh-bell rhythm, warm chords, and a bell or glockenspiel melody that repeats. You can build all of it in the <a href="/studio">Tracks browser studio</a> for free, with no install and no account.</p>
+        <p class="lede">A bright bell tune, a gentle jingle and warm major chords can suggest a holiday scene without a crowded arrangement. Build this four-bar idea in the <a href="/studio">Tracks browser studio</a>, then extend it into a song.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>What makes music sound like the holidays</h2>
-        <ul>
-          <li><strong>A major key.</strong> Bright, familiar chords such as C, F, G and Am give the warm, nostalgic feel.</li>
-          <li><strong>Bells.</strong> Glockenspiel, celesta, and chimes carry the melody in the high register.</li>
-          <li><strong>A steady jingle.</strong> Shakers, tambourine, or sleigh-bell samples play a light, even eighth-note pulse.</li>
-          <li><strong>A simple, repeated tune.</strong> Holiday melodies move mostly by step and repeat, so they are easy to sing.</li>
-          <li><strong>Space.</strong> The arrangement is gentle, so every part can be heard.</li>
-        </ul>
-        <p>Tracks has what you need: a piano roll with velocity, drum machines and a 16-pad sampler for bell and shaker sounds, a synth, SoundFont (.sf2) playback for piano, strings and bells, and a mixer with EQ, compression, and reverb.</p>
+        <h2>A four-bar holiday phrase in C</h2>
+        <p>The example uses 4/4 at 104 BPM: a relaxed pace with enough motion for the eighth-note jingle. Open the studio, set the BPM to 104 and choose C major. Its white-key scale makes the notes easy to find in the piano roll. G major is another bright choice, but it uses F-sharp; see <a href="/blog/major-minor-scales-piano-roll">major and minor scales in the piano roll</a> for a refresher.</p>
+        <p>Three parts carry the idea: Glass Bell plays a short melody, an 808 drum track supplies a Shaker pulse and soft kick, and String Ensemble holds one chord per bar. The notes leave space around the tune, so the jingle and harmony support it instead of competing with it. Listen to the pattern repeat, then open it to inspect the notes and velocities.</p>
 
-        <h2>Step 1: Pick a tempo and key</h2>
-        <p>Open the <a href="/studio">studio</a> and set the BPM. Between 90 and 110 feels like a warm ballad, and 120 to 130 feels upbeat and playful. Stay in 4/4. Choose a major key, C or G are easy, because you can play the whole tune on the white keys of the piano roll. If you want a refresher on scales, read <a href="/blog/major-minor-scales-piano-roll">major and minor scales in the piano roll</a>.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-holiday-music-browser.jpg" width="1280" height="720" loading="lazy" alt="A four-bar holiday phrase in C major at 104 BPM in Tracks: a Glass Bell melody open in the piano roll above a Shaker and kick track and held String Ensemble chords" />
+          <figcaption>At 104 BPM, listen for the Glass Bell melody over C, Am, F and G while the Shaker keeps an even eighth-note pulse. The kick falls on beats 1 and 3 of each bar.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-holiday-music-browser.mp3"></audio>
+          <a href="/studio#s=1.7VpLj9s2EP4rxpwZQ2_JuiVF0ObQU4peAh9ok7ZVS6RCUt7dLva_F0PJtrRLJ2abIEHXp7VW37zI4ceZgR7hAGVEQNCGQwm_ybpi9GG24nWtZ5WY_QIEVm0DZRgkBPb8AcpHUFIaKAMCek1rFGvoX1LBEwFTNfxjtUWQ6BooEwKMCygTfMebVv5OWyg_LVGUC6773w1Ve66Gh1rKFuWlgNKojhPQhqreHhcMyjBDZYqu9yjxCBWDElixWK-KKIZTKL_WVOvZO17Xs4bXkj0AgX2FCkA_CLMDAi016x3aOkAZOgSBwJoavpXqAUpY9f85yGrNUaiRDOGtrFH1tq7wMZgHKQZ0_yfCNK7bEwGp19ZVLuiq5uwY2B09oAZdCQ4E5NrY55CA5k1lA97gK_xR8wOvUX1GoBOVxtV5hLXshLESjJsOoWFEQLeKU4bg9OmJXGk1OlrNXVbj_2B1Q2s9MkvvRlaDL8aae1pdEtg0iH1uW1FTSRsj463ZQYmbsqlqwxXCzUOLrtXyrqVa4653Rm42aCEIAgKKaymoWNv9LTAND2-b3h27NHv-8Afmo318su9RLW1sIlObFQE6DmU4R6dtmMo-TRwZoKmFBkfoPLHgYB7hykK9kTaZpvuoqOFQpgQMVVtuNKprK5vfwdlEQHqvArtFLg3B3EMHLvi9PayK4atPwCptpDKVFEgclVmrTu-4wjXdSdXh4rY7qu1_GK8pHh3FD1ytYEnG0gMDDBvIVGXTBVfbSHH0s6nuoQyfJpamgqsKwygIMHknNG1a5KtkJDm4NZU6LkVxTpiTOcy0UxBusWQklln-2iIVJBMNffQTokP2HOQ3nLPVMaXOpiOUHNZrypHV33iI5zbF16g4mKdnuRgTp6F6yLMtrcQQX0_uESYEMNU1din2lYESiqCA0WlcnAEI7hfTqut_fmBQiq6uyXA_ZAE5GVoQoMYM8QRBjEHUnOqeMYsj69t1xNWlrE8--_fTSwu93pBAzwQBASm43qFZXA9M7pvITeR1iizxdMpOsI3EK6qvkHrRocRBFlZcc_NBMH7fX4dNdd-f5oOsu56H8hSPorAmmg65bSA6LWt5euCf7RE9X6J6x-sNENgofBXGZx4g8Hm414_MhfENki2n-0psz4L27p1KLpySu2q7mxrNHLJjq0sCa9m0z_jb7BSuY82gfBMWp7IhnpBXOOEuhDV0z7u2v0629gq4pDWYYxW9qaVU_aIz_l4_v3zoqbRIT-GkAaI1F-ztUDQJ9q7f-s60nbE1uGV3AqxDTx8xBRSWLP3On7Qid9POSKRxAuu6asdldJDEQRpgGX2uumsutniZhRkBIQ0fKPn0nnVq2JuhWEDmP5ZwNoF7aOiCJk5o5ILmTmh8vdbkel_T67VmLujCCc2v11pcr3Vx_WKFzu1K3VjnfrldCD02LHTu2AUfnFsWubHOPRv7sMRzr7nWtsD8tERhm_abdUjZJlmcu8ePO7rnakYFm-2r9f7cO_Yl0KXe8YOozLRr7Ppa9zt0jd-xkfox7dv_pGlMvl3PeGwEMbX1ENyxE7z1jbe-8VRiDI1jjBXbhdYxftE5Hou5vnUcN463vvEmchN5bSLfrG9Mb33jK-sb8zjni2xF_03fGJ2K9Tg7FetJNKrsXdj83Lel6Rg7T7-MjgtnS_p1zaGX5sgjPhf2kheRlxexh-bYS3PiEZ8Le8mLxMuLr2AnmlMvzZlHfC7sJS8yLy9yD825l-bCIz4X9pIXhZcXCw_NC7-T7UMwTvBFHvCkGC-O8SOZ0IdlnOCLjvjxTOhDNKEf04Q-VOMEX3TEj2xCH7YJr6GbiwOpPMrDTZJlo4GUUZXYzt4LzZtVzWfYfzJ97TcNz6SnIyptX-ofMqV6k406RawbX8xu8vPsJkrGs5vii183TOy-eflNxdhu8joHVXHy1UFVeNWgKj4OnuJh8FSkw-Qpv42pfqYxVX9EjiuROadUyc82php_4BCPplTZbUp1E7mJvDaRbzalym5Tqtc2pQoKlkd57j-livEyefnFQDaZPLmwiQc2d2MTDx-c2As-OLELN7bw8MGJTT2wF3w49a9jcOoDHn04cAV4sh0vOrXlsUboK4Z_AA">Open this example in the studio</a>
+        </figure>
 
-        <h2>Step 2: Add a sleigh-bell rhythm</h2>
-        <p>Make a pulse that sounds like jingling bells. Load a shaker or tambourine sample into the sampler, or use a closed hi-hat from a drum machine, and place a hit on every eighth note. Set the on-beat hits louder and the off-beats quieter in velocity so it swings gently instead of ticking like a clock.</p>
-        <p>Add a soft kick on beats 1 and 3 and, if you like, a light snare or clap on beats 2 and 4. Keep the drums quiet, since the bells and chords are the stars. The <a href="/blog/hi-hat-patterns-groove-browser">hi-hat patterns guide</a> shows more ways to shape the pulse.</p>
+        <h2>Let the bells carry a singable tune</h2>
+        <p>Put Glass Bell first and open its piano roll. In bar 1, write C4, E4, G4 and E4 as quarter notes. In bar 2, use C4, E4, A4 and E4. In bar 3, play A4, G4, F4 and A4; in bar 4, play G4, F4, D4 and G4. These are the written piano-roll notes: Glass Bell's strongest oscillator sounds an octave higher, so written C4 is heard principally as C5.</p>
+        <p>The phrase moves by step and by small jumps, and ends each bar on a note of its chord. Repeat the four bars to establish the idea, then change the last two or three notes on a later repeat. Try replacing two quarter notes with eighth notes and leaving a longer note at the end of a phrase; that contrast gives a singer room to breathe. The <a href="/blog/write-catchy-hook-repetition">catchy hook guide</a> has more on making repetition memorable.</p>
+        <p>Glockenspiel, celesta and music-box tones are also useful for a high, clear melody. If you have a suitable SoundFont, add a SoundFont track and load your own .sf2 bank; its instruments depend on the bank you choose. For extra sparkle, add a few short, quiet high bell notes on beat 1 of each bar, but leave them out when they obscure the main tune.</p>
 
-        <h2>Step 3: Write the chords</h2>
-        <p>Add a piano or strings track. A reliable progression in C is C, Am, F, G (I, vi, IV, V), one chord per bar. Hold each chord for the whole bar, or play it as soft quarter notes. Try F, G, C, C for a gentler, resolved ending to the phrase. For more ideas, see <a href="/blog/chord-progressions-piano-roll">chord progressions in the piano roll</a>.</p>
+        <h2>Make the jingle pulse with Shaker</h2>
+        <p>On an 808 drum track, place Shaker hits on every eighth note throughout the four bars. The example alternates velocity 0.55 on the beats and 0.38 between them. The timing stays even; the change in strength makes the pulse less mechanical. Add Kick on beats 1 and 3 at velocity 0.42, and keep the rhythm below the melody and chords.</p>
+        <p>Tracks' drum kits do not have a sleigh-bell or tambourine pad. Shaker gives the example its light jingle pulse; for actual bells, load your own recording into the sampler. A closed hi-hat can also provide an even pulse, and a light Snare or Clap on beats 2 and 4 can add a backbeat. The <a href="/blog/hi-hat-patterns-groove-browser">hi-hat patterns guide</a> shows more ways to shape the rhythm.</p>
 
-        <h2>Step 4: Write a bell melody</h2>
-        <p>Add a glockenspiel, celesta, or music-box SoundFont track and write a short tune in the high register. Use these rules:</p>
-        <ul>
-          <li>Move mostly by step: neighbouring notes on the scale, with an occasional jump of a third or fifth.</li>
-          <li>Start and end phrases on a note from the current chord.</li>
-          <li>Use a rhythm of quarter notes and eighth notes, with a longer note at the end of the phrase.</li>
-          <li>Repeat the phrase, then change the last two or three notes.</li>
-        </ul>
-        <p>Repetition is what makes it memorable. The <a href="/blog/write-catchy-hook-repetition">catchy hook guide</a> explains why.</p>
+        <h2>Hold warm chords underneath</h2>
+        <p>On String Ensemble, write C major (C4, E4, G4), A minor (C4, E4, A4), F major (C4, F4, A4) and G major (B3, D4, G4), one chord per bar. This is I–vi–IV–V in C. Hold each voicing for nearly the whole bar, as in the example, so its slow attack has time to bloom. String Ensemble sounds at the written octave with a quieter layer one octave below.</p>
+        <p>For a softer, more rhythmic accompaniment, play the chords as quiet quarter notes instead. Piano or a string SoundFont can replace the synth strings; a soft pad can also support a piano part. For a resolved ending, try F, G, C, C after the original four-bar phrase. Explore other choices in <a href="/blog/chord-progressions-piano-roll">chord progressions in the piano roll</a> and the <a href="/blog/synth-pad-warm-lush-browser">warm pad guide</a>.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 5: Add warmth and sparkle</h2>
-        <p>Layer a soft pad or string SoundFont under the chords so the arrangement feels full. If you want a synth pad, the <a href="/blog/synth-pad-warm-lush-browser">warm pad guide</a> covers the settings. Then add a few high, quiet bell notes on beat 1 of each bar as a sparkle. Keep them short and light so they do not compete with the melody.</p>
+        <h2>Turn the loop into a holiday song</h2>
+        <p>Start with the chords and a quiet jingle, then bring in the bell tune. Repeat the phrase with a changed ending, and create contrast by briefly dropping the Shaker or leaving the melody alone over the pad. Bring the full combination back for the final phrase. This gives a small set of sounds a beginning, a change and a return without filling every gap.</p>
+        <p>For a cozy ballad, try a tempo between 90 and 110 BPM; for a playful feel, try 120 to 130. Both can work in 4/4. Keep the tune simple enough to hum, with space between phrases, and let the warm harmony do some of the emotional work.</p>
 
-        <h2>Step 6: Mix and export</h2>
+        <h2>Keep the sparkle clear in the mix</h2>
         <ol>
-          <li>Set the faders first: melody on top, chords just under it, rhythm quietest.</li>
-          <li>Use a high-pass filter on the bells and pad so the low end stays clear.</li>
-          <li>Add a short-to-medium reverb to the bells for shimmer, and keep it off the rhythm.</li>
-          <li>Check the mix at a low volume. If you can still hear the melody, it is balanced.</li>
+          <li>Set the faders first: melody on top, chords just under it, rhythm quietest. Lower a part if it masks the tune.</li>
+          <li>Use the mixer EQ's High pass on bells and pad if their low frequencies cloud the mix. Adjust by ear rather than cutting more than the arrangement needs.</li>
+          <li>Use short-to-medium reverb for bell shimmer and keep the rhythm dry if the jingle loses definition. Glass Bell already has reverb and delay, so listen before adding more.</li>
+          <li>Check at a low listening volume. If the tune remains audible, the balance is easier to judge without relying on loudness.</li>
         </ol>
-        <p>When you are happy, export a WAV or MP3. The walkthrough is in <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a>. Your project stays in your browser the whole time, and Tracks never uploads it.</p>
+        <p>Export a WAV or MP3 when the mix is ready; the <a href="/blog/export-song-mp3-wav">export walkthrough</a> covers the steps. Your project stays in your browser, and Tracks never uploads it.</p>
 
         <h2>Frequently asked questions</h2>
 
         <h3>What key is best for a Christmas song?</h3>
-        <p>A major key. C and G are the easiest to write, since the scale uses only the white keys in C. Major chords give the bright, warm sound people associate with the holidays.</p>
+        <p>A major key is a useful starting point for a bright, warm sound. C major uses only white keys; G major uses F-sharp. The example uses C, but the same idea can be transposed.</p>
 
         <h3>What instruments sound like Christmas?</h3>
-        <p>Glockenspiel, celesta, music box, sleigh bells, tambourine, strings, and piano. In Tracks you can use a SoundFont for the bells and strings and the sampler for jingle sounds.</p>
+        <p>Glockenspiel, celesta, music box, sleigh bells, tambourine, strings and piano can all suggest the season. In Tracks, try Glass Bell and String Ensemble, load a suitable SoundFont, or use your own bell recording in the sampler.</p>
 
         <h3>What tempo should a holiday song be?</h3>
-        <p>Use 90 to 110 BPM for a slow, cozy feel and 120 to 130 BPM for a lively one. Both work well in 4/4.</p>
+        <p>Try 90 to 110 BPM for a slow, cozy feel and 120 to 130 BPM for a lively one. Both work well in 4/4; the example sits at 104 BPM.</p>
 
         <h3>Can I use a popular carol in my song?</h3>
-        <p>Traditional carols in the public domain are free to use, but a modern recording or arrangement may be protected. Writing your own melody avoids the question, and our <a href="/blog/music-ownership-copyright-explained">music ownership guide</a> explains the basics.</p>
+        <p>Traditional carols in the public domain are free to use, but a modern recording or arrangement may be protected. Writing your own melody avoids that question; the <a href="/blog/music-ownership-copyright-explained">music ownership guide</a> explains the basics.</p>
 
         <div class="cta-card">
           <div>
