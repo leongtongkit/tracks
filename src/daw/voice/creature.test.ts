@@ -68,7 +68,8 @@ describe('creature rendering', () => {
       await new Promise(r => setTimeout(r, 0))
     }
   })
-  it('a held note sounds for its length and is quiet after release', () => {
+  // each of these renders several notes: about 3 to 4 s on a runner, and past the default 5 s on a slow one
+  it('a held note sounds for its length and is quiet after release', { timeout: 30000 }, () => {
     for (const id of CREATURE_IDS) {
       const { samples } = render(clipOf({ id, params: {} }, 1))
       const on = 0.5 // LEAD_SEC: the note starts here
@@ -76,12 +77,12 @@ describe('creature rendering', () => {
       expect(peak(samples, Math.round((on + 1 + 0.5) * SR)), id).toBeLessThan(0.002)
     }
   })
-  it('a changed control changes the sound', () => {
+  it('a changed control changes the sound', { timeout: 30000 }, () => {
     const at = (id: 'songbird' | 'alligator', key: string, value: number) => render(clipOf({ id, params: { [key]: value } })).samples
     expect(at('songbird', 'pitch', 2600)).not.toEqual(at('songbird', 'pitch', 5000))
     expect(at('alligator', 'chaos', 0)).not.toEqual(at('alligator', 'chaos', 1))
   })
-  it('an unknown call plays the held voice and says so', () => {
+  it('an unknown call plays the held voice and says so', { timeout: 30000 }, () => {
     const r = render(clipOf({ id: 'seal', params: {}, call: 'moo' }))
     expect(r.message).toBe('“moo” is not one of the Seal\'s calls. Its notes play the held voice.'.replace('Seal', creatureCatalog().find(c => c.id === 'seal')!.name))
     expect(peak(r.samples, Math.round(0.7 * SR), Math.round(1.4 * SR))).toBeGreaterThan(0.01)

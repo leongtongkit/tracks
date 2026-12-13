@@ -11,6 +11,7 @@ vi.mock('mediabunny', () => ({
 }))
 
 let ws: { onmessage: (event: { data: string }) => void }
+let elements: Record<string, Record<string, unknown>>
 let click: () => void
 let starts: ReturnType<typeof vi.fn>
 let nativeDecode: ReturnType<typeof vi.fn>
@@ -20,8 +21,9 @@ const node = () => ({ connect: () => {}, disconnect: () => {}, gain: param(), fr
 beforeEach(async () => {
   vi.resetModules(); vi.useFakeTimers(); vi.setSystemTime(10000); media.fail = false
   starts = vi.fn(); nativeDecode = vi.fn().mockResolvedValue({ duration: 2 })
-  const elements: Record<string, Record<string, unknown>> = {}
+  elements = {}
   for (const id of ['live-root', 'song', 'count', 'state', 'play', 'volume']) elements[id] = { dataset: {}, value: '1', addEventListener: (name: string, fn: () => void) => { if (id === 'play' && name === 'click') click = fn } }
+  elements['live-root'].dataset = { code: 'ABCDEFGH' } // a room page always carries its code
   vi.stubGlobal('document', { querySelector: (selector: string) => elements[selector.slice(1)] })
   vi.stubGlobal('location', { protocol: 'https:', host: 'example.test' })
   vi.stubGlobal('WebSocket', class { static OPEN = 1; readyState = 1; onmessage = () => {}; constructor() { ws = this }; send() {}; close() {} })
@@ -71,5 +73,17 @@ describe('late live loops', () => {
     vi.advanceTimersByTime(500); await flush()
     expect(log).toHaveBeenCalledWith('Live loop decode failed', expect.objectContaining({ slot: 'a' }))
     expect(nativeDecode).toHaveBeenCalledOnce(); expect(starts).not.toHaveBeenCalled()
+  })
+})
+describe('a page with no room code', () => {
+  it('says the session has ended and opens no socket', async () => {
+    vi.resetModules()
+    let sockets = 0
+    vi.stubGlobal('WebSocket', class { constructor() { sockets++ } })
+    for (const name of ['badge', 'label', 'audience']) elements[name] = { style: {} }
+    elements['live-root'].dataset = {}
+    await import('./live-page')
+    expect(elements.state.textContent).toBe('This live session has ended.')
+    expect(sockets).toBe(0)
   })
 })
