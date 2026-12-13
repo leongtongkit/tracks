@@ -32,6 +32,14 @@ describe('guide standard', () => {
     expect(posts.some(p => `${p.slug}.json` === file), `${file} has no guide`).toBe(true)
   })
 
+  test('an example track can carry its own EQ, and a band out of range is refused', () => {
+    const song = (eq) => ({ name: 'EQ', bpm: 120, key: { root: 0, scale: 'major' }, bars: 1, tracks: [{ name: 'Bass', preset: 'Sub Sine', eq, notes: [[0, 36, 1, 0.8]] }] })
+    const p = buildExample(song([{ type: 'highpass', freq: 120, gain: 0, q: 0.7 }]))
+    expect(p.tracks[0].mixer.eq).toEqual([{ type: 'highpass', freq: 120, gain: 0, q: 0.7, on: true }])
+    expect(() => buildExample(song([{ type: 'highpass', freq: 5, gain: 0, q: 0.7 }]))).toThrow(/freq 20..20000/)
+    expect(() => buildExample(song([]))).toThrow(/1..8 bands/)
+  })
+
   const rebuilt = posts.map(p => p.slug).filter(slug => !pending.has(slug))
   test.each(rebuilt)('%s carries its own picture or sound made in Tracks', (slug) => {
     const body = article(slug)

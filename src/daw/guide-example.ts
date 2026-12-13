@@ -3,7 +3,7 @@
 // file stays small enough to read and edit by hand.
 
 import { PRESETS } from '../patch/presets'
-import { beatsPerBar, defaultProject, newId, newTrack, type KeySig, type Project, type TrackData } from './project'
+import { MAX_EQ_BANDS, beatsPerBar, defaultProject, newId, newTrack, type EqBand, type KeySig, type Project, type TrackData } from './project'
 
 /** One note: start beat, MIDI pitch, length in beats, velocity 0..1. */
 export type ExampleNote = [number, number, number, number]
@@ -18,6 +18,8 @@ export interface ExampleTrack {
   volume?: number
   /** mixer pan -1..1 */
   pan?: number
+  /** the mixer EQ, replacing the default three bands (gain only counts on shelf and peaking bands) */
+  eq?: Omit<EqBand, 'on'>[]
   notes: ExampleNote[]
 }
 
@@ -51,6 +53,7 @@ export function buildExample(spec: ExampleSong): Project {
     if (t.kit) track.drums.kit = t.kit
     if (t.volume !== undefined) track.mixer.volume = t.volume
     if (t.pan !== undefined) track.mixer.pan = t.pan
+    if (t.eq) track.mixer.eq = exampleEq(t.name, t.eq)
     const notes = t.notes.map(([start, pitch, dur, vel]) => {
       if (!(start >= 0 && start < len && dur > 0 && start + dur <= len + 4)) throw new Error(`track "${t.name}": note at beat ${start} is outside the ${spec.bars} bars`)
       if (!(Number.isInteger(pitch) && pitch >= 0 && pitch <= 127 && vel > 0 && vel <= 1)) throw new Error(`track "${t.name}": note ${pitch}/${vel} at beat ${start} is not a valid pitch and velocity`)
@@ -60,4 +63,15 @@ export function buildExample(spec: ExampleSong): Project {
     return track
   })
   return p
+}
+
+const EQ_TYPES: EqBand['type'][] = ['lowshelf', 'peaking', 'highshelf', 'lowpass', 'highpass']
+
+function exampleEq(track: string, bands: Omit<EqBand, 'on'>[]): EqBand[] {
+  if (!(bands.length >= 1 && bands.length <= MAX_EQ_BANDS)) throw new Error(`track "${track}": the EQ needs 1..${MAX_EQ_BANDS} bands`)
+  return bands.map(b => {
+    const ok = EQ_TYPES.includes(b.type) && b.freq >= 20 && b.freq <= 20000 && b.gain >= -18 && b.gain <= 18 && b.q >= 0.1 && b.q <= 18
+    if (!ok) throw new Error(`track "${track}": EQ band ${JSON.stringify(b)} needs a type, freq 20..20000, gain -18..18 and q 0.1..18`)
+    return { type: b.type, freq: b.freq, gain: b.gain, q: b.q, on: true }
+  })
 }
