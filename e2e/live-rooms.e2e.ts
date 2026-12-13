@@ -177,11 +177,18 @@ async function roomClock(url: string) {
   let anchor: { doNow: number; beat: number; bpm: number } | null = null
   const pongs: ClockSample[] = []
   const off = () => pongs.length ? bestOffset(pongs) : 0 // the quickest round trip, as the listener reads it: a reply held up in this busy test process moves nothing
+  const beatAt = (wall: number) => anchor ? anchor.beat + (wall + off() - anchor.doNow) * anchor.bpm / 60000 : NaN
+  /** each tempo anchor: when it came (local ms) and how far it moved the room clock (ms) */
+  const anchors: { at: number; ms: number }[] = []
   const ws = new WebSocket(url.replace(/^http/, 'ws'))
   ws.onmessage = (event) => {
     const m = JSON.parse(String(event.data)) as { type: string; t?: number; doNow?: number; beat?: number; bpm?: number; barClock?: { doNow: number; beat: number; bpm: number } }
     if (m.type === 'seed' && m.barClock) anchor = m.barClock
-    if (m.type === 'tempo' && typeof m.beat === 'number' && typeof m.bpm === 'number') anchor = { doNow: typeof m.doNow === 'number' ? m.doNow : Date.now() + off(), beat: m.beat, bpm: m.bpm }
+    if (m.type === 'tempo' && typeof m.beat === 'number' && typeof m.bpm === 'number') {
+      const now = Date.now(), was = beatAt(now)
+      anchor = { doNow: typeof m.doNow === 'number' ? m.doNow : now + off(), beat: m.beat, bpm: m.bpm }
+      anchors.push({ at: now, ms: (beatAt(now) - was) * 60000 / m.bpm })
+    }
     if (m.type === 'pong' && typeof m.doNow === 'number' && typeof m.t === 'number') pongs.push(clockSample(m.t, Date.now(), m.doNow))
   }
   await new Promise<void>((resolve, reject) => { ws.onopen = () => resolve(); ws.onerror = () => reject(new Error('room clock socket failed')) })
@@ -190,7 +197,8 @@ async function roomClock(url: string) {
   for (const delay of [0, 250, 500, 1000, 2000, 4000]) setTimeout(ping, delay)
   const keepAlive = setInterval(ping, 15_000)
   return {
-    beatAt: (wall: number) => anchor ? anchor.beat + (wall + off() - anchor.doNow) * anchor.bpm / 60000 : NaN,
+    beatAt,
+    anchors,
     close: () => { clearInterval(keepAlive); ws.close() },
   }
 }
@@ -436,6 +444,13 @@ test.describe.serial('a live set', () => {
   const stallPerformer = (ms: number) => performer!.page.evaluate((add) => {
     type Tr = { positionBeat: (now?: number) => number; __base?: (now?: number) => number; __lag?: number }
     const a = (window as unknown as { __tracksApp: { project: { bpm: number }; transport: Tr } }).__tracksApp, tr = a.transport
+    // note each beat the performer sends, so a stall the room never hears can be told from one a listener misses
+    const w = window as unknown as { __tempoSent?: number[] }, proto = WebSocket.prototype as WebSocket & { __noted?: boolean }
+    if (!proto.__noted) {
+      const send = proto.send
+      proto.send = function (this: WebSocket, data: string | ArrayBufferLike | Blob | ArrayBufferView) { if (typeof data === 'string' && data.startsWith('{"type":"tempo"')) (w.__tempoSent ??= []).push(Date.now()); return send.call(this, data) }
+      proto.__noted = true
+    }
     tr.__base ??= tr.positionBeat.bind(tr)
     tr.__lag = add === 0 ? 0 : (tr.__lag ?? 0) + add * a.project.bpm / 60000
     if (tr.__lag === 0) delete (tr as Partial<Tr>).positionBeat
@@ -466,7 +481,9 @@ test.describe.serial('a live set', () => {
       await page.waitForTimeout(250)
     }
     const end = await lag()
-    console.log(`STALL-50: moved ${moved.toFixed(1)} ms, back within 3 ms after ${(caughtUp / 1000).toFixed(1)} s, sources ${before} -> ${end.starts}, largest rate change ${(end.maxRate * 100).toFixed(3)}%; lag every 5 s: ${trace.join(' ')}`)
+    const sent = await performer!.page.evaluate(() => ({ at: (window as unknown as { __tempoSent?: number[] }).__tempoSent ?? [], playing: (window as unknown as { __tracksApp: { transport: { playing: boolean } } }).__tracksApp.transport.playing }))
+    console.log(`STALL-50 performer: playing ${sent.playing}, beats sent since the stall: ${sent.at.filter((x) => x >= t0).map((x) => `+${((x - t0) / 1000).toFixed(1)} s`).join(', ') || 'none'}`)
+    console.log(`STALL-50: moved ${moved.toFixed(1)} ms, back within 3 ms after ${(caughtUp / 1000).toFixed(1)} s, sources ${before} -> ${end.starts}, largest rate change ${(end.maxRate * 100).toFixed(3)}%; lag every 5 s: ${trace.join(' ')}; room anchors since the stall: ${probed.clock.anchors.filter((a) => a.at >= t0).map((a) => `+${((a.at - t0) / 1000).toFixed(1)} s ${a.ms.toFixed(1)} ms`).join(', ') || 'none'}`)
     expect(Math.abs(moved), `the re-anchor reached the listener's room clock (largest move ${moved.toFixed(1)} ms)`).toBeGreaterThanOrEqual(30)
     expect(caughtUp, `listener eased back within 3 ms of the room clock (last ${median(recent).toFixed(1)} ms)`).toBeGreaterThan(0)
     expect(caughtUp, 'caught up within 60 s of the stall').toBeLessThanOrEqual(60_000)
