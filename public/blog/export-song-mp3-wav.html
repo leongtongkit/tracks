@@ -18,17 +18,37 @@
     <link rel="stylesheet" href="/site.css" />
     <script type="application/ld+json">
       {
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        "name": "How to export your song to MP3 or WAV",
-        "description": "Export a finished track from the Tracks browser studio to MP3 or WAV — including choosing the right format, sample rate, and bit depth, and how to bounce individual stems.",
-        "step": [
-          { "@type": "HowToStep", "name": "Finish and check your mix", "text": "Before exporting, check that your master bus is not clipping. The level meter should peak at or below 0 dBFS. If it clips, lower the master fader or individual track levels." },
-          { "@type": "HowToStep", "name": "Open the export dialog", "text": "In the Tracks studio, click the export button (the down-arrow icon in the top toolbar). The export dialog opens with format, sample rate, and bit-depth options." },
-          { "@type": "HowToStep", "name": "Choose WAV or MP3", "text": "Choose WAV for a lossless file you plan to master, upload to a distributor, or archive. Choose MP3 at 320 kbps when you need a smaller file to share or stream." },
-          { "@type": "HowToStep", "name": "Set sample rate and bit depth (WAV only)", "text": "For most projects, 44100 Hz / 16-bit is the CD standard and plays everywhere. Use 48000 Hz if your track will be used in video. 24-bit gives more headroom during mixing but produces a larger file." },
-          { "@type": "HowToStep", "name": "Export the mix or individual stems", "text": "Click 'Export mix' to bounce the full stereo mixdown. To export stems, enable the per-track stem export option and click Export — Tracks renders each track separately to its own file." }
-        ]
+              "@context": "https://schema.org",
+              "@type": "HowTo",
+              "name": "How to export your song to MP3 or WAV",
+              "description": "Export a finished track from the Tracks browser studio to MP3 or WAV: choosing the format, the MP3 bitrate and the sample rate, and exporting each track as its own stem.",
+              "step": [
+                      {
+                              "@type": "HowToStep",
+                              "name": "Finish and check your mix",
+                              "text": "Before exporting, check that your master bus is not clipping. The level meter should peak at or below 0 dBFS. If it clips, lower the master fader or individual track levels."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Choose the MP3 bitrate and sample rate",
+                              "text": "Open Settings and look under Export. Pick the MP3 bitrate (128, 192 or 320 kbps) and the sample rate (44.1 kHz or 48 kHz) that WAV, MP3 and stem exports use."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Export WAV or MP3",
+                              "text": "Press Export WAV in the top toolbar for a lossless 16-bit file to master, upload to a distributor or archive, or press MP3 for a smaller file to share. The whole arrangement renders in your browser and downloads to your device."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Export stems if you need them",
+                              "text": "Press Stems in the toolbar. Tracks renders each track that has clips to its own WAV file, the same length as the mix, and downloads them one by one."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Save the project file",
+                              "text": "Press Save to keep the .tracks.json project file, so you can change the mix and export again later."
+                      }
+              ]
       }
     </script>
     <script type="application/ld+json">
@@ -62,7 +82,7 @@
         <h1>How to export your song to MP3 or WAV</h1>
         <p class="art-meta">By Tongkit Leong · June 19, 2026 · 6 min read</p>
 
-        <p class="lede">To export your song from <a href="/studio">Tracks</a>: click the export button in the top toolbar, choose WAV for a lossless archive or mastering file, or MP3 at 320 kbps when you need a smaller file to share — the export runs entirely in your browser and the resulting file downloads straight to your device without being uploaded anywhere.</p>
+        <p class="lede">To export your song from <a href="/studio">Tracks</a>: click Export WAV in the top toolbar for a lossless archive or mastering file, or MP3 for a smaller file to share; choose 320 kbps in Settings under Export — the export runs entirely in your browser and the resulting file downloads straight to your device without being uploaded anywhere.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
@@ -85,13 +105,20 @@
         <p>You do not need the mix to be loud at export time. Loudness maximization happens in the mastering stage, either in a separate mastering session or by the streaming platform's normalization algorithm. Exporting at a healthy level with headroom is always better than exporting a clipped mix.</p>
 
         <h2>How to export from Tracks</h2>
-        <p>Open your project in the <a href="/studio">Tracks studio</a>. When your mix is ready, click the export icon in the top toolbar — it looks like a downward arrow. The export dialog gives you the following options.</p>
+        <p>Open your project in the <a href="/studio">Tracks studio</a>. When your mix is ready, use the Export WAV or MP3 button in the top toolbar. Open Settings and look under Export to choose the MP3 bitrate and sample rate before you render.</p>
+
+        <figure class="guide-example">
+          <img src="/media/guides/export-song-mp3-wav.jpg" width="1280" height="720" loading="lazy" alt="Tracks studio with a four-track loop of Drums, Bass, Chords and Lead under the toolbar's Export WAV, MP3, M4A, Opus and Stems buttons." />
+          <figcaption>A four-bar loop at 112 BPM, ready to export: 909 drums, a Sub Sine bass, Warm Pad chords and a Pop Pluck lead. The export buttons sit in the toolbar above it: Export WAV, MP3, M4A, Opus and Stems. The recording is this loop rendered to MP3 by the studio.</figcaption>
+          <audio controls preload="none" src="/media/guides/export-song-mp3-wav.mp3"></audio>
+          <a href="/studio#s=1.7VtLj9s2EP4rizkzC1Fv6Za0PQRogaAp2kPgAy3RtrqSqOixjy72vxdDynp4qXiZR7vZ6GTL-mY4HA6H843ke7iG2CZQsoJDDL9zlt5dtOKC31aiboHAtiogptQmcMXvIL6HWogWYotAk7AcZQr2t6jhgUCbFfx9tkdQ2RUQuwRSXkLs4j1eVOI3VkH8YYOivOSN-l6w-orX_UUuRIXyooS4rTtOoGlZrcbjZQox9VFZzZIrlLiHLIUYLDdNHBptYZjHz3VXNEDgKkMhSPvLirXJAfVfQ0wH8Nsyw5kmrOV7Ud9BDF3DayBwLbKEI7wQKQIrkd8BgX2e4aV1aXlo_u2fCGsgptYDAdEk0jBesm3O0-M0btg1amjYDRAQSSsv0Ym8yOSXXVaqX3J-zXPUHhDoyqxBV9xDIrqylUanvO0QikvSVDVnKYK9hwcyGXTH8uYlj7ohsCsQezp2zdpMyIhOedUeIMY12WV5y2uEt3cVmpaLm4o1GBFJ14rdDmLXsiwCNW9EycpErm6IIXf9ulDWWJeO3AJ_YOzJywd5H7WyQgYtkzGBQSHNpB6Bpp9cjZ-2N7PlBG73aHdEPxDId0KG09Gn6Dk5Sw6xR6Bl9Z63DaqrMhnb1jiERZRlllwlnQbr0kAH-vxWbs46xVsfIM2aVtRtJkpMFFmb1F1zkDsnOYi6kzvuwNReSnnOcPPU_JrXW9iQqXS_4_s1TOtMRgx6vBXl0c4iu4WYPsxGmgtuM5xGSCAVN2XDigrzkzuR7M2aSx1dEY4xMwyHwTZMQi_mTsR8ma_2mAzcmQY1-7kCTJdyloFHYMd5uj1G1jg6Blnvsblwk_3D-zBPUPPUZAcDp2BNH2d7lpX9_FQytzEg-pwY38NV1kIMkRXBZENGIwDByplSnfr6NoW47PKc9OeBb5FhoIgAa9t-Mpbl4BRyzhqVM8NjlpczQe-yVAWf_PzweASllxJQycAiIEreHHBYTK4Y3KvIKvJjimxwd4quTHcCjylVESnRvrzBLFzzhrdvy5TfqhOxyG7Vbr4WeafSkO_hVizlEEWHue2YakQuhgv-UW7R8RxtDjzfAYFdjbeoM-YBAh_70-9YzeH8esmKs6us3I-C8vydS0ZayUO2P8wH9TWy01E3BBJRVKfp91CjH_MU4lc0HCoHZ5a86Cx3IaxgV7yr1HGyl0fAklbr0nIJ7HIhauX0lP_SnB4-bCgvvGE6noXohpfp675uKtM3aum7tupaWXPL7E4g7dDSewyBGssWtfKDVszdrGsFpnECSZ5Vk7I5Cnahx0MsB8YqO-flHg8z6hMoRcv7lDzcT7v6WNz01YLjE-hPjdCTIazA1ARsm4CdLzcjHMCBfVbzAnjijQHr2gPWn2FxfT-FdkO9zWc1UyPNtoFm20izY6DZMdLsmiy3ZwL2TcDBl5uxEEh6zQtg18DPrpGfz2Bnmj0jzb6BZt9Ic2CgOTDSHJosd2SUkczSqFEe1RuyEEoLqhfQoYGrQyNXRwaaI7NEapKjqWGSNsrSZmmaGp2H1OxANMqn1CihLliyFH9GWZKanF3U7PCiJqcXNTu-qEnGpmYpm5rkbPqUpL3BcrnhTSP7Mh82KC-rxW3gUt-32dhkfaNaaH2Ptbkr28Nij_V9t714r1pPkz7rVmn4Bn1WNdSx-fjK_mT3Mfouep4vpNNKvXOd1if2Wd2Txmno9Z1Taq991rXP-kz7rKEVrn3WVWQV-c5E1j7r2mf9zD6rnziWRXef1WcNdJQrWOr_nUfbGqzrnGuGTrBnu1ITGxb0enqLF9C-zgrrXCNtgvXOtTNGrB3psZHW4iU0NVo-qrOZnqXAE81LYEfv5yW4dgnPM_elOFokkj713GiXWiOR_Okg6vTJVPIvVhcX71g6p5KV_OG_f2PnFfptKOc8T0OvvJFe2TN6Fc5JndG454d1JqzOnw7rvxwuGTziksHJWzsYqU-gk1HPDr05maSX4SmXpMgg077Qb3o2IqErkfzGRFJtkIknNDzSfW5Esn-NUfFIRX57JulPrF6p5CqyivwYIl-NSnorlXyWVFK9-vuN2KQTeHRrJZE5m3Qmtbo_Migv0LzTMsO6BthAj3UNbNBiF2zQYiM9NjSwQYv1DLALNgwMbgr2TMC-bQKeLcciJbO3SeIFPBkp2a9c8qknEbJ3orp4l2NIzxlZ_9P__C8KHTV6fo_ZXgohoyeEzD6hY8ETH-7R458oepJ1fLT3iI7NwPYcbK-E7GU-2VPZ4MjHbHdOx-xwkLTt9cHecyl7V5FV5BmKrGzshbOxkYrhS29f-dFesN26drD9nEd7_vjKYzB5Y29W02vBvh5sa8GRHuyYaHZNwJ7JBH0d2F-wOTDRHJpojowWRb-EwQLaaA2pfhHdBbR-FekCWruM_pLdT1jHR3xycyx0VNnzLw">Open this example in the studio</a>
+        </figure>
 
         <h3>Format</h3>
-        <p>Select either <strong>WAV</strong> or <strong>MP3</strong>. If you select MP3, a bitrate selector appears. Choose 320 kbps for maximum quality. 192 kbps is acceptable for casual sharing where file size matters. Avoid 128 kbps for anything you care about.</p>
+        <p>Use either <strong>Export WAV</strong> or <strong>MP3</strong> in the toolbar. The MP3 bitrate selector is in Settings under Export. Choose 320 kbps for maximum quality. 192 kbps is acceptable for casual sharing where file size matters. Avoid 128 kbps for anything you care about.</p>
 
         <h3>Sample rate</h3>
-        <p>This setting only applies to WAV exports. Your options are typically 44100 Hz and 48000 Hz.</p>
+        <p>In Settings under Export, Rate applies to WAV, MP3 and stem exports. The available choices are 44100 Hz and 48000 Hz.</p>
         <ul>
           <li><strong>44100 Hz</strong> is the CD standard. It is what streaming platforms expect and what most distribution services require. Use this for standalone music.</li>
           <li><strong>48000 Hz</strong> is the video standard. If your track is going into a film, YouTube video, or podcast, use 48000 Hz to avoid a sample-rate mismatch when the video editor imports the file.</li>
@@ -99,18 +126,18 @@
         <p>Unless you have a specific reason to use 48000 Hz, 44100 Hz is the right choice for music releases.</p>
 
         <h3>Bit depth</h3>
-        <p>Bit depth, also WAV-only, determines how precisely each audio sample is stored.</p>
+        <p>Bit depth determines how precisely each WAV audio sample is stored. Tracks writes 16-bit PCM WAV files; it does not offer a bit-depth selector.</p>
         <ul>
           <li><strong>16-bit</strong> is the CD standard and gives 96 dB of dynamic range. It is what streaming platforms and most distribution services want. This is the right setting for final deliverables.</li>
-          <li><strong>24-bit</strong> gives 144 dB of dynamic range and is what professional studios use during recording and mixing because it leaves more room to work before hitting noise. If you plan to continue mixing or mastering the exported file in another application, use 24-bit. If the file is the final product, 16-bit is fine.</li>
+          <li><strong>24-bit</strong> gives 144 dB of dynamic range and is what professional studios use during recording and mixing because it leaves more room to work before hitting noise. Some other applications offer 24-bit export for continued mixing or mastering; Tracks exports at 16-bit. If the file is the final product, 16-bit is fine.</li>
         </ul>
 
         <h3>Export the mix</h3>
-        <p>Click <strong>Export mix</strong>. Tracks renders the entire arrangement from start to finish in your browser and downloads the resulting file to your device. Rendering happens faster than real time on most modern computers. The file is never uploaded anywhere — the whole process runs locally.</p>
+        <p>Click <strong>Export WAV</strong> or <strong>MP3</strong>. Tracks renders the entire arrangement from start to finish in your browser and downloads the resulting file to your device. Rendering happens faster than real time on most modern computers. The file is never uploaded anywhere — the whole process runs locally.</p>
 
         <h2>Exporting stems</h2>
         <p>Tracks can also export individual stems — one audio file per track. This is useful if you want to hand the project off to someone else to mix, send an acapella to another producer, or get individual instrument files to use in a different application.</p>
-        <p>In the export dialog, enable the <strong>per-track stem export</strong> option. When you click Export, Tracks renders each track to its own WAV file and downloads them as a zip archive. Each file is the same length as the full mix, so the stems line up when imported into any other DAW or editor at the same sample rate.</p>
+        <p>Click <strong>Stems</strong> in the toolbar. Tracks renders each track with clips to its own WAV file and downloads the files separately. Each file is the same length as the full mix, so the stems line up when imported into any other DAW or editor at the same sample rate.</p>
         <p>Stems are also useful for troubleshooting a mix. If something sounds wrong in the final export but you cannot identify it in the session, exporting stems lets you import them into a fresh session and hear each track in isolation.</p>
 
         <h2>Exporting a MIDI file</h2>
@@ -121,8 +148,8 @@
         <ul>
           <li><strong>Upload to SoundCloud or YouTube:</strong> both platforms accept MP3 at 320 kbps or WAV. WAV gives the platform better source material to encode from.</li>
           <li><strong>Distribute on streaming platforms:</strong> services like DistroKid, TuneCore, and CD Baby accept WAV files. They encode to the streaming format themselves. Always upload WAV, not MP3, to distributors.</li>
-          <li><strong>Send to a mastering engineer:</strong> send your WAV at 24-bit if you exported at that depth. Include a note about your target loudness (e.g., -14 LUFS for Spotify) and which streaming platforms you are targeting.</li>
-          <li><strong>Archive the project:</strong> alongside the audio export, save your Tracks project file (.tracks.json from the File menu) so you can go back and adjust the mix later. The project file stores all your arrangement data, instruments, effects settings, and automation.</li>
+          <li><strong>Send to a mastering engineer:</strong> send your WAV at the available export depth; Tracks exports 16-bit WAV. Include a note about your target loudness (e.g., -14 LUFS for Spotify) and which streaming platforms you are targeting.</li>
+          <li><strong>Archive the project:</strong> alongside the audio export, save your Tracks project file (.tracks.json using the Save button in the toolbar) so you can go back and adjust the mix later. The project file stores all your arrangement data, instruments, effects settings, and automation.</li>
         </ul>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
@@ -130,19 +157,19 @@
         <h2>Frequently asked questions</h2>
 
         <h3>Should I export WAV or MP3 for Spotify?</h3>
-        <p>Export WAV and upload that to your distributor. Spotify, Apple Music, and other streaming platforms re-encode your file to their own format (Ogg Vorbis, AAC, or others depending on the platform). If you upload an MP3, the platform is encoding a lossy file a second time, which compounds the quality loss. Always give the distributor the best quality source you have, which means WAV at 16-bit or 24-bit, 44100 Hz.</p>
+        <p>Export WAV and upload that to your distributor. Spotify, Apple Music, and other streaming platforms re-encode your file to their own format (Ogg Vorbis, AAC, or others depending on the platform). If you upload an MP3, the platform is encoding a lossy file a second time, which compounds the quality loss. Always give the distributor the best quality source you have, which means WAV at 16-bit, 44100 Hz in Tracks.</p>
 
         <h3>What bitrate MP3 should I use?</h3>
         <p>320 kbps for anything you care about. 192 kbps is acceptable for a quick share where someone just wants to hear the vibe. Avoid 128 kbps — at that rate the high frequencies start to sound washy and the overall stereo image narrows noticeably.</p>
 
         <h3>My exported WAV sounds different from what I heard in the studio. Why?</h3>
-        <p>The most common reason is a sample-rate mismatch. If your project was set to 48000 Hz but your playback system expects 44100 Hz, or vice versa, the file will play back at the wrong pitch and speed. Check your project sample rate in the studio settings and make sure the export sample rate matches. A second reason is clipping: if the master bus clipped during export, the distortion is now baked into the file.</p>
+        <p>Check the export rate in Settings under Export, and compare the file in a player that supports that rate. Another possible reason is clipping: if the master bus clipped during export, the distortion is now baked into the file.</p>
 
         <h3>Can I export just part of the song, not the whole thing?</h3>
-        <p>Yes. In the Tracks studio, set the loop region or export range markers around the section you want — for example, just the chorus or a 30-second preview clip — and Tracks will export only that region when you click Export mix.</p>
+        <p>The toolbar audio exports render the whole arrangement, not only the loop region. To make a preview, export the full mix and trim a copy in an audio editor.</p>
 
         <h3>How do I get the project file back if I exported audio and now want to edit?</h3>
-        <p>Audio exports are final renders — you cannot re-import an MP3 or WAV back into the original project and recover the tracks. Always save the <code>.tracks.json</code> project file from the File menu before closing a session. The project file stores everything: tracks, MIDI sequences, samples, effects, and automation. The audio export is a delivery artifact; the project file is your working file.</p>
+        <p>Audio exports are final renders — you cannot re-import an MP3 or WAV back into the original project and recover the tracks. Always save the <code>.tracks.json</code> project file using the Save button in the toolbar before closing a session. The project file stores everything: tracks, MIDI sequences, samples, effects, and automation. The audio export is a delivery artifact; the project file is your working file.</p>
 
         <h3>Does Tracks upload my audio to a server during export?</h3>
         <p>No. Export runs entirely in your browser using the Web Audio API. The rendered audio never leaves your device. The file downloads directly from your browser's memory to your local drive. See <a href="/blog/what-is-a-daw">What is a DAW</a> for more on how browser-based studios handle data differently from cloud-hosted tools.</p>
