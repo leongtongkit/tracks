@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Make music on an iPad without downloading an app | Tracks</title>
-    <meta name="description" content="Tracks runs as a full browser studio on iPad and Android tablets — no App Store, no install, no account. Here is how it works on a tablet, what to expect from touch controls, and how to record and export a finished song." />
+    <meta name="description" content="Make music on an iPad or Android tablet in the browser with no App Store or install: build an 8-bar 92 BPM starter in A minor with touch, record your voice, and save or export the song." />
     <link rel="canonical" href="https://freetracks.app/blog/make-music-on-ipad-browser" />
     <meta property="og:title" content="Make music on an iPad without downloading an app" />
-    <meta property="og:description" content="Tracks is a full music production studio that runs in Safari or Chrome on an iPad or Android tablet — no App Store, no install, no cost." />
+    <meta property="og:description" content="Tracks is a full music production studio that runs in Safari or Chrome on an iPad or Android tablet, with no App Store, no install, no cost." />
     <meta property="og:url" content="https://freetracks.app/blog/make-music-on-ipad-browser" />
     <meta property="og:type" content="article" />
     <meta property="og:image" content="https://freetracks.app/og.png" />
@@ -21,7 +21,7 @@
         "@context": "https://schema.org",
         "@type": "BlogPosting",
         "headline": "Make music on an iPad without downloading an app",
-        "description": "Tracks runs as a full browser studio on iPad and Android tablets — no App Store, no install, no account. Here is how it works on a tablet, what to expect from touch controls, and how to record and export a finished song.",
+        "description": "Make music on an iPad or Android tablet in the browser with no App Store or install: build an 8-bar 92 BPM starter in A minor with touch, record your voice, and save or export the song.",
         "author": { "@type": "Person", "name": "Tongkit Leong" },
         "datePublished": "2026-09-04",
         "publisher": { "@type": "Organization", "name": "Tracks", "url": "https://freetracks.app" },
@@ -61,65 +61,81 @@
         <h1>Make music on an iPad without downloading an app</h1>
         <p class="art-meta">By Tongkit Leong · September 4, 2026 · 7 min read</p>
 
-        <p class="lede">You can make a full song on an iPad without touching the App Store: open <a href="/studio">freetracks.app</a> in Safari or Chrome and you get a multi-track studio with synths, drum machines, a mixer, and mic recording, running entirely as a web page. Tracks treats a tablet the same as a laptop — the one device it will not open on is a phone.</p>
+        <p class="lede">You can make a full song on an iPad without touching the App Store: open <a href="/studio">freetracks.app</a> in Safari or Chrome and you get a multi-track studio with synths, drum machines, a mixer, and mic recording, running entirely as a web page. Tracks treats a tablet the same as a laptop. The one kind of device it will not open the full studio on is a phone.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>Why a browser studio makes sense on a tablet</h2>
-        <p>Most serious music apps on iPad are paid, tied to the App Store, and locked to iOS — nothing from GarageBand carries over if you switch to an Android tablet or a Chromebook. A browser studio sidesteps that entirely. Tracks is a website. If your tablet has a modern browser, it works, and the same project opens identically whether you are on an iPad, a Samsung Galaxy Tab, or a laptop later that day.</p>
-        <p>There is also nothing to manage. No App Store account, no update prompts, no storage taken up by an installed app. You navigate to the URL and the studio loads in the tab.</p>
+        <h2>Why a website is enough on a tablet</h2>
+        <p>Music apps on an iPad come from the App Store and run only on Apple devices, so a GarageBand project does not open on an Android tablet or a Chromebook. A browser studio sidesteps that. Tracks is a website: if your tablet has a modern browser, it works, and the same project opens identically on an iPad, a Samsung Galaxy Tab, or a laptop later that day.</p>
+        <p>There is also nothing to manage. No App Store account, no update prompts, no storage taken up by an installed app. You go to the URL and the studio loads in the tab.</p>
 
-        <h2>What actually works on a tablet screen</h2>
-        <p>Tracks is built for a device with enough screen space to show a timeline, a piano roll, and a mixer without everything collapsing into menus — which is exactly the category a tablet sits in. The studio detects screen size and input type, and it treats any tablet-sized touchscreen the same as a desktop or laptop: the full interface loads, not a stripped-down version.</p>
-        <p>The one device Tracks intentionally blocks is a phone. A phone screen is too small to fit a multi-track arrangement view, a piano roll, and mixer controls at a usable size, so opening the studio on a phone shows a short message pointing you to a bigger screen instead of a broken layout. An iPad, an Android tablet, a Chromebook, or a laptop all pass that check and load the real studio.</p>
-        <p>On a tablet, most controls respond to touch the same way they respond to a mouse click: tap a step in the drum sequencer to toggle it, tap and drag in the piano roll to draw a note, tap a fader and drag to set a level. Fine-grained editing — dragging a short note or nudging an automation point by a pixel — is easier with a stylus or a connected trackpad than with a fingertip, but nothing about the studio requires either one.</p>
+        <h2>What the studio checks before it opens</h2>
+        <p>Tracks is built for a screen with enough room to show a timeline, a piano roll, and a mixer without everything collapsing into menus, which is exactly the category a tablet sits in. The check is simple. The studio counts a device as a phone only when its pointer is coarse (a finger) and the shorter side of its physical screen is under 600 CSS pixels. Every iPad is above that line, and so are most Android tablets, and a small desktop browser window is never mistaken for a phone, because the check reads the screen and not the window.</p>
+        <p>A phone gets a short page instead of the studio, with four ways forward: open the sheet music editor, play a demo song, open a song file you saved earlier, or send the link to your computer. A phone cannot build a song, but it can play one. An iPad passes the check and loads the real studio, the same one a laptop gets.</p>
 
-        <h2>Setting up your first session</h2>
-        <p>Open Safari or Chrome on your tablet and go to <a href="/studio">freetracks.app/studio</a>. There is no sign-up screen — the studio loads straight into an empty project. If you have never made a song in Tracks before, the <a href="/blog/make-a-song-beginners">beginner's guide to making a song</a> walks through setting a tempo, adding tracks, and building out an arrangement from nothing.</p>
-        <p>Your project saves to the browser's local storage automatically as you work, so closing the tab and reopening it later picks up where you left off, as long as you use the same browser on the same device. Tracks never uploads your project anywhere — there is no cloud sync between devices, so if you want to keep working on the same song on a different tablet or a laptop, export it as a <code>.tracks.json</code> file from the File menu first and reimport it on the other device.</p>
+        <h2>Your first eight bars, built with touch</h2>
+        <p>The song below is a starter you can build on a tablet in a few minutes: 92 BPM, A minor, eight bars, three tracks. A drum machine plays a backbeat, an Upright Bass plays root and fifth, and EP Glow holds the chords Am, F, C and G, one per bar, twice through. Open it in the studio to see how each part is set up, then change it.</p>
 
-        <h2>Programming beats and melodies with touch</h2>
-        <p>The drum machine is the fastest way to get sound out of a tablet session. Add a drum track, open the step sequencer, and tap the grid squares you want active — each row is a different drum sound, and the pattern loops so you hear your changes immediately. The full mechanics of the step sequencer, including velocity and swing, are covered in <a href="/blog/free-online-drum-machine">free online drum machine: program beats with no software</a>.</p>
-        <p>For melodies and chords, add an instrument track and open the piano roll. Tap to place a note, and drag its edges to change its length. If you do not read music, you do not need to — the <a href="/blog/make-a-melody-no-theory">no-theory guide to writing a melody</a> covers a practical way to find notes that work together by ear alone.</p>
-        <p>If you connect a MIDI keyboard, some tablet browsers support the Web MIDI API used for MIDI input, though support varies more by browser than it does on desktop — check that your specific browser and tablet combination lists Web MIDI support before relying on it for a session, and fall back to tapping notes into the piano roll if it is not available.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-music-on-ipad-browser.jpg" width="1280" height="720" loading="lazy" alt="The Tracks studio with a three-track starter song open, a 909 beat, an Upright Bass and EP Glow chords, with the chords in the piano roll showing Am, F, C and G held for a bar each at 92 BPM in A minor" />
+          <figcaption>An 8-bar starter at 92 BPM in A minor: a 909 kick on beats 1 and 3, a snare on 2 and 4 and closed hats on every eighth note, an Upright Bass on the root and fifth of each chord, and EP Glow chords on Am, F, C and G with the Rev send at 25%.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-music-on-ipad-browser.mp3"></audio>
+          <a href="/studio#s=1.7VtNj6Q2EP0rozo7K2w-muaWRFG0h0iR8nFZzcEDphsNYGJgPjKa_x6VoWmYNUuXsittsn2a6elX9nPxeHZRzAs8QCIY1LJSkMBvnTSdMjetrg83uTY38qaTd6XqgMFdU0GyFwzu1TMkL2C07iDZM2hTWWJwVdTawCuDrqjUb8UBQXVfQRIwyFQNSYDfqarRv8gGkg-3GKpq1Q6_V9LcKzN-KLVuMF7XkHSmVwxapAaJx0DVGSS-wMGMTO8x4gWKDBKIPE_mYeDDtKAflETu9wXGQGb6qgUGjezSIw7_AAmfsO_rArGp7NRBm2dIoG-VAQYPukgVwiudIbDR5TMwOJQFfvTeeSGyf_oTYS0k3HtloNvU8lI15i87reJRPuAIrXwEBjrt7EePQauqwv6SF_Xwl1I9qBJH3zHo66LFTLxAqvu6s6Qz1fUI5YJB2xglMwSHr69sNmkuy_b_POstg7xC7Nu5jewKbZWdqaY7QoLXJC_KThmEd88NUiv1YyNbVETadzrPIQk8z2NgVKtrWaf26saouIfvq4GN9863d8DvKD378dV-j6PKympWWk2gKCxNHjJox8UZ_CnCBZc3cDGigzP6lUGZayunU04xc3aVCpKQQSfNQXUtDtcUVtveeQqPDcw8e5VcI3jvCGNgzp_svWky_OoDZEXbadMVukabKLrU9O3R3jnpUZve3nFHOdxLmSol3jxGPShzB7dsHj3e8OM1zExhFYMZ73R94lkVT5Dw18VMy8C7ApcRM8j0Y93KqkF7CmaRI61l1CkV8Vkz03QotmkR7rBgFhZZuzqgGQSLEYbVLwdAt7Sr3IUMcqWyu5OyzrOjyMaMLYPb4m81yjzFkeeUfRROJdtRZwdZ1OP6rJVzgYIYPTF5gfuigwT23h5mN-T-DEDwkEw73PDr-wySui9LNm4HkcemifYMZNeNi_E8H5dQKtkOnhmfTN6uBLMrs0F89ueHj2cYxuUMBjPwGOhatUecFs0VxX0NuYZ8myG3eHfqvs5yjdvUcCAaQsfjDbqwUa3q3teZehp2xKp4Gu7mB1321cn-GlnbGaoere3kNLrU0wf1l71Dz9toe1RlDgxyg19x_2wDDP4aN7_TWQ6XN0Y2St4X9eEcaLffZeTeGXksDsflpJEjdj7rLYNUV81b9z0aTGOZQfIdj6eDg7_wLr6wLoRV8l71zbCbHOwOsDaq984LGOSl1mbIeaZ-at_uPXI6XYTTckIP0a2qs-_HY1Od_TBc-b5rejTr0dwZZD0yfUEFGDy1DBd-GhWtW_adRhdnkJZFMzs071Wec-l7MD9jl6o-4F7mY22gOzU68vR91ptx0xvPCn7E4LRnhFbAb7EinMCBmMDRHIur_yQ6mKG5i0U8QePQid1mwUksxEYunNBtEoJEwiekwiew8EksAoIsAgKLgMQiJORia9w5i5DEIrpcFhGBREQisSOkYkdgsZux8F3L262AtynHBA3FBMoxicWekLg9gcWeZnBbPuvGXuBwRKMlOS3Jamley7fMNnSDLyBC81tOMVxOcVxOs1y-5blu7AU8aKbLKa7LKbbLQ4rZcJpL8y2bDt3gC2jTnJpTrJpTvJrT_JdvGbAbewEPmgNzigVzigdzmgkLymFXUFxY0FxYUFxYUFxYEE-8lCMv6cxLM2FBMWFBMWHhUzxH0CxbUI7JguLZgubZguLZguLZgubCgnBYFhQTFjQTFhQTFhQTFjQTFpRTsKC4sKC5sKC4sKC4sKC5sE84CvsUE_ZpJuxTTNinmLDPKZ7jX2LZt_jIq1Vta1srH24x3j7x8bgMRezvZm3SoQs2tknb57o7rrZJ_2hMcTh2N2PMrF16N_zlbbu00rVetEs5vV86dKtOTcTv-Ce7iPG_6F0upu1MIetDSZgaezbfYt90T22bBmtt02Dsg8ZjH9Qf-6D82jW9dk2_1q5p7MXXruk15BryHwv5bF1TdKFr2_RbapuGO98LeC7pbVN7dh8PC-FupZiaTvc7J3hRDEzY_QSNgnOV4eq7LTj4bg6Rk4Pv5LBzcfDcHGIHh2Dt0Z7nIjFDL57-cgeLMHSzmPoDi1SEKzQCZy5CN43QlQyxQiMiqGL2xHVbFrOnotu6EE5xrghDuNXpVoZwynNFGsKlzzVtCKdAV7QhXApd04ZwSXRNG75Toiva8F0SXWpjtWwPeBSm4T49l-0_HrXJLi7cf_r15udSPy5r9nv17KrZP8MrzsuS_cu9bbxVsX-6YBf_0Xp9WPW47fJZFSXEhW86i82SHR8sXfSqsz9W4ftTzR6OZbizZucjOnhT4fvXkv3LluyTZtSowUk053o7-Moq9vGfP2zBPjz0PJXs5xmFuNbs15BryLcR8tlq9uhas3-VNbs9d3ypsj3dCxXwSNHLdt--Gv9RybV4gdkBnZc6W9DACQ1cBPzLoW6uLugK19gBnZVZW9B5lbUBXcnAVKtfMKwbu78cG628NxRdnlsndiW5bqw7D8KpRbcU3Fg3Xyd2ha9wCWdFDU7synVzYtfyQJCZG-vWgxO70MNHxfnt6ag4HBz_AQ">Open this example in the studio</a>
+        </figure>
+
+        <p>Open Safari or Chrome on your tablet and go to <a href="/studio">freetracks.app/studio</a>. There is no sign-up screen: the studio loads straight into an empty project. If you have never made a song in Tracks before, the <a href="/blog/make-a-song-beginners">beginner's guide to making a song</a> walks through setting a tempo, adding tracks, and building out an arrangement from nothing.</p>
+        <p>On a tablet, most controls respond to touch the way they respond to a mouse click. Tap a step in the drum sequencer to toggle it, tap in the piano roll to place a note, drag a fader to set a level. Fine-grained editing, such as dragging a short note or nudging an automation point by a pixel, is easier with a stylus or a connected trackpad than with a fingertip, but nothing in the studio requires either one.</p>
+
+        <h2>The beat: tap the step grid</h2>
+        <p>The drum machine is the fastest way to get sound out of a tablet session. Add a drum track with the <strong>+ Drums</strong> button (it gives you an 808 or 909 kit), open the step sequencer, and tap the squares you want active. There is one row per drum sound and 16 sixteenth-note steps per bar, and the pattern loops so you hear each change immediately.</p>
+        <p>For the starter beat, switch on the kick on steps 1 and 9 (beats 1 and 3), the snare on steps 5 and 13 (beats 2 and 4), and the closed hat on every second step to get steady eighth notes. In the example file the kick also adds a small push just before beat 1 of every second bar, which is the easiest way to stop a loop sounding mechanical. The full mechanics of the step sequencer, including velocity and swing, are covered in <a href="/blog/free-online-drum-machine">free online drum machine: program beats with no software</a>.</p>
+
+        <h2>Bass and chords: draw them in the piano roll</h2>
+        <p>For melodies, bass lines and chords, add a synth track with <strong>+ Synth</strong>, pick a preset, and open the piano roll. A tap places a note at the Grid size you chose, and dragging as you place it, or dragging its edges afterwards, changes its length. If you do not read music, you do not need to: the <a href="/blog/make-a-melody-no-theory">no-theory guide to writing a melody</a> covers a practical way to find notes that work together by ear alone.</p>
+        <p>The bass in the example uses the Upright Bass preset. That preset sounds one octave below the note you write, so the written A3 is heard as A2, low enough to feel solid and high enough for a tablet speaker to show it. Each bar plays the chord root for one and a half beats, again on beat 3, then the fifth on beat 4. The chords use EP Glow, which sounds at the written pitch with a quieter layer an octave up. Each chord is three notes held for just under four beats: Am is A3, C4, E4, then F3, A3, C4 for F, then C3, G3, E4 for C, then G3, B3, D4 for G.</p>
+        <p>Set the song key to A minor in the transport bar first. Tracks does not stop you playing other notes, but the key is what autotune snaps to later, and it keeps your own experiments sounding like they belong.</p>
+
+        <h2>Playing notes from a MIDI keyboard</h2>
+        <p>If you connect a MIDI keyboard, Tracks can take its notes through the Web MIDI API, and that depends on the browser. On an iPad it usually rules a keyboard out: Safari does not support Web MIDI, and browsers on an iPad normally run on Safari's engine. Chrome on an Android tablet does support it. Without it, tap the notes into the piano roll instead. Where it works, Settings has a <strong>MIDI in</strong> picker for choosing the device, and the keyboard plays and records into the armed track. You arm a track by tapping the small dot on its row, and the Rec button records into it.</p>
 
         <h2>Recording vocals or an instrument</h2>
-        <p>To record, add an audio track and tap the mic icon to arm it. Your tablet will prompt for microphone permission the first time — allow it, and that permission stays granted for the site on that browser. Set your input level so the meter sits in the green-to-yellow range without hitting red, then press Record in the transport.</p>
-        <p>A tablet's built-in mic works for quick ideas, but it picks up more room noise and handling noise than a dedicated microphone. If your tablet supports USB or a USB-C audio interface, plugging one in generally gives a cleaner signal than the built-in mic. Once you have a take, Tracks' built-in autotune can correct pitch — set the key and scale on the vocal track's effect chain and adjust the Speed dial for anything from a subtle correction to the fully robotic effect.</p>
+        <p>For a voice, the quickest route is the <strong>Record my voice</strong> button: it adds an audio track if you need one, counts you in, and records from the microphone. You can also add an audio track yourself with <strong>+ Audio</strong>, arm it, and press Rec. Your tablet asks for microphone permission the first time. Allow it, or the studio cannot hear you.</p>
+        <p>A tablet's built-in mic works for quick ideas, but it picks up more room noise and handling noise than a dedicated microphone. If your tablet supports a USB or USB-C audio interface, plugging one in generally gives a cleaner signal than the built-in mic. Once you have a take, select the clip and press <strong>Autotune</strong> in the clip bar. It snaps the voice to the song key (set in the transport bar) and its Speed dial runs from 5 to 250 ms: a fast setting sounds robotic, a slow one is a gentle correction.</p>
 
         <h2>Mixing on a smaller screen</h2>
-        <p>Open the Mixer view to see channel strips for every track. On a tablet, the mixer scales down to fit but keeps every control tappable: volume faders, pan, and the EQ and compressor on each channel. Work through tracks one at a time rather than trying to eyeball the whole mix at once — pull down anything that is too loud, pan wide elements away from center, and use EQ to carve out space where two instruments clash in the same frequency range.</p>
+        <p>Open the Mixer to see a channel strip for every track. Each strip has a volume fader, Pan, the EQ and Comp buttons, and the Rev dial that feeds one shared reverb. In the starter song only the chords have the Rev send up, at 25%, so they sit slightly behind the drums and bass. Work through the tracks one at a time rather than trying to judge the whole mix at once: pull down anything that is too loud, pan wide elements away from the centre, and use EQ to carve out space where two instruments clash in the same frequency range.</p>
         <p>For a fuller walkthrough of EQ, compression, and reverb basics, see <a href="/blog/how-to-mix-a-track-basics">how to mix a track: EQ, compression, and reverb basics</a>.</p>
 
-        <h2>Exporting your finished song</h2>
-        <p>When the track is done, use File > Export and choose MP3 or WAV. The file downloads to your tablet the same way any other download does — check your browser's downloads or the Files app on iPad. From there you can share it through AirDrop, a messaging app, cloud storage, or upload it wherever you need. MP3 is the right pick for sharing; WAV keeps full quality if you plan to hand it off for further mixing or mastering. The difference between the two is covered in detail in <a href="/blog/export-song-mp3-wav">how to export your song to MP3 or WAV</a>.</p>
+        <h2>Saving, moving and exporting</h2>
+        <p>Your project is kept in this browser as you work, so closing the tab and reopening it later picks up where you left off, as long as you use the same browser on the same device. The Songs button lists the songs kept in this browser. Tracks never uploads your project anywhere, and there is no cloud sync between devices, so to carry a song to another tablet or a laptop, press <strong>Save</strong> to download a <code>.tracks.json</code> file and use <strong>Open</strong> on the other device.</p>
+        <p>When the track is done, the export buttons in the top bar render it: <strong>Export WAV</strong>, <strong>MP3</strong>, M4A, MIDI (all note tracks as a standard MIDI file) and <strong>Stems</strong> (one WAV per track). Opus is not offered in Safari, and M4A is the small format that iPhones play. The file downloads to your tablet like any other download, so look in your browser's downloads or the Files app on iPad. From there you can share it through AirDrop, a messaging app, or cloud storage. MP3 is the right pick for sharing; WAV keeps full quality if you plan to hand it off for further mixing or mastering. The difference between the two is covered in <a href="/blog/export-song-mp3-wav">how to export your song to MP3 or WAV</a>.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
         <h2>Frequently asked questions</h2>
 
         <h3>Does Tracks work on an iPad?</h3>
-        <p>Yes. Tracks loads the full studio interface on an iPad in Safari or Chrome, the same way it loads on a laptop. It only blocks phone-sized screens, and an iPad is well above that threshold.</p>
+        <p>Yes. Tracks loads the full studio interface on an iPad in Safari or Chrome, the same way it loads on a laptop. It only gives phone-sized screens the short page, and an iPad is well above that threshold.</p>
 
         <h3>Do I need to install anything from the App Store?</h3>
         <p>No. Tracks is a website, not an app. There is nothing to download or install, and no App Store account is involved.</p>
 
         <h3>Does it work on Android tablets too?</h3>
-        <p>Yes. Tracks checks screen size and input type, not the operating system, so an Android tablet with a modern browser gets the same full studio as an iPad.</p>
+        <p>Yes. Tracks checks the pointer type and the physical screen size, not the operating system, so an Android tablet with a modern browser gets the same full studio as an iPad.</p>
 
-        <h3>Why does Tracks block phones but allow tablets?</h3>
-        <p>The interface needs enough room to show a timeline, a piano roll, and a mixer at a usable size at the same time. A tablet screen is large enough for that; a phone screen is not. Rather than force a cramped, hard-to-use layout onto a phone, Tracks shows a short message asking you to switch to a bigger screen.</p>
+        <h3>Why does Tracks hold back the studio on phones but allow tablets?</h3>
+        <p>The interface needs enough room to show a timeline, a piano roll, and a mixer at a usable size at the same time. A tablet screen is large enough for that; a phone screen is not. Rather than force a cramped layout onto a phone, Tracks shows a short page there that can play a demo song, open a saved song file or the sheet music editor, or send you a link to open on a bigger screen.</p>
 
         <h3>Can I use a stylus with Tracks on an iPad?</h3>
-        <p>A stylus works for anything you would otherwise tap, and it gives you more precision for small edits like nudging a note in the piano roll or adjusting an automation point. It is not required — a finger works for everything, a stylus just makes fine detail work easier.</p>
+        <p>A stylus works for anything you would otherwise tap, and it gives you more precision for small edits like nudging a note in the piano roll or adjusting an automation point. It is not required: a finger works for everything, a stylus just makes fine detail work easier.</p>
 
         <h3>Will my project sync between my iPad and my laptop?</h3>
-        <p>Not automatically. Tracks saves projects to local browser storage on the device you are using, and nothing is uploaded to a server. To move a project between devices, export it as a <code>.tracks.json</code> file on one device and import it on the other.</p>
+        <p>Not automatically. Tracks keeps projects in the browser on the device you are using, and nothing is uploaded to a server. To move a project between devices, press Save on one device to get a <code>.tracks.json</code> file, then use Open on the other.</p>
 
         <div class="cta-card">
           <div>
             <h3>Start making music on your tablet</h3>
-            <p>Open the studio in Safari or Chrome — free, no account, no App Store. Your first beat is a few taps away.</p>
+            <p>Open the studio in Safari or Chrome. It is free, with no account and no App Store. Your first beat is a few taps away.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

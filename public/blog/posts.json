@@ -77,7 +77,7 @@
   {
     "slug": "eq-sweep-find-harsh-frequencies",
     "title": "How to find and cut harsh frequencies with a parametric EQ sweep",
-    "dek": "Boost a narrow band, sweep it across the spectrum to find the painful, boxy or ringing spot, then cut it by a few dB. A step-by-step method for the parametric EQ in your free browser studio.",
+    "dek": "Boost a narrow band, sweep it across the spectrum to find the painful, boxy or ringing spot, then cut it by a few dB. A method you can follow with the parametric EQ in your free browser studio.",
     "date": "2026-12-07",
     "tags": [
       "eq",
@@ -748,7 +748,7 @@
   {
     "slug": "double-track-vocals-harmonies",
     "title": "How to double-track vocals and stack harmonies in your browser",
-    "dek": "Record a second take of the same line, pan the pair, and add a third-above harmony to turn one thin vocal into a wide, full chorus — free in the Tracks browser studio.",
+    "dek": "Record a second take of the same line, pan the pair, and add a third-above harmony to turn one thin vocal into a wide, full chorus, free in the Tracks browser studio.",
     "date": "2026-10-04",
     "tags": [
       "vocals",
@@ -1906,7 +1906,7 @@
   {
     "slug": "free-instruments-in-browser",
     "title": "Best free VST alternative instruments in the browser",
-    "dek": "You don't need paid VST plugins to get good sounds — Tracks ships a subtractive synth, an FM synth, 808/909 drum machines, a 16-pad sampler, and SoundFont playback built into the browser, free.",
+    "dek": "You don't need paid VST plugins to get good sounds: Tracks ships a subtractive synth, an FM synth, 808/909 drum machines, a 16-pad sampler, and SoundFont playback built into the browser, free.",
     "date": "2026-07-01",
     "tags": [
       "instruments",
@@ -1920,7 +1920,7 @@
   {
     "slug": "bandlab-soundtrap-tracks-compared",
     "title": "BandLab vs Soundtrap vs Tracks: free browser studios compared",
-    "dek": "BandLab, Soundtrap, and Tracks are the three free browser DAWs most people encounter — here is a plain comparison of instruments, collaboration, export formats, and data privacy so you can pick the right studio for your workflow.",
+    "dek": "BandLab, Soundtrap, and Tracks are the three free browser DAWs most people encounter. Here is a plain comparison of instruments, collaboration, export formats, and data privacy so you can pick the right studio for your workflow.",
     "date": "2026-06-27",
     "tags": [
       "BandLab",
@@ -1934,7 +1934,7 @@
   {
     "slug": "make-a-rap-beat",
     "title": "How to make a beat for a rap song",
-    "dek": "Making a rap beat starts with a kick-snare pattern, a sample or synth hook, and the right tempo — here is how to program all three in the Tracks browser studio with no downloads or software install.",
+    "dek": "Making a rap beat starts with a kick-snare pattern, a sample or synth hook, and the right tempo. Here is how to program all three in the Tracks browser studio with no downloads or software install.",
     "date": "2026-06-26",
     "tags": [
       "rap",
@@ -1948,7 +1948,7 @@
   {
     "slug": "split-song-into-stems",
     "title": "How to split a song into stems (vocals, drums, bass)",
-    "dek": "Stem splitting separates a finished audio file into isolated parts — vocals, drums, bass, and other — so you can remix, sample, or study any element. Tracks runs this extraction entirely in your browser with no upload and no account.",
+    "dek": "Stem splitting separates a finished audio file into isolated parts (vocals, drums, bass and other) so you can remix, sample, or study any element. Tracks runs this extraction entirely in your browser with no upload and no account.",
     "date": "2026-06-25",
     "tags": [
       "stems",
@@ -1962,7 +1962,7 @@
   {
     "slug": "sidechain-compression-explained",
     "title": "Sidechain compression explained (the \"pumping\" effect)",
-    "dek": "Sidechain compression makes a track duck in volume whenever another track hits — it's the pumping effect you hear in dance music, and you can dial it in with Tracks' built-in sidechain ducking in minutes.",
+    "dek": "Sidechain compression makes a track duck in volume whenever another track hits. It is the pumping effect you hear in dance music, and you can dial it in with Tracks' built-in sidechain ducking in minutes.",
     "date": "2026-06-24",
     "tags": [
       "sidechain",
@@ -1975,7 +1975,7 @@
   {
     "slug": "make-a-melody-no-theory",
     "title": "How to make a melody if you don't know music theory",
-    "dek": "You don't need to read music to write a melody that works — here is a practical method for building a memorable tune in the Tracks piano roll using shapes, repetition, and your ear alone.",
+    "dek": "You don't need to read music to write a melody that works. Here is a practical method for building a memorable tune in the Tracks piano roll using shapes, repetition, and your ear alone.",
     "date": "2026-06-23",
     "tags": [
       "melody",
@@ -1988,7 +1988,7 @@
   {
     "slug": "music-maker-chromebook-students",
     "title": "Free online music maker for students and Chromebooks",
-    "dek": "Chromebooks block software installs, but freetracks.app runs in any browser tab — here is how students can record, arrange, and export a full song with no account and no download.",
+    "dek": "Chromebooks block software installs, but freetracks.app runs in any browser tab. Here is how students can record, arrange, and export a full song with no account and no download.",
     "date": "2026-06-22",
     "tags": [
       "Chromebook",
@@ -2001,7 +2001,7 @@
   {
     "slug": "use-midi-keyboard-browser",
     "title": "How to use a MIDI keyboard in a browser DAW (Web MIDI)",
-    "dek": "Connect your MIDI keyboard to your browser and play, record, and sequence with it in Tracks — no drivers, no software install, just the Web MIDI API and a USB cable.",
+    "dek": "Connect your MIDI keyboard to your browser and play, record, and sequence with it in Tracks. No drivers and no software to install: just the Web MIDI API and a USB cable.",
     "date": "2026-06-21",
     "tags": [
       "MIDI",
@@ -2014,7 +2014,7 @@
   {
     "slug": "make-lofi-hip-hop",
     "title": "Make lo-fi hip-hop in your browser",
-    "dek": "Lo-fi hip-hop is built from slow, swinging drums, a warm bass line, a dusty chord loop, and a vinyl-style texture — and you can make all of it inside Tracks with no downloads.",
+    "dek": "Lo-fi hip-hop is built from slow, swinging drums, a warm bass line, a dusty chord loop, and a vinyl-style texture, and you can make all of it inside Tracks with no downloads.",
     "date": "2026-06-20",
     "tags": [
       "lofi",
@@ -2027,7 +2027,7 @@
   {
     "slug": "export-song-mp3-wav",
     "title": "How to export your song to MP3 or WAV",
-    "dek": "Exporting your finished track from Tracks takes two clicks — here is how to choose between MP3 and WAV, what the settings mean, and how to get the best quality file for streaming, sharing, or sending to a mastering engineer.",
+    "dek": "Exporting your finished track from Tracks takes two clicks. Here is how to choose between MP3 and WAV, what the settings mean, and how to get the best quality file for streaming, sharing, or sending to a mastering engineer.",
     "date": "2026-06-19",
     "tags": [
       "export",
@@ -2053,7 +2053,7 @@
   {
     "slug": "how-to-mix-a-track-basics",
     "title": "How to mix a track: EQ, compression, and reverb basics",
-    "dek": "Learn the fundamentals of mixing a track in your browser — EQ to shape tone, compression to control dynamics, and reverb to add space — with no plugins and no downloads.",
+    "dek": "Learn the fundamentals of mixing a track in your browser: EQ to shape tone, compression to control dynamics, and reverb to add space, with no plugins and no downloads.",
     "date": "2026-06-17",
     "tags": [
       "mixing",
@@ -2066,7 +2066,7 @@
   {
     "slug": "free-online-drum-machine",
     "title": "Free online drum machine: program beats with no software",
-    "dek": "Step by step guide to programming drum beats in your browser using Tracks' free online drum machine — 808, 909, swing, velocity, and export with no download or account.",
+    "dek": "How to program drum beats in your browser using Tracks' free online drum machine: 808 and 909 kits, swing, velocity and export, with no download or account.",
     "date": "2026-06-16",
     "tags": [
       "drums",
@@ -2078,7 +2078,7 @@
   {
     "slug": "make-a-song-beginners",
     "title": "How to make a song in your browser for beginners",
-    "dek": "A step-by-step beginner's guide to making a complete song in your browser — arrangement, melody, drums, and export — with no software and no account.",
+    "dek": "A beginner's guide to making a complete song in your browser: arrangement, melody, drums and export, with no software and no account.",
     "date": "2026-06-15",
     "tags": [
       "beginners",
@@ -2090,7 +2090,7 @@
   {
     "slug": "free-online-music-studio",
     "title": "The best free online music studio (no download, no account)",
-    "dek": "What a browser-based music studio can actually do in 2026 — and how to make a full track in one without spending a cent.",
+    "dek": "What a browser-based music studio can actually do in 2026, and how to make a full track in one without spending a cent.",
     "date": "2026-06-14",
     "tags": [
       "free",
@@ -2102,7 +2102,7 @@
   {
     "slug": "how-to-make-beats-in-browser",
     "title": "How to make beats in your browser (step by step)",
-    "dek": "Build a beat from scratch using the drum machine, sampler, and piano roll — no plugins, no install.",
+    "dek": "Build a beat from scratch using the drum machine, sampler, and piano roll, with no plugins and no install.",
     "date": "2026-06-14",
     "tags": [
       "beats",
@@ -2114,7 +2114,7 @@
   {
     "slug": "free-garageband-alternative",
     "title": "A free GarageBand alternative that runs in any browser",
-    "dek": "No Mac? No problem. Here's how Tracks compares to GarageBand and other desktop DAWs — and where a browser studio wins.",
+    "dek": "No Mac? No problem. Here's how Tracks compares to GarageBand and other desktop DAWs, and where a browser studio wins.",
     "date": "2026-06-14",
     "tags": [
       "comparison",
@@ -2126,7 +2126,7 @@
   {
     "slug": "record-vocals-in-browser",
     "title": "How to record and tune vocals in your browser",
-    "dek": "Record a vocal take through your mic, comp the best parts, and snap it to key with built-in autotune — all online and free.",
+    "dek": "Record a vocal take through your mic, comp the best parts, and snap it to key with built-in autotune, all online and free.",
     "date": "2026-06-14",
     "tags": [
       "vocals",

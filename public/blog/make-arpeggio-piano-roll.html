@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>How to make an arpeggio in the piano roll | Tracks</title>
-    <meta name="description" content="Turn a chord into a flowing arpeggio by drawing notes in the piano roll: pick a pattern, set the rhythm, shape velocity, and sound it out with the synth." />
+    <meta name="description" content="Make an arpeggio in the Tracks piano roll: four chord notes per chord on a 1/16 grid in an up-and-down pattern, accents on every fourth note, a Pop Pluck over a Warm Pad, and an 8-bar Am, F, C, G example to open." />
     <link rel="canonical" href="https://freetracks.app/blog/make-arpeggio-piano-roll" />
     <meta property="og:title" content="How to make an arpeggio in the piano roll" />
-    <meta property="og:description" content="Turn a chord into a flowing arpeggio by drawing notes in the piano roll: pick a pattern, set the rhythm, shape velocity, and sound it out with the synth." />
+    <meta property="og:description" content="Make an arpeggio in the Tracks piano roll: four chord notes per chord on a 1/16 grid in an up-and-down pattern, accents on every fourth note, a Pop Pluck over a Warm Pad, and an 8-bar Am, F, C, G example to open." />
     <meta property="og:url" content="https://freetracks.app/blog/make-arpeggio-piano-roll" />
     <meta property="og:type" content="article" />
     <meta property="og:image" content="https://freetracks.app/og.png" />
@@ -21,13 +21,38 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make an arpeggio in the piano roll",
-        "description": "Turn a chord into a flowing arpeggio by drawing notes in the piano roll: pick a pattern, set the rhythm, shape velocity, and sound it out with the synth.",
+        "description": "Draw an arpeggio note by note in the Tracks piano roll: set a 1/16 grid, spread each chord into four single notes, pick an order, accent every fourth note and play it on a Pop Pluck over a Warm Pad.",
         "step": [
-          { "@type": "HowToStep", "name": "Lay down a chord", "text": "Open the piano roll and draw a simple three-note chord, such as C, E and G, one bar long." },
-          { "@type": "HowToStep", "name": "Split the chord into single notes", "text": "Shorten each note to a 1/8 or 1/16 grid step and place them one after another instead of stacked." },
-          { "@type": "HowToStep", "name": "Choose a pattern", "text": "Order the notes up, down, up-and-down or in a custom skip pattern, and repeat it across the bar." },
-          { "@type": "HowToStep", "name": "Shape velocity and swing", "text": "Accent the first note of each group with higher velocity and add a little swing so the pattern breathes." },
-          { "@type": "HowToStep", "name": "Choose a synth sound", "text": "Pick a plucky synth patch with a short release so each note stays distinct, then add a touch of delay." }
+          {
+            "@type": "HowToStep",
+            "name": "Set the Grid to 1/16",
+            "text": "Add a synth track with + Synth, open its clip in the piano roll and set the Grid menu to 1/16, so each note snaps to a quarter of a beat."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Draw the chord as single notes",
+            "text": "Draw the chord notes one after another, each exactly one grid step long. For Am the example uses A3, C4, E4 and A4."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Choose an order",
+            "text": "Play the notes up, down, up and down, or skipping. The example uses 1, 2, 3, 4, 3, 2, 3, 2, twice per bar."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Accent every fourth note",
+            "text": "In the VEL lane, set the first note of each group of four louder (0.85 in the example) and the rest softer (0.5). Swing applies only when you press Quantize."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Pick a short sound and a pad underneath",
+            "text": "Use a plucky preset such as Pop Pluck for the arpeggio and hold the chords on a slow pad such as Warm Pad."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Keep the shape as the chords change",
+            "text": "Copy the bar for each chord and use inversions so the line moves as little as possible, then use Repeat x2 to double the loop."
+          }
         ]
       }
     </script>
@@ -66,51 +91,64 @@
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>What is an arpeggio?</h2>
+        <h2>The same three notes, spread across the bar</h2>
         <p>Play C, E and G together and you have a C major chord. Play them in sequence, C then E then G, and you have an arpeggio. Same notes, same harmony, but now the chord has movement.</p>
-        <p>Arpeggios are everywhere: the shimmering synth in pop and trance, the rolling left hand in piano ballads, the plucky lines in chiptune and synthwave. They fill space and add rhythm without needing a new melody.</p>
+        <p>Arpeggios are everywhere: the shimmering synth in pop and trance, the rolling left hand in piano ballads, the plucky lines in chiptune and synthwave. They fill space and add rhythm without needing a new melody. Tracks has no arpeggiator button. You draw the notes yourself, which means you decide the order, the rhythm and the velocity of every one, and the result is ordinary notes you can edit or export.</p>
 
-        <h2>Before you start</h2>
-        <p>Open the <a href="/studio">studio</a>, add a software instrument track (the built-in synthesizer is a good fit), and open its clip in the piano roll. Set your grid to 1/8 or 1/16 notes. Turn on snap so notes land exactly on the beat. Nothing here needs a download or an account, and your project stays in your browser.</p>
+        <h2>The example: Am, F, C, G at 110 BPM</h2>
+        <p>Everything below builds one 8-bar song in A minor at 110 BPM, with three tracks. The arpeggio is on a Pop Pluck track. A Warm Pad holds each chord underneath, and an Upright Bass plays the root on beats 1 and 3. The chords last one bar each and go round twice: Am, F, C, G, Am, F, C, G.</p>
 
-        <h2>Step 1: Start with a chord</h2>
-        <p>Draw a simple triad one bar long: C, E and G. Play it back. This is your harmony, and it is what the arpeggio will outline. If you want help picking chords, see <a href="/blog/chord-progressions-piano-roll">chord progressions in the piano roll</a>.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-arpeggio-piano-roll.jpg" width="1280" height="720" loading="lazy" alt="The Tracks studio with the arpeggio example on three tracks and the Pop Pluck arpeggio piano roll open, showing sixteenth notes climbing and falling through each chord with louder velocity bars on every fourth note, at 110 BPM in A minor" />
+          <figcaption>Listen for the pulse on every fourth note: those are set to velocity 0.85 and the rest to 0.5. Bar 8 stops two sixteenths early so the loop breathes before it starts again.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-arpeggio-piano-roll.mp3"></audio>
+          <a href="/studio#s=1.7Vtdj6PGEv0rVj33jqAxNuZtN7qJ8nCllW4-Hlbz0GPaNjLQhAbvTFbz36NqsA2eqvV0snuVTfw0g6mqPn1o6nRB8QkOkEoBlSo1pPC2qfV2m5uZOehm9racfT_7bvYDCHioS0jDMBCw10-QfoLGmBbSlQC7VgW6lnllGngW0Oal_l--RaOqKyGdC8h0Bekcz-myNv9VNaQf7tFVV9r2_5eq2etmOCiMqdHfVJC2TacF2FY1LaSBAF1lkEYSgzVqvUePT5BnkMJCxoF8WKzhNJ33pp69L7r1fqaGiYGAfY4RwD5V7Q4E1Kpd73CwA6ThS08QsFat3prmCVKoh58OJl9rdCpNhua1KZ5AwLbI8TC4C2Kc0eMvaGYhDYNnAcauHVZdqYdCZ8eZfVQHjGDVRxBg1q07DARYXebun01e9b8U-qALjL6MBXRVbpGeT7A2XdU67JluO7QNpQBbN1plaB0_P4vRqBtV2D857Dcx6r2ATYm2l2M3qs2NW-yZrtsdpHhRNnnR6gbN26caoRXmY62sxcvetWazcas-ENBoaypV4VWXuAgPb8sei0O4108_4WrEw-jZnceYqnTLWLklESBq_C9MBFg3yaY_nOC4NJZTY_n8LKDYGLeUjnQiaW6CGtJYQKuarW4tRqtzt7qD8wiB6GEF7gJREYI7jxhI96O7V5sMT32ALLetadrcVJg38nbddHanG2R0Z5oOqa13yrpfMl0ovHEafdDNA9yLsfeQAIbLlzW5Wyx3kYDWVEecZf4Iafg8GWnq-JDjNBIBmflYWVXWmK7mI88B1tTrSEVyXi6n4XCdnSZBu81HbguXvraYCOaTCP3sJ3kOkyeelnMBG62zh2FRyeTkKTH3DYRNB7f573pY4GsMPEYc4boplR1W2Vbl1TC9PrVLXA-QNV3pmNjnLaSQBAmMbsXV2QCNey5duP7fHzNIq64oxKAOi0CcBloJUG07zCYIIpxCoZXt02VyzPluJkiuyvq15_5-eDlCHzcU0KeBQICptN3hsMgkru2by83l3-lyj3en6apsY1Ci-v1R7zrsbzAJN9rq9scq04-9Fpb5Y383H0zR9WloiXdi5UYoO8xsx0xjCnM60L-5O_QsoHaniw0I2DR4KozOaUDAb0PYY8rD6Q2etVb7vNqeHYPgheeK9Nzl29100AXhOx71XsDalPVFAm13DdJYZJC-QZUetgzRJHeFk9SFZqXa667uxWTrBICLGtwFmNgLY5qe80z_x15KjzrtLOLTdOIAra2usrfDhqnK3h33B6Zr6w7z9ZDfBWS4TcW8bLoGtyz9tT8FxuytutZgIhewLvJ6tI1W2WIV6ziD8a670NUW1SzCWsG0ekjKp_NZ57YnMhbH7UK8FDDoRhK7RTwYO6OX9igWg_3UnLaeM9ZL2nxFmodXQk-Ah37AQy_gIQecDi59GJd-wKUXcOnHeOTDeOQHPPICHvkxPvdhfO4HfM4AjxlrL8avhZ4Aj_2Ax17AYz_GFz6ML_yAL7yAL_wYX_owvvQDvvQCvvRjPLliOwGecMDp2y1hgC8Zaxr4UpLmqyuhJ8BXfsBXXsBXHONM2ielk6M8ZLWTi-6FPeTUk2E9pOWToT1k9ZMBzwkoA55VUCY8LaErBjyroQw1nIgy4DkVXYa0PS2jHPOsjjLgOSFlwLNKyoSnpZRjntVSLrofeE5NOeavBZ-CZ_WUAc8JKgOeVVQmvJekhp6aGnKiytyAnqoa0rLKbdY9dTXkhJUB76msISmtLPOstnLR_cBz6soxT8srxzyrrwx4TmAZ8KzCMtWMV3EqPatTySksvR-TnvWppBWW2UpKzwpVcgrLgPetUf2KVN8qlVNYBrxnnSppheWY96xUJaewDHjPWlWSCsvtKiWrsEzF76ewklVYWqQYLNyyYRWWAe-nsJJVWCY8qbAs86zCctH9wHMKyzFPKyzHPKuwDHhOYRnwrMIy4WmFZXaVklVYhhq_8lWy9Su9q5ReBaxkFZYB71fCSlZh6fARrbAM8xGrsFx0L_ARW8PSzEdeNWzEKuwY_D2-XbDaWvcS-8M9BnBP1jcrHcpoFZ4bVH5VTTl7r7IZvoPO7Gu7U45uF80p7of_f2vKG6zoTi-JY6o5JT43bMhJw0YybRPxGvf6sNGoT2QxHnbxz-lOWV50pzhMk_4UrFlf0aCyGjpO4r7h5C6JXc9JePeiPyW8k4Pt0MmCLQ7ONL51p3zd7pT-BhkxQTSnzL9Cd8rxVebQnhJhkh33p0TjTpPL9pShha_vTuk7aob-lMUI9a1B5eZyc_l3uHyxBpX41qDyd2xQcXvjY4_Kl25QWSdqnayjjX-DSoSX51ig0PUGaUrXGpTple6BSdTo9aY0AMr0yqvdVzBAmtIPpihT7jGvpML62NIQaFvmQfbi9SzQtsx7GMr22vPoVywF2pap2j1WoyTXGPPwgLRlnlN6LEhJLjMfWwYDabt6TXkeyTiS8cPyXJ7_XDf5dtfO3ilrZ7hlfHWFPvacVukP_S-XZXppKjMp00P_Or0vk46F65vws5Vr8he-5pgM2za5qraFx9DRt_H9yhev1VcvSvXkolSPppX6nPuUZH5Rf0fHz0Ni6luSeLAePiXB8m94gHUr1_-ZH5P8pXL99jXJt1NI3VxuLt9Msb68Vet_y2r965Xq8TxbarkI_Et115tC9IyMt_qfN10SlfLENCKjLj5vOo6aEKbzhIwaUvMa2Y7DhuTEYjouObOYjktOjeY2pObGkCvJa0azK8m50fRKam4Mv5KaG8OvJOdG8xuRcxvz-6KcvD_uZfqdzR8">Open this example in the studio</a>
+        </figure>
 
-        <h2>Step 2: Break it into single notes</h2>
-        <p>Delete the stacked chord and redraw each note on its own grid step. With a 1/16 grid, a bar has 16 steps. Place C on step 1, E on step 2, G on step 3, then repeat the idea across the bar. Make each note one grid step long so they do not overlap.</p>
-        <p>Add the octave above (a higher C) as a fourth note. Four-note patterns feel fuller and loop more naturally in 4/4.</p>
+        <h2>Set up the studio for fast notes</h2>
+        <p>Open the <a href="/studio">studio</a>, add a synth track with <strong>+ Synth</strong> and open its clip in the piano roll. Nothing here needs a download or an account, and your project stays in your browser. Set the <strong>Grid</strong> menu above the piano roll to 1/16. The Grid menu is what notes snap to when you draw, move or resize them, so with 1/16 selected a bar has 16 slots and every note you draw lands exactly on one. The menu also offers 1/4, 1/8 and 1/32.</p>
+        <p>For the example, set the song to 110 BPM and the key to A minor in the transport bar.</p>
 
-        <h2>Step 3: Choose a pattern</h2>
-        <p>The order of the notes is what gives an arpeggio its character:</p>
+        <h2>Draw the first chord as four single notes</h2>
+        <p>Start with the harmony. In bar 1 the chord is Am, and the four notes the arpeggio uses are A3, C4, E4 and A4 (MIDI 57, 60, 64 and 69). Click and drag in the grid to draw a note, and drag its right edge to resize it. Make each note exactly one grid step long, a quarter of a beat, so one ends the moment the next begins. If you want help choosing the chords themselves, see <a href="/blog/chord-progressions-piano-roll">chord progressions in the piano roll</a>.</p>
+        <p>Pop Pluck sounds at the pitch you write, so what you see in the piano roll is what you hear. That is not true of every preset: Upright Bass, which plays the bass line here, sounds one octave below the note you write.</p>
+
+        <h2>Order the notes: up, down, or skipping</h2>
+        <p>The order of the notes is what gives an arpeggio its character. Label the four notes of a chord 1, 2, 3 and 4 from the bottom:</p>
         <ul>
-          <li><strong>Up:</strong> C, E, G, C. Bright and rising, good for build-ups.</li>
-          <li><strong>Down:</strong> C, G, E, C. Calmer and more reflective.</li>
-          <li><strong>Up and down:</strong> C, E, G, E. Smooth and continuous, the classic choice.</li>
-          <li><strong>Skipping:</strong> C, G, E, G. Less predictable and more modern.</li>
+          <li><strong>Up:</strong> 1, 2, 3, 4. Bright and rising, good for build-ups.</li>
+          <li><strong>Down:</strong> 4, 3, 2, 1. Calmer and more reflective.</li>
+          <li><strong>Up and down:</strong> 1, 2, 3, 4, 3, 2, 3, 2. Smooth and continuous, and the pattern in the example.</li>
+          <li><strong>Skipping:</strong> 1, 3, 2, 3. Less predictable and more modern.</li>
         </ul>
-        <p>Try each one in a loop. Small changes in order change the mood a lot.</p>
+        <p>The example plays the eight-step up-and-down shape twice per bar, so it fills all 16 slots. In Am that reads A, C, E, A, E, C, E, C, then the same again. Try each pattern in a loop. Small changes in order change the mood a lot.</p>
 
-        <h2>Step 4: Set the rhythm</h2>
-        <p>Straight 1/16 notes sound busy and driving. 1/8 notes sound relaxed. You can also leave gaps: skip a step or two to make the pattern syncopated. A pattern that plays on every step is steady; one with rests feels like a groove.</p>
-        <p>If it sounds stiff, use quantize and swing to loosen it. See <a href="/blog/quantize-swing-groove-explained">quantize and swing explained</a>.</p>
-
-        <h2>Step 5: Shape velocity</h2>
-        <p>Flat velocity makes an arpeggio sound mechanical. Raise the velocity of the first note in each group and lower the others slightly. Open the velocity lane under the piano roll and drag the bars. Even a 10 to 20 point difference adds a pulse you can feel.</p>
+        <h2>Make the rhythm steady or leave gaps</h2>
+        <p>Straight 1/16 notes sound busy and driving. 1/8 notes sound relaxed. You can also leave gaps: skip a step or two to make the pattern syncopated. A pattern that plays on every step is steady; one with rests feels like a groove. In the example only the last two sixteenths of bar 8 are empty, which is enough to make the loop point feel like a breath.</p>
+        <p>If it sounds stiff, the <strong>Swing</strong> menu next to Grid (Straight, Swing 25%, 50% or 75%) delays the off-beats when you press <strong>Quantize</strong>, which snaps every note start to the grid. See <a href="/blog/quantize-swing-groove-explained">quantize and swing explained</a>.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 6: Pick a sound</h2>
-        <p>Short, plucky sounds keep each note distinct. In the synth, use a saw or square wave, a short amp envelope with a quick release, and a low-pass filter you can open a little. Add a touch of delay from a send so the notes echo into each other. Long, slow-release pads blur the pattern, so save those for the chords underneath.</p>
+        <h2>Accent every fourth sixteenth</h2>
+        <p>Flat velocity makes an arpeggio sound mechanical. In the example the first note of each group of four is at 0.85 and the other three at 0.5. Open the <strong>VEL</strong> lane under the piano roll and drag the bars to set them. Even a difference of 0.1 to 0.2 adds a pulse you can feel; this one is wider on purpose, so you can hear it. The <strong>Humanize</strong> button then adds subtle timing and velocity variation if the accents still sound too exact.</p>
 
-        <h2>Step 7: Follow the chord changes</h2>
-        <p>For a full progression, copy the bar and move the notes to match each chord. For example, F major is F, A, C and G major is G, B, D. Keep the same shape and rhythm so the pattern stays recognizable while the harmony changes.</p>
+        <h2>Pop Pluck over a held Warm Pad</h2>
+        <p>Short, plucky sounds keep each note distinct. Pop Pluck is a saw wave through a low-pass filter at 1100 Hz, with a 0.18 second decay and no sustain, so every note dies away on its own and carries a little built-in delay. If you build your own sound in the synth, use a saw or square wave, a short amp envelope with a quick release and a low-pass filter you can open a little.</p>
+        <p>The Warm Pad does the opposite job. Its attack is 0.9 seconds and its release 1.8, so it swells under the pluck and never competes with it. It holds each chord for one bar at velocity 0.5 and has a send to the plate reverb at 0.25. The pluck gets a delay send of 0.12, so the notes echo into each other. Long, slow-release pads would blur the arpeggio if you played the pattern on them, so keep them for the chords underneath.</p>
 
-        <h2>Common mistakes</h2>
+        <h2>A bass that stays out of the way</h2>
+        <p>The Upright Bass writes the root on beats 1 and 3 of every bar: A3, F3, C3 and G3 (MIDI 57, 53, 48 and 55). It sounds one octave lower, A2, F2, C2 and G2, so it stays below the lowest arpeggio note and no lower than C2. An arpeggio that sits too low turns muddy; one that sits above the bass leaves the low end clean.</p>
+
+        <h2>Change the chord, keep the shape</h2>
+        <p>For a full progression, copy the bar and move the notes to match each chord. Keep the same shape and rhythm so the pattern stays recognizable while the harmony changes. The example uses inversions so the line never jumps far: Am is A, C, E, A; F is A, C, F, A; C is C, E, G, C; G is B, D, G, B (that last one is G over B, the first inversion). Each new chord shares a note or two with the one before.</p>
+        <p>The <strong>Repeat x2</strong> button doubles a clip and tiles its notes into the new half, which turns a finished 4-bar loop into 8 bars in one click. Then you only have to edit the second half.</p>
+
+        <h2>Mistakes that smear an arpeggio</h2>
         <ul>
           <li><strong>Notes overlapping:</strong> leave each note exactly one step long, or the sound smears.</li>
           <li><strong>Too many notes at once:</strong> an arpeggio plus a busy melody fights for space. Keep one of them simple.</li>
           <li><strong>No variation:</strong> change the pattern every four or eight bars, or drop notes out, to avoid fatigue.</li>
-          <li><strong>Wrong octave:</strong> an arpeggio that sits too low turns muddy. Move it up an octave or two.</li>
+          <li><strong>Wrong octave:</strong> an arpeggio that sits too low turns muddy. Move it up an octave or two, and check where your bass preset really sounds.</li>
         </ul>
 
         <h2>Frequently asked questions</h2>
@@ -119,13 +157,13 @@
         <p>A chord plays its notes at the same time. An arpeggio plays the same notes one after another.</p>
 
         <h3>Does Tracks have an arpeggiator?</h3>
-        <p>You build arpeggios by hand in the piano roll. That gives you full control over order, rhythm and velocity, and the result is ordinary MIDI you can edit or export.</p>
+        <p>No. You build arpeggios by hand in the piano roll. That gives you full control over order, rhythm and velocity, and the result is ordinary notes you can edit or export.</p>
 
-        <h3>What grid should I use?</h3>
-        <p>1/16 for fast, driving patterns and 1/8 for slower, relaxed ones.</p>
+        <h3>What grid should I use for an arpeggio?</h3>
+        <p>1/16 for fast, driving patterns and 1/8 for slower, relaxed ones. Pick it in the Grid menu above the piano roll before you draw.</p>
 
-        <h3>Can I use a MIDI keyboard?</h3>
-        <p>Yes. You can record the pattern by playing it, then tidy it up in the piano roll. See <a href="/blog/use-midi-keyboard-browser">how to use a MIDI keyboard in a browser DAW</a>.</p>
+        <h3>Can I record an arpeggio with a MIDI keyboard?</h3>
+        <p>Yes. You can record the pattern by playing it, then tidy it up in the piano roll. Hardware MIDI keyboards play and record into the armed track. See <a href="/blog/use-midi-keyboard-browser">how to use a MIDI keyboard in a browser DAW</a>.</p>
 
         <div class="cta-card">
           <div>

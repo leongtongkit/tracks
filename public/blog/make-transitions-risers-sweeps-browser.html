@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>How to make risers, sweeps, and impacts for song transitions in your browser | Tracks</title>
-    <meta name="description" content="Make risers, filter sweeps and impact hits for song transitions in your browser using automation, drum fills and reverb. Free, no install." />
+    <meta name="description" content="Build a transition in your browser: an 8-bar 128 BPM example in A minor with a Riser on a climbing Volume and EQ high lane, a snare roll that speeds up, a bar with the kick taken out and a crash on the drop." />
     <link rel="canonical" href="https://freetracks.app/blog/make-transitions-risers-sweeps-browser" />
     <meta property="og:title" content="How to make risers, sweeps, and impacts for song transitions in your browser" />
-    <meta property="og:description" content="Make risers, filter sweeps and impact hits for song transitions in your browser using automation, drum fills and reverb. Free, no install." />
+    <meta property="og:description" content="Build a transition in your browser: an 8-bar 128 BPM example in A minor with a Riser on a climbing Volume and EQ high lane, a snare roll that speeds up, a bar with the kick taken out and a crash on the drop." />
     <meta property="og:url" content="https://freetracks.app/blog/make-transitions-risers-sweeps-browser" />
     <meta property="og:type" content="article" />
     <meta property="og:image" content="https://freetracks.app/og.png" />
@@ -21,13 +21,33 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make risers, sweeps, and impacts for song transitions in your browser",
-        "description": "Build a transition between song sections in the Tracks browser studio using automation, drums and effects.",
+        "description": "Build a riser, a snare roll, a gap and an impact in the Tracks browser studio to carry a song from one section into the next.",
         "step": [
-{"@type":"HowToStep","name":"Pick the transition","text":"Choose the gap between two sections, such as a verse into a chorus, and decide how many bars it needs. One or two bars is usually enough."},
-{"@type":"HowToStep","name":"Add a sweep with automation","text":"Automate a filter cutoff or a synth parameter upward across the last bars so the sound opens as the section ends."},
-{"@type":"HowToStep","name":"Raise the energy with drums","text":"Program a snare roll or fill that gets denser toward the end, and raise its velocity bar by bar."},
-{"@type":"HowToStep","name":"Create a gap","text":"Drop everything out for a beat or less, or let a reverb tail ring, so the next section hits harder."},
-{"@type":"HowToStep","name":"Land with an impact","text":"Place a low hit, crash or bass note on the first beat of the new section, and check it against the kick."}
+          {
+            "@type": "HowToStep",
+            "name": "Mark the join",
+            "text": "Decide where the new section starts and double-click the ruler there to drop a marker. One or two bars of transition suit a pop song; dance music often uses four."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Build a riser",
+            "text": "Add a track with the Riser preset and write one long note across the build. Open its automation lane with the A button and draw the Volume climbing, then switch the lane to EQ high and draw it rising too. Tracks has no filter-cutoff lane."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add a snare roll",
+            "text": "On a drum track, play the snare in quarter notes, then eighths, then sixteenths, raising the velocity as it gets faster."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Take things away",
+            "text": "Drop the kick and hats for the last bar before the new section and leave the final beat empty as a gap."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Land the impact",
+            "text": "Start the new section with a crash, the kick and the bass on the same first beat."
+          }
         ]
       }
     </script>
@@ -62,79 +82,90 @@
         <h1>How to make risers, sweeps, and impacts for song transitions in your browser</h1>
         <p class="art-meta">By Tongkit Leong · November 21, 2026 · 6 min read</p>
 
-        <p class="lede">A transition is a short passage, usually one to four bars, that tells the listener a new section is coming. You can build one for free in the <a href="/studio">Tracks browser studio</a> with an automated filter sweep, a drum fill, a moment of silence and a hit on the first beat of the next section.</p>
+        <p class="lede">A transition is a short passage, usually one to four bars, that tells the listener a new section is coming. You can build one for free in the <a href="/studio">Tracks browser studio</a> with a volume or EQ lane that climbs, a snare roll that speeds up, a moment of silence and a crash on the first beat of the next section.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>What risers, sweeps and impacts do</h2>
+        <h2>Four moves, and the eight bars that use them</h2>
         <p>Songs are built from sections, and the join between two sections is where listeners notice a change. A transition makes that join feel planned instead of abrupt.</p>
         <ul>
-          <li><strong>Riser:</strong> a sound that climbs in pitch, brightness or volume to build tension.</li>
-          <li><strong>Sweep:</strong> a filter or pitch movement across a few bars. A riser is often just a sweep.</li>
+          <li><strong>Riser:</strong> a sound that climbs in brightness or volume to build tension.</li>
+          <li><strong>Sweep:</strong> a movement of tone across a few bars. A riser is often just a sweep.</li>
           <li><strong>Impact:</strong> a single heavy hit, such as a crash, a low drum or a bass note, that marks the start of the new section.</li>
           <li><strong>Gap:</strong> a brief silence or reverb tail that makes the next hit feel bigger.</li>
         </ul>
-        <p>You do not need all four. One well-placed move is better than a pile of effects.</p>
+        <p>You do not need all four. One well-placed move is better than a pile of effects, but the example below uses every one so you can hear how they stack. It runs at 128 BPM in A minor and lasts eight bars, about 15 seconds: two bars of break, four bars of build, two bars of drop. At 128 BPM one bar lasts 1.875 seconds, so the four-bar build is 7.5 seconds of tension.</p>
 
-        <h2>How to build a transition in Tracks</h2>
+        <h2>Mark the join before you build anything</h2>
+        <p>Open the <a href="/studio">studio</a> and decide where the new section starts. In the example that is bar 7, beat 24 counting from zero. Double-click the ruler at that spot and Tracks asks for a marker name; type "Drop". Now you can see exactly where the impact belongs, and everything you build leans toward that flag. Aim for one or two bars of transition in a pop song, or four bars like this one in dance music. See <a href="/blog/song-structure-arrangement">song structure and arrangement</a> if you are still deciding where sections go.</p>
 
-        <h3>Step 1: Pick the join</h3>
-        <p>Open the <a href="/studio">studio</a> and find the point where one section ends and another begins, for example the last bars of a verse before the chorus. Add a timeline marker at the start of the new section so you can see exactly where the impact belongs. Aim for one or two bars of transition. See <a href="/blog/song-structure-arrangement">song structure and arrangement</a> if you are still deciding where sections go.</p>
+        <h2>The break: pad, soft hats, nothing else</h2>
+        <p>Bars 1 and 2 are the quiet side. A Warm Pad plays Am and F, one chord per bar, with a Reverb send of 30 on its mixer strip, and the 909 plays only a closed hat on the offbeats at velocity 0.3. No kick, no bass. A drop only feels big if the listener has just spent time without the low end, so hold it back here.</p>
 
-        <h3>Step 2: Sweep a filter with automation</h3>
-        <p>The simplest riser is an existing sound that slowly opens up. Tracks lets you automate any parameter, so draw a line that raises a filter cutoff over the last two to four bars of the section. The part gets brighter and louder to the ear without you adding anything new. You can automate the same way on a synth pad, a chord stab or a whole drum bus. The basics are in <a href="/blog/automation-in-your-mix">automation in your mix</a>.</p>
+        <h2>Build the riser from a held note and a Volume lane</h2>
+        <p>Add a track with the Riser preset (it lives in the fx category). It is a noise layer plus a saw an octave up, with an amp attack of 2.2 seconds, so even a plain note fades in on its own. Write one long note at A3 from bar 3 to the end of bar 6, 15.75 beats, velocity 0.8. The saw is set an octave up, so you hear it around A4, with the noise on top. The <a href="/blog/synth-sound-design-subtractive-fm">synth sound design</a> guide explains the attack and filter controls if you want to reshape the patch. If you would rather use a recording of your own, load it into a sampler track (+ Sampler) and put it on the timeline the same way.</p>
 
-        <h3>Step 3: Write a riser on the synth</h3>
-        <p>For a dedicated riser, use the built-in synth with a long held note and automate its filter or pitch upward across the transition. Use a bright, sustained patch, let it climb, and cut it off right where the new section starts. If you have a riser or noise recording of your own, load it into the sampler and place it on the timeline. <a href="/blog/synth-sound-design-subtractive-fm">Synth sound design</a> covers the filter and envelope controls.</p>
+        <h3>Draw the climb</h3>
+        <p>Click the A button on the Riser track's header. A lane opens under the clips with a menu for what it controls, set to Volume. Click once on the lane to drop a point, then drag it to the height you want. The example uses four points: 8% at the start of the build, 35% at bar 5, 95% just before the drop, and 0% right at the drop so the riser stops dead. Double-click a point to delete it; Alt-click cycles the curve between linear, hold and exp, and an exp shape makes the last bar rise faster than the first. The basics are in <a href="/blog/automation-in-your-mix">automation in your mix</a>.</p>
 
-        <h3>Step 4: Tighten the drums</h3>
-        <p>A drum fill is the most natural transition there is. In the last bar, program a snare roll that gets denser, for instance quarter notes, then eighths, then sixteenths, and raise the velocity as it goes. <a href="/blog/how-to-program-drum-fills">How to program drum fills</a> walks through patterns. Taking the hi-hats out for the final bar also tells the ear that something is about to change.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-transitions-risers-sweeps-browser.jpg" width="1280" height="720" loading="lazy" alt="The Tracks studio with the transition example on six tracks and the Riser track's Volume lane open, showing a line that climbs across four bars and drops to zero at the drop, at 128 BPM in A minor" />
+          <figcaption>Listen for the Riser fading up from 8 to 95 over bars 3 to 6, the snare roll going from quarters to eighths to sixteenths, one silent beat at the end of bar 6, then the crash and kick together on bar 7.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-transitions-risers-sweeps-browser.mp3"></audio>
+          <a href="/studio#s=1.7VxNb-M4Ev0rQZ2VQN-WdJvBzmD6sMBie7F7aORAm7QtRBLd-kgnG-S_L4qSLdIhQymTzKYTnRJbr4qPVJGsV5T8ALeQ-Q5UpGSQwT_zhtUXedXyC3JBa34AB9aHEjLPTxy4YfeQPUDNeQtZ6kCzIQValXnFa3h0oM1L9jXfIajqSshCByirIAvxGisP_O_kANm3azRlFWv6_0tS37B6-FBwfkB7XkHW1h1zoGlJ3ULmOsAqClngo7OabG7Q4gFyChmsos12k1IGak_AgZscjaC5r9o9OHAg7WaP_m8h856AN6RlO17fQwbbO3DglucbhuiSU8QdeHEPDuyKHD-6V26E7O_-jbAGMs99dIA3G8GLVWRdMHrsxQ9yix4qnjfIkm9a8YXrQMPKXPyzzav-m4LdsgL9Rw50Vd7gWDzAhndVK1hT1nYI9XwHmkPNCBXgx0fH1GxDfkiNes82Gv6JRrekaEytPt_V1cxWrx3Ylog9b7smbc5FTFN2aPeQ4U3Z5kXLaoS39wekVvAfB9I0eM-7lm-32ILrOlCzhlekwrseYMDd_lL2XNyrfgL8CyMPPwaP4jr6JKUIWQKZf4XtissONKIHNX6KFQ4CGGuBOJ5QbLkIoeMw4mCJjjHIVg60pN6xtkFPh1yEc-qO7l2n5-OKO6NzIeLqqRO9DxznOzEha4qXvgHNm5bXbc4rXBzydlN3zb6fPntedzimhz3pJxRlBcEZU7NbVq_h2pGth1k-3Dda5yJKcEBaXh15lvkdZN6j0pJquM6xG4kDlP-oGlIecE0KJcuBlmp1HIpkjJNTc3gbTp3Qm4WSWSzWqB2uAKHioe-96gCXSNHLVeTAljG6PsbT2DqG1jBi6kqY_xfjUsQY26BrMW8Gq1DETkmaIcp2JK-GHg5LOIYE0LorxWDc5C1kkLgJSNMwHQEI7odTuOv__UIhq7qicIZdIHadU0OpA6Rth-64boCdKBhp-qUyOa7tYiBwfAntw0_8_fa0hd6v50C_BLgO8Io1e2wWxwPDezFZTD6nyTXOTt5VdMtxe-rzoN50SGpwHa5Zw9ovFWV3_T5Y5nf9bL7lRdcvRDHOxEq0UHa4uA0LVcMLfvrAvosZOm6ezZ4VW3BgW-MlLxiXAQe-D-vSceHC7g2WB0Zu8mo3GrruE8tUa7nPd3u10VhjK7d67cCGl4fz9Xdf4zAWFLJLLzmlC4GydnnK0oWwktyw7tDvJzuxB5i8uldu6MC24Lzux5yy35rz3Yecsoro1J3IRXTDKvrLkCxV9Nf-znftocPFeljcHaAdMn3ACKgxV-lv_MkrLt2ka7l8p789wJqRVuyUt6TohlUZh7j_3oulC0E0XvADZHm6lMqXwvECDjj7_ke-22sbu_R8rV0sQnlT5Acpn0-2JGHexgc5_S9YtcMdN0C9wls27Br9ddzHuxoyL7rCnXXIaaKVA8POljxeI8OGNY1IPr5dIx3RWkT9eEU9MqqHrxWp2UXNi2KUEP2-aJIQX6q8VRVE16dAr68h3jKt_v8k8x9EQoTumYQQyZciIoIJIgKTp2hQB14k5IHonBAIfnQuJWS4P6DDEW3REzOkwCInPoqcOG7xQk_IakI2eoGYSN10EROLyWLyk5m8mphIFjHxkcXE00Td91iQxAmbnqhjGiYydUF3SBaC5JSnhyKAB2xgwSrg0AJOZHD0PDjyZXB8Avt6tAK-imzwQMavbGjF-8rufSXjEws6VsBW57FCPbWhFeqp3bt8i3z3hPas1P3e5fP4QDWw4s8aWNkM5IH3PRtYYePZ6a9i1cCKT1W8lX4ix7zv29AKHd_OP0lVAxs-VenY-aeRWeLTlG7TNY1Gif-3Qc4v6v5jtrqo-0XdL-p-UffvW3ktJovJz6Puo0Xefy55H_jJhlHqTZf3rl7khf4pTVcU5Cy0PwsdzEKHs9DRLLShImBAGxS-AZ3o6hixdOopQa2OQ61jPVaW9ul0EoYigIGE50737NlDz-Da3kHPm8HDHtQKD209zODaPgMMrid0UVtrM_Cwzy17Zc7g2j4RDa4ndFFb9DPwsE9xhUc8w7V9PTC4ntDF1Qwe9pVG4TFjqTFVEu2uJ3RxxmpjqjkaePjHaApHZCrXlzRQA4szsERD8j3ClSKvb4lT1Xf0Ut8jOBg7mShgS1SrROJ5RCyRqvpevdT3hE5a4lolkswjYolV1Xf6Ut_2TgaWjTRVwbOIBJbNUfXtvdT3hDsZGYrEcu50FrIzDVZzDZK5BulMg8B0MGE0MB0FqAbGUjpLwoCsmfSuzT8InfqmzX9IXV70eKmYfhBf_PW19EtMH8a3bXSv20RjidlXSszJ5NdtnrZrbzaQKtux3Gz8Yerp3upJPX11Vk_H4JxQUE-H-vixmo51CnwUFFMBtZrund7PSQZsPECXUvobl9L7CSKNhKaSHr63Urr83o3fl_-HWnossV7eu1lMFpPPYfJqxfRoKaa_y2K6eCH3jcrpaz-O_WhDZ5TTh0Q9EI9WPnmpRdFKOizuE5OxoR4b6jgEM7AGvjqsiW_yvN_YApXcWqGhFnqqpRpGwY7Vs9ViDXRPlUDFb2R43E4Hlh3bwaEe7GuD0kBDD05ngGNfBhtlaRxQ6kfpapSlv_Z6Y5Iu_Z20F1-FepJk6bp38Na69PLp7zFcejapJgvEUJZq4WRdqmnX2uwneM4rjVRZKjSj-pjXNFkqUnF6rDxLahOFre45L-_4WNhRnPrRiP9s8rQP3JM6xaE4ytNQffZqedjrDR72WvTpYrKY_Hwmr6ZPV4s8fY_y9O3Eaej7m4imM8Sp4Vhb_tGFCSfVRrj-PNkI1x8RG-H6g1xJ0SUTzmZNcMMJqhGuPxRV4Ubl45EtdSMm_3xFS9ZTlc8fvGvYxWAhiZ8bdv9XiB_doZwsB-K3-Qk8zZnc27T6vSM1e150yQ0Hc3_y79Xljx-cHcudq59wqvo5_RTeUf34k9TP8S0X7_Nqn0_ylks_U8y652QpXotadM-7SDAXk8XkHZosv4f3WXQPJgivq3yiOPbT7WY9R_lYpIb-SeFQdxBjx4Z6rF1O2dEmHga0gYnucVsTDx3WxEKLNXBILALKijXw1WFNfO0icQLawEOPNjDRPjZr4KHH6llosQqHJyr1-pg19TnU_wA">Open this example in the studio</a>
+        </figure>
 
-        <h3>Step 5: Leave a gap</h3>
-        <p>Silence is a strong tool. Mute everything for the last beat, or let a reverb tail from the final note ring into the new section. Send the last hit to a reverb send and automate it so the tail is long on that one note only. More on that in <a href="/blog/reverb-delay-explained">reverb and delay explained</a>.</p>
+        <h3>Open it up with EQ high</h3>
+        <p>Volume makes a sound louder. To make it brighter, switch the same lane's menu to EQ high and draw a line from -12 up to +6. That moves the top band of the track's EQ, a shelf at 6 kHz by default, so the riser starts dull and ends sharp. There is no filter-cutoff lane in Tracks: the lanes cover Volume, Pan, Reverb send, Delay send, EQ low, EQ mid and EQ high. For a built-in sweep with no drawing at all, try the Sweep Noise preset, whose band-pass filter is moved by a slow LFO. You can also press W in the toolbar, play the song and move a mixer knob; Tracks records the movement as a lane for you.</p>
 
-        <h3>Step 6: Land the impact</h3>
-        <p>On the first beat of the new section, place a crash, a low drum hit or a bass note. The 808 and 909 drum machines have the usual crash and low-end sounds, and the sampler can hold your own. Layer it with the kick and check that the two do not fight; <a href="/blog/bassline-locks-with-kick">a bassline that locks with the kick</a> helps here.</p>
+        <h2>A snare roll that gets faster</h2>
+        <p>The most natural transition is a drum fill, and a roll is the simplest one. On a 909 track the snare is note 38. The example puts it on its own track so you can mute it. In bar 4 it plays quarter notes at velocity 0.40 up to 0.52. In bar 5 it plays eighths from 0.50 to 0.68. In bar 6 it plays sixteenths from 0.60 up to 0.95 and then stops for the whole last beat. Density and velocity rise together, which is what makes it sound like a build and not like a pattern. <a href="/blog/how-to-program-drum-fills">How to program drum fills</a> walks through more patterns.</p>
+
+        <h2>Take things away before the drop</h2>
+        <p>The main drums play a four-on-the-floor kick at velocity 0.8 and eighth-note hats through bars 3 to 5. In bar 6 the kick and the hats both leave, so only the pad, the snare roll and the riser are left. Silence is a strong tool: that last bar is thin on purpose, and the empty beat 23 after the final sixteenth is the gap. You can also let a reverb tail from the final hit ring into the new section by raising that track's Reverb send lane for one note only. More on that in <a href="/blog/reverb-delay-explained">reverb and delay explained</a>.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Common transition recipes</h2>
+        <h2>The drop: crash, kick and bass land together</h2>
+        <p>On beat 24 the example puts a crash (note 49, velocity 0.95) on the 909, a kick on every beat, a clap (note 39) on beats 2 and 4 and open hats on the offbeats. A Fat Saw bass plays eighths on the offbeats, A in bar 7 and F in bar 8. Fat Saw sounds an octave below what you write, so the written A3 and F3 are heard as A2 and F2, around 110 and 87 Hz. That leaves room for the kick instead of stacking on top of it; <a href="/blog/bassline-locks-with-kick">a bassline that locks with the kick</a> goes deeper. A House Stab track plays Am then F chords on beat 1, the "and" of 2 and beat 4. If a drop feels weak, check that the crash and the first kick really start on the same beat, since a hit that lands a little late sounds like a mistake.</p>
+
+        <h2>The same moves in other joins</h2>
         <ul>
           <li><strong>Verse to chorus:</strong> snare roll, hi-hats out, one beat of silence, crash and full band on the downbeat.</li>
-          <li><strong>Breakdown to drop:</strong> filter sweep on the pad, rising noise or synth, a bar of near silence, then the bass and kick together. See <a href="/blog/buildup-and-drop-explained">buildup and drop explained</a>.</li>
+          <li><strong>Breakdown to drop:</strong> a Volume or EQ high lane on the pad, a riser, a bar of near silence, then the bass and kick together. See <a href="/blog/buildup-and-drop-explained">buildup and drop explained</a>.</li>
           <li><strong>Chorus to verse:</strong> the opposite move. Let the reverb tail ring, then start the verse with fewer parts.</li>
           <li><strong>Intro to first verse:</strong> a short fill and one part dropping out, as in <a href="/blog/write-a-song-intro-browser">writing a song intro</a>.</li>
         </ul>
 
-        <h2>Common mistakes</h2>
+        <h2>Where risers go wrong</h2>
         <ul>
           <li><strong>Making the riser too loud.</strong> It should build the section, not cover it. Check it against the rest of the mix.</li>
           <li><strong>Missing the bar line.</strong> A riser that ends a little late sounds like a mistake. Zoom in and line the end up with the downbeat.</li>
           <li><strong>Using the same transition every time.</strong> Vary the length and the move so the song stays interesting.</li>
-          <li><strong>Letting the low end clash.</strong> A riser full of bass can fight the kick. Cut the lows with a <a href="/blog/high-pass-filter-low-cut-explained">high-pass filter</a>.</li>
+          <li><strong>Letting the low end clash.</strong> A riser full of bass can fight the kick. Cut the lows with a <a href="/blog/high-pass-filter-low-cut-explained">high-pass filter</a>, or pull the EQ low lane down as the riser climbs.</li>
         </ul>
 
         <h2>Frequently asked questions</h2>
 
         <h3>What is a riser in music production?</h3>
-        <p>A riser is a sound that rises in pitch, brightness or volume to build tension before a new section, such as a chorus or a drop.</p>
+        <p>A riser is a sound that rises in brightness or volume to build tension before a new section, such as a chorus or a drop.</p>
 
         <h3>How long should a transition be?</h3>
         <p>One to two bars suits most songs. Dance music often uses four to eight bars for a longer build.</p>
 
         <h3>Can I make a riser without a sample pack?</h3>
-        <p>Yes. Automate a filter or pitch on the built-in synth, or sweep a filter on a sound you already have.</p>
+        <p>Yes. The fx category has Riser, Sweep Noise and Laser Zap presets, and a Volume or EQ high lane on any held note works too. You can also load your own noise recording into a sampler track.</p>
 
-        <h3>Is Tracks free?</h3>
-        <p>Yes. Tracks is free and runs in your browser.</p>
+        <h3>Can I automate a filter cutoff in Tracks?</h3>
+        <p>Not directly. The automation lanes cover Volume, Pan, Reverb send, Delay send and the three EQ bands. EQ high gives a similar brightening effect, and the Sweep Noise preset has its own slow filter movement.</p>
 
-        <h3>Does my music get uploaded?</h3>
-        <p>No. Your projects stay on your device.</p>
+        <h3>Do my songs stay private while I build transitions?</h3>
+        <p>Yes. Tracks runs in your browser and your projects stay on your device.</p>
 
         <div class="cta-card">
           <div>
             <h3>Build your transition now</h3>
-            <p>Open a project, automate a filter and land the next section. No download, no account, nothing uploaded.</p>
+            <p>Open a project, draw a lane and land the next section. No download, no account, nothing uploaded.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

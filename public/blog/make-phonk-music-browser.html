@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>How to make phonk music in your browser | Tracks</title>
-    <meta name="description" content="Step-by-step guide to programming phonk in your browser — a cowbell-driven drum loop, a distorted Memphis-style bass, and pitched-down vocal chops, all in the Tracks free studio with no download required." />
+    <meta name="description" content="Make phonk in your browser: an 8-bar 138 BPM loop in C minor with a dotted-eighth 808 cowbell, a late snare on beat 3, an Acid Line bass that slides and growls, and how to pitch vocal chops down on pads." />
     <link rel="canonical" href="https://freetracks.app/blog/make-phonk-music-browser" />
     <meta property="og:title" content="How to make phonk music in your browser" />
-    <meta property="og:description" content="Program a cowbell-driven drum loop, a distorted Memphis bass, and pitched-down vocal chops from scratch in the Tracks browser studio — no install, no account, no cost." />
+    <meta property="og:description" content="Program a cowbell-driven drum loop, a distorted Memphis bass, and pitched-down vocal chops from scratch in the Tracks browser studio, no install, no account, no cost." />
     <meta property="og:url" content="https://freetracks.app/blog/make-phonk-music-browser" />
     <meta property="og:type" content="article" />
     <meta property="og:image" content="https://freetracks.app/og.png" />
@@ -21,15 +21,48 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make phonk music in your browser",
-        "description": "Build a phonk track in the Tracks browser studio — program a cowbell-driven drum loop, a distorted Memphis-style bass, pitched-down vocal chops, then mix and export.",
+        "description": "Build a phonk loop in the Tracks browser studio: a sparse 808 kick with a snare on beat 3, a syncopated cowbell, a distorted sliding bass, pitched-down vocal chops on pads and a little bitcrush.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Most phonk sits between 130 and 150 BPM, often felt as a slower half-time groove." },
-          { "@type": "HowToStep", "name": "Program the cowbell-driven drum loop", "text": "Open the 909 drum machine and lay down a swung hi-hat pattern, a sparse kick, and a repeating cowbell figure — the cowbell is what gives phonk its signature Memphis rap sound." },
-          { "@type": "HowToStep", "name": "Build the distorted 808 bass", "text": "Add a synth track, write a sliding 808 line in the piano roll, and push it through Tracks' distortion effect for the gritty, overdriven low end phonk is known for." },
-          { "@type": "HowToStep", "name": "Chop and pitch down a vocal sample", "text": "Record or import a vocal phrase, chop it into short one-shots with the sampler, then use repitch to drop it down for the classic slowed, warped phonk vocal texture." },
-          { "@type": "HowToStep", "name": "Add lo-fi texture", "text": "Run the drums or full mix bus through the bitcrusher for a dusty, degraded texture reminiscent of ripped VHS and cassette-era samples." },
-          { "@type": "HowToStep", "name": "Arrange the loop", "text": "Structure the track as a repeating loop with periodic drops in density rather than a pop verse-chorus structure, since phonk usually rides one hook for most of its length." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Balance the 808 against the cowbell and hats, keep the bitcrushed elements from clipping with a limiter, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set the tempo",
+            "text": "Set the song to 130 to 150 BPM (the example uses 138) in a minor key. With the snare on beat 3 it feels half as fast."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program the drums",
+            "text": "On an 808 drum track, put the kick on beat 1 and two off-beat spots, the snare on beat 3 with a quieter clap, and closed hats on every eighth note with a quick roll every second bar."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write the cowbell",
+            "text": "On its own 808 track, place the Cowbell (pitch 56) every dotted eighth with uneven velocities, and change its pitch with the Tune dial in the drum editor."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add the sliding bass",
+            "text": "Use the Acid Line preset, which already has distortion on, and overlap each root with a note a fifth above so it glides between them."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Chop and pitch down vocals",
+            "text": "Load a vocal onto a + Pads track, sequence the chops from rows P1 to P16 and turn each pad Tune dial down a few semitones."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add lo-fi texture",
+            "text": "Put the Crush effect on the hats or cowbell with fewer Bits and keep its Mix low."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Arrange the loop",
+            "text": "Build the track from one loop by bringing parts in and out over 4, 8 and 16 bar sections."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mix and export",
+            "text": "Keep the cowbell and hats above the bass, back off Drive if the low end gets out of hand, then export a WAV or MP3. The mixer already has a limiter on the master."
+          }
         ]
       }
     </script>
@@ -64,96 +97,105 @@
         <h1>How to make phonk music in your browser</h1>
         <p class="art-meta">By Tongkit Leong · July 31, 2026 · 8 min read</p>
 
-        <p class="lede">Phonk runs on a cowbell-driven drum loop, a distorted Memphis-style 808 bass, and pitched-down, chopped vocal samples — and you can build all three from scratch in the <a href="/studio">Tracks browser studio</a>, with no software to install and no account to create.</p>
+        <p class="lede">Phonk runs on a cowbell that sounds like a second lead, a distorted bass that slides between notes, and chopped, pitched-down vocals. You can build all of it from scratch in the <a href="/studio">Tracks browser studio</a>, with nothing to install and no account to create. This guide walks through one 8-bar loop at 138 BPM in C minor, and you can open that loop and take it apart.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a phonk track</h2>
-        <p>Phonk pulls from 1990s Memphis rap and modern drift/hood-phonk revival, and a few ingredients show up in nearly every track:</p>
+        <h2>What a phonk loop is made of</h2>
+        <p>Phonk pulls from 1990s Memphis rap and the drift and hood-phonk revival that followed. A few ingredients show up in nearly every track:</p>
         <ul>
-          <li><strong>Cowbell</strong> — a repeating, often syncopated cowbell hit is the single most identifiable phonk sound, sitting on top of the hats and snare like a second lead.</li>
-          <li><strong>Distorted 808 bass</strong> — a sliding 808 pushed hard into distortion or saturation until it growls instead of staying clean, unlike the smoother 808s in mainstream trap.</li>
-          <li><strong>Chopped, pitched-down vocals</strong> — short vocal phrases, often from old rap acapellas, sliced into one-shots and dropped down in pitch for a warped, murky texture.</li>
-          <li><strong>Lo-fi, degraded texture</strong> — a dusty, VHS-tape quality across the whole mix, usually from bitcrushing or heavy saturation rather than a clean modern master.</li>
-          <li><strong>Loop-based structure</strong> — most phonk rides one core loop for most of its length with density changes rather than a pop verse-chorus arrangement.</li>
+          <li><strong>Cowbell:</strong> a repeating, syncopated cowbell sits on top of the hats and snare and acts like a lead line.</li>
+          <li><strong>Distorted, sliding bass:</strong> a low note that glides into the next one and is pushed into distortion until it growls instead of staying clean.</li>
+          <li><strong>Chopped, pitched-down vocals:</strong> short phrases, often from old rap acapellas, sliced into one-shots and dropped in pitch for a murky texture.</li>
+          <li><strong>Degraded texture:</strong> a dusty, tape-like quality from bitcrushing or heavy saturation instead of a clean modern master.</li>
+          <li><strong>One loop that does most of the work:</strong> density changes rather than a verse and chorus.</li>
         </ul>
-        <p>Tracks covers every piece of this — a 909 drum machine with a real cowbell sound, a subtractive synth for the 808, a distortion and bitcrusher effect, a 16-pad sampler for chopping vocals, and repitch for dropping their pitch down.</p>
+        <p>Tracks has each piece. The 808 and 909 drum kits both have a Cowbell pad (pitch 56), the synth presets carry their own distortion, there is a Crush bitcrusher, and the studio has both a <strong>+ Sampler</strong> track and a 16-pad <strong>+ Pads</strong> bank for the vocal chops.</p>
 
-        <h2>Step 1: Set your tempo</h2>
-        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar:</p>
-        <ul>
-          <li><strong>130–150 BPM</strong> covers most phonk, with a lot of tracks sitting around 140–145 BPM.</li>
-          <li>Because the groove usually swings and leans on off-beat cowbell and hats, it's often felt slower than the raw BPM suggests — similar to how <a href="/blog/make-trap-beats-browser">trap</a> is felt in half-time.</li>
-          <li>Pick a tempo and commit before programming the cowbell pattern, since its syncopation is built against the grid.</li>
-        </ul>
+        <h2>Half-time at 138 BPM</h2>
+        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. Most phonk lands between 130 and 150 BPM, and plenty of tracks sit around 140 to 145. The example below uses 138, in C minor, over 8 bars.</p>
+        <p>The tempo number is only half the story. The groove leans on off-beat cowbell and hats, and the snare lands on beat 3 of each bar instead of beats 2 and 4, so the loop feels about half as fast as 138 suggests, in the same way <a href="/blog/make-trap-beats-browser">trap</a> is felt in half-time. Pick the tempo before you place the cowbell, because its syncopation is built against the grid.</p>
 
-        <h2>Step 2: Program the cowbell-driven drum loop</h2>
-        <p>Add a track and open the 909 drum machine, which includes a dedicated cowbell sound. Start with the foundation:</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-phonk-music-browser.jpg" width="1280" height="720" loading="lazy" alt="The Tracks studio with the phonk example on four tracks and the Cowbell track open in the piano roll, showing a hit every dotted eighth on the cowbell row with velocity bars that repeat loud, soft, medium, at 138 BPM in C minor" />
+          <figcaption>Listen for the cowbell hits that come every dotted eighth (0.75 of a beat) against the 4-beat bar, so they drift across the kick and snare, and for the Acid Line bass gliding between a root and a fifth. The snare and a quiet clap hit together on beat 3 of every bar.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-phonk-music-browser.mp3"></audio>
+          <a href="/studio#s=1.7VvbbuM2EP2VYJ7ZQKTuettegC7aAgVa9GWRB1mibcGS6OqSS4P8ezGUbIlZqdK0KJDNal8Sr2eGZ6g5Q_JQeYZ7iASDMi4kRPDrUZWnm1yp801W3nx3U2SlqoDB7lxAxO2AwUk-QfQMlVINRBaDOolz9OwsXxg0WSF_yw5oVLYFRA6DVJYQOfidLM7ql_gM0ac7dJWlrLvfi7g6yar_gOOjvyohaqpWMqibuOrGk2UKkS0wWBUnJ_R4hiyFCHY8TV1vl8A1m5-y5HQTl-lNXcaVBAanDL0hrdqiBgbnuEmOONA9RPzq9bHMGmCQxI08qOoJImhriZNwr7JEonmhUjQ8q_wJGBzyDD9at5aLeTz-gWY1RNx6YaDqRCOUZbzLZXrJ5yG-xwh1_AAMVNLojzibssj0L_us7P4nl_cyx-g-g7bMapyTZ0hUWzYadCqbFk25YFCfKxmnaOy-vLDRoPs4r9_zqHcM9gXavh67iptM6QJP5bk5QoTPZJ_ljazQvHk6I7RcPZzjGisiaRu130PkWJbFoJK1KuMy0U83wNq7_1B0aKxbW3PhdyxC_fFFf49R40JXb6xrAotCw-Qug7pPrsKfwjWwvDIXvbUzWL8wyPdKl9NlTnHmdJYSIpdBE1cH2dQY7pzp2raGISzWIbP0U5qKYN0SYuCcP2qWVil-9QnSrG5U1WSqxI6RNUnV1kfNnOSoqlYz7hh3XEplHiN5Knkvqx3csbF3T_3-GaZVpisGZ7xR5QVnkT1CxF-MkUzHXYZpBAxS9VDWcXHGRuWMPHtYptdlKoKhZq7DYbFdk5h2c0Zunm5cB2wGjhGhy94MgH1TZ-m7DPZSprtLZQ2jY5H1M2Y619lfsi_zBCOPIdtYOEVc93V2iLOyz6_r6gILou-J0TOcsgYiCKwARoQMBwM07iZTh-t-_ZhCVLZ5zvqFwbPYdaCQQdw0fTKWZWMKuYzrrmcGl3avM8HZjdOu-PTPT5-P0MXlDLpmYDFQpayPOCw2VyzuzWVz-Tpd7pCdqi3TvcJlqtsada799ga7cCVr2XwsU_nYrYhF9tix-V7lbdeGAhepWOohihZ726XVqFxdP8g_NUWHdbQ-ynwPDPYVfsXtoQ8w-LNf_S7bOsyv9zzL-JSVh8FRr7-mZzjpecwOR3NQb8J3POodg0QV59ft91jhPOYpRN_w4LpzsI3mxY3ehWZFfJLtuVtODnoJmItq3VoOg32uVNVNeip_qF8vPvF1e-Fe03EttK5lmX7o901l-m336Nvm3GK37rs7g7RFpM9YAhVuW7onf42KvTtuG4VtnEGSZ-fR_pl7DnfTRMB4u53L8oCLmY1nBNXIviVfv0_bqkfbbxZsj8Fl0XB1BXe2_BbXtX8yD8TIXFxtxcg4GGIvG4dXY29ka2ub1TgcQoouLUWPkuK08XSK3u0CDH-M2qdNSECYkJA2IdyizMiM9fSUcE7LkgtKadvEPB1SntPWM3k6pGfPXeK0eJRp8YnTEpCmZdp6ZlpCWp6C0tkEtbXRehuluQlBevyC2AwFpRsKYjsUpH44Yz0zLcQeJyhNThC7nE3qcjPWM2ubRXr89qqmeIcbplrWtT6Zf7rDAHq_4IWWsKWTDnrbj3FTbyrbux11U9k2lW1T2TaV7W0rIJvL5vLFqGybyPaViWxh4Etb-vLfiGziukN3xOT-f7z9nzR2jBP0-sCcFFisDyxIge31ge3Jk5DjTRo76-M6JMALtuPALimwtz6wRwrsrw_sjwJzdzKyqTN6nudbw78lb8_AdRvYtgiHf0veM6LlYlYBabrC9YFDGjkJtOdE3lOIzyk84gTmcxr1OYH73KaFJtCf0_jPCQ2AuzQ-cVcTikIi7iKLbApzOKHTcFqr4YRew31aaALhOY3xnEB5HlLYIwiUFzTKCwLlBXGxp6z2NM4LAueFTWOPsMnsETaZPYLQWgSttQhCaxG0zYUgcF7QOC8InBc-iT0Eygsa5QWB8oK2zNsEzts0ztsEztucxh6bk9lj85Xsmb1v8L1g7zi7_XDf8J162Mk8364c3u2o25XDduWwXTlsVw5vWw7eXDaXL-fK4XrngEvRduvwdm4dbvX253-6ePD3rpsI3fzXXjyMjxvDbt0dvQdlXBGIJXPXOIAvGPvGLYFPgWIvAjeQOMvIx2AoSNxl4AYUbxH5GIm_DHwMZvKFyTkkwTLyMZSQVisWsVjGkvUiFs5p5WIq0SvA2LSCmX6Bdw6MQywZQzZeAcajFc1YpF0BxqeVjam9LoMJqU1m8u3JuS5j0erGFEpXgBG0uhnLn8tgbGLdmHLjMhiXVjfT7-fOgvFodWNIgyvABNS6CSlgQuLytLywuvOv6c7hmZXNQukJ3_WCQTb7vjuQy_Rm14kjvXpWP5XNcVY9-5Bk6c3PnaowktD6EK8ltFwe4kYZIpr_30S0b_g_KkvBF6FnvRcVTZgiGq7PhoaGhBiLaO6ciCZ6VczuVTE8nVSdfjAlovGLiHZR0ayLPf_qVLSOK4OI5o5UtEEkQt3-i1fSulQvQhpewRo62tWRB5uO9lYEi81lc3mDLtsfyL9zFe3_k9B2npsmjrWjv7s7uoAPpk-2wxGCG1t8d7gaNxSu0YnAnwoeGArXWhguDYZPgxF8BmPmhBTOwPDsSRjmH3f7U9ENHNfXFBeBjP-yexUSl4jEW10gPu3RmFLJ8rMRq0tVEGtVEItVfF6t7gySuXL1ZpDM1Ks7h2SiYGeQzFbsDH_nKtZA8tmR_u6ysey2mX8D">Open this example in the studio</a>
+        </figure>
+
+        <h2>The drums: a hard kick, a late snare and busy hats</h2>
+        <p>Add a drum track, choose the 808 kit, and keep the kick, snare and hats on separate tracks so you can balance them later. The example uses three: <strong>Kick and snare</strong>, <strong>Hats</strong> and <strong>Cowbell</strong>.</p>
         <ol>
-          <li>Place a kick on beat 1 and one syncopated kick elsewhere in the bar — keep it sparse rather than four-on-the-floor.</li>
-          <li>Add a snare or clap on beats 2 and 4, or move it to beat 3 only for a half-time feel closer to trap and dubstep.</li>
-          <li>Program a swung hi-hat pattern across the 16-step grid, with the occasional triplet roll for movement — see <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a> if you haven't dialed in swing before.</li>
-          <li>Now the signature part: add the cowbell on an off-beat, syncopated pattern that repeats every bar or two. Keep it simple at first — a single recurring hit lands harder than a busy cowbell fill.</li>
+          <li>Kick: hit it on beat 1, then again at beat 2.75 and beat 4.25 (written as 1.75 and 3.25 from the bar start). Sparse and uneven beats four-on-the-floor here. On every second bar the example adds one extra kick right after the snare, at beat 3.5.</li>
+          <li>Snare: one hit on beat 3, with a clap (pitch 39) at a lower velocity on the same spot to widen it. For a different feel you can move the snare back to beats 2 and 4, but then you are closer to ordinary hip hop.</li>
+          <li>Hats: closed hats on every eighth note, with the off-beats at about 0.42 velocity and the on-beats at 0.6. On every second bar the last half beat becomes a quick roll of three hats that climbs from 0.45 to 0.82. The other bars end on an open hat. The example keeps them straight; <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a> covers swinging them if you want a looser feel.</li>
         </ol>
-        <p>Loop the pattern and listen for whether the cowbell reads as a hook on its own. If it blends into the rest of the drums, push its velocity up or move it further off the beat so it stands out.</p>
+        <p>Loop the bars and check that the kick can be heard under the bass. If the two fight, lower the hats first, since they are the easiest thing to push into the background.</p>
 
-        <h2>Step 3: Build the distorted 808 bass</h2>
-        <p>Add a new instrument track and open the subtractive synth. Pick a sine or triangle wave for a clean sub tone as your starting point — the distortion later is what gives it the phonk growl, not the raw oscillator.</p>
-        <p>Open the piano roll and write an 808 line with slides between notes: hold a low root note, then glide into the next note rather than triggering a fresh attack each time. This continuous, sliding low end is a shared trait with trap 808 patterns, but phonk pushes it much harder into distortion afterward.</p>
-        <h3>Adding the grit</h3>
-        <p>On the bass track's insert effects, add Tracks' distortion effect and drive it until the tone breaks up and growls rather than staying clean — this is the defining difference between a phonk 808 and a typical trap 808. Back off slightly if the pitch of the slides gets hard to follow; the distortion should add grit without swallowing the notes.</p>
-
-        <h2>Step 4: Chop and pitch down a vocal sample</h2>
-        <p>Phonk's vocal chops usually come from old rap acapellas or your own recorded phrase, sliced short and warped. If you don't have a source file, record a short phrase through the Tracks mic input first — see <a href="/blog/record-vocals-in-browser">How to record and tune vocals in your browser</a>.</p>
-        <ol>
-          <li>Load the vocal file into the Tracks 16-pad sampler and slice it into short one-shots, the same technique covered in <a href="/blog/sample-chopping-flip">How to chop and flip a sample into a beat</a>.</li>
-          <li>Trigger the chops in a simple repeating pattern that locks up with the cowbell rather than the melody underneath, since phonk vocals function more like a percussion layer than a lead.</li>
-          <li>Use Tracks' repitch tool to drop the pitch of the chops down, often by several semitones, for the classic slowed, murky phonk vocal texture — see <a href="/blog/time-stretch-repitch-browser">Time-stretch and repitch explained</a> for how the control works.</li>
-        </ol>
+        <h2>The cowbell: where phonk gets its hook</h2>
+        <p>Add another 808 drum track, call it Cowbell, and write the notes on the Cowbell row of the grid (the piano roll names pitch 56 Cowbell). The pattern in the example is one hit every dotted eighth, 0.75 of a beat apart, starting at beat 1.5 of the bar. Because 0.75 does not divide a 4-beat bar evenly, the hits fall in a different place in each bar, and the pattern only repeats every 3 bars. That drift is what makes the line sound like a melody even though the pad plays only one pitch.</p>
+        <p>Give the hits uneven velocities. The example repeats 0.9, 0.55, 0.7, so every third hit is the accent. In the drum machine, velocity changes the level of a hit, so those three values give the line a bounce.</p>
+        <h3>Changing the cowbell's pitch</h3>
+        <p>The Cowbell pad always rings at the same pitch, so the only way to change it is the <strong>Tune</strong> dial of the selected drum in the drum editor, which moves it up or down by up to 12 semitones. Tune a little lower for a duller, heavier hit, higher for a thin, ringing one. Pushing the velocity up or moving a hit further off the beat helps it stand out if it blends into the rest of the drums.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 5: Add lo-fi texture</h2>
-        <p>A clean, modern-sounding mix works against phonk's aesthetic. Add Tracks' bitcrusher effect to the drum bus or the full mix at a light-to-moderate setting to bring in some digital grit and a lower, degraded fidelity — the same effect covered in <a href="/blog/creative-fx-chorus-phaser-bitcrusher">Chorus, phaser, distortion, and bitcrusher explained</a>. A touch of extra distortion or saturation on the drums can push the same lo-fi feel further if the bitcrusher alone feels too clean.</p>
+        <h2>The bass that slides and growls</h2>
+        <p>Add an instrument track and pick the <strong>Acid Line</strong> preset from the bass category. It is a legato saw with a 70 ms glide and a resonant filter, and it already has the distortion effect switched on (Drive 0.35, Tone 0.55, Mix 0.45). That makes it a good phonk bass without any setup.</p>
+        <p>Acid Line sounds one octave below the note you write, so a written C3 is heard as C2. Writing the roots between C3 and Bb3 keeps them around C2 to Bb2, low enough to hit hard and still audible on a laptop speaker. The example's roots change every two bars: C, Ab, C, Bb (written C3, Ab3, C3 and Bb3).</p>
+        <p>The slide comes from overlapping notes. In each bar the bass holds the root, then a second note starts 0.25 of a beat before the first one ends, a fifth above, and the preset glides between them instead of re-triggering. A short third note on the last kick closes the bar. If the slide is hard to follow, shorten the overlap or turn down the <strong>Drive</strong> knob in the distortion section: the distortion should add grit without swallowing the notes.</p>
+        <h3>More grit</h3>
+        <p>Phonk pushes the distortion harder than a typical trap 808. If the bass still sounds clean, raise Drive and Mix on the bass track's distortion, or try the <strong>Square Growl</strong> preset, which starts at a Drive of 0.5. Choose a plain sine or triangle sound only if you want to build the whole growl yourself.</p>
 
-        <h2>Step 6: Arrange the loop</h2>
-        <p>Most phonk doesn't follow a pop verse-chorus-bridge structure. Instead, build around one strong loop and vary its density:</p>
+        <h2>Chopping and pitching vocals</h2>
+        <p>The vocals come from old rap acapellas or your own phrase, sliced short and warped. If you do not have a source file, record a short phrase through the Tracks mic input first (see <a href="/blog/record-vocals-in-browser">How to record and tune vocals in your browser</a>). The example loop has no vocals, so this part is yours to add.</p>
         <ol>
-          <li><strong>Intro (4–8 bars):</strong> drums only, or drums with a stripped-back bass, so the cowbell hook can register on its own.</li>
-          <li><strong>Full loop (16+ bars):</strong> drums, distorted 808, and vocal chops all running together as the main body of the track.</li>
-          <li><strong>Breakdown (4–8 bars):</strong> drop the drums out and let the bass or vocal chops carry the section alone.</li>
-          <li><strong>Return:</strong> bring the full loop back in, optionally with a small variation like an extra cowbell fill or a different vocal chop pattern.</li>
+          <li>Add a <strong>+ Pads</strong> track and drop a short audio file onto a pad, or select a pad and press Load. Pads sit on the piano roll rows P1 to P16, so you can sequence them in a clip. The technique is covered in <a href="/blog/sample-chopping-flip">How to chop and flip a sample into a beat</a>. For one sound played across the keys, use <strong>+ Sampler</strong> instead.</li>
+          <li>Each pad has its own <strong>Tune</strong> dial (minus 24 to plus 24 semitones). Pull the vocal chops down by a few semitones for the slowed, murky sound. On the Sampler, the <strong>Root</strong> setting does the same job.</li>
+          <li>Trigger the chops in a short repeating pattern that locks to the cowbell, not to the bass. Phonk vocals work more like a percussion layer than a lead. If you drop a long audio clip into the arrangement instead, its Repitch setting makes speed and pitch follow the song tempo together, as covered in <a href="/blog/time-stretch-repitch-browser">Time-stretch and repitch explained</a>.</li>
         </ol>
-        <p>Use the Tracks timeline to duplicate and rearrange sections quickly, muting individual tracks to audition how much can drop out during the breakdown without losing the groove entirely.</p>
 
-        <h2>Step 7: Mix and export</h2>
-        <p>Before exporting, spend a few minutes balancing levels in the Tracks mixer:</p>
+        <h2>Dust and grit with the Crush effect</h2>
+        <p>A clean, modern mix works against phonk. Add the <strong>Crush</strong> bitcrusher to the hats or the cowbell track, with fewer Bits and a higher Rate setting, and keep the Mix knob at a low or middle value so the original sound still comes through. It is the same effect described in <a href="/blog/creative-fx-chorus-phaser-bitcrusher">Chorus, phaser, distortion, and bitcrusher explained</a>. A touch of extra distortion on the drums pushes the same lo-fi feel further if the bitcrusher alone is too clean.</p>
+
+        <h2>Arranging one loop for a whole track</h2>
+        <p>Most phonk does not follow a verse, chorus and bridge. Build around the loop above and change how much of it plays:</p>
         <ol>
-          <li>Make sure the cowbell and hats sit above the 808 in the frequency range rather than getting buried — a small EQ cut on the bass around the low-mids usually clears space.</li>
-          <li>Check that the distorted 808 isn't clipping the master — back off the drive slightly or add a touch of compression if the low end feels uncontrolled.</li>
-          <li>Keep the bitcrushed layers tucked underneath the main drums and vocal chops so the lo-fi texture reads as character, not noise.</li>
-          <li>Put a limiter on the master track, since distorted low end and bitcrushed layers both push levels up fast.</li>
+          <li><strong>Intro (4 to 8 bars):</strong> drums with the bass held back, so the cowbell hook can register on its own.</li>
+          <li><strong>Full loop (16 bars or more):</strong> drums, bass, cowbell and vocal chops together as the main body.</li>
+          <li><strong>Breakdown (4 to 8 bars):</strong> drop the drums and let the bass or the vocal chops carry the section.</li>
+          <li><strong>Return:</strong> bring the full loop back with a small change, such as an extra cowbell fill or a different chop pattern.</li>
         </ol>
-        <p>When the balance feels right, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
+        <p>Use the Tracks timeline to duplicate and rearrange sections, and mute individual tracks to test how much can drop out without losing the groove.</p>
+
+        <h2>Balancing the mix and exporting</h2>
+        <p>The example sets the volumes in the mixer to 0.85 for the kick and snare and for the bass, 0.55 for the cowbell and 0.5 for the hats, with a small reverb send (0.12) on the cowbell. The <strong>Rev</strong> dial sends to a single plate reverb, so there is no room or hall to choose, only how much.</p>
+        <ol>
+          <li>Keep the cowbell and hats from being buried under the bass. A small EQ cut on the bass in the low mids usually clears space.</li>
+          <li>Check that the distorted bass is not hitting the master too hard. Back the Drive off or lower the track volume if the low end feels out of control.</li>
+          <li>Keep the bitcrushed layers underneath the main drums and vocal chops so the lo-fi texture reads as character, not noise.</li>
+          <li>You do not need to add a limiter: the mixer already has one protecting the 2-bus, which is a safety net rather than a cure for a mix that is too loud.</li>
+        </ol>
+        <p>When the balance feels right, export to WAV for a clean master or MP3 to share online. <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> has the full walkthrough. Your project stays in your browser the entire time, and Tracks never uploads it anywhere.</p>
 
         <h2>Frequently asked questions</h2>
 
         <h3>What BPM is phonk?</h3>
-        <p>Most phonk sits between 130 and 150 BPM, with a lot of tracks landing around 140–145 BPM. The swung hats and off-beat cowbell often make it feel slower than the raw tempo number suggests.</p>
+        <p>Most phonk sits between 130 and 150 BPM, with a lot of tracks landing around 140 to 145. The off-beat cowbell and the snare on beat 3 often make it feel slower than the raw tempo number suggests. The example loop runs at 138.</p>
 
         <h3>Do I need real Memphis rap samples to make phonk?</h3>
-        <p>No. The genre's character comes from the technique — a cowbell-driven groove, a distorted 808, and pitched-down vocal chops — more than from any specific sample pack. You can record your own vocal phrase through the Tracks mic input, chop it with the sampler, and repitch it down to get the same effect.</p>
+        <p>No. The genre's character comes from the technique, a cowbell-driven groove, a distorted bass and pitched-down vocal chops, more than from any specific sample pack. You can record your own phrase through the Tracks mic input, load it on a pad, and tune it down with the pad's Tune dial.</p>
 
-        <h3>Why does my 808 sound clean instead of gritty?</h3>
-        <p>Phonk's growling low end comes from pushing the distortion effect hard on the bass track, not from the raw synth tone. Start with a plain sine or triangle 808 and drive Tracks' distortion until it breaks up, backing off only if the pitch of your slides gets hard to follow.</p>
+        <h3>Why does my phonk bass sound clean instead of gritty?</h3>
+        <p>The growl comes from the distortion, not the raw tone. Raise the Drive and Mix of the bass track's distortion, or start from the Square Growl preset. If the pitch of the slides becomes hard to follow, back the Drive off a little.</p>
 
-        <h3>What makes the cowbell sound right in a phonk beat?</h3>
-        <p>Placement matters more than the sound itself. A cowbell hit landing on a clean downbeat tends to disappear into the groove — push it onto an off-beat, syncopated position and keep the pattern repeating so it functions like a second hook alongside the drums.</p>
+        <h3>How do I make the cowbell sound right in a phonk beat?</h3>
+        <p>Placement matters more than the sound. A cowbell landing on a clean downbeat tends to disappear into the groove, so push it onto off-beat positions and keep the pattern repeating so it works as a second hook. If it still blends in, lower the Tune dial on the Cowbell pad for a heavier tone or raise the velocity of the accent hits.</p>
 
         <div class="cta-card">
           <div>
             <h3>Start building your phonk track now</h3>
-            <p>Drum machine with a real cowbell, distortion, sampler, and repitch — everything you need, free in your browser, no account required.</p>
+            <p>Drum kits with a real cowbell, built-in distortion, a sampler, a 16-pad bank and a bitcrusher, free in your browser, no account required.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
