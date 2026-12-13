@@ -15,7 +15,7 @@ class Rewriter {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('European region tag', () => {
-  it.each(['DE', 'GB', 'CH'])('tags HTML for %s', async (country) => {
+  it.each(['DE', 'GB', 'CH', 'AX', 'GF', 'GP', 'MQ', 'RE', 'YT', 'MF'])('tags HTML for %s', async (country) => {
     vi.stubGlobal('HTMLRewriter', Rewriter)
     const req = Object.assign(new Request('https://freetracks.app/'), { cf: { country } })
     const response = await worker.fetch(req, { ASSETS: { fetch: async () => new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }) } })
@@ -24,7 +24,15 @@ describe('European region tag', () => {
     expect(isEuropeVisitor(req)).toBe(true)
     expect(EUROPE_COUNTRIES.has(country)).toBe(true)
   })
-  it.each([{ country: 'US', type: 'text/html' }, { country: undefined, type: 'text/html' }, { country: 'DE', type: 'text/css' }, { country: 'DE', type: 'text/html', status: 404 }])('leaves other responses untouched: %o', async ({ country, type, status }) => {
+  it.each([undefined, 'XX', 'T1'])('treats an unknown country (%s) as European', async (country) => {
+    vi.stubGlobal('HTMLRewriter', Rewriter)
+    const req = new Request('https://freetracks.app/')
+    if (country) Object.assign(req, { cf: { country } })
+    const response = await worker.fetch(req, { ASSETS: { fetch: async () => new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } }) } })
+    expect(await response.text()).toContain('<html data-eu="1"')
+    expect(isEuropeVisitor(req)).toBe(true)
+  })
+  it.each([{ country: 'US', type: 'text/html' }, { country: 'JP', type: 'text/html' }, { country: 'DE', type: 'text/css' }, { country: 'DE', type: 'text/html', status: 404 }])('leaves other responses untouched: %o', async ({ country, type, status }) => {
     const rewrite = vi.fn(() => { throw new Error('unexpected rewrite') })
     vi.stubGlobal('HTMLRewriter', rewrite)
     const req = new Request('https://freetracks.app/asset')

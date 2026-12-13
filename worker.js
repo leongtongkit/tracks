@@ -5,8 +5,13 @@ import { handleFeedback } from './feedback-api.js'
 import { handleCoffeeOrder, handleCoffeeWebhook } from './coffee-api.js'
 import { redirectFor } from './site-redirect.js'
 
-export const EUROPE_COUNTRIES = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE GB CH'.split(' '))
-export function isEuropeVisitor(request) { return EUROPE_COUNTRIES.has(request.cf?.country) }
+// EEA, UK and Switzerland, plus the EU's outermost regions and Åland, which Cloudflare reports under their own codes
+export const EUROPE_COUNTRIES = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE GB CH AX GF GP MQ RE YT MF'.split(' '))
+// A visitor whose country is unknown (none, XX) or hidden behind Tor (T1) gets the stricter European path
+export function isEuropeVisitor(request) {
+  const country = request.cf?.country
+  return !country || country === 'XX' || country === 'T1' || EUROPE_COUNTRIES.has(country)
+}
 
 // Only the small player (/embed) may be framed by other sites; every other
 // page may be framed only by freetracks.app itself.

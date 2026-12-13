@@ -18,7 +18,8 @@ function bindings(gateResponse = new Response('ok'), initResponse = new Response
   }
 }
 
-const request = (path: string, init?: RequestInit) => new Request(`https://freetracks.app${path}`, init)
+// a visitor outside Europe, so plain pages pass through untouched (an unknown country takes the European path)
+const request = (path: string, init?: RequestInit) => Object.assign(new Request(`https://freetracks.app${path}`, init), { cf: { country: 'US' } })
 
 afterEach(() => vi.unstubAllGlobals())
 

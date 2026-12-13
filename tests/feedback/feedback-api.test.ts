@@ -176,7 +176,8 @@ describe('retention and set-up', () => {
   })
 
   it('leaves every other path to the site', async () => {
-    const res = await worker.fetch(new Request('https://freetracks.app/studio'), env)
+    const visitor = Object.assign(new Request('https://freetracks.app/studio'), { cf: { country: 'US' } })
+    const res = await worker.fetch(visitor, env)
     expect(await res.text()).toBe('page')
   })
 })
