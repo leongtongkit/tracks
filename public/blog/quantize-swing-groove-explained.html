@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Quantize and swing explained: how to make a beat groove | Tracks</title>
-    <meta name="description" content="Quantize snaps notes to the grid for tightness, and swing shifts alternating notes late for feel. Here is how to use both together in the Tracks piano roll and drum machine to make a beat sound programmed instead of robotic." />
+    <meta name="description" content="Quantize snaps notes to the grid for tightness, and swing shifts alternating notes late for feel. Here is how to use both together in the Tracks piano roll to make a beat sound programmed instead of robotic." />
     <link rel="canonical" href="https://freetracks.app/blog/quantize-swing-groove-explained" />
     <meta property="og:title" content="Quantize and swing explained: how to make a beat groove" />
     <meta property="og:description" content="Quantize snaps notes to the grid for tightness, and swing shifts alternating notes late for feel. Here is how to use both together to make a beat that grooves instead of sounding robotic." />
@@ -21,13 +21,33 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "Quantize and swing explained: how to make a beat groove",
-        "description": "Use quantize to snap notes to the grid and swing to shift alternating notes late, giving a programmed beat in Tracks a natural groove instead of a robotic feel.",
+        "description": "Use quantize to tighten a part's timing and the swing menu to push the off-beat notes late, so a beat grooves instead of sounding robotic.",
         "step": [
-          { "@type": "HowToStep", "name": "Record or program the part a little loose", "text": "Play or step-enter the pattern without worrying about perfect timing first — quantize will fix the grid alignment afterward." },
-          { "@type": "HowToStep", "name": "Set the quantize grid to match the part", "text": "Choose a grid division — 1/16 notes for most drum and bass parts, 1/8 or 1/4 for slower parts — so quantize snaps to musically useful points." },
-          { "@type": "HowToStep", "name": "Apply quantize to tighten timing", "text": "Run quantize on the recorded or programmed notes so they lock to the grid and the groove starts from a clean, even foundation." },
-          { "@type": "HowToStep", "name": "Add swing to reintroduce feel", "text": "Dial in a swing percentage so every other note in the grid shifts later, breaking up the mechanical evenness quantize creates on its own." },
-          { "@type": "HowToStep", "name": "Listen back and adjust per track", "text": "Compare the pattern with swing on and off, and adjust the amount or apply different swing settings to different tracks until the groove feels right." }
+          {
+            "@type": "HowToStep",
+            "name": "Record or program the part a little loose",
+            "text": "Play or draw the part without worrying about perfect timing; quantize will tidy it."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Set the quantize grid to match the part",
+            "text": "Pick the Grid value that matches the shortest notes in the part, such as 1/16 for sixteenth hats."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Apply quantize to tighten the timing",
+            "text": "Leave the menu next to Grid on Straight and press Quantize to snap every note in the clip to the grid."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add swing on top",
+            "text": "Pick Swing 25%, 50% or 75% in the menu next to Grid and press Quantize again, which pushes every off-beat note late by that amount."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Listen back and adjust per track",
+            "text": "Play the loop. If it feels too loose or too stiff, press Undo, pick another swing setting and quantize again."
+          }
         ]
       }
     </script>
@@ -62,20 +82,20 @@
         <h1>Quantize and swing explained: how to make a beat groove</h1>
         <p class="art-meta">By Tongkit Leong · July 8, 2026 · 7 min read</p>
 
-        <p class="lede">Quantize snaps every note to the nearest point on a rhythmic grid, so timing becomes perfectly even. Swing then takes some of that evenness back out on purpose, delaying every other note in the grid to put a bounce in the rhythm. Used together in the <a href="/studio">Tracks</a> piano roll and drum machine, quantize gives you a tight foundation and swing gives that foundation a human, danceable feel.</p>
+        <p class="lede">Quantize snaps every note to the nearest point on a rhythmic grid, so timing becomes perfectly even. Swing then takes some of that evenness back out on purpose, delaying every other note in the grid to put a bounce in the rhythm. Used together in the <a href="/studio">Tracks</a> piano roll, quantize gives you a tight foundation and swing gives that foundation a human, danceable feel.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
         <h2>What quantize actually does</h2>
-        <p>When you play a part on a MIDI keyboard or tap out a drum pattern by hand, the notes land slightly ahead of or behind the beat — nobody hits perfect timing every time, and that's normal. Quantize is the tool that moves each note to the closest point on a grid you choose, like every 1/16th note or every 1/8th note. Once quantize runs, a note that was a little early or a little late gets pulled exactly onto that grid line.</p>
-        <p>The result is timing that reads as mechanically precise. That's useful — a kick and snare pattern that wanders slightly off the beat can feel sloppy rather than intentional, and quantize is the fastest way to lock a pattern to the tempo before you build anything else on top of it. See <a href="/blog/free-online-drum-machine">the free online drum machine guide</a> for how grid-based step programming already quantizes patterns by design, and where quantize still matters for recorded or dragged-in notes.</p>
+        <p>When you play a part on a MIDI keyboard or tap out a drum pattern by hand, the notes land slightly ahead of or behind the beat. Nobody hits perfect timing every time, and that's normal. Quantize is the tool that moves each note to the closest point on a grid you choose, like every 1/16th note or every 1/8th note. Once quantize runs, a note that was a little early or a little late gets pulled exactly onto that grid line.</p>
+        <p>The result is timing that reads as mechanically precise. That's useful: a kick and snare pattern that wanders slightly off the beat can feel sloppy rather than intentional, and quantize is the fastest way to lock a pattern to the tempo before you build anything else on top of it. See <a href="/blog/free-online-drum-machine">the free online drum machine guide</a> for how grid-based step programming already quantizes patterns by design, and where quantize still matters for recorded or dragged-in notes.</p>
 
         <h2>What swing actually does</h2>
-        <p>Swing takes a perfectly even grid and deliberately delays every other note — usually the off-beat "and" notes — by a percentage of the step length. At 50% swing, nothing changes; the grid stays straight. Push swing up toward 60% or 65%, and those off-beat notes start landing noticeably late, creating the long-short, long-short bounce you hear in shuffled hi-hats, MPC-style hip-hop beats, and swung house grooves.</p>
-        <p>Swing is what separates a beat that sounds programmed from one that sounds played. A drummer naturally does something close to this — their off-hand hi-hat hits are rarely mathematically even — and swing recreates that feel on a grid without requiring you to nudge every single note by hand.</p>
+        <p>Swing takes a perfectly even grid and deliberately delays every other note, usually the off-beat "and" notes, by a percentage of the step length. At 50% swing, nothing changes and the grid stays straight (Tracks calls this Straight). Push swing up toward 60% or 65% and those off-beat notes start landing noticeably late, creating the long-short, long-short bounce you hear in shuffled hi-hats, MPC-style hip-hop beats, and swung house grooves.</p>
+        <p>Swing is what separates a beat that sounds programmed from one that sounds played. A drummer naturally does something close to this — their off-hand hi-hat hits are rarely mathematically even, and swing recreates that feel on a grid without requiring you to nudge every single note by hand.</p>
 
         <h2>Why a beat that's "too quantized" sounds robotic</h2>
-        <p>Quantize alone, with no swing and no velocity variation, produces notes that are both perfectly timed and often perfectly identical in volume. That combination is what people mean when they say a beat sounds "quantized to death" — every hit lands in exactly the same spot with exactly the same weight, which is not how anything played by a human, or even most hardware drum machines, actually behaves. Swing reintroduces timing variation on purpose, and adjusting velocity by hand or with a light random amount reintroduces volume variation. Neither takes long, and both make a huge difference in how alive a pattern feels.</p>
+        <p>Quantize alone, with no swing and no velocity variation, produces notes that are both perfectly timed and often perfectly identical in volume. That combination is what people mean when they say a beat sounds "quantized to death": every hit lands in exactly the same spot with exactly the same weight, which is not how anything played by a human, or even most hardware drum machines, actually behaves. Swing reintroduces timing variation on purpose, and adjusting velocity by hand or with a light random amount reintroduces volume variation. Neither takes long, and both make a huge difference in how alive a pattern feels.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
@@ -91,34 +111,43 @@
         <p>Run quantize on the recorded or programmed notes in the piano roll. Every note snaps to the nearest grid line, and you now have a clean, even pattern to build the groove on top of.</p>
 
         <h3>Step 4: Add swing on top</h3>
-        <p>With the timing locked, dial in a swing percentage. Start around 54–58% for a subtle bounce, or push toward 62–66% for a heavier, more obvious shuffle. Swing in Tracks applies to the grid itself, so it affects the piano roll and the drum machine's step patterns the same way.</p>
+        <p>With the timing locked, dial in a swing percentage. Pick Swing 25% for a subtle bounce, or Swing 50% or 75% for a heavier shuffle. In the piano roll, swing is the menu beside Grid (Straight, Swing 25%, Swing 50%, Swing 75%), applied when you press Quantize. Those three settings land near 56%, 62% and 69% on the scale used here. The drum editor has no Quantize button.</p>
+
+        <p>Here is a four-bar, 95 BPM loop in C major. An example cannot store the swing menu, so its off-beat sixteenths are already written late.</p>
+
+        <figure class="guide-example">
+          <img src="/media/guides/quantize-swing-groove-explained.jpg" width="1280" height="720" loading="lazy" alt="The studio with the House Piano swung part open in the piano roll at 95 BPM in C major: chord stabs on a 1/16 grid where every second sixteenth sits a little after its grid line, written already swung, above the Sub Sine roots and 808 beat tracks" />
+          <figcaption>Every off-beat sixteenth in the House Piano stabs and the hi-hats starts 0.0625 of a beat late, which is what Swing 50% does on a 1/16 grid, while the Sub Sine roots, kick and snare stay straight. Listen for the hats leaning into the piano's offbeats.</figcaption>
+          <audio controls preload="none" src="/media/guides/quantize-swing-groove-explained.mp3"></audio>
+          <a href="/studio#s=1.7VpLj-O4Ef4rjTpzDdESrcdtEwTIHAIEmCCXQR9oibaVlkStKLm70_B_D0qSbclDtlXJLpLM-tR2-yuy3qxi8QOOkKwZVLJUkMDX167aP5n8rVWqag_mKa-e_ggMtnUJSSwYvKh3SD6g0bqFxGNgUlkgYSn_oRs4MWjzUn3N9wiquhKSgEGmKkgC_E2Vtf6LrCH59oykqlJm-FzK5kU145dC6xrpdQVJ23SKgWllM-ynqgwSvsHFGpm-IMUH5Bkk4Kmd8MNIwEWYP-vOqKe_5rLSTwYFAwYvOS4A5r1qD8Cglm16wL2OkHAbITBIZav2unmHBKU3wOCo81QhVakzxNe6eAcG-yLHr97KEyjR298RZiDh3omBNmnPq6rktlDZWbJXecQV2iaX1b5QwECnbf8_VK4q8_7DLq-G_xTqqArcIhQMuio3qKMPSHVXtb0EmWo7xPI1A1M3SmaIFqcTc21t5Ounu24mu_r_ya47WZjl286EJe76zGBXIvZ270a2ue79PVN1e4AELbPLi1Y1CG_fa2St0K-1NGjotGv1bgeJH3keg0YZXckq7W0coS8efy4HbrxV0MfG39Ap8St6qKqOuKose2-WvWd4uDd-ihkY_IvMN_hhPWNlRPMRLc7oC_jEoNjp3qXOGkW99TIqSASDVjZ71Rpcrc57N_euO3hs4MvrbWRbod906Rqo8bc-ZpsMf_oGWW5a3bS5rjB95G3adOagGlTqQTcdarc-SNP_J1OFxABq1FE1W3hmU-oxEYwWzJq895eVz6DV1ZnPMn-DhJ9mO80JtzmKETHI9GtlZFlj2gomlCNbs7xz1kR8dRjcuKfxVv7pIsN8rzNZMCHb9Flsj_kguKwgTmfh5wtgEu13wDDfKZVtR7fyxWz3UWFzYpP_U40-nuLKVwUh0QlTkxm9bC_zanTmPsPzNfoDZE1X9pp4yVtIIPIimERjfAUgeNBlv9zw8UsGSdUVBRtPiY3HLhvFDGTbjsJ4no8iFEqaIW1G59zfS4Laldnge_3fb9_vMKzLGQyZwGOgK2UOuC1aEH37QfIg-X2SPGN06q7KdhrPqKFOGkjHQgeTcKOMar9UmXobjsMyfxui-aiLbkhDmIVqWfVblB3mtnOq0YW-fFG_9CF6PUTNQRU7YLBr8CfuX_MAg1_Gc_2ca1G-kbJW8iXvi7WR0PO-o4ytlId8f5hvurHQTnd9ZpDqsr5Nv4cG9VhkkPzEo0vZ4M-SF5_lLoSV8kV19XCa7PsjwLWqt_ICBrtC62ZQeqb-ZMwNXl5qC3ERR3iINqrKfh6Lpir7w2D6rq27tq_E--zOIOuQ0w90gQZrlsHyl1Uxd8uu1ZjGGaRFXk-K6VR5Ko6CFKa1d6GqPR5mfMOg0q0aU_Ll96xrxpNurBVEyOBSr_Ye7MbiKbEYGziwq4ivxYUgsDGyWYKfMLMMH1jxfCXuaOUueKqW--DACl6v_LtqEWIJwYSbhQSBi4BmKSfeYSk33m4pf3WPGXEXPWVlATqwowNCHNmwrjiyYoUDS7SOE--wjhsvrHhBiSM72BFHDrCwgjfUOHISuOLITSBcBDRLOfEOS7nxdkuFpDiyo11x5EALOzqyeYzD321YVxxZsY7zKHJax649J95hHTfenuViexzZvd0OdsSRA2w_j7jnDCSHm7spXJH0CYXjSOLu6sFuLTeBw1yfEDjqB24PJ4fLO-CueHLBHQcTXlQtjig7OCaAN2sXmGomN0FMJJjwNCPwKXHlQscU9FQ7U3RAjiw3RUylmDB1S0E0mZvAYTJ3ReEwmaBFlgMek-BTXsTpGZtPo4zpLzm_PSN933tteCpU7KfXQcbXbvv0Na_UE16omaVTjDPVfISxHW62f_0Rxnh5fL7R_2n96ZV-_H8xSPhBxhdc3BtfzIcXvmt4EYzjiPU4jojEOI_g1umFuIEH5-mFeIwvftvxxc0gIpoMIsRs-vCYXzzmFw-SB8n_IsmvNr-IHuOL39f4YptFOz_zM_r4gq-wjTgX7Nf6PprV95PyPrTCw_ll9xnOrUs77ortC1uudOc8CzvPwsGzo4Hf2HgWVp5DO8_27jey8Ryu7TzHdp5D19WAZ2F6urbr8sO-tO2GYq7q0OEevkPXjmt8HtiUHdr5FnZtT-_CnZ2lUmHkx1F47SwjL3raKtlee8qhNHL1lF-qvJ33k91QA_8G_eQP19f9IN1k4N19DOcv7CfPDSI_v28Lrx3io5989JOPfvLRTz5IHiSPfvLRT_43-0kVbqMsktG_8xxu0jD4m0uVHtvfuF3r_8DeidyMta14f_4m7g76kwd091fnVjEjR1-0XExOFXPaztk1HjnQd5XCqUpZL5dzTZVzTZJzTZFzTZXTpxjfX64Un6oUnyKmTxUzoIRysFzMgCpmQBEzoIpp9yuHNe8sPH9iRxRTkFxcUJQiqErZLJdzQ5VzQ5JzQ5FzQ5UzpBg_XK6UkKqU0K6U4KqU-XNDopwRJZaj5XJGVDkjijkjqpgxxZzxcjFjqpgxycdjilJicq1CKLNunw8uWZ1WgZDqstuXgwvYoVVmlNKMXpvRyi1yvTV5P7ggqjmhPOPk-oyTSq7bp4YL1icVXZxQdXFy2TWbcyxweVKZxsl1GifUXrePGJesThOWVKzdvl9cwA6pXON3lp6phlywcUfF5ji0-cIq7Lsx1vP5cnW4av0X">Open this example in the studio</a>
+        </figure>
 
         <h3>Step 5: Listen back and adjust per track</h3>
-        <p>Toggle swing on and off and listen to the difference — it's usually more obvious than it sounds on paper. It's also common to use different swing amounts on different tracks: heavier swing on the hi-hats or shaker, little or none on the kick and bass, so the groove has movement without feeling unstable. Vary velocity slightly across repeated hits too, rather than leaving every note at the same volume, for an extra layer of feel on top of the timing.</p>
+        <p>Quantize once with Straight, press Undo, quantize again with a swing setting, and listen to the difference. It's usually more obvious than it sounds on paper. It's also common to use different swing amounts on different tracks: heavier swing on the hi-hats or shaker, little or none on the kick and bass, so the groove has movement without feeling unstable. Vary velocity slightly across repeated hits too, rather than leaving every note at the same volume, for an extra layer of feel on top of the timing.</p>
 
         <h2>Common swing amounts and what they sound like</h2>
         <p>Swing percentages aren't governed by strict rules, but a few starting points are worth knowing:</p>
         <ul>
-          <li><strong>50%</strong> — no swing at all; a perfectly straight grid.</li>
-          <li><strong>54–58%</strong> — a light, mostly-felt-not-heard bounce, common in house and pop beats that still need to feel danceable but tight.</li>
-          <li><strong>58–64%</strong> — classic MPC-style hip-hop swing, the range most associated with boom-bap and lo-fi grooves. See <a href="/blog/make-lofi-hip-hop">making lo-fi hip-hop in your browser</a> for how swing fits into that style specifically.</li>
-          <li><strong>65% and up</strong> — heavy shuffle, closer to a triplet feel, used in some house, garage, and swing-forward hip-hop.</li>
+          <li><strong>50%</strong>: no swing at all, a perfectly straight grid (Straight in the menu).</li>
+          <li><strong>54–58%</strong>: a light, mostly-felt-not-heard bounce (close to Swing 25%), common in house and pop beats that still need to feel danceable but tight.</li>
+          <li><strong>58–64%</strong>: classic MPC-style hip-hop swing (close to Swing 50%), the range most associated with boom-bap and lo-fi grooves. See <a href="/blog/make-lofi-hip-hop">making lo-fi hip-hop in your browser</a> for how swing fits into that style specifically.</li>
+          <li><strong>65% and up</strong>: heavy shuffle (Swing 75% is about 69%), closer to a triplet feel, used in some house, garage, and swing-forward hip-hop.</li>
         </ul>
-        <p>Treat these as a starting point and trust your ear over the number — the right amount of swing is whatever makes the pattern feel good against the tempo and the other tracks around it.</p>
+        <p>Treat these as a starting point and trust your ear over the number. The right amount of swing is whatever makes the pattern feel good against the tempo and the other tracks around it.</p>
 
         <h2>Frequently asked questions</h2>
 
         <h3>Does quantize change note velocity, or only timing?</h3>
-        <p>Quantize moves timing only — it does not touch how hard a note was hit. If a beat feels flat after quantizing, the fix is usually to vary velocity by hand across repeated hits, not to undo the quantize.</p>
+        <p>Quantize moves timing only. It does not touch how hard a note was hit. If a beat feels flat after quantizing, the fix is usually to vary velocity by hand across repeated hits, not to undo the quantize.</p>
 
         <h3>Should I quantize a recorded vocal or acoustic performance?</h3>
         <p>Rarely, and not in the same way as MIDI notes. Quantize works on note-based data like piano roll parts and drum patterns; a recorded audio take doesn't have discrete notes to snap to a grid in the same sense, so timing on vocals or recorded instruments is usually handled by editing or comping takes instead. See <a href="/blog/record-vocals-in-browser">recording and tuning vocals in your browser</a> for that workflow.</p>
 
         <h3>What swing percentage should I start with if I don't know the genre convention?</h3>
-        <p>Start around 55% and listen. That's subtle enough to add feel without the pattern sounding obviously "swung," and you can push it higher from there once you know what direction you want.</p>
+        <p>Start around 55% (Swing 25% in the menu) and listen. That's subtle enough to add feel without the pattern sounding obviously "swung," and you can push it higher from there once you know what direction you want.</p>
 
         <h3>Can I quantize only some notes in a pattern and leave others alone?</h3>
-        <p>Yes — select just the notes you want to correct in the piano roll or drum grid before applying quantize, rather than quantizing the whole pattern at once. This is useful when one part of a performance needs tightening but another part's looseness is exactly what makes it feel good.</p>
+        <p>Not within one clip: the piano roll's Quantize button snaps every note in the clip. Keep the loose part in a separate clip. This is useful when one part of a performance needs tightening but another part's looseness is exactly what makes it feel good.</p>
 
         <h3>Does this work the same way if I play parts in on a MIDI keyboard?</h3>
         <p>Yes. Notes played on a MIDI keyboard land in the piano roll the same as notes drawn by hand, so quantize and swing apply to them identically. See <a href="/blog/use-midi-keyboard-browser">how to use a MIDI keyboard in a browser DAW</a> if you haven't connected one yet.</p>
@@ -126,7 +155,7 @@
         <div class="cta-card">
           <div>
             <h3>Program a beat that actually grooves</h3>
-            <p>Quantize, swing, and velocity are all built into the free Tracks piano roll and drum machine — no plugins, no downloads.</p>
+            <p>Quantize, swing, and velocity are all built into the free Tracks piano roll, with no plugins and no downloads.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
