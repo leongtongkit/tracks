@@ -21,13 +21,33 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to export stems for mastering or a collaborator",
-        "description": "Export one WAV file per track from the Tracks browser studio, check the project first, and package the stems so a collaborator or mastering engineer can import them cleanly.",
+        "description": "Export stems from a browser studio for mastering or collaboration: name and tidy the tracks, set the export rate, click Stems, check the files line up, and send them.",
         "step": [
-          { "@type": "HowToStep", "name": "Check the project before exporting", "text": "Play the song start to finish. Fix clipping, remove tracks you no longer use, and give each track a clear name, because the names are what your collaborator will see." },
-          { "@type": "HowToStep", "name": "Open the export dialog", "text": "Click the export button in the top toolbar of the Tracks studio. The export dialog opens with format, sample rate, and bit-depth options." },
-          { "@type": "HowToStep", "name": "Choose WAV and a quality setting", "text": "Pick WAV so the stems are lossless. Use 44100 Hz or 48000 Hz and 24-bit if you want maximum headroom for the person receiving them." },
-          { "@type": "HowToStep", "name": "Enable per-track stem export", "text": "Turn on the per-track stem export option and click Export. Tracks renders each track to its own WAV file and downloads them as a zip archive." },
-          { "@type": "HowToStep", "name": "Test the stems and send them", "text": "Unzip the archive, import the files into a fresh session at the same sample rate, and confirm they line up. Then send the zip along with a short note listing tempo and key." }
+          {
+            "@type": "HowToStep",
+            "name": "Prepare the project",
+            "text": "Name every track clearly, delete clips you are not using, check that no track clips the meter, and write down the tempo and key."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Set the export rate",
+            "text": "Open Settings and, under Export, set Rate to 44.1 kHz or 48 kHz, whichever your engineer or collaborator asked for."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Click Stems",
+            "text": "Click Stems in the top bar. Tracks renders every track that has clips to its own 16-bit WAV, named after the song and the track, all the same length so they line up from the first beat."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Test the stems",
+            "text": "Load the files into a new project or another DAW, play them together from the start and check they line up and sound like your mix."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Send the files",
+            "text": "The stems download as separate files, so put them in one folder or zip them yourself, and send them with the tempo and key."
+          }
         ]
       }
     </script>
@@ -62,7 +82,7 @@
         <h1>How to export stems for mastering or a collaborator</h1>
         <p class="art-meta">By Tongkit Leong · November 13, 2026 · 7 min read</p>
 
-        <p class="lede">A stem is a single audio file for one track of your song, and a stem export gives you one file per track, all the same length so they line up when imported. In the <a href="/studio">Tracks browser studio</a>, you turn on per-track stem export in the export dialog and get a zip of WAV files rendered on your own device.</p>
+        <p class="lede">A stem is a single audio file for one track of your song, and a stem export gives you one file per track, all the same length so they line up when imported. In the <a href="/studio">Tracks browser studio</a>, you click the Stems button in the top bar and get one WAV file per track, rendered on your own device.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
@@ -83,27 +103,35 @@
         <h3>Name every track</h3>
         <p>Names like "Kick", "Bass", "Lead vocal" and "Pad" are far more useful than "Track 7". Rename before you export.</p>
         <h3>Remove what you are not using</h3>
-        <p>Delete muted or empty tracks you will never use. Anything left in the project can end up in the zip and confuse the receiver.</p>
+        <p>Delete tracks you will never use. A track with no notes or clips is skipped by the export, but a muted track that still has clips gets its own file, because each stem is rendered with that one track un-muted, and it can confuse the receiver.</p>
         <h3>Check your levels</h3>
         <p>Play the whole song and watch the meters. If a track clips, lower its fader first. Clipping that is baked into a stem cannot be undone by the person who receives it. For more on this, read <a href="/blog/gain-staging-avoid-clipping">gain staging: how to avoid clipping</a>.</p>
         <h3>Note the tempo and key</h3>
         <p>Stems are plain audio, so tempo and key are not stored in them. Write down the BPM and, if you know it, the key, and include them when you send the files. If your song changes tempo, mention that too.</p>
 
         <h2>How to export stems in Tracks</h2>
-        <h3>Step 1: Open the export dialog</h3>
-        <p>Click the export button in the top toolbar. The dialog shows the format, sample rate, and bit-depth options.</p>
+        <h3>Step 1: Set the export rate in Settings</h3>
+        <p>There is no export dialog. Click Settings in the top bar and, in its Export section, set Rate to 44.1 kHz or 48 kHz. Stems use that same Rate setting as the WAV and MP3 exports.</p>
         <h3>Step 2: Choose WAV</h3>
-        <p>Use WAV for stems. It is lossless, so the receiver starts from your full-quality audio. MP3 stems are lossy, and each later round of processing makes the loss more audible. The full comparison is in <a href="/blog/export-song-mp3-wav">how to export your song to MP3 or WAV</a>.</p>
-        <h3>Step 3: Pick sample rate and bit depth</h3>
-        <p>44100 Hz is the common default. 48000 Hz suits video work. 24-bit gives more headroom for the person processing the files. Whatever you choose, tell the receiver, because the stems should be imported at that same sample rate.</p>
-        <h3>Step 4: Turn on per-track stem export and export</h3>
-        <p>Enable the per-track stem export option and click Export. Tracks renders each track to its own WAV file and downloads them as a zip archive. Every file is the same length as the full mix, so if you drag them all to the start of a timeline in another DAW, they play in sync.</p>
+        <p>Stems are always WAV: the Stems button offers no other format. WAV is lossless, so the receiver starts from your full-quality audio. MP3 stems are lossy, and each later round of processing makes the loss more audible. The full comparison is in <a href="/blog/export-song-mp3-wav">how to export your song to MP3 or WAV</a>.</p>
+        <h3>Step 3: Pick the sample rate</h3>
+        <p>44100 Hz is the common default. 48000 Hz suits video work. The files are 16-bit stereo, and there is no bit-depth option, so keep your levels sensible and leave a little headroom. Whatever rate you choose, tell the receiver, because the stems should be imported at that same sample rate.</p>
+        <h3>Step 4: Click Stems</h3>
+        <p>Click Stems in the top bar. Tracks renders each track to its own WAV file, counting along on the button (Stem 1/4, Stem 2/4 and so on), and downloads the files one after another, named after the song and the track. They are not zipped, and your browser may ask to allow multiple downloads. Every file is the same length as the full mix, so if you drag them all to the start of a timeline in another DAW, they play in sync.</p>
         <p>The rendering happens in your browser, so your project is not uploaded anywhere to make the stems.</p>
+
+        <figure class="guide-example">
+          <img src="/media/guides/export-stems-for-mastering-collaboration.jpg" width="1280" height="720" loading="lazy" alt="The Tracks studio with an 8-bar song at 120 BPM in E minor on four tracks named Drums, Bass, Chords and Lead, which the Stems button in the top bar turns into four WAV files" />
+          <figcaption>An 8-bar, 120 BPM song in E minor with four named tracks: Drums (909 kit), Bass (Fat Saw), Chords (Warm Pad) and Lead (Retro Solo). Stems writes four WAV files, one for each of those names, and the Fat Saw bass is written from C3 up and sounds an octave lower, from C2.</figcaption>
+          <audio controls preload="none" src="/media/guides/export-stems-for-mastering-collaboration.mp3"></audio>
+          <a href="/studio#s=1.7VtLb-S4Ef4rBs-yIVLP1m032QUGSIAgEySHgQ-0xO4WLIlaPTyeGP7vQVFSi3QXo2Z2djAZ98nd7q-KRVbVJ7KKeiFPJGMeaXgtSEZ-lWN30w-i7m_K5uaXm7psZEc88tDWJKPM98ij-EKyF9JJOZAs9Eif8wokJ-SrR4ayFh_LA4CasVaYQjQkC-E3Ubfyr7wl2ad7EBWN6KfPNe8eRTd_qaRsQV42JBu6UXikH3g3kMz3iGgKkgUMlHU8fwSJF1IWJCNJmvv7UBTkNJs_d2PdE488liBEivlry4f8CPqfSEZP4A9NORCP5HwQB9l9IRkZewFzf5JlLgBeywKAray-EI8cqhK--nd-BOY__xNgPcmo_-oR2efKMNHwh0oUyzQ-8yfQ0PPPxCMyH9RX3yO9qEv1YV82038q8SQq0J54ZGzKHpbiheRybAZldCGGEaCUeaRvO8ELAEevr5426J5X_Y886r1H9jVg347d8aGUKq4L0Q5HkoFP9mU1iA7gw5cWTKvk55b3EBH5OMj9nmSh7_se6UQvG97kyrsphNzTT_VkjX8XqBT4B8Se-vqqfgetvFZBy1VMQFAoM2nkkX6eXAd_WWTY8gbOZnS4ol89Uu2lCqdlTWHl1CwFySKPDLw7iKEHdW2pYttfh_C9yTJfeQnT4N856IA1f1bJ2RXw0ydSlP0gu6GUDRBFOeTd2B9V5uRH2Y0q4458yqVCVBySpxNPonsg954uPWf87MOiK1XEwIoPslnsrMtnktFXYyRT8KGEaaQeKeTnpud1C_wUapKzWabUshTpGjOn4SDYTpPAxUJNLFZ8dQAyCA0N0-xNBUCXapZJ5JG9EMXDElnr6BBk84qZwn35bzGHeQ6adZMDCJya93OcHXjZzPNbyBwAEydmL-SxHEhGdv6OaAm5WwEAnhZTqZs-fihI1oxV5c3Pg9j3TgPtPMKHYZ6M7wcwhUrwfuLMdGF5NRNYXV5Mwaf-fjofYdJLPTKRge8R2Yj-CMMCuUJwX0WuIu9T5B6yU45NsZfwmJp2RJPovL0BFu5EL4YPTSGepydiXT5P2fwkq7Fe6K_ljRqhHoHaFqaRlTx9Eb-pDF0fo_1RVHvikX0HP9FgpQGP_DY__JbNHExvlmwFfyybwyqoHr-m5A6VPJaHozlojMjqo957JJd1-5Z9jx0sY1WQ7Jamp41DYHAXNagLYDV_FGM7PU0O6glg0-rf-aFH9pWU3bTmhfilf_vs4afdRXSaTuQDuhdN8dO8bWqKnyfPj0M7AlnP5O6RYgRLXyACOti1TI4_aQXq5uMggcU9kldlq-2a0ygOojzMib7JrkRzgGdZACcDOYiZkU-_F-O8OfGWzUIQe2R5aEQqgicwdQEzF3Dw-83YncDppmIcqzx2jg7ZCR0aZmzCI2M93LQHbtoXP7IVuU4y0YChy0qjJtjAsQs4-f1m4E7EFePY0M0lkZtLYjftiZt2Ha6h1xWMNXDqsto7p1x0IxAnBsENwV1p0YyDUzfP7Nw8Q115xJFIqBOzUjdqdaIH6sQPFkss_nTJeerIrdSRXKkjUVBHpjDwm8lMnYiWOjEtdWIK6kYVLtRsUW0BO1ItdeRa6kgY1JUxFo9uPr2ZE90ytw2bE68wJ16xWIK706LaAnZkW-a6bXPkFubILQZ-M_eZEz8zJ35mTrzCnHjFYonFpS5EwRy5mTlyM3PkFubILcyJcZkT4wZObBG4sYULQVtUWzzqyLbMkW0DR8YIHBnDwFsy-h5KGL3oe1Uq_3QP4uoEHxQPvCi4v_a9fp66GnPbq__SDEdr2-tXPtx8VD0arfP1MCn4oztft_SsHXRLtxpCgdYQCvWGUGi2odzG3Rz2HXS_dpHZ_KLQjTKbX9GF3a9gaWct3a947mdRtPtFl2ZZOsNBbsG_t_7XFLin9hcsxdL_Cs2O1LUF9ge0wFI_vbbAriJXkf8zka_WAgMWuvbA3lMPjO4fEvqQxP9LDyxZt-vRurvfWZo-KDjBe2ArNg7xys6WYuM8tWkF2vHRphem6PQshcgUn16MGRGhRsRbio0ezqYVaG8jQa3Qp7fD1y3Cp6f1NjT3JagVRtEfVW12K3C0RTdDp-jjAWqJDd8yxxCbIx5IRhkcVW1W8F2CVCtqX5CEeIDYslAram-moVHq3cxDagkofI4MJRpLJjJLFcGSigyjGksuMpxrLMloK1Di2chQtrHEKrOEiCVWGcY3llhlOOFYYpVZAsrHdeOUg8cq2w4RS8luM1YDC-dYnhnbjy57WYomlMchD9ey1J-OsisuLkz9i3f1zd94YVamWvWPb38l-xZY73QohCw5q9VEa62GGbWa9OLC1Pm428Pq9bBYHzb-YQpTNDm7lp28qUzRyypTu7nQtJSl0qnORCHszbKUKn4Vc7lAK2HRu_dXkfrGN7KnBNFWAqlGhd9bOWp-T2WqRk0ltLkeFWtWXwtSV5GryPsQ-WoFqXiuR92q14OuJan3UJIqeL6PoyBxL0kF4Jvz0xx69dfA7i7HaqcLAxs62IBhY98Ba7EhdbABxVrWAcPGtttZDFNsMRgHJw5gqxmxw1rgYMtioGCbR5hLaKJgW1zgYJsZaHQ6gS1OQcE2pzCXAMXBFqegYHM1rKd1lqSiSHzt5em_CHXUvuis_ncxdPLmIzyMjNN6JdDjei0baRzXQ9fj-tCVvDlU4pu80Ox0YE-0QcP3eY8kYG-O62fXSK7vUP_IJ_addvIO9cPvVz-xT-MuB3a4BGqc19n1-sj3dyy6ilxFvkORr3daP10fuZ7W38tpnQV7kYS7yP20TrW-WkItzWi0C6fdKoixCyR0ReIvBgXnQIvK8L8hdZURNitL2xLvtmprYJiQXGpCipigQ21vaW6bQFGfrcerC25r6KqxQz1DfYZevtAWIrbYG10aCafTvCUajZnhfe_EdjfizIZkNTdF3wykW0oZ6gi8hW25E2HzMUOyB48zdp4-ieVeAeIyi3cZmkB4iFmuK2iqzZkhGRTj9q5lBPQ-QXpeRbhfdrbTPvc_">Open this example in the studio</a>
+        </figure>
+        <p>Open the example and click Stems: you get four files, one per track name, all the same length. Drag them into a fresh project and they line up.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
         <h2>Test the stems before you send them</h2>
-        <p>This step is the one people skip. Unzip the archive and import every file into a new session, all at position zero. Press play and check three things:</p>
+        <p>This step is the one people skip. Collect the downloaded files and import every one into a new session, all at position zero. Press play and check three things:</p>
         <ul>
           <li>The combined stems sound like your mix. If the balance is off, a fader or effect setting may not have carried over the way you expected.</li>
           <li>Nothing is missing. Count the files against your track list.</li>
@@ -112,7 +140,7 @@
         <p>You can import audio files into Tracks directly: use a blank project and drag the WAVs in.</p>
 
         <h2>Sending the files</h2>
-        <p>Keep it simple: send the zip as it is, plus a short text note with the BPM, key, sample rate, and bit depth. If you also have a stereo reference mix, include it as an MP3 or WAV so the receiver knows what you are aiming for. Our guide on <a href="/blog/reference-track-mixing">reference track mixing</a> explains why this helps.</p>
+        <p>Keep it simple: zip the stem files together yourself, since Tracks downloads them loose, and send that with a short text note with the BPM, key, sample rate, and bit depth. If you also have a stereo reference mix, include it as an MP3 or WAV so the receiver knows what you are aiming for. Our guide on <a href="/blog/reference-track-mixing">reference track mixing</a> explains why this helps.</p>
         <p>If you want to keep the project itself or hand over everything, a project file is the better option. See <a href="/blog/back-up-share-project-file-browser-daw">how to back up and share your project file</a>.</p>
 
         <h2>Common mistakes</h2>
@@ -128,11 +156,11 @@
         <h3>What is the difference between a stem and a track?</h3>
         <p>A track is a lane in your project. A stem is the audio rendered from that lane as a file. Stems are what leave your project; tracks stay inside it.</p>
         <h3>Do stems include my effects?</h3>
-        <p>Check by testing: import the stems into a fresh session and compare them to your mix. Rendering is meant to capture what you hear on each track, but a quick listen confirms it for your particular project before you send anything.</p>
+        <p>Each stem is the song rendered with every other track muted, so a track's own effects and its reverb and delay sends are in its file. Still check by testing: import the stems into a fresh session and compare them to your mix, because a quick listen confirms it for your particular project before you send anything.</p>
         <h3>Should I send stems or a stereo mix for mastering?</h3>
         <p>Ask the engineer. Many prefer a stereo file with some headroom, and a few ask for stems as well. Our guide to <a href="/blog/master-track-for-streaming">mastering a track for streaming</a> covers the stereo route.</p>
         <h3>Is there a limit on how many stems I can export?</h3>
-        <p>Stems are one file per track, so the number depends on how many tracks your project has. Group tracks onto buses first if you want fewer, bigger files.</p>
+        <p>Stems are one file per track that has clips, so the number depends on how many tracks your project has. Group buses have no clips of their own, so they do not get a file, and routing tracks into a bus does not merge their stems. If you want fewer files, combine parts onto fewer tracks before you export.</p>
         <h3>Is it free, and does it upload my music?</h3>
         <p>Yes, it is free, and no, nothing is uploaded. Tracks runs in your browser and your music stays on your device.</p>
 
