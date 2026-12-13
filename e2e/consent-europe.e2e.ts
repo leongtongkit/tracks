@@ -36,11 +36,12 @@ async function visitor(browser: Browser, viewport: { width: number; height: numb
     const w = window as unknown as Record<string, unknown>
     w.zaraz = { consent: { APIReady: true, purposes: { a1: { name: 'Analytics' } }, set: (p: Record<string, boolean>) => { w.__zaraz = p }, sendQueuedEvents() {} } }
   })
+  // Playwright tries the most recently added route first: the catch-all goes in before the AdSense one
+  await context.route(url => url.hostname !== new URL(TRACKS_URL).hostname && url.protocol.startsWith('http'), route => route.fulfill({ status: 200, body: '' }))
   await context.route(url => url.hostname.endsWith('googlesyndication.com'), route => {
     adsense.push(route.request().url())
     return route.fulfill({ status: 200, contentType: 'application/javascript', body: FAKE_CMP })
   })
-  await context.route(url => url.hostname !== new URL(TRACKS_URL).hostname && url.protocol.startsWith('http'), route => route.fulfill({ status: 200, body: '' }))
   await context.route(`${TRACKS_URL}/ads.js`, async route => {
     const real = await route.fetch()
     return real.ok() ? route.fulfill({ response: real }) : route.fulfill({ status: 200, contentType: 'application/javascript', body: ADS_JS })
