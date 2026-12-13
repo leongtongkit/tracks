@@ -82,81 +82,81 @@
         <h1>How to use a noise gate to clean up noisy recordings</h1>
         <p class="art-meta">By Tongkit Leong · July 18, 2026 · 7 min read</p>
 
-        <p class="lede">A noise gate mutes a track automatically whenever its signal drops below a threshold you set, so hiss, room tone, and mic bleed disappear in the gaps between the notes or words you actually played. You can turn one on for any track in the <a href="/studio">Tracks browser studio</a> using the built-in Gate section in the mixer, with no plugins and no download required.</p>
+        <p class="lede">A noise gate mutes a track automatically whenever its signal drops below a threshold you set, so hiss, room tone and mic bleed disappear in the gaps between the notes or words you actually played. Any track in the <a href="/studio">Tracks browser studio</a> can have one, using the built-in Gate section in the mixer, with no plugins and no download.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
         <h2>What a noise gate actually fixes</h2>
-        <p>Every recording has a noise floor: the hum of a computer fan, the hiss of a mic preamp, traffic outside a window, or a drum kit bleeding into a vocal mic through the room. It's usually too quiet to notice while someone is singing or playing, but the moment they stop, that noise is the only thing left — and in a mix with dozens of tracks, a dozen noise floors playing at once adds up into an audible wash of hiss under the whole song.</p>
-        <p>A noise gate solves this by watching the level of a track and shutting it off (or turning it way down) whenever that level drops below a threshold. While the singer is holding a note or the guitar is ringing out, the signal sits above the threshold and passes through untouched. The instant they stop and only room noise is left, the gate closes and that noise vanishes from the mix. It's the opposite job of a compressor, which reacts to loud signal — a gate reacts to quiet signal, and only quiet signal.</p>
+        <p>Every recording has a noise floor: the hum of a computer fan, the hiss of a mic preamp, traffic outside a window, or a drum kit bleeding into a vocal mic through the room. It is usually too quiet to notice while someone is singing or playing. The moment they stop, that noise is all that is left, and in a mix with dozens of tracks, a dozen noise floors playing at once add up to an audible wash of hiss under the whole song.</p>
+        <p>A noise gate watches the level of a track and shuts it off (or turns it way down) whenever that level drops below a threshold. While the singer holds a note or the guitar rings out, the signal sits above the threshold and passes through untouched. The instant they stop and only room noise is left, the gate closes and that noise vanishes from the mix. It does the opposite job of a compressor. A compressor reacts to loud signal, and a gate reacts only to quiet signal.</p>
 
         <h2>How the gate works in Tracks</h2>
-        <p>The gate lives in each track's channel strip in the mixer, below the EQ and compressor controls. In the signal path it follows the instrument's effects and comes before the mixer EQ, de-esser, and compressor, so it responds to the signal before the mixer EQ or compression reshapes it.</p>
-        <p>It has two controls. <strong>Thr</strong> (threshold) sets the level, from 0% to 30% of full signal, below which the gate starts closing — raise it to gate out louder noise, lower it to let quieter sounds through untouched. <strong>Flr</strong> (floor) sets how far the gate closes once it's below threshold, from 0% (completely silent) to 100% (no reduction at all). A low floor gives you a hard, clean cutoff; a higher floor just turns the noise down a few notches instead of killing it outright, which can sound more natural on a source where a dead-silent gap feels unnatural, like a room mic or a bus of overhead drum mics.</p>
+        <p>The gate lives in each track's channel strip in the mixer, below the EQ and compressor controls. In the signal path it follows the instrument's effects and comes before the mixer EQ, de-esser and compressor, so it responds to the signal before the mixer EQ or compression reshapes it.</p>
+        <p>It has two controls. <strong>Thr</strong> (threshold) sets the level, from 0% to 30% of full signal, below which the gate starts closing. Raise it to gate out louder noise, and lower it to let quieter sounds through untouched. <strong>Flr</strong> (floor) sets how far the gate closes once the signal is below threshold, from 0% (completely silent) to 100% (no reduction at all). A low floor gives a hard, clean cutoff. A higher floor turns the noise down a few notches instead of killing it outright, which can sound more natural where a dead-silent gap feels wrong, like a room mic or a bus of overhead drum mics.</p>
         <figure class="guide-example">
           <img src="/media/guides/noise-gate-clean-recordings.jpg" width="1280" height="720" loading="lazy" alt="The Tracks mixer strip of a 909 drum track with Gate switched on at Thr 25 and Flr 0, below the EQ and compressor controls" />
           <figcaption>The 909 drum pattern has Gate enabled with Thr at 25% and Flr at 0%. Toggle Gate to compare the ringing crash tails with and without the gate.</figcaption>
           <a href="/studio#s=1.7VY9j-M2EP0ri6mZheSvtdVdgCDYIlWCNAsXtDiSGFOkjqS83hj-78GQkizt-WKoTa6yZL355OObucAJsgUDzWuEDH7lHsXTLtk95Za76qm0xpwQGByaGrI0SRgc8QOyC1hjPGQJA5dzRaY1_8tYuDLwssbfZUkg3daQrRgI1JCt6BvWjfmNN5C97ckUNbr4XHN7RNu9KGMasjcaMm9bZOA8tzEeagFZuiFnludHsriAFJDBId0sDsVmAY_LOUryAsK2tQMGDfd5RQFPkKWD9auWHhjk3GNp7Adk0Dq0wOBkZI4Er40gYGPUBzAolaTX5DlZUz3nPwnmqG1XBsblIVPU_KBQ9HW98xN5cPwdGJjch1fqKtYyPBRSx38UnlCR9xcGrZaOenOB3LTah6QF-pag6YKBayxyQeD19cpGQQuu3H856p5BURP2c2zLvTSB6QIbX0FGZ1JI5dES3H80lJoy7w13xIi89aYoIFslxHmLzmiu83C6W-Lg6Usds0mel-FO_EFkDK_X8J288jqwmAdOEClCmumageuKs_S7WE9y-QRfdOjVDX1loAoT6NT3lDoXqkTI1gw8tyV6R-4aGbid3EIkLGaWhFO65yF5nuGDen4Ot9UK-vQGQjpvrJdGk3JIn9vWVeHm5JWxbbhxFY93SaDidHksntAeYM_G1p0EdGcorAyMoY57o_s8a3mGLL1OIk0ND5LK2DIQ5l07XjckWKuRZZfW1KpvxfbGmSEckW0o4r7ZamS2CQJWkhisJh5i9VMHpJ-hypc1gwJRHHpm3aITybqOTY2d_Bs7mufkeZzykohTc9fxrORSd_VFdV8QITpNzC5wlB4y2CU7GF3I3Q1A4NjM4C4-vgrIdKsU6wbEJmFDoB0D7n1XTJIsqQSF3EXN3PayHyqh7nIRyRd-376NEP2mDKIYJAyMRldRWBJXIvcPkx8m_0-TPd1O02pRGBpTcUWKpt16Qyps0aF_1QLPcSLW8hxv88motu7lr-E6RKhbkrZeaYwywwt-DTf0NkZdhaoABoWlT-nyJgMMvnbDr9_uqLzOskF-lLq8GYbxO7Xc3bWsZFlNg27u2I6j7hnkpm4-q29lqY1KQPZTuh0Wh-VEu9KJdBGs5kdsmzhNyjABxtvryCkNcAaFMsbGlgv8xX0ePXxYLtZDNeuE0A61-NJtTVr8HA--9U3rwwoetJ2BaCnRCxHA0tISz33wSsrNW29IxBnkSjajLZrzQ54uky2Ml26FuqRRlm4YaOOxE-Thu2htX1q3Kyw3DPqZEfj7L9jVbsBu1yNwetfx9gYeYRcPkpg4Xs5wvJpR3V3sqLrNOIn1jCQ2c6p7meF4O6O6u9jvnd1uRhLpIwZNWTGHFukjXuwegr93fukcFqWPaDQt8TE39qRfDp0Le_JbfA0zIu5m_wA">Open this example in the studio</a>
         </figure>
-        <p>The transition between open and closed isn't instant — it has a soft knee and a short smoothing window built in, so the gate doesn't produce an audible click or a jarring on/off snap every time it triggers. You don't control that speed directly; it's tuned to work well across vocals, drums, and instruments without extra knobs to fight with.</p>
+        <p>The move between open and closed isn't instant. A soft knee and a short smoothing window are built in, so the gate doesn't click or snap on and off every time it triggers. You can't set that speed directly. It is tuned to work well across vocals, drums and instruments, so there are no extra knobs to fight with.</p>
 
         <h2>How to set up the gate step by step</h2>
-        <p>Here's the process for cleaning up a noisy track.</p>
+        <p>Here is how to clean up a noisy track.</p>
 
         <h3>Step 1: Solo the track and listen to the gaps</h3>
-        <p>Open the mixer and solo the track you want to clean up — a vocal take, a DI guitar, or a room mic are the most common cases. Loop a section that includes both performance and silence, like a verse with pauses between lines. Listen specifically to what's happening in the gaps: hiss, hum, breath, or bleed from other instruments in the room.</p>
+        <p>Open the mixer and solo the track you want to clean up. A vocal take, a DI guitar or a room mic are the most common cases. Loop a section that has both performance and silence, like a verse with pauses between lines. Listen closely to the gaps for hiss, hum, breath or bleed from other instruments in the room.</p>
 
         <h3>Step 2: Turn on Gate</h3>
-        <p>In that track's channel strip, find the Gate section below the EQ and compressor controls and click the toggle to turn it on. Because the default threshold is low, you may not hear a dramatic change yet — the next step is where you actually tune it to this recording.</p>
+        <p>In that track's channel strip, find the Gate section below the EQ and compressor controls and click the toggle to turn it on. Because the default threshold is low, you may not hear a dramatic change yet. The next step is where you tune it to this recording.</p>
 
         <h3>Step 3: Raise the threshold until the noise disappears</h3>
-        <p>Slowly raise the Thr dial while the loop plays. Watch (and listen to) the gaps between phrases. As the threshold climbs past the level of the room noise, it should drop out cleanly during silence. Stop raising it the moment that happens — going further starts eating into the quiet start and tail of real notes, clipping breaths short or cutting off a note's natural decay.</p>
+        <p>Slowly raise the Thr dial while the loop plays, and watch and listen to the gaps between phrases. As the threshold climbs past the level of the room noise, the noise should drop out cleanly during silence. Stop raising it the moment that happens. Going further starts eating into the quiet start and tail of real notes, clipping breaths short or cutting off a note's natural decay.</p>
 
         <h3>Step 4: Decide how hard the gate should close</h3>
-        <p>If a fully silent gap sounds unnatural or abrupt for this source, raise the Flr dial partway instead of leaving it at 0%. This turns the noise down significantly without slamming it to dead silence, which often sounds smoother on room mics, sustained pads, or anything meant to breathe a little between phrases.</p>
+        <p>If a fully silent gap sounds unnatural or abrupt for this source, raise the Flr dial partway instead of leaving it at 0%. That turns the noise down a lot without slamming it to dead silence, which often sounds smoother on room mics, sustained pads or anything meant to breathe a little between phrases.</p>
 
         <h3>Step 5: Check the full mix, not just the solo</h3>
-        <p>Un-solo the track and play the section again with everything else running. A gate setting that sounded perfect in isolation can behave differently once other instruments are present — sympathetic vibration from a loud kick or bass can occasionally trip a gate open when you don't want it to. If that happens, nudge the threshold up slightly and recheck.</p>
+        <p>Un-solo the track and play the section again with everything else running. A gate setting that sounded perfect in isolation can behave differently once other instruments are playing, because sympathetic vibration from a loud kick or bass can occasionally trip a gate open when you don't want it to. If that happens, nudge the threshold up slightly and listen again.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
         <h2>When to reach for a gate</h2>
         <ul>
-          <li><strong>Mic recordings with audible room noise.</strong> Any track recorded through a microphone rather than a direct line — vocals, acoustic guitar, room mics — picks up ambient noise that a gate can remove between phrases.</li>
-          <li><strong>Bleed between close mics.</strong> If you're recording a full kit or a band with multiple mics open at once, a gate on each track cuts down on other instruments leaking in through mics that aren't meant to be capturing them.</li>
-          <li><strong>Noisy DI or preamp hiss.</strong> A guitar DI or a preamp running with a lot of gain can add a constant hiss that's only noticeable when nothing is playing — a gate silences it in the gaps without touching the tone of the actual notes.</li>
-          <li><strong>Before compression, not instead of it.</strong> Gate first, in the signal path Tracks already uses, so the compressor and de-esser downstream are working on a source that isn't full of noise the compressor would otherwise make louder by pulling up its makeup gain.</li>
+          <li><strong>Mic recordings with audible room noise.</strong> Any track recorded through a microphone instead of a direct line (vocals, acoustic guitar, room mics) picks up ambient noise that a gate can remove between phrases.</li>
+          <li><strong>Bleed between close mics.</strong> If you record a full kit or a band with several mics open at once, a gate on each track cuts down on other instruments leaking in through mics that aren't meant to capture them.</li>
+          <li><strong>Noisy DI or preamp hiss.</strong> A guitar DI or a preamp running with a lot of gain can add a constant hiss that you only notice when nothing is playing. A gate silences it in the gaps without touching the tone of the actual notes.</li>
+          <li><strong>Before compression, not instead of it.</strong> Gate first, in the signal path Tracks already uses, so the compressor and de-esser downstream work on a source that isn't full of noise, which the compressor would otherwise make louder by pulling up its makeup gain.</li>
         </ul>
 
         <h2>Common gate mistakes</h2>
         <ul>
-          <li><strong>Threshold set too high.</strong> Pushing Thr too far chops the start or end off real notes and words, especially soft consonants at the start of a sung phrase. If you hear clipped-off attacks, back the threshold down.</li>
-          <li><strong>Expecting it to fix noise that's happening during the performance.</strong> A gate can only act during gaps — it can't remove hum or hiss that's present underneath a note that's already playing above the threshold. For noise present throughout the whole track, you need to fix it at the source (better cables, mic placement, or a quieter room) rather than gating it out.</li>
-          <li><strong>Leaving Flr at 0% on a source that needs to breathe.</strong> A hard, silent cutoff can sound choppy on things like a sustained pad or a room mic meant to add natural ambience. Raise the floor a little instead of forcing total silence.</li>
-          <li><strong>Gating after EQ or compression instead of before.</strong> Tracks places the gate before mixer EQ and compression, but after the instrument effects, so it reacts to the signal coming out of those effects. If you were manually chaining effects in a different order elsewhere, boosted or compressed noise can trick a gate into staying open or closing unpredictably.</li>
+          <li><strong>Threshold set too high.</strong> Pushing Thr too far chops the start or end off real notes and words, especially soft consonants at the start of a sung phrase. If you hear clipped attacks, back the threshold down.</li>
+          <li><strong>Expecting it to fix noise that's happening during the performance.</strong> A gate can only act during gaps. It can't remove hum or hiss underneath a note that is already playing above the threshold. For noise that runs through the whole track, fix it at the source (better cables, mic placement or a quieter room) instead of gating it out.</li>
+          <li><strong>Leaving Flr at 0% on a source that needs to breathe.</strong> A hard, silent cutoff can sound choppy on a sustained pad or a room mic meant to add natural ambience. Raise the floor a little instead of forcing total silence.</li>
+          <li><strong>Gating after EQ or compression instead of before.</strong> Tracks places the gate before mixer EQ and compression, but after the instrument effects, so it reacts to the signal coming out of those effects. If you chain effects by hand in a different order elsewhere, boosted or compressed noise can trick a gate into staying open or closing unpredictably.</li>
         </ul>
 
         <h2>Frequently asked questions</h2>
 
         <h3>What's the difference between a gate and a compressor?</h3>
-        <p>A compressor turns loud signal down; a gate turns quiet signal down (or off) entirely. They solve opposite problems — a compressor controls dynamics in the signal you want to hear, while a gate removes signal you don't want to hear at all, like hiss and room noise between phrases.</p>
+        <p>A compressor turns loud signal down, and a gate turns quiet signal down (or off) entirely. They solve opposite problems. A compressor controls dynamics in the signal you want to hear, while a gate removes signal you don't want to hear at all, like hiss and room noise between phrases.</p>
 
         <h3>Will a gate remove background noise while I'm singing or playing?</h3>
-        <p>No. A gate can only act when the track's overall level drops below the threshold — it can't separate noise from performance when both are happening at the same time. It cleans up the silence between notes, not noise mixed in underneath a note that's already playing.</p>
+        <p>No. A gate can only act when the track's overall level drops below the threshold, so it can't separate noise from performance when both happen at the same time. It cleans up the silence between notes, not noise under a note that is already playing.</p>
 
         <h3>What should I set the threshold to?</h3>
-        <p>There's no universal number — it depends on how loud your noise floor is relative to your performance. Start low, solo the track, and raise the Thr dial gradually while a section with pauses plays, stopping the moment the noise in the gaps disappears but before real notes start getting clipped.</p>
+        <p>There is no universal number, because it depends on how loud your noise floor is next to your performance. Start low, solo the track, and raise the Thr dial gradually while a section with pauses plays. Stop the moment the noise in the gaps disappears, before real notes start getting clipped.</p>
 
         <h3>Why does my gated track sound choppy?</h3>
-        <p>Either the threshold is set too high, cutting into soft attacks or decays, or the floor is at 0% on a source where a hard, silent cutoff sounds unnatural. Lower the threshold slightly, or raise the Flr dial so the gate turns noise down instead of muting it outright.</p>
+        <p>Either the threshold is too high and cuts into soft attacks or decays, or the floor is at 0% on a source where a hard, silent cutoff sounds unnatural. Lower the threshold slightly, or raise the Flr dial so the gate turns noise down instead of muting it outright.</p>
 
         <h3>Can I do this in the Tracks browser studio?</h3>
-        <p>Yes. Every track's channel strip in the Tracks mixer has a built-in Gate section with Thr and Flr controls, positioned before EQ, compression, and de-essing — no plugins needed. Open the <a href="/studio">studio</a>, record or import a noisy track, and follow the steps above. For EQ, compression, and reverb fundamentals, see <a href="/blog/how-to-mix-a-track-basics">How to mix a track: EQ, compression, and reverb basics</a>. For taming harsh vocal sibilance right after the gate, see <a href="/blog/de-esser-explained">De-esser explained</a>.</p>
+        <p>Yes. Every track's channel strip in the Tracks mixer has a built-in Gate section with Thr and Flr controls, placed before EQ, compression and de-essing, and it needs no plugins. Open the <a href="/studio">studio</a>, record or import a noisy track, and follow the steps above. For EQ, compression and reverb fundamentals, see <a href="/blog/how-to-mix-a-track-basics">How to mix a track: EQ, compression, and reverb basics</a>. To tame harsh vocal sibilance right after the gate, see <a href="/blog/de-esser-explained">De-esser explained</a>.</p>
 
         <div class="cta-card">
           <div>
             <h3>Try the built-in noise gate for free</h3>
-            <p>Clean up hiss, room noise, and mic bleed in the Tracks mixer — no download, no account, nothing uploaded.</p>
+            <p>Clean up hiss, room noise and mic bleed in the Tracks mixer. No download, no account, nothing uploaded.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

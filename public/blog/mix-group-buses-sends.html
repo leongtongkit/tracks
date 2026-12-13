@@ -82,41 +82,41 @@
         <h1>How to use group buses and sends to organize a mix</h1>
         <p class="art-meta">By Tongkit Leong · July 6, 2026 · 7 min read</p>
 
-        <p class="lede">A group bus collects several tracks — say, every drum track — and routes them through one shared fader and effect chain instead of the master output, so you can control a whole section of the mix with one move. A send does something similar for effects: it lets many tracks share a single reverb or delay instead of each carrying its own copy. In <a href="/studio">Tracks</a>, both are set up in the mixer with no extra plugins.</p>
+        <p class="lede">A group bus collects several tracks, say every drum track, and routes them through one shared fader and effect chain instead of straight to the master output, so one move controls a whole section of the mix. A send does a similar job for effects: many tracks share a single reverb or delay instead of each carrying its own copy. In <a href="/studio">Tracks</a>, both are set up in the mixer with no extra plugins.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
         <h2>Why a flat mix gets hard to control</h2>
-        <p>A song with twenty tracks — four drum sounds, three vocal takes, a bass, five synth layers, some percussion — is manageable at the individual-track level for a while. Then you need the whole drum section to come down 1 dB for the verse, or you want every backing vocal to share the exact same reverb, or you want one compressor gluing the rhythm section together. Doing any of that one track at a time is slow and easy to get inconsistent — you nudge one hi-hat fader, forget the shaker, and the balance you had is gone.</p>
-        <p>Group buses and sends solve two different problems, and it helps to keep them separate in your head:</p>
+        <p>A song with twenty tracks (four drum sounds, three vocal takes, a bass, five synth layers, some percussion) is manageable track by track for a while. Then you need the whole drum section to come down 1 dB for the verse, or every backing vocal to share the exact same reverb, or one compressor to glue the rhythm section together. Doing any of that one track at a time is slow and easy to get wrong. You nudge one hi-hat fader, forget the shaker, and the balance you had is gone.</p>
+        <p>Group buses and sends solve two different problems, so keep them separate in your head:</p>
         <ul>
-          <li><strong>A group bus</strong> is for tracks that should move together as a unit — turn the group up or down, or process the group with one EQ or compressor, and every track inside it follows.</li>
-          <li><strong>A send</strong> is for an effect that many tracks should share — one reverb, one delay — rather than each track running its own separate copy of that effect.</li>
+          <li><strong>A group bus</strong> is for tracks that should move together as a unit. Turn the group up or down, or process it with one EQ or compressor, and every track inside it follows.</li>
+          <li><strong>A send</strong> is for an effect that many tracks should share, such as one reverb or one delay, instead of each track running its own copy.</li>
         </ul>
-        <p>Tracks supports both directly in the mixer, alongside per-track EQ, compression, gating, and automation for volume, pan, reverb send, delay send, EQ low, EQ mid, and EQ high.</p>
+        <p>Tracks supports both directly in the mixer, alongside per-track EQ, compression, gating and automation for volume, pan, reverb send, delay send, EQ low, EQ mid, and EQ high.</p>
 
         <h2>Setting up a group bus</h2>
 
         <h3>Step 1: Decide what belongs together</h3>
-        <p>Group tracks by function, not by instrument type alone. Common groupings:</p>
+        <p>Group tracks by what they do, not only by instrument type. Common groupings:</p>
         <ul>
-          <li><strong>Drums</strong> — kick, snare, hi-hat, percussion, drum loop layers.</li>
-          <li><strong>Bass</strong> — sub bass and mid bass layers, if you are running more than one.</li>
-          <li><strong>Vocals</strong> — lead vocal takes and doubles, kept separate from backing vocals if those need their own treatment.</li>
-          <li><strong>Backing vocals</strong> — harmonies and adlibs that should sit as one block behind the lead.</li>
-          <li><strong>Synths / music</strong> — pads, chords, arpeggios, and other harmonic layers that are not drums or vocals.</li>
+          <li><strong>Drums</strong>: kick, snare, hi-hat, percussion, drum loop layers.</li>
+          <li><strong>Bass</strong>: sub bass and mid bass layers, if you are running more than one.</li>
+          <li><strong>Vocals</strong>: lead vocal takes and doubles, kept separate from backing vocals if those need their own treatment.</li>
+          <li><strong>Backing vocals</strong>: harmonies and adlibs that should sit as one block behind the lead.</li>
+          <li><strong>Synths / music</strong>: pads, chords, arpeggios and other harmonic layers that are not drums or vocals.</li>
         </ul>
-        <p>You do not need a bus for every category on every project — a simple beat might only need a drum bus. A dense arrangement with a dozen synth layers benefits from splitting those into two or three buses of their own.</p>
+        <p>You do not need a bus for every category on every project. A simple beat might only need a drum bus, while a dense arrangement with a dozen synth layers is better off with those split into two or three buses of their own.</p>
 
         <h3>Step 2: Create the bus and route tracks to it</h3>
-        <p>In Tracks, use + Group to add a group bus, then use each track’s Out selector in the mixer to route it to the bus instead of straight to the master. The bus then feeds the master output on its own. Once routed, muting or moving the bus fader affects every track feeding into it at once; to solo the group, solo the bus and its source tracks together.</p>
+        <p>In Tracks, use + Group to add a group bus, then use each track’s Out selector in the mixer to route it to the bus instead of straight to the master. The bus then feeds the master output on its own. Once tracks are routed, muting the bus or moving its fader affects every track feeding it at once. To solo the group, solo the bus and its source tracks together.</p>
 
         <h3>Step 3: Process and control the group as one</h3>
-        <p>With the group routed, you get several things for free:</p>
+        <p>With the group routed, you get three things for free:</p>
         <ul>
-          <li><strong>One fader for the whole group.</strong> Pull the drum bus down 1–2 dB for a verse and every drum track drops together, in proportion — the balance between kick and snare stays exactly as you set it.</li>
-          <li><strong>One EQ or compressor for glue.</strong> A light compressor across the whole drum bus (a slow attack, fast release, 2–4 dB of gain reduction) makes the kit feel like one cohesive instrument instead of several separate hits. This is a different job from compressing each drum individually — bus compression glues, track compression shapes.</li>
-          <li><strong>Bus-level automation.</strong> If the backing vocal bus should duck slightly under the lead vocal in a busy chorus, automate the bus fader once instead of automating every backing vocal track that feeds it. See <a href="/blog/automation-in-your-mix">how to use automation to make your mix move</a> for the mechanics of drawing that curve.</li>
+          <li><strong>One fader for the whole group.</strong> Pull the drum bus down 1–2 dB for a verse and every drum track drops together, in proportion, so the balance between kick and snare stays exactly as you set it.</li>
+          <li><strong>One EQ or compressor for glue.</strong> A light compressor across the whole drum bus (a slow attack, fast release, 2–4 dB of gain reduction) makes the kit feel like one instrument instead of several separate hits. That is a different job from compressing each drum individually: bus compression glues, and track compression shapes.</li>
+          <li><strong>Bus-level automation.</strong> If the backing vocal bus should duck slightly under the lead vocal in a busy chorus, automate the bus fader once instead of every backing vocal track that feeds it. <a href="/blog/automation-in-your-mix">how to use automation to make your mix move</a> covers drawing that curve.</li>
         </ul>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
@@ -124,58 +124,58 @@
         <h2>Setting up a send</h2>
 
         <h3>Step 1: Find the shared reverb and delay</h3>
-        <p>Tracks already has shared reverb and delay send buses, so there is no channel to add or wet control to set. Each track routes a portion of its signal to these effects using the Rev and Dly knobs in the mixer; the shared effects return only their processed signal.</p>
+        <p>Tracks already has shared reverb and delay send buses, so there is no channel to add and no wet control to set. Each track sends a portion of its signal to these effects with the Rev and Dly knobs in the mixer, and the shared effects return only their processed signal.</p>
 
         <h3>Step 2: Send each track at its own level</h3>
-        <p>On any track, turn up its send knob to route some of that track's signal into the shared reverb or delay. The send controls how much of the track reaches the effect without changing the dry signal. The send is after the track fader, so moving that fader changes the level sent to the effect too. A vocal might send at a moderate level, a pad at a higher level, and the kick and bass at none at all.</p>
+        <p>On any track, turn up its send knob to route some of that track's signal into the shared reverb or delay. The send sets how much of the track reaches the effect and leaves the dry signal alone. It sits after the track fader, so moving that fader changes the level sent to the effect too. A vocal might send at a moderate level, a pad at a higher level, and the kick and bass not at all.</p>
         <figure class="guide-example">
           <img src="/media/guides/mix-group-buses-sends.jpg" width="1280" height="720" loading="lazy" alt="Tracks studio with Drums, Bass, Keys and Lead tracks, and the Mixer below scrolled to each channel's Send row: Drums and Bass at Rev 0 and Dly 0, Keys at Rev 55, Lead at Rev 15 and Dly 50." />
           <figcaption>One shared reverb and one shared delay, fed by each channel's Send row in the Mixer. Drums and Bass send nothing, so the low end stays dry; the Keys send 55 to the reverb for space; the Lead sends a little reverb and 50 to the delay, so its notes echo. Play it and listen for where the space sits.</figcaption>
           <audio controls preload="none" src="/media/guides/mix-group-buses-sends.mp3"></audio>
           <a href="/studio#s=1.7VrbbttGEP0VY543Bpd38i1pgyJoCwRw0ZdADytyJbEiuQwvsl3D_17MLsWLQ0nc1kbthE-WrDNnbzOzc4Z8gAOEJoGcZRxCuClYxK9YHl_xaCeukvzqJyCwLjIIKTUI7Pk9hA9QClFDaBCoIpaiXcb-EiU8EqiTjN8kWwTlTQahTSDmOYQ2_sazQvzOCgi_rNCU57xSnzNW7nnZfkmFKNBe5BDWZcMJVDUr1Xg8jyGkLpKVLNqjxQMkMYRgBo5tW64B3Vp-LpusAgL7BI0gbr8WrI52yH-AkHbgT3lSA4GI1XwrynsIoal4CQQOIok4wjMRI7AQ6T0Q2KYJfjWuDQenf_cnwioIqfFIQFSRnBjP2Trl8XEZt-yADBW7BQIiquVX3ESeJfLDJsnVf1J-4CmyewSaPKlwKx4gEk1ey0nHvG4QSk0CVVFyFiPYeXwkg0E3LK2-51FXBDYZYp-OXbI6EdKrY17UOwjxTDZJWvMS4fV9gVNLxW3BKvSIqKnFZgOhbRgGgZJXImd5JE_XR5c7vM_UbIxrS4bAH-h78uuj_B1ZWSadlkmfQKeQ06QOgapdXIl_TWc0lydws0XbPfqRQLoR0p2Oe4o7J1fJIXQI1Kzc8rpCuiKRvm30QxhEzcyQpzTFYFxrcOCe38ngLGP86QvESVWLsk5EjokiqaOyqXYycqKdKBsZcTumYinmKcPgKfmBl2tYkaF1G_HtGcZlIj0Gd7wW-XGeWXIHIX0cjTQ2XCe4DJ9ALG7zimUF5id7YNlOa2x13Aq_95luOHS2bhHTZvbAzJX5aovJwB4xqNWPCTBdylV6DoEN5_H66Fn96Ohk7Y6Njavkb966eYTMwylb6DgZq1o_27Ikb9enkrmJDtHmxPAB9kkNIQRGAIOADHoAgtVmSjr18VMMYd6kKWnvA9cg3UABAVbX7WIMw8IlpJxVKmf6xywvV4K7y2LlfPLvl29HULyUgEoGBgGR82qHw2JyRedeTBaTH9NkhdEpmjzeCLymVEWkTNvyBrNwyStef8pjfqduxCy5U9F8EGmj0pDrYCjmcoiswdx2TDUiFd0X_lWGaH-PVjueboDApsSfqNXnAQJf29vvWM3h-lrLgrN9km97Q3n_ji2DSctdst2NB3UnbIejrghEIiuept9difuYxhC-o35XOVij5EVHuQthGdvzplDXyVZeAadYjWvDJrBJhSjVpsf8Y_X08mFdeeF0y3EMRFc8j9-3dVMef1BH39RFU8uaW2Z3AnGDM31AFyixbFEn37Fi7mZNLTCNE4jSpBiUze7ac73YwnKgr7JTnm_xMqMugVzUvE3J3e9xU7bVSlssWC6B9tLwHenBCkunsH6H9YZY8wLvAGpp0Noa03U0eN350_U0aH2N6QYavPTSsQ2xOsdGL53bCKxzcvTS0Q2xOkfXbwXtsLbZYUfQa-c82J709ou8VIfXnM9r6vBa83ktHV57Pq-tw3sBOopkHV53Pq-rw-vN5_V0eP35vL4ObzCfN9CKC42Ao3oRpxNyWjFHNYKOakUd1Qg7qhV3VCPwqFbkUY3QozNib4X1WMWrSgr_Lys0l-VI4ESetXHWfRfvg-rRtE286j6vdyebeDfN-upG9TYGjby1YniBRp4a6tjdemeebW8Fb6Kp9p208qhzqZU3s5FnP-nM-U7bmqPm0shbGnmvtJHnG_7SyFtMFpM3ZvJsjTxv6eP9WH08k8c0ohtDv49HpbOoWgET_7ne3AjrdVh3quE2xDreNK87xWtP8_pTvNaFbteJxbmTHawRs3OhKTViNofMJ8WNy6IosuOBuPmV388WNx8_X_2SituxttkrghfXNi8nMkaj1mXC8m06HJmeHdl8o_JGrbpNU3RQdJrmzHcVzIvvKpjOTI1jtaIlaEWLddQ4k-8q0BZtH9Et2FoUzssqnM5njjd85zS9PLFfmcBp39-S-kb1344Kpx_RNBeJs5gsJj-GyfO9q2AuGuc1apxrLJ1fSubYJnUdi1J9mSOfpFxQApPYE3JkEntBEs2ZwyT2xBwmscF5-TRnDpNYRwN7Yg6d0hqCHR3wWGldAnuzZFnAXZttmNnLst-wdJ8pyz6L4upzii49EmZF-6__-fVx503oo9eiyv7rQyf6RJOZTxSZN1OQHSUW5u9KLlI9cvLP6TFqjsHmose-zydOKhsc9Zhpj-WY6Q-F1fLA6ZWUvYvJYvIKTZ5NjTnLm-OvU43RgRpD1PPqsc3a5S6l3r95fbwv1L2-qvcm36cdQN1pAdA9w-mRwSSpfZ50CHXOT9WdfJI1JYK8Cb1kTOulITTQGL9_4tVDveldNado7WmsNYWlJ6Zgf7sHwyl8I8BWx8pA1Qn_AA">Open this example in the studio</a>
         </figure>
-        <p>The advantage over giving every track its own individual reverb: every instrument that shares the send sounds like it is sitting in the same physical space, because they are all going through the exact same reverb tail. That cohesion is hard to fake by matching settings across several separate reverb instances by hand.</p>
+        <p>Sharing a send beats giving every track its own reverb because every instrument on it sounds as if it sits in the same physical space, since they all go through the exact same reverb tail. You would struggle to fake that by matching settings across several separate reverbs by hand.</p>
 
         <h3>Step 3: Use more than one send for different effects</h3>
-        <p>Most mixes benefit from at least two sends — a reverb send for space and a delay send for rhythmic echo. Route the lead vocal and lead synth to the delay send, and route pads, backing vocals, and atmospheric layers to the reverb send. Tracks uses a fixed 0.32-second delay, so its repeats do not automatically follow the project tempo. Keep the kick, snare, and bass out of both, or nearly out — low-frequency reverb and delay tend to smear the low end and make a mix feel washed out.</p>
+        <p>Most mixes benefit from at least two sends: a reverb send for space and a delay send for rhythmic echo. Route the lead vocal and lead synth to the delay send, and pads, backing vocals and atmospheric layers to the reverb send. Tracks uses a fixed 0.32-second delay, so its repeats do not automatically follow the project tempo. Keep the kick, snare and bass out of both, or nearly out, because low-frequency reverb and delay smear the low end and make a mix feel washed out.</p>
 
         <h2>Bus vs. send: which one do you need?</h2>
-        <p>They are not competing tools — most mixes use both at once. Use this as a quick check for which one applies:</p>
+        <p>They are not competing tools, and most mixes use both at once. A quick check tells you which one you need:</p>
         <ul>
           <li>If the question is "how do I control the volume or tone of a whole section together," you want a <strong>bus</strong>.</li>
           <li>If the question is "how do I get several tracks to share one reverb or delay," you want a <strong>send</strong>.</li>
-          <li>A bus can also feed a send — for example, routing the entire backing vocal bus to the reverb send at once, instead of setting an individual send level on each backing vocal track.</li>
+          <li>A bus can also feed a send. For example, you can route the entire backing vocal bus to the reverb send at once, instead of setting a send level on each backing vocal track.</li>
         </ul>
 
         <h2>Common mistakes</h2>
         <ul>
-          <li><strong>Routing everything to one bus.</strong> A single "everything" bus defeats the purpose — you lose the ability to move drums independently of vocals. Split buses along the lines of what actually needs to move or be processed together.</li>
-          <li><strong>Confusing send level with wet mix.</strong> In a system with an adjustable send return, dry signal mixed into that return makes levels harder to reason about. Tracks’ built-in reverb and delay returns are wet-only, so use the Rev and Dly knobs to balance the effect for each track.</li>
-          <li><strong>Forgetting a track is routed to a bus.</strong> If a track sounds unexpectedly quiet or loud, check whether its output is going to a bus you have since turned down or muted, rather than assuming the track's own fader is wrong.</li>
-          <li><strong>Over-compressing the bus.</strong> A bus compressor is for gentle glue, not heavy dynamic control. If it is pumping or you can hear it working, back off the ratio or raise the threshold.</li>
+          <li><strong>Routing everything to one bus.</strong> A single "everything" bus defeats the purpose, because you lose the ability to move drums independently of vocals. Split buses along the lines of what actually needs to move or be processed together.</li>
+          <li><strong>Confusing send level with wet mix.</strong> In a system with an adjustable send return, dry signal mixed into that return makes levels harder to follow. Tracks’ built-in reverb and delay returns are wet-only, so use the Rev and Dly knobs to balance the effect for each track.</li>
+          <li><strong>Forgetting a track is routed to a bus.</strong> If a track sounds unexpectedly quiet or loud, check whether its output goes to a bus you have since turned down or muted before you blame the track's own fader.</li>
+          <li><strong>Over-compressing the bus.</strong> A bus compressor is there for gentle glue, not heavy dynamic control. If it pumps or you can hear it working, back off the ratio or raise the threshold.</li>
         </ul>
 
         <h2>Frequently asked questions</h2>
 
         <h3>Do I need buses and sends for a simple two-minute beat?</h3>
-        <p>Not necessarily. If you only have five or six tracks, individual control is often fast enough on its own. Buses and sends start paying off once a project grows past ten or so tracks, or once you find yourself repeating the same fader move or effect setting across several tracks.</p>
+        <p>Not necessarily. With only five or six tracks, individual control is often fast enough. Buses and sends start paying off once a project grows past ten or so tracks, or once you catch yourself repeating the same fader move or effect setting across several tracks.</p>
 
         <h3>Can I automate a bus the same way I automate a single track?</h3>
-        <p>Yes, within the available targets. A bus and a regular track both offer automation for Volume, Pan, Reverb send, Delay send, EQ low, EQ mid, and EQ high; compressor controls do not have automation lanes. See <a href="/blog/automation-in-your-mix">how to use automation to make your mix move</a> for the step-by-step on drawing a curve.</p>
+        <p>Yes, within the available targets. A bus and a regular track both offer automation for Volume, Pan, Reverb send, Delay send, EQ low, EQ mid and EQ high, but compressor controls have no automation lanes. <a href="/blog/automation-in-your-mix">how to use automation to make your mix move</a> has the step-by-step on drawing a curve.</p>
 
         <h3>Is a send the same thing as sidechain compression?</h3>
-        <p>No. A send shares an effect like reverb or delay across tracks. Sidechain compression uses one track's signal to trigger volume ducking on another track, usually for the "pumping" effect heard in dance music. See <a href="/blog/sidechain-compression-explained">sidechain compression explained</a> for that separate technique.</p>
+        <p>No. A send shares an effect like reverb or delay across tracks. Sidechain compression uses one track's signal to duck the volume of another track, usually for the "pumping" effect heard in dance music. That is a separate technique, covered in <a href="/blog/sidechain-compression-explained">sidechain compression explained</a>.</p>
 
         <h3>Should the master bus be treated like any other group bus?</h3>
-        <p>The master bus is the final stop before export, so treat it more carefully. Tracks applies a fixed limiter on the master; use individual tracks or group buses upstream for adjustable compression and EQ. See <a href="/blog/how-to-mix-a-track-basics">how to mix a track: EQ, compression, and reverb basics</a> for the fundamentals that should already be in place before you start grouping.</p>
+        <p>The master bus is the final stop before export, so treat it more carefully. Tracks applies a fixed limiter on the master, so use individual tracks or group buses upstream for adjustable compression and EQ. The fundamentals should already be in place before you start grouping, and <a href="/blog/how-to-mix-a-track-basics">how to mix a track: EQ, compression, and reverb basics</a> covers them.</p>
 
         <h3>Can I do this in the Tracks browser studio?</h3>
-        <p>Yes. Tracks supports group buses, reverb and delay sends, per-track and per-bus EQ and compression, and automation for volume, pan, reverb send, delay send, EQ low, EQ mid, and EQ high, directly in the browser with no plugins and no download. Open the <a href="/studio">studio</a> and route a few tracks to a bus or a shared send to try it. Nothing is uploaded — your project stays on your device.</p>
+        <p>Yes. Tracks supports group buses, reverb and delay sends, per-track and per-bus EQ and compression, and automation for volume, pan, reverb send, delay send, EQ low, EQ mid, and EQ high, directly in the browser with no plugins and no download. Open the <a href="/studio">studio</a> and route a few tracks to a bus or a shared send to try it. Nothing is uploaded, and your project stays on your device.</p>
 
         <div class="cta-card">
           <div>
             <h3>Organize your mix for free</h3>
-            <p>Group buses, reverb and delay sends, and automation — all in the browser. No download, no account.</p>
+            <p>Group buses, reverb and delay sends, and automation, all in the browser. No download, no account.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
