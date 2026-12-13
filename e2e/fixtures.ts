@@ -1,4 +1,5 @@
 import { test as base, expect, type Page } from '@playwright/test'
+import { watchHangs } from './hang-watch'
 
 export const TRACKS_URL = (process.env.TRACKS_URL ?? 'http://localhost:8787').replace(/\/+$/, '')
 export const SYNTH_URL = (process.env.SYNTH_URL ?? 'http://localhost:8788').replace(/\/+$/, '')
@@ -45,9 +46,12 @@ export interface Diagnostics {
 
 interface Fixtures {
   diag: Diagnostics
+  hangWatch: void
 }
 
 export const test = base.extend<Fixtures>({
+  hangWatch: [watchHangs, { auto: true }],
+
   // Consent and the first-visit tip are preset once per browser context, so
   // every page a test opens is covered.
   context: async ({ context }, use) => {

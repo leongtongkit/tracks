@@ -144,9 +144,12 @@ jobs:
       # reports AAC as decodable but the decode itself runaway-allocates
       # (measured 1.9 -> 10 GB in 30 s); without them the probe says no and the
       # decode test skips in seconds. That decode leg is covered on staging.
+      # gdb: a WebKit test still running near its time limit records each WebKit process's native
+      # stacks (e2e/hang-watch.ts), so a page that stops answering shows where it stopped
       - run: |
-          sudo apt-get install -y pulseaudio
+          sudo apt-get install -y pulseaudio gdb
           pulseaudio -D --exit-idle-time=-1
+          pactl info 2>&1 | head -6 || true
       - name: Browser suite (firefox and webkit live rooms)
         run: |
           free -m; df -h / | tail -1

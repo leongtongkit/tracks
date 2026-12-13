@@ -1,6 +1,9 @@
 import type { Browser, BrowserContext, Page } from '@playwright/test'
-import { chromium, expect, firefox, test } from '@playwright/test'
+import { chromium, expect, firefox, test as base } from '@playwright/test'
+import { watchHangs } from './hang-watch'
 import { bestOffset, clockSample, type ClockSample } from '../src/worker/room-protocol'
+
+const test = base.extend<{ hangWatch: void }>({ hangWatch: [watchHangs, { auto: true }] })
 
 // Live rooms (go-live): one performer in the studio, listeners on /live/<code>.
 // Runs against the local wrangler dev (the room DO runs locally) and on staging
