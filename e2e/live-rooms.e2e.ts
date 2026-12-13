@@ -137,21 +137,21 @@ async function openListener(url: string, browser: Browser, probe?: () => void): 
  * same audio time, which buffer it plays and its largest rate change.
  */
 const gridProbe = () => {
-  type Rec = { t0: number; off0: number; rate0: number; events: [number, number][]; ctx: BaseAudioContext; buffer: AudioBuffer | null }
+  type Rec = { t0: number; off0: number; rate0: number; events: [number, number][]; ctx: BaseAudioContext; buffer: AudioBuffer | null; param: AudioParam }
   const w = window as unknown as { __recs: Rec[]; __skew: number; __read: (bpm: number) => unknown }
   w.__recs = []; w.__skew = 0
   const realNow = Date.now.bind(Date)
   Date.now = () => realNow() + w.__skew
   const start = AudioBufferSourceNode.prototype.start
   AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, when?: number, offset?: number, ...rest: unknown[]) {
-    const rec: Rec = { t0: Math.max(when ?? 0, this.context.currentTime), off0: offset ?? 0, rate0: this.playbackRate.value, events: [], ctx: this.context, buffer: this.buffer }
-    ;(this.playbackRate as unknown as { __rec: Rec }).__rec = rec
+    // the rec holds the param itself: WebKit hands out a new wrapper for an unreferenced param, so a tag set on it would be lost
+    const rec: Rec = { t0: Math.max(when ?? 0, this.context.currentTime), off0: offset ?? 0, rate0: this.playbackRate.value, events: [], ctx: this.context, buffer: this.buffer, param: this.playbackRate }
     w.__recs.push(rec)
     return start.call(this, when, offset, ...(rest as []))
   }
   const setValue = AudioParam.prototype.setValueAtTime
   AudioParam.prototype.setValueAtTime = function (this: AudioParam, value: number, time: number) {
-    ;(this as unknown as { __rec?: Rec }).__rec?.events.push([time, value])
+    w.__recs.find((r) => r.param === this)?.events.push([time, value])
     return setValue.call(this, value, time)
   }
   const buffers: (AudioBuffer | null)[] = []
@@ -453,18 +453,19 @@ test.describe.serial('a live set', () => {
     const before = (await lag()).starts
     await stallPerformer(50)
     const t0 = Date.now()
-    let moved = 0, caughtUp = -1
-    const recent: number[] = []
+    let moved = 0, caughtUp = -1, reads = 0
+    const recent: number[] = [], trace: string[] = []
     while (Date.now() - t0 < 75_000) {
       recent.push((await lag()).ms - probed.base); if (recent.length > 8) recent.shift()
       // medians over the last 2 s only: one stray reading is neither the move nor the catch-up
       const level = recent.length === 8 ? median(recent) : 0
+      if (reads++ % 20 === 0) trace.push(level.toFixed(1))
       if (Math.abs(level) > Math.abs(moved)) moved = level
       if (Math.abs(moved) >= 30 && Math.abs(level) <= 3 && recent.length === 8) { caughtUp = Date.now() - t0; break }
       await page.waitForTimeout(250)
     }
     const end = await lag()
-    console.log(`STALL-50: moved ${moved.toFixed(1)} ms, back within 3 ms after ${(caughtUp / 1000).toFixed(1)} s, sources ${before} -> ${end.starts}, largest rate change ${(end.maxRate * 100).toFixed(3)}%`)
+    console.log(`STALL-50: moved ${moved.toFixed(1)} ms, back within 3 ms after ${(caughtUp / 1000).toFixed(1)} s, sources ${before} -> ${end.starts}, largest rate change ${(end.maxRate * 100).toFixed(3)}%; lag every 5 s: ${trace.join(' ')}`)
     expect(Math.abs(moved), `the re-anchor reached the listener's room clock (largest move ${moved.toFixed(1)} ms)`).toBeGreaterThanOrEqual(30)
     expect(caughtUp, `listener eased back within 3 ms of the room clock (last ${median(recent).toFixed(1)} ms)`).toBeGreaterThan(0)
     expect(caughtUp, 'caught up within 60 s of the stall').toBeLessThanOrEqual(60_000)
