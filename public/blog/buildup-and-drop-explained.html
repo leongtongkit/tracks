@@ -17,21 +17,45 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/site.css" />
     <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        "name": "How to build a buildup and drop that actually hits",
-        "description": "Program a tension-building buildup and a clean, powerful drop in the Tracks browser studio using risers, snare rolls, filter automation, and a strip-back before the hit.",
-        "step": [
-          { "@type": "HowToStep", "name": "Strip the arrangement back before the buildup", "text": "Mute or thin out several tracks a few bars before the buildup section starts, so there is real headroom for the buildup to fill." },
-          { "@type": "HowToStep", "name": "Add a riser", "text": "Layer a noise or synth riser under the section and automate its volume or filter cutoff to climb into the drop." },
-          { "@type": "HowToStep", "name": "Program a snare or drum roll", "text": "Sequence a snare, clap, or tom hit that accelerates in subdivision — quarter notes to eighths to sixteenths — across the last bar or two of the buildup." },
-          { "@type": "HowToStep", "name": "Automate a filter sweep", "text": "Automate the cutoff of a low-pass or high-pass filter on the buildup elements so they open or brighten as the section progresses." },
-          { "@type": "HowToStep", "name": "Cut everything for one beat before the drop", "text": "Insert a brief silence or single impact hit on the last beat before the drop, then let every muted track re-enter at full volume on beat one of the drop." },
-          { "@type": "HowToStep", "name": "Bring the drop in at full strength", "text": "Re-enable the full arrangement — kick, bass, and lead — at the drop's downbeat so the contrast with the stripped-back buildup is as large as possible." }
-        ]
-      }
-    </script>
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to build a buildup and drop that actually hits",
+  "description": "Program a tension-building buildup and a clean, powerful drop in the Tracks browser studio using risers, snare rolls, filter automation, and a strip-back before the hit.",
+  "step": [
+    {
+      "@type": "HowToStep",
+      "name": "Strip the arrangement back before the buildup",
+      "text": "Mute or thin out several tracks a few bars before the buildup section starts, so there is real headroom for the buildup to fill."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Add a riser",
+      "text": "Layer a noise or synth riser under the section and automate its volume to climb into the drop. Tracks automates volume, not filter cutoff, so pick a riser sound whose own filter or pitch envelope does the sweeping."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Program a snare or drum roll",
+      "text": "Sequence a snare, clap, or tom hit that accelerates in subdivision — quarter notes to eighths to sixteenths — across the last bar or two of the buildup."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Brighten the sound as it rises",
+      "text": "Open the tone up over the buildup. In Tracks, automate a track's EQ low, mid or high gain, or use a synth with a built-in filter envelope; there is no filter cutoff automation lane."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Cut everything for one beat before the drop",
+      "text": "Insert a brief silence or single impact hit on the last beat before the drop, then let every muted track re-enter at full volume on beat one of the drop."
+    },
+    {
+      "@type": "HowToStep",
+      "name": "Bring the drop in at full strength",
+      "text": "Re-enable the full arrangement — kick, bass, and lead — at the drop's downbeat so the contrast with the stripped-back buildup is as large as possible."
+    }
+  ]
+}
+</script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -80,7 +104,7 @@
         <p>A riser is any sound that climbs in pitch, volume, or brightness over the length of the buildup. The simplest version is a white noise or synth pad sustained across the whole buildup section, with its volume automated to rise from quiet to loud as the section progresses.</p>
         <ul>
           <li><strong>Noise riser:</strong> load a noise sample or use a synth set to a noisy waveform, stretch it across the buildup's length, and automate volume from low to full over that span.</li>
-          <li><strong>Pitch riser:</strong> a synth note or short sample that sweeps upward in pitch — automate a pitch or filter parameter so the sound climbs rather than staying static.</li>
+          <li><strong>Pitch riser:</strong> a synth note or short sample that sweeps upward in pitch — use a sound with a built-in pitch or filter envelope so the sound changes rather than staying static; Tracks does not offer pitch or filter cutoff automation lanes.</li>
           <li><strong>Reverse crash:</strong> a cymbal or crash sample reversed so it swells into its loudest point right at the downbeat of the drop, rather than decaying away from it.</li>
         </ul>
         <p>You don't need all three. One well-automated riser is usually enough — the goal is a single continuous element the ear can track rising toward the drop, not a wall of competing sweeps.</p>
@@ -89,8 +113,15 @@
         <p>A drum roll adds rhythmic urgency on top of the riser's tonal rise. In the piano roll or step sequencer, program a snare, clap, or tom hit that starts on quarter notes, then doubles to eighth notes, then doubles again to sixteenths (or even thirty-second notes) over the final one or two bars before the drop. Each halving of the note length makes the roll feel like it's accelerating, which mirrors the riser's rising pitch and reinforces the same sense of approach.</p>
         <p>A short roll — one or two bars — usually reads as more urgent than a long one. If the roll runs for four or eight bars at the same density, the ear adjusts to it and the excitement flattens out. Reserve the fastest subdivision for the very last beat before the drop.</p>
 
+        <figure class="guide-example">
+          <img src="/media/guides/buildup-and-drop-explained.jpg" width="1280" height="720" loading="lazy" alt="Tracks studio with an eight-bar song at 128 BPM: a drum clip whose snare hits get denser through bars 1 to 4, a Riser note held across bars 1 to 4, and bass and chords starting at bar 5; the drum grid below shows bar 1's four snare hits." />
+          <figcaption>A four-bar build and a four-bar drop at 128 BPM. The snare doubles each bar, from quarter notes in bar 1 (shown in the drum grid) to thirty-second notes in bar 4, while the Riser holds underneath and no kick plays at all. On beat 1 of bar 5, kick, bass and chords all come in together.</figcaption>
+          <audio controls preload="none" src="/media/guides/buildup-and-drop-explained.mp3"></audio>
+          <a href="/studio#s=1.7VvLcuO6Ef0VV685LhLgA-Tu3pukMotsMqlspryAREhiTBIaPjx2XP73VIMUSXBIE7gZV82MtbJknQOcRgPdDbH1DA-QEAdKXghI4G-yrT7seHWza7M8veFlepNW8nyTlTd_gAO7cwGJR5gD9-IJkmeopGwgcR2o9zzHAQr-H1nBiwNNVohP2RFBZVtA4juQihISHz8TxVn-g58h-XyHVFGKuntd8OpeVP2bXMoz8mUJSVO1woG64VU3nyhTSCjBwSq-v0fGM2QpJBDyPT1wFsJg1F-qtqjBgfsMSZD2b8-82Z9w_AdIvAH8scwacGDPG3GU1RMk0NaiAgceZLYXCC9kisCzzJ_AgWOe4Vv31g1Q_uO_EVZD4rkvDsh6r4SJku9ykV7M-MofcISafwUH5L5Rb3ERRZGpF4es7P6TiweR4-iRA22Z1bgUz7CXbdko0aloWoR6xIH6XAmeIjh4eXEmkx54Xv_Ks945cCgQO5-74k0m1fZOxbk5QYI-OWR5IyqEN09nlJbLr2de447Yt408HCDxXdd1oBK1LHm5V95luOUefis6Ne4tVUfgX7j31NsX9TmOygu1abnaE7gplEwvcKDujavwLwk0LTM46dH-iH5xID9ItZ0ua4orp6wUkAQONLw6iqbG4c6Z2tvuOIXrdMpc5aWlEdxbizFwzR_V4axS_OgzpFndyKrJZImBImv2VVuf1MnZn2TVqhN34t1ZSkXO8fBU4kFUO7hzpuz-xPc-TKtM7Rhc8UaWF51F9giJ96LNpBN3GZrBHEjl17LmxRnjkz9h9rJ01mUp2Lhnhulwsw1GLNP8CS1U8eqIwcDXRuis1wfAcKmsjAIHDkKku8vOGmfHTdavmE6us_-KfpvvceSpZIobp-B1v8-OPCt7-_pgjhuij4nJM9xnDSQQuzFMDmQ8AhDcLaYarnv5MYWkbPPc6fNB6DrDRLEDvGl6Y1yXogm54HUXM9klyitLcHV52m0-9ffztzN043oOdMHAdUCWoj7htBhccXNfKVfK-6Tc4emUbZkeJKapriLqqH15g1G4ErVoPpapeOwyYpE9dqf5QeZtF4YiPImlmqFoMbRdIo3M5fBGfFEndEyj9UnkB3DgUOFHHh3DgANf-mEvxRya1zPPgt9n5XEkqvSrM-NF5ik7nvRJwwXudNY7B_ayOM-j76nCZcxTSD54bCgcqBa7PC10Iazg96I9d9nkqDLA2qjures7cMilrLo1T8Vf63nu4UN1EQzmBC6ia1Gmv_VlU5n-3nm-bc5to0puFdwdSFtU-ow7oMKqpXP8MCqGbt42EqO4A_s8O0-q5t0-iFMW-jAtsnNRHjGXUbwgyEb0EXn4PG2ry2bpagXKHOhzhq_2bwf1NqDuFEy2wGwCphtgj0zA_gDGpPotOphi0QevozXV2-ip7GB7dE15uIkOp-jt0aeDR5vgqaGRweBTU9mA9qJF-FQ5uyXBJl5bd3ZrQND03EbbDG3x42341IbYxAZtfAMTNBfEJiZoTvDcTTwlGt7ECBrqlG2GrxMMzPA1ireN18z2TMzQDoPnGZgRhDrDwA6NMYY4ly3GrUiTRG69iRmrFF_nmFCYTqHRNofOpBkwdNtvQwNlM1sMdPkzCjPhaPbTTby-U6iRW_S9Qk3cMmOYeEU_WdTAK6Fuu5FXopn9BsLmxpi4RVPmb8M1230jrzB9DhOvxESnmLglDnXOJmMmy8ApzJ2Zvy2LubNpDJzCtJToGeA10wMTrzB9CgOnMD3oBSZOYXrUCwycQmfCTNxCZ_YbCJvZYuIVPeqNZSIZ0eGIZstgb0xZPhlrZx09TYuLeKrhIxspi-B4PEbLWBPZkaVsZiObWUlhllJiGymL4JUVjK1kx3ayiWshewI2kEJcSymejZRF8PIKTrAmsj1L2cRGNrGSQiylUBspi-CVFaRWsqmlbN9Gtm8lxbeUEthIWQSvrOCWDF12YCnbJpMQq0xCLDMJsckky-CVFbTKJMQykxCbTEKsMgmxzCTEJpMsg1dW0CqTEMtMQm0yCbXKJNQyk1CbTLIMXl5BapVJqFEmucPvuGtR1-pZ6uc7HEB9xeuz1E_9iI6NEf_MusexfWNE_VQ2p9XGiAt40hlxeHyTvohSZrUw7hYI_o8ehVfaMbxXJ_XfZ2OER2aNEXTWFsEM2iIIngslkaouB6_vcQjnDREEH6EvADd7IaKlPob42gzxazdD9C1iqheC3k67IaKB5Qd_ph2CuezaDnGlXCk_GeW7tUP4wbUf4n31Q8QRibkfM_t-CPxita8WMPAPzwzXC3M3SmPmMTEW5r93ZZdRXf6p3d186kqXSWm-60Z4g6blbqpLwfqBvFqxxj9FnfyrVOfBVtuyYdOyP-tCZkFfeeNDoGvT8rVO_yGblq9V-pVypfx8lO9WpYfXKv29Vem-70W7vWdepU_aHqadeuN3-XqPU2SFZlbo2AY9eVQ-RdMVtGeFJlZoaoX2l9AkXkEHVuhFX66iF325il72pbeCXvblCpou-3INvexLDb16tYx30Z7HIR-vln-cZJUaXy7_Ltta3Hxq-E6_Xt6Lpze6Xm5cuD540ytX-DbPfr6d9o1m_dLySrtNv_7Uido-6_ruV0xCZ1dMMnsAhN-UGd0xh2dAlx_Gkssdc_GHsd7sjumN6Osd85e8Y3YnZf2KOTDVL6mvV8wfopa_Uq6UH5Dy3a6Y1xvmO7th-gELWSDEn7hhqq7VxSdBC134Gti3AUfL4OHCOAUHNuA1zcvgFc3D_U-TQW3Aa5qXwKua2dLIgQ04tgCH5NUHf3eXWqGrHP4H">Open this example in the studio</a>
+        </figure>
+
         <h2>Step 4: Automate a filter sweep</h2>
-        <p>Automating a filter cutoff — on the riser, on a pad, or on the whole buildup bus — is one of the most common moves in electronic music for exactly this section. Automate a low-pass filter's cutoff to open from dark to fully bright over the buildup, or automate a high-pass filter to sweep upward and thin out the low end just before the drop. The rising brightness reads as tension building; the return to a fully open filter at the drop reads as release. See <a href="/blog/automation-in-your-mix">how to use automation to make your mix move</a> for the mechanics of drawing that curve on any parameter in Tracks.</p>
+        <p>Automating a filter cutoff — on the riser, on a pad, or on the whole buildup bus — is one of the most common moves in electronic music for exactly this section. Automate a low-pass filter's cutoff to open from dark to fully bright over the buildup, or automate a high-pass filter to sweep upward and thin out the low end just before the drop. The rising brightness reads as tension building; the return to a fully open filter at the drop reads as release. Tracks does not automate filter cutoff; instead, use its EQ low, mid, and high gain automation to shape the tone over time. Its other automation targets are Volume, Pan, Reverb send, and Delay send. See <a href="/blog/automation-in-your-mix">how to use automation to make your mix move</a> for the mechanics of drawing those curves in Tracks.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
@@ -114,7 +145,7 @@
         <h2>Frequently asked questions</h2>
 
         <h3>Do I need a riser sample, or can I make one from scratch?</h3>
-        <p>You can build a riser entirely from Tracks' built-in synths — a sustained noise or saw waveform with volume and filter cutoff automated upward covers most buildups without needing an external sample at all.</p>
+        <p>You can build a riser entirely from Tracks' built-in synths — a sustained noise or saw waveform with volume automated upward and a built-in filter envelope can create a buildup without needing an external sample at all. Tracks does not offer a filter cutoff automation lane.</p>
 
         <h3>How long should a buildup be?</h3>
         <p>Four, eight, or sixteen bars are the most common lengths, usually matching a clean power-of-two section of the song so it lines up with the surrounding phrasing. Shorter buildups feel more sudden; longer ones feel more dramatic, but risk losing momentum if nothing new happens for too long.</p>
@@ -123,15 +154,15 @@
         <p>No. The same mechanics — strip back, add rising tension, cut, release — work for a pop chorus entrance, a rock bridge into a final chorus, or a trap beat switch. The genre changes which sounds you use for the riser and roll, not the underlying structure.</p>
 
         <h3>Can I automate the filter sweep and volume rise at the same time?</h3>
-        <p>Yes. Tracks lets you add an automation lane for more than one parameter on the same track, so a riser can have both a volume automation curve and a filter cutoff automation curve running across the same bars.</p>
+        <p>Tracks can automate volume alongside EQ low, mid, or high gain on the same track, but it cannot automate filter cutoff. You can use a synth's built-in filter envelope for a changing filter sound while its volume automation rises.</p>
 
         <h3>Can I do this in the Tracks browser studio?</h3>
-        <p>Yes. Tracks has everything this guide uses built in — synths and samplers for the riser, a piano roll for the drum roll, per-track automation for the filter sweep, and a mixer to manage headroom before the drop. Open the <a href="/studio">studio</a> and try building one on an existing project, or start from scratch. For the broader structure a buildup sits inside, see <a href="/blog/song-structure-arrangement">how to arrange a song: verse, chorus, bridge structure</a>.</p>
+        <p>Yes. Tracks has everything this guide uses built in — synths and samplers for the riser, a piano roll for the drum roll, per-track volume and EQ gain automation for tonal movement, and a mixer to manage headroom before the drop. Open the <a href="/studio">studio</a> and try building one on an existing project, or start from scratch. For the broader structure a buildup sits inside, see <a href="/blog/song-structure-arrangement">how to arrange a song: verse, chorus, bridge structure</a>.</p>
 
         <div class="cta-card">
           <div>
             <h3>Build your own buildup for free</h3>
-            <p>Program risers, drum rolls, and filter automation directly in Tracks — no download, no account, nothing uploaded.</p>
+            <p>Program risers, drum rolls, and EQ automation directly in Tracks — no download, no account, nothing uploaded.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
