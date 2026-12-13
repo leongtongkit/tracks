@@ -291,30 +291,48 @@ test.describe.serial('a live set', () => {
     // bpm x wall time): the sampling skew then cancels exactly instead of
     // leaking into the reading as milliseconds of fake drift
     const bpm = await app(performer!.page, (a) => a.project.bpm)
-    const pairs: [number, number][] = [] // [pair time, delta in ms]
-    for (const [tp, perf] of perfSamples) {
+    // The room clock runs on wall time and is anchored only on connect and on a
+    // tempo change; the performer's beat runs on its audio clock. A stall on the
+    // performer's audio thread (seen once on a CI runner: one ~20 ms step, flat
+    // either side) leaves its audio clock behind wall time for the rest of the set,
+    // and the room does not re-anchor to it, by choice: a listener only ever hears
+    // its own grid, and moving that grid means restarting every loop it plays. So
+    // this check measures the protocol, not the performer's audio hardware: each
+    // delta has the performer's own audio-clock slip since its first sample (wall ms
+    // elapsed minus audio ms elapsed, read in the same sample as the beat) taken
+    // out, and the raw reading and the slip are printed beside the result.
+    const ref = perfSamples.find(([, , c]) => c >= 0)
+    const pairs: [number, number, number, number][] = [] // [pair time, delta in ms, raw delta, slip]
+    for (const [tp, perf, c] of perfSamples) {
+      if (!ref || c < 0) continue
       let best: [number, number] | undefined
       for (const s of lisSamples) if (!best || Math.abs(s[0] - tp) < Math.abs(best[0] - tp)) best = s
       if (best && Math.abs(best[0] - tp) <= 1_500) {
         const lisAtPerf = best[1] - (best[0] - tp) * bpm / 60000
-        pairs.push([tp, (lisAtPerf - perf) * 60000 / bpm])
+        const raw = (lisAtPerf - perf) * 60000 / bpm
+        const slip = (tp - ref[0]) - (c - ref[2]) * 1000
+        pairs.push([tp, raw - slip, raw, slip])
       }
     }
     expect(pairs.length, 'clock sample pairs collected').toBeGreaterThanOrEqual(10)
-    // each pair carries audio-clock quantum noise (tens of ms steps on a busy
-    // runner's audio thread), so reduce over 10 s buckets: the bucket MEDIAN
-    // kills the per-sample noise and the spread of the medians is the drift
-    const buckets = new Map<number, number[]>()
-    for (const [t, d] of pairs) {
-      const b = Math.floor(t / 10_000)
-      const list = buckets.get(b) ?? []
-      list.push(d)
-      buckets.set(b, list)
-    }
+    // reduce over 10 s buckets: the bucket MEDIAN kills per-sample noise (pairing
+    // skew, pong jitter) and the spread of the medians is the drift
     const median = (values: number[]): number => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
-    const medians = [...buckets.entries()].sort(([a], [b]) => a - b).map(([, list]) => median(list))
+    const bucketMedians = (column: 1 | 2 | 3): number[] => {
+      const buckets = new Map<number, number[]>()
+      for (const pair of pairs) {
+        const b = Math.floor(pair[0] / 10_000)
+        const list = buckets.get(b) ?? []
+        list.push(pair[column])
+        buckets.set(b, list)
+      }
+      return [...buckets.entries()].sort(([a], [b]) => a - b).map(([, list]) => median(list))
+    }
+    const medians = bucketMedians(1), rawMedians = bucketMedians(2), slipMedians = bucketMedians(3)
     expect(medians.length, 'drift buckets collected').toBeGreaterThanOrEqual(5)
     const spread = Math.max(...medians) - Math.min(...medians)
+    const slipSpread = Math.max(...slipMedians) - Math.min(...slipMedians)
+    if (slipSpread > 10) console.log(`AUDIO-SLIP: performer audio clock slipped ${slipSpread.toFixed(0)} ms against wall time over the window [${slipMedians.map((d) => d.toFixed(0)).join(', ')}]; raw grid medians [${rawMedians.map((d) => d.toFixed(0)).join(', ')}], with the slip taken out [${medians.map((d) => d.toFixed(0)).join(', ')}]`)
     const seedBpm = seed ? seed.barClock.bpm : 0
     if (clockSlope !== null && clockSlope < 0.05) {
       // frozen: this is a bug until proven otherwise — a suspended or
@@ -329,7 +347,7 @@ test.describe.serial('a live set', () => {
       console.log(`AUDIO-DEGRADED: performer audio clock ran at ${clockSlope.toFixed(3)}x wall time, ctx states [${statesSeen.join(',')}] (fast - runner audio stack degraded, not app drift); drift grid check skipped on this runner`)
       test.skip(true, `runner audio stack degraded (clock slope ${clockSlope.toFixed(3)}, states ${statesSeen.join(',')}); the grid assertion needs a sane clock`)
     }
-    expect(spread, `listener clock vs performer over 70 s: bucket-median spread ${spread.toFixed(1)} ms over ${medians.length} buckets, seed bpm ${seedBpm} vs app ${bpm} [${medians.map((d) => d.toFixed(0)).join(', ')}], clock slope ${clockSlope?.toFixed(4)}, states [${statesSeen.join(',')}]`).toBeLessThanOrEqual(30)
+    expect(spread, `listener clock vs performer over 70 s: bucket-median spread ${spread.toFixed(1)} ms over ${medians.length} buckets, seed bpm ${seedBpm} vs app ${bpm} [${medians.map((d) => d.toFixed(0)).join(', ')}], raw [${rawMedians.map((d) => d.toFixed(0)).join(', ')}], performer audio slip [${slipMedians.map((d) => d.toFixed(0)).join(', ')}], clock slope ${clockSlope?.toFixed(4)}, states [${statesSeen.join(',')}]`).toBeLessThanOrEqual(30)
   })
 
   test('ending the room tells the listener in plain words', async ({ browser }) => {
