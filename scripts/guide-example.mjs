@@ -76,6 +76,13 @@ try {
     await page.locator('[data-track="toolbar.zoom_in"]').click()
     await page.waitForTimeout(150)
   }
+  // and out until a long song fits
+  for (let i = 0; i < 8; i++) {
+    const box = await page.locator('.clip').first().boundingBox()
+    if (!box || box.x + box.width <= 1270) break
+    await page.locator('[data-track="toolbar.zoom_out"]').click()
+    await page.waitForTimeout(150)
+  }
   if (focus) {
     const index = song.tracks.findIndex(t => t.name === focus)
     if (index === -1) throw new Error(`no track named "${focus}" in the example`)

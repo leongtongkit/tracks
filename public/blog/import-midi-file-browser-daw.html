@@ -18,17 +18,37 @@
     <link rel="stylesheet" href="/site.css" />
     <script type="application/ld+json">
       {
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        "name": "How to import a MIDI file into your browser DAW",
-        "description": "Load a standard MIDI file into the Tracks browser studio so its notes, velocities, and tempo become an editable project on the piano roll.",
-        "step": [
-          { "@type": "HowToStep", "name": "Have a standard MIDI file ready", "text": "Get a .mid or .midi file — exported from another DAW, downloaded as a MIDI pack, or bounced from a notation app." },
-          { "@type": "HowToStep", "name": "Open Tracks and use the Open button", "text": "In the Tracks toolbar, click Open and pick the .mid file the same way you would open a saved .tracks.json project." },
-          { "@type": "HowToStep", "name": "Let Tracks build a project from the file", "text": "Tracks reads every track in the MIDI file, turns channel-10 parts into a drum track, gives everything else a synth track, and sets the project tempo from the file's first tempo marker." },
-          { "@type": "HowToStep", "name": "Check the result on the piano roll", "text": "Open each imported track and confirm the notes, timing, and velocities look right before you keep working." },
-          { "@type": "HowToStep", "name": "Assign real sounds and keep building", "text": "Swap in synths, drum kits, or SoundFonts on the imported tracks, then arrange, mix, and export the project like any other Tracks song." }
-        ]
+              "@context": "https://schema.org",
+              "@type": "HowTo",
+              "name": "How to import a MIDI file into your browser DAW",
+              "description": "Load a standard MIDI file into the Tracks browser studio so its notes, velocities and first tempo become an editable project on the piano roll.",
+              "step": [
+                      {
+                              "@type": "HowToStep",
+                              "name": "Have a standard MIDI file ready",
+                              "text": "Get a .mid or .midi file — exported from another DAW, downloaded as a MIDI pack, or bounced from a notation app."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Open Tracks and use the Open button",
+                              "text": "In the Tracks toolbar, click Open and pick the .mid file the same way you would open a saved .tracks.json project."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Let Tracks build a project from the file",
+                              "text": "Tracks builds one track for each MIDI track that has notes. A track whose notes are mostly on channel 10 becomes a drum track; the others become synth tracks on the default sound. The project takes the file's first tempo, rounded to a whole BPM between 40 and 240, and its first time and key signatures."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Check the result on the piano roll",
+                              "text": "Open each imported track and confirm the notes, timing, and velocities look right before you keep working."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Assign real sounds and keep building",
+                              "text": "Swap in synths, drum kits, or SoundFonts on the imported tracks, then arrange, mix, and export the project like any other Tracks song."
+                      }
+              ]
       }
     </script>
     <script type="application/ld+json">
@@ -62,21 +82,21 @@
         <h1>How to import a MIDI file into your browser DAW</h1>
         <p class="art-meta">By Tongkit Leong · August 2, 2026 · 7 min read</p>
 
-        <p class="lede">In <a href="/studio">Tracks</a>, click the Open button in the toolbar and pick a .mid or .midi file — the same button you use to reopen a saved project. Tracks reads the file, builds a track for each part, turns channel-10 parts into a drum track, and sets the tempo from the file's tempo marker, so you land on an editable piano roll instead of a dead file icon.</p>
+        <p class="lede">In <a href="/studio">Tracks</a>, click the Open button in the toolbar and pick a .mid or .midi file — the same button you use to reopen a saved project. Tracks reads the file, builds a track for each MIDI track with notes, makes tracks with a majority of channel-10 notes into drum tracks, and sets the tempo from the first tempo marker it finds, so you land on an editable piano roll instead of a dead file icon.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
         <h2>What happens when you import a MIDI file</h2>
-        <p>A standard MIDI file is a list of instructions, not a recording: which note played, how hard it was hit, and exactly when it started and stopped, organized into separate tracks and channels. When Tracks imports one, it walks through every track in the file and rebuilds it as a real Tracks track with real notes on the piano roll — not a locked, opaque blob.</p>
+        <p>A standard MIDI file is a list of instructions, not a recording: which note played, how hard it was hit, and exactly when it started and stopped, organized into separate tracks and channels. When Tracks imports one, it walks through the tracks in the file and rebuilds each one containing notes as a real Tracks track with real notes on the piano roll — not a locked, opaque blob.</p>
         <p>Specifically, for each track in the file Tracks:</p>
         <ul>
-          <li><strong>Reads the note name from the file</strong> if the track has one, and uses it to label the new Tracks track.</li>
-          <li><strong>Detects drum parts automatically.</strong> Anything sent on MIDI channel 10 — the General MIDI percussion channel that virtually every DAW and notation app uses for drums — becomes a drum track in Tracks. Everything else becomes a synth track.</li>
-          <li><strong>Converts velocities</strong> so the exact hardness of each note hit carries over, which matters for how human a part feels — see <a href="/blog/velocity-editing-piano-roll">how to edit note velocity</a> if you want to keep shaping it afterward.</li>
-          <li><strong>Sets the project tempo</strong> from the first tempo marker found in the file, so the imported notes land at the same speed they were written at.</li>
+          <li><strong>Reads the track name from the file</strong> if the track has one, and uses it to label the new Tracks track.</li>
+          <li><strong>Detects drum parts automatically.</strong> A MIDI track with a majority of its notes on channel 10 — the General MIDI percussion channel — becomes one drum track in Tracks. Other MIDI tracks become synth tracks, even if they contain some channel-10 notes.</li>
+          <li><strong>Converts velocities</strong> into the studio’s velocity range, with very low velocities raised to its minimum, which matters for how human a part feels — see <a href="/blog/velocity-editing-piano-roll">how to edit note velocity</a> if you want to keep shaping it afterward.</li>
+          <li><strong>Sets the project tempo</strong> from the first tempo marker found in the file, rounded to whole BPM and limited to 40–240 BPM.</li>
           <li><strong>Skips empty tracks</strong> and stops after 24 tracks, which covers the overwhelming majority of real songs — a MIDI file with more parts than that is unusual outside of orchestral scores.</li>
         </ul>
-        <p>What it does not do is guess a sound for you beyond drums-or-not. A MIDI file carries no audio and no instrument definition Tracks can read directly, so every non-drum track opens on a default synth. That is normal for MIDI import anywhere, not a Tracks limitation — see <a href="/blog/export-midi-file-browser-daw">how MIDI export works</a> for the same trade-off in the other direction.</p>
+        <p>What it does not do is guess a sound for you beyond drums-or-not. A MIDI file carries no audio; although it can contain instrument program changes, Tracks does not use them to choose sounds, so every non-drum track opens on a default synth — see <a href="/blog/export-midi-file-browser-daw">how MIDI export works</a> for the same trade-off in the other direction.</p>
 
         <h2>Where a MIDI file to import comes from</h2>
         <p>You do not need Tracks to have made the file. Anything that produces a standard MIDI file will work:</p>
@@ -98,10 +118,17 @@
         <p>The same Open button you use to reopen a saved <code>.tracks.json</code> project also accepts MIDI files. Click it and choose the .mid or .midi file from the picker.</p>
 
         <h3>Step 3: Let Tracks build the project</h3>
-        <p>Tracks parses the file and replaces the current project with a new one built from its contents — one track per part, drums separated out, tempo set. Because this swaps out whatever was open, save or export anything you were already working on first if you want to keep it.</p>
+        <p>Tracks parses the file and replaces the current project with a new one built from its contents — one track per MIDI track containing notes, drum or synth chosen for each track, tempo set. Because this swaps out whatever was open, save or export anything you were already working on first if you want to keep it.</p>
 
         <h3>Step 4: Check each track on the piano roll</h3>
         <p>Open the imported tracks one at a time and look over the notes. Confirm the drum track actually contains drum hits, check that note lengths and velocities look reasonable, and nudge anything that came in from a file with unusual quantization or overlapping notes.</p>
+
+        <figure class="guide-example">
+          <img src="/media/guides/import-midi-file-browser-daw.jpg" width="1280" height="720" loading="lazy" alt="Tracks studio with three tracks, Piano part, Bass part and Drums, laid out as a MIDI import would be, with the Piano part's 16 notes open in the piano roll." />
+          <figcaption>Laid out the way an import arrives: one track per MIDI part, with the drum part on its own drum track and the Piano part and Bass part both on the default synth, since Tracks does not take sounds from a MIDI file. The Piano part is open in the piano roll, ready to edit or give a real instrument.</figcaption>
+          <audio controls preload="none" src="/media/guides/import-midi-file-browser-daw.mp3"></audio>
+          <a href="/studio#s=1.7VlLb-M2EP4rwZzZQLIetnXbxfaQwwIFWvQS-MCIlM1aIrUk5SQN_N-LoWTJylILa0-LVCdb0TffPDgznInf4ATZioCkFYcMHqpaacvZ3deHLw93_IVWdcmBwFNdQRYGAYEjf4XsDbRSFrKAgMlpiZIV_UdpOBOwouJ_ij2CZFNBFhNgXEIW4zte1eorrSF73KEol9y03yuqj1x3D6VSNcorCZnVDSdgLNWtPi4ZZGGKZJrmR5R4A8Egg4ClKxpsttB784egUt3VKErgKFASzKu0ByBQU5sfUMkJsnDwXwrE5tTyvdKvkEFjuAYCJyVyjvBKMQTWqnwFAvtS4GNwHyTow8vfCDMYqjMBZXJnHZf0qeTs4sszPSGDoc9AQOXWPWIkeSXcl0LI9i8lP_ES2dcEGikMxuMNctVI64xm3DYIDVcETK05ZQhOzmdypbSgpfnIWncEigqx73VraoVyyc14bQ-Q4ZkUorRcI9y-1mhaqZ5ragweemNVUUAWB5jnmhslqczd6W4w706fqtaa4D5ydfAXJqB7PLv3yEorl7nU5QQmhTMzTAiYzjmNn6tkZMs7-KpDxwP6TKAslEunS0wxcs5LDllCwFK959YgXS1cbgeDioC0lgXulHwMwf0MDoz5i6tQzfDVIzBhrNJWKIndQthcN-bgKic_KN1gfOsDbWuJ8ZJi8Wh-4voJduRauiv77gyZFi5jMOJWyYudlXiBLDyPNI0FnwS6sSHA1LM0bRvDVtRLdmaNpS6h2Aw506vDZOud8IvFV2Kpa1p7bAbxiKH1fkyAPdN5uU4IFJyzp0tmDdoxybqIjYWN-Jd3aZ4j87XJESZORU2XZ3sqZOdf29FXmBDAdFO5UByFhQw2wQauCnI7ABDcBtPRtV8fGGSyKUvSXQppQHpFWwLU2s6ZIIjQhZJT0_bMzaXVO08wupS1yec-H7_X0PKGBNpmEBBQkpsDqsXmism9iCwi_0-RHVanaiQrFF5T7VjUinbjDXZhzQ23D5Lxl_ZGrMRLW80nVTbVpf3VVDoNVYOt7dJpVKn6B_7NVehwjZoDLwsgUGh8FUZDGyDwrbv8LhMdutdJ1pwehdwPgu76HUtuvZIHsT-MlaYe2WutOwK5qur33fegMYwlg-y3cNMPDtGod4Wj1oWwih55U7e3yd7dAFOswX0QEyhKpXQbc8Z_N-_vHtpPF0nvThIg2nDJPnVjk2Sf25NvbN1YN3e75k6ANWjpG2aAxqmlPfieFVs3bazCLk4gL0V9NTpHYZpEaYyj8zBpl1zu8S4LUwJSWd515P49a_QlWdpZARv_ZYhbuQRusaEPG_uxKx927cdGM3jjGfYmM3hTH3brx65n8G5m2Lv1YZOJs_Ae3ITBoffkpph9R5dMMXvPbjUB9h7eRFKE3tMbMe-wDxhujJs3H3co7cqA53mcF5wNG-RnasyyQC4L5LJALgvkskAuC-Qisoh8XJFlgVwWyJ9bIJMgWK9ZwOYvkOHVmB6l_Zi-8eyEE1DvnjfCRl7a9MdQ7zp2jY1DL23o8-wK61-aRmC_vaHPtzi6abNJks2KFu5a7ir5i7uR-62GdY_LVvNBtC5bzbLVLFvNstX82hPnIrKILFvNstX8oltN-LSOkiT9mZ_FVsOIPvz4kFyN8z7oxAIU3s7qg0abH65VN7D6oBO2Rrez-qATtsa3s_qgE7Ymt7P6oBO2prez-qATtq5vZ_VBJ2zd3M7qg07Yur2d1QedsDWcUVxe7FR1zSmvGfUVzigwL3bK3hkl5sVO2TujyLzYKXtnlJkXO7L3u39x7C6zdzuJ_wc">Open this example in the studio</a>
+        </figure>
 
         <h3>Step 5: Assign real instruments and keep working</h3>
         <p>Every imported track starts on a default sound, so this is the point to load the synth, drum kit, or SoundFont you actually want — see <a href="/blog/free-instruments-in-browser">free instruments in the browser</a> and <a href="/blog/soundfont-instruments-explained">SoundFont instruments explained</a>. From there the imported song behaves like any other Tracks project: mix it, arrange it, and export it however you need.</p>
@@ -110,7 +137,7 @@
         <p>Tracks' Open button quietly does two different jobs, and it is worth knowing which one you are triggering:</p>
         <ul>
           <li><strong>Opening a <code>.tracks.json</code> file</strong> restores an exact Tracks project — every effect setting, mixer level, and arrangement decision, exactly as you left it.</li>
-          <li><strong>Importing a <code>.mid</code> or <code>.midi</code> file</strong> rebuilds only the notes into a fresh project — no mixer settings, no effects, because none of that exists in a MIDI file to begin with.</li>
+          <li><strong>Importing a <code>.mid</code> or <code>.midi</code> file</strong> rebuilds the notes into a fresh project and reads the first tempo, time signature, and key signature it finds. It does not restore Tracks mixer or effect settings from MIDI.</li>
         </ul>
         <p>If you are moving your own work between devices or back into Tracks later, the <code>.tracks.json</code> save is the one that keeps everything intact. Reach for MIDI import specifically when the notes are coming from somewhere that is not Tracks.</p>
 
@@ -123,7 +150,7 @@
         <p>Tracks decides per track based on which channel most of its notes are on. If most of a track's notes sit on MIDI channel 10, the whole track imports as a drum track; otherwise it imports as a synth track.</p>
 
         <h3>Does the tempo of my imported song match the original file?</h3>
-        <p>Yes, as long as the file has a tempo marker — Tracks reads it and sets the project's BPM to match, so the notes play back at the intended speed rather than whatever tempo your last project happened to be at.</p>
+        <p>Tracks reads the first tempo marker it finds, rounds it to a whole BPM, and limits it to 40–240 BPM. Tempo changes later in the file are not followed.</p>
 
         <h3>Can I import a MIDI file into a project I already have open, without replacing it?</h3>
         <p>Importing builds a new project from the file rather than merging into your current one. If you want to combine an imported part with existing work, import the MIDI file first, then copy the notes you need into your other project's piano roll.</p>
