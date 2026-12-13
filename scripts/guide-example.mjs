@@ -121,6 +121,9 @@ try {
   await page.screenshot({ path: image, type: 'jpeg', quality: 82 })
   const out = { slug, image: `/media/guides/${slug}.jpg`, imageBytes: statSync(image).size, href: `/studio${hash}` }
   if (audio) {
+    // a dialog opened by --click (such as Share) would cover the export buttons
+    const close = page.getByRole('dialog').getByRole('button', { name: 'Close' })
+    if (await close.isVisible().catch(() => false)) await close.click()
     const [download] = await Promise.all([
       page.waitForEvent('download', { timeout: 120_000 }),
       page.getByRole('button', { name: 'MP3', exact: true }).click(),
