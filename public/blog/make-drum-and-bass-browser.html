@@ -21,14 +21,43 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make drum and bass in your browser",
-        "description": "Build a complete drum and bass track in the Tracks browser studio — program a fast chopped breakbeat, a deep rolling sub bass, and a sparse, punchy arrangement, then mix and export.",
+        "description": "Build an 8-bar drum and bass sketch in the browser at 174 BPM in F minor: a two-step 909 break with ghost snares, a Reese-style Fat Saw bass holding long notes, and half-time Warm Pad chords.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Drum and bass typically sits between 160 and 180 BPM, with 174 BPM as the genre's most common tempo." },
-          { "@type": "HowToStep", "name": "Program the chopped breakbeat", "text": "Open the drum machine and lay down a fast, syncopated break pattern with an off-grid snare, then use the piano roll or step grid to chop and rearrange individual hits so the pattern feels edited rather than looped." },
-          { "@type": "HowToStep", "name": "Write a rolling sub bass", "text": "Add a synth track, use a sine or triangle wave for a clean low end, and write a bassline that moves and glides under the break rather than sitting on one static note." },
-          { "@type": "HowToStep", "name": "Keep the arrangement sparse", "text": "Resist adding extra layers. Most of a drum and bass track's power comes from how little is playing at once, with the break and bass carrying entire sections alone." },
-          { "@type": "HowToStep", "name": "Build the arrangement in energy stages", "text": "Structure the track around an intro break, a drop where the full bass and break lock in, a stripped-back breakdown, and a second drop, rather than a conventional verse-chorus form." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Balance the break and sub bass so neither buries the other, compress the drum bus for punch, keep the low end mono, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set your tempo",
+            "text": "Pick a tempo inside the 160 to 180 BPM band; the example runs at 174 BPM in F minor."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program the two-step break",
+            "text": "On a 909 track, put the kick on beat 1 and the and of 3, the snare on 2 and 4, and add quiet ghost snares and eighth hats."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write a Reese bass",
+            "text": "Add a Fat Saw track and hold one long note per two bars, following the chord roots."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add half-time pads",
+            "text": "Play Warm Pad chords that change every two bars so they move at half the speed of the break."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Lock the bass to the kick",
+            "text": "Use the Duck section on the bass strip with the break as the source so the bass dips under each kick."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Arrange it",
+            "text": "Lay out intro, drop, breakdown and a second drop by adding and removing parts."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Balance and export",
+            "text": "Balance the break against the bass, then export the song."
+          }
         ]
       }
     </script>
@@ -63,85 +92,95 @@
         <h1>How to make drum and bass in your browser</h1>
         <p class="art-meta">By Tongkit Leong · August 8, 2026 · 8 min read</p>
 
-        <p class="lede">Drum and bass is built from a fast, chopped breakbeat near 174 BPM, a deep rolling sub bass, and an arrangement that stays deliberately sparse — and you can program all three from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
+        <p class="lede">Drum and bass is a fast, chopped breakbeat near 174 BPM, a heavy bass that holds long notes underneath it, and an arrangement that stays deliberately sparse. You can program all three from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a drum and bass track</h2>
-        <p>Drum and bass moved fast and stayed weird from the start, but almost every subgenre of it shares the same three load-bearing elements:</p>
+        <h2>What the example song contains</h2>
+        <p>The example below runs 8 bars at 174 BPM in F minor, and it has only three tracks. That is on purpose, because the genre gets its weight from how little is playing at once:</p>
         <ul>
-          <li><strong>A chopped breakbeat</strong> — a drum pattern built from short, rearranged snare and kick hits rather than a straight loop, giving the rhythm a jittery, edited feel even at high speed.</li>
-          <li><strong>A rolling sub bass</strong> — a low, often sliding or reese-style bassline that fills the space between drum hits and carries most of the track's weight.</li>
-          <li><strong>Extreme sparseness</strong> — drum and bass tracks often run with just the break and bass playing for long stretches, using restraint rather than density to build tension.</li>
-          <li><strong>Half-time and double-time contrast</strong> — many tracks drop into a half-time feel for a breakdown, then snap back to full-speed breaks for the drop, using tempo *feel* rather than actual BPM changes to shift energy.</li>
-          <li><strong>Wide dynamic range</strong> — quiet, spacious intros and breakdowns set up drops that hit harder by contrast.</li>
+          <li><strong>Break:</strong> a drum track on the 909 kit. Kick and snare carry the pattern, ghost snares and hats fill the gaps around them.</li>
+          <li><strong>Reese Bass:</strong> the Fat Saw preset holding one long note for every two bars.</li>
+          <li><strong>Warm Pad chords:</strong> the Warm Pad preset playing one chord every two bars, so the harmony moves at half the pace of the drums.</li>
         </ul>
-        <p>Tracks has what you need for this built in — the drum machine and piano roll for chopping the break, a subtractive synth for the sub bass, mixer automation for filter and volume drops, and sidechain ducking to keep the low end tight under the break.</p>
 
-        <h2>Step 1: Set your tempo</h2>
+        <figure class="guide-example">
+          <img src="/media/guides/make-drum-and-bass-browser.jpg" width="1280" height="720" loading="lazy" alt="The Break drum track at 174 BPM in F minor open in the piano roll, with crashes at bars 1 and 5, open hats, and the velocity lane showing loud kicks and snares beside quiet ghost notes, above the Reese Bass and Warm Pad chords" />
+          <figcaption>Listen for the kick landing on beat 1 and the "and" of 3, with the snare cracking on 2 and 4 and quiet ghost snares (velocity 0.3) tucked in between. The Fat Saw bass holds F, Db, Ab and Eb for two bars each at 174 BPM.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-drum-and-bass-browser.mp3"></audio>
+          <a href="/studio#s=1.7VtNj-M2Ev0rjTpzGqI-bFm3DJIgc1hgsVnsHgY-0BJtCy2JGn14urfR_31R1IepbnLsCiZBkvZp2vYr8pEq1uOza57hBInPoBKlhAR-bPryTlTZ3U607V1e3f18V-aVaoDBri4h4euQwYN8guQZGqU6SCIGbSoKDB6QLwy6vJS_5gcEVX0JScggkxUkIX4my1r9Q9SQfN5iqKxkO_xdiuZBNuOLQqka41UFSdf0kkHbiaaDxGMgqwySwMfBGpE-YMQz5BkkIDf-zpcig3lBHxspHoDBQ45BkDV92QKDWnTpEcc_QcJn8Kcq74BBKjp5UM0TJNC3Etd-UnkqEV6qDIG1Kp6AwaHI8aV370VI__E_CGsh4d4LA9WmmpisxK6Q2bSMr-KEI7TiKzBQaadfegxaWeb6j31eDe8U8iQLHH3NoK_yFrfiGVLVV50mncmuRyj3GbR1g8tOvPvo5YUZk-5F0f6dZ90y2JeIfT13I7pc6dTOZN0dIcFnss-LTjYI755qpFaor7VoMSPSvlP7PSSh53kMGtmqSlSpfroxptzph3Jg490H-gj8G3NPv3zRn-OootRJK3ROYFJomhzPyLi4Bv_1owWXV3B_RIdn9AuDYq90Ok17ijunVyn1GexEc5Bdi8PVuc5t7zyFxwZmnn5KthG8e8IYuOeP-nA2GX70GbK87VTT5arCQpF3adO3R31y0qNqen3ijmI4S5ksBB6eRp5ks4MtM6PHEz8-w6zJdcbgjneqmniW-SMk_GUx0zJwl-MyYgaZ-lq1oqyxPoVG5EhrGTVtRXzOmXk6TLZ5Efaw0Ahb6Xp1wGIQLkYYVr8cAMulXuU6YrCXMttNmXWeHZNs3LFlcJv_T45pnuLIJuUAE6cU7ZhnB5FX4_qGYu5jQow1MXmGh7yDBDbeBowDuTkDEDxsph5u-PNTBknVFwUb9WDlsXmiDQPRdeNiPC_AJRRStEPNjKcqr1eCuyuyIfn0v5_fzjCMyxkMxcBjoCrZHnFaLK6Y3LeQW8j7DNni6VR9le0VytRwIxpCx-sNVuFGtrL7VGXycVDEMn8cTvNJFX05lb9aVHqGssfSNlUaVaj5hfyiT-hZRtujLPbAYN_gRzw4lwEGX0bxmy5zuLwxspbiIa8O50Atv8vIjTXymB-Oy0lXllhz1i2DVJX16-p7bHAbiwySDzyeLw7BonbxRelCWCkeZF8PanLQCuAa1bv3Qgb7Qqlm2PNM_tS-1h4x3y6ieTmRh-hWVtkP47Wpyj4OT77v6h6L9VjcGWQ9Mn3GDGjw1jI8-HlULN2i7xRWcQZpkdfGrTn1Ip6t9wGYl-xCVgfUsgDNgerkWJHnz7N-vJyw6bIQrBhMohHpDP4GOPRncGQD-2fkZkauTSBu1DfHDQ00txKO7YStYBdhTuNxv7bCDSpobGa8T6Hi26kYzyW-Au5gHlB20Ap20Q5oPAy0AT6vcTn05e024CElra1g1xpD0hpDGu1L2AXtSzwWtCMS7YiY3CsKlRUtuR1wB_M1ZQetYBftNY0H7cHHlHy1gl20YxLtDWX7rGAXjw2NBzEBOUmauENyXCnowrukgaZRNJEiqhSnFFl-jaiZeKuoudLWjnYulCZq3CdSJ6mgHe2kTtNBfo22LZKdJFjcoVjOZKcpHCdplom2jrwE6yG_hY_8VwGXlrp2wm3Dr5ZoWoYt8dbh1wv2VhV1niaS5s5o-218CaU9f5Li2tFO1jTN5deI7uIgkZSUO6TUeZBo0stJ2mtHO6nT1HcBv6wa14i16VZIntOOdhonmlL7HpE6SdntaCd1mrL7ZANKc6BUC0qTa58kv3a0kzpNfn2itfRJ3tKOdlKnaa9P0l472kmF5hh9qmX0SfrlE02jC-9iTxIxO9pJnSZiC_jF2usTfaZPMpp2tHOhNL3zYyJ1kj7a0U7qNH30qfY0IIlYQLSnLrzrezeSiJnoizf2gBNv7IFD9Bw39iX80o09INrZV3jXjX2LPz-0sm31z9yftzjC8O176m12u93q3LPyLylbefdx6EsYG1fap6o7OhtXfhbd3a-6y8LoXdkNA_zevSsf-JuGjg_8UktHYLR0hGZLR7hsJKHNe3Had9C_somW7SscU3LZvhJd2b8STA0pU__KauxI4db-FT61u8QjHOMm_HvrYBkSd25gwa2YOljCZU_JrYnld2hiib341sRyC7mF_MVCvlsTC1ahWxfLX72LxWzoPo8dfLObhe_3K9-XHr2bZW045yiwu6bYgjW-E19-lbuyDez67iG0gbkJdlqILN2IcCXis4X4r2jKu3-K7A7vCNnVPmIKWxqJWr_xx_fAf0BrMGt4FFmu1tH5au0vrtbx1T7i7byXpzXty8qcdvW38RF8_aYPfv3KSPDrjMRm9AWTi4gHW8Dv49cuQnuVbLzdGY6D378_A_EHt8APB8TYCYt5CP9s7mH8j0GDeRgcz2gfVgbrm3-4hdxC3kfId_MPN_vwp7QPKIPfpw0e5Jdf8sNRP8CdFIMNOImi1xdP_TPM8DZe8Mb3vfO7aCTmd7dvXcjaT_d-HP-Gnvo1KudbF2L-RGGFrq6GojpZoLEFalibS1AHVyvUztXwS78N61iYHWuna9iwlc2GXcZGBGxsYN-4u-100RiuHf8H">Open this example in the studio</a>
+        </figure>
+
+        <h2>Pick a tempo inside the 160 to 180 BPM band</h2>
         <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. Drum and bass covers a narrower range than most electronic genres, but the exact number still shapes the feel:</p>
         <ul>
-          <li><strong>Jump-up and liquid:</strong> 160–172 BPM. Slightly more laid-back, more room for the break to breathe.</li>
-          <li><strong>Classic and neurofunk:</strong> 172–176 BPM. The most common range, and where 174 BPM has become close to a genre default.</li>
-          <li><strong>Jungle-leaning and faster styles:</strong> 176–180 BPM. More frantic, closer to the genre's early-90s roots.</li>
+          <li><strong>Jump-up and liquid:</strong> 160 to 172 BPM. Slightly more laid-back, more room for the break to breathe.</li>
+          <li><strong>Classic and neurofunk:</strong> 172 to 176 BPM. The most common range, and where 174 BPM sits. The example uses it.</li>
+          <li><strong>Jungle-leaning and faster styles:</strong> 176 to 180 BPM. More frantic, closer to the genre's early-90s roots.</li>
         </ul>
-        <p>174 BPM is the safest starting point if you're not sure which corner of the genre you're aiming for — you can always nudge it a few BPM in either direction once the break is programmed.</p>
+        <p>174 BPM is the safest starting point if you are not sure which corner of the genre you are aiming for. You can nudge it a few BPM in either direction once the break is programmed.</p>
 
-        <h2>Step 2: Program the chopped breakbeat</h2>
-        <p>Add a track and open the drum machine. Start with a base pattern that leans on syncopation rather than a plain backbeat: kick on the first step, a second kick tucked in just before the snare instead of squarely on the beat, and the snare landing slightly off from where a straight beat would put it. This uneven placement is what gives a break its rolling, off-kilter feel compared to a house or techno kick pattern.</p>
-        <p>Once the base pattern feels right, the real character comes from chopping it. Open the piano roll or step grid and start editing: shorten individual hits, repeat a snare twice in quick succession, drop a kick out of one bar entirely, or shift a hat slightly off-grid. Real breakbeats were built by editing sampled drum loops into new shapes, and recreating that editing process — cutting, repeating, and rearranging short hits — is what makes a programmed break sound alive instead of looped. See <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a> for how to loosen a pattern off the grid without losing the pocket.</p>
+        <h2>Program the two-step break</h2>
+        <p>Add a track, choose the drum type and pick the 909 kit. At this speed the beat is a two-step: the kick falls on beat 1 and again on the "and" of 3 (beat 2.5 in the piano roll's numbering, counting from 0), while the snare lands on beats 2 and 4. The second kick sitting just before the snare, rather than squarely on a beat, is what gives a break its rolling, off-kilter feel next to a house or techno kick pattern.</p>
+        <p>In the example, every bar uses General MIDI drum pitches: 36 for the kick, 38 for the snare, 42 for the closed hat and 46 for the open hat. The kicks sit at velocity 0.95 and 0.85, the snares at 0.95. Then the real character comes from the small notes around them:</p>
+        <ul>
+          <li><strong>Ghost snares:</strong> extra snare hits at velocity 0.3 on the last sixteenth before beat 2 and before the next bar. You barely hear them as separate hits, but the break stops sounding like a plain backbeat.</li>
+          <li><strong>Hats:</strong> closed hats on every eighth note, alternating velocity 0.55 and 0.4 so they pulse instead of ticking. An open hat on the "and" of 4 in the odd-numbered bars.</li>
+          <li><strong>Fills:</strong> in bars 4 and 8, the hats turn to sixteenths in the last beat, rising in velocity, and an extra kick lands on the "and" of 4. That tells the listener a change is coming.</li>
+        </ul>
+        <p>A crash (note 49) marks bar 1 and bar 5, the two places the pattern restarts. Open the Break track's Piano roll tab, pictured above, and you can edit every hit there, with each hit's velocity shown in the lane underneath. Real breakbeats were built by editing sampled drum loops into new shapes, and recreating that editing, by shortening a hit, repeating a snare twice or dropping a kick out of one bar entirely, is what makes a programmed break sound alive instead of looped. See <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a> for how to loosen a pattern off the grid without losing the pocket.</p>
 
-        <h3>Half-time drops</h3>
-        <p>For a breakdown section, thin the break down to just a kick and snare on a slower-feeling half-time pattern, or drop the drums out almost entirely and let the bass and pads carry the section. The contrast between a sparse breakdown and a full-speed break dropping back in is one of the genre's most reliable tools.</p>
+        <h3>Half-time pads over a full-speed break</h3>
+        <p>The pad plays one chord every two bars (8 beats), which feels like half the speed of the drums even though the tempo never changes. Many tracks use this contrast: a breakdown drops into a half-time feel, then the full-speed break snaps back for the drop. In the example the Warm Pad plays Fm, Db, Ab and Eb with each chord written between Db3 and Eb4, three notes per chord, and each note held for 7.6 beats so the chords join up.</p>
+        <p>The pad's top end opens up over the first four bars: the track has an automation lane on <strong>EQ high</strong> that rises from -12 dB at beat 0 to 0 dB at beat 16. You can draw the same thing on any track. Automation in Tracks covers volume, pan, the two sends and the three EQ bands. It does not reach the synth's filter, so the EQ high lane is the way to get a dull-to-bright sweep.</p>
 
-        <h2>Step 3: Write a rolling sub bass</h2>
-        <p>Add a new instrument track and open the subtractive synth. For a clean, weighty sub, start with a sine or triangle oscillator — the fundamental should sit low and pure, without a lot of harmonic content competing with the break's snare and hats.</p>
-        <p>Open the piano roll and write a bassline that moves: gliding between notes, sliding down at the end of a phrase, or holding a note and automating the filter cutoff to create movement without changing pitch. A bass part that sits still on one note for too long tends to feel static against a busy break, so aim for a line that breathes and shifts even if the notes themselves are simple.</p>
-        <p>For a heavier reese-style tone, layer two detuned sawtooth oscillators under the sub and run them through a low-pass filter, then automate the cutoff for movement. See <a href="/blog/synth-sound-design-subtractive-fm">Subtractive and FM sound design</a> for more on building a bass patch from the ground up.</p>
+        <h2>Write a Reese bass that holds long notes</h2>
+        <p>The example bass uses the <strong>Fat Saw</strong> preset: two detuned sawtooth oscillators, one with a three-voice unison, running through a low-pass filter with a little distortion. That is the recipe for a reese-style growl, and you do not need to build it by hand. Fat Saw sounds one octave below the note you write, so the written F3 in the piano roll is heard as F2, and the whole part stays above C2. Each note is held for 7.5 beats, a full two bars with a small gap, because a bass that sits still under a busy break feels like weight rather than clutter.</p>
+        <p>The roots follow the chords: F for bars 1 and 2, Db for bars 3 and 4, Ab for bars 5 and 6, Eb for bars 7 and 8. If you want it to move more, add a short pickup note before each chord change, or shorten a note so the break shows through. For a clean sub with no growl, <strong>Sub Sine</strong> is the other bass preset to try, but it sounds two octaves below what you write, so put it around MIDI 48 to 64 to hear it between C1 and E2. For more on building a bass patch from the ground up, see <a href="/blog/synth-sound-design-subtractive-fm">Subtractive and FM sound design</a>.</p>
 
         <h3>Locking the bass to the kick</h3>
-        <p>With a fast break and a low, sustained bassline, the kick and bass will fight for the same low-frequency space unless you manage it. A light sidechain duck on the bass triggered by the kick, or a short EQ cut on the bass around the kick's dominant frequency, keeps both audible without the low end turning to mud. See <a href="/blog/bassline-locks-with-kick">How to lock a bassline to the kick</a> for the full setup.</p>
+        <p>With a fast break and a low, sustained bassline, the kick and bass fight for the same low-frequency space unless you manage it. The example does it with the mixer's <strong>Duck</strong> section: the bass track's sidechain source is set to Break, with an amount of 0.3, so the bass dips every time the drum track plays. A short EQ cut on the bass around the kick's main frequency does a similar job. See <a href="/blog/bassline-locks-with-kick">How to lock a bassline to the kick</a> for the full setup.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 4: Keep the arrangement sparse</h2>
-        <p>The instinct when a track feels empty is to add another layer. In drum and bass, resist it. Some of the genre's most effective drops are just a break and a bass, nothing else, and the space is what makes the low end and the drum edits land as hard as they do. Before adding a new part, ask whether the section actually needs it or whether it just needs the existing parts arranged better.</p>
-        <p>When you do add extra elements — a pad, a vocal chop, a simple lead stab — keep them thin and use them to mark structure rather than to fill the mix. A single held pad chord under a breakdown, or one recurring stab that only appears at the drop, does more for the arrangement than a full second layer of instrumentation.</p>
+        <h2>Why the sparse arrangement works</h2>
+        <p>The instinct when a track feels empty is to add another layer. In drum and bass, resist it. Some of the genre's most effective drops are only a break and a bass, and the space is what makes the low end and the drum edits land hard. Before adding a new part, ask whether the section needs it or whether the existing parts need arranging better.</p>
+        <p>When you do add extra elements, such as a pad, a vocal chop or a simple lead stab, keep them thin and use them to mark structure rather than to fill the mix. A single held pad chord under a breakdown, or one recurring stab that only appears at the drop, does more than a full second layer.</p>
 
-        <h2>Step 5: Build the arrangement in energy stages</h2>
-        <p>Drum and bass arrangements are usually built around drops rather than a verse-chorus structure. A common shape looks like this:</p>
+        <h2>Arrange it as intro, drop, breakdown, drop</h2>
+        <p>Drum and bass arrangements are built around drops rather than a verse and chorus. Your 8-bar example is the core loop; to turn it into a track, copy it along the timeline and change what plays in each part. A common shape looks like this:</p>
         <ol>
-          <li><strong>Intro (8–16 bars):</strong> the break alone, or the break with a filtered, muted version of the bass, building anticipation before the drop.</li>
-          <li><strong>Drop 1 (16–32 bars):</strong> the full break and bass locked in together, along with any supporting stabs or pads.</li>
-          <li><strong>Breakdown (8–16 bars):</strong> strip back to a half-time feel or near-silence, often with a pad or vocal chop carrying the section.</li>
-          <li><strong>Drop 2 (16–32 bars):</strong> the full arrangement returns, sometimes with a variation on the break or an added layer for extra weight.</li>
-          <li><strong>Outro (8–16 bars):</strong> thin the arrangement back down, often ending on the break alone.</li>
+          <li><strong>Intro (8 to 16 bars):</strong> the break alone, or the break with a muted or filtered version of the bass, building anticipation before the drop.</li>
+          <li><strong>Drop 1 (16 to 32 bars):</strong> the full break and bass locked in together, along with any supporting stabs or pads.</li>
+          <li><strong>Breakdown (8 to 16 bars):</strong> strip back to a half-time feel or near-silence, often with a pad or vocal chop carrying the section.</li>
+          <li><strong>Drop 2 (16 to 32 bars):</strong> the full arrangement returns, sometimes with a variation on the break or an added layer for extra weight.</li>
+          <li><strong>Outro (8 to 16 bars):</strong> thin the arrangement back down, often ending on the break alone.</li>
         </ol>
-        <p>Block these sections out on the Tracks timeline before refining any single part — see <a href="/blog/song-structure-arrangement">How to arrange a song</a> for more on building a structure from scratch.</p>
+        <p>Block these sections out on the Tracks timeline before refining any single part. See <a href="/blog/song-structure-arrangement">How to arrange a song</a> for more on building a structure from scratch.</p>
 
-        <h2>Step 6: Mix and export</h2>
-        <p>Before you export, spend a few minutes balancing levels in the Tracks mixer:</p>
+        <h2>Balance the break against the bass and export</h2>
+        <p>Before you export, spend a few minutes on levels in the Tracks mixer. In the example the Break sits at volume 0.8, the Reese Bass at 0.75 and the Warm Pad at 0.5, with the pad's reverb send at 0.3.</p>
         <ol>
-          <li>Balance the break and sub bass first — at this tempo and this low end, if those two don't sit right together nothing else in the mix will fix it.</li>
-          <li>Apply a compressor on the drum bus with a fast attack and a moderate ratio to glue the chopped hits together into one consistent-sounding break.</li>
-          <li>Keep everything below roughly 150 Hz mono — a wide sub bass loses punch and can cause phase issues, especially on club systems.</li>
-          <li>Watch your master gain staging; fast, sparse drops can read as louder than they measure, so trust your meters over your ears when levels get close to clipping.</li>
+          <li>Balance the break and the bass first. At this tempo and with this low end, if those two do not sit right together nothing else in the mix will fix it.</li>
+          <li>Turn on the compressor (the <strong>Comp</strong> button) on the Break track, with a fast attack and a moderate ratio, to glue the chopped hits into one consistent break.</li>
+          <li>Keep the bass track's pan at the centre. A wide sub loses punch and can cause phase problems, especially on club systems.</li>
+          <li>Watch your master gain staging. Fast, sparse drops can read as louder than they measure, so trust your meters over your ears when levels get close to clipping.</li>
         </ol>
-        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
+        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online. See <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time, and Tracks never uploads it anywhere.</p>
 
         <h2>Frequently asked questions</h2>
 
         <h3>What BPM is drum and bass?</h3>
-        <p>Most drum and bass sits between 160 and 180 BPM. Jump-up and liquid styles lean toward 160–172 BPM, classic and neurofunk sit around 172–176 BPM, and faster jungle-leaning styles push toward 176–180 BPM. 174 BPM is a reliable starting point for most subgenres.</p>
+        <p>Most drum and bass sits between 160 and 180 BPM. Jump-up and liquid styles lean toward 160 to 172 BPM, classic and neurofunk sit around 172 to 176 BPM, and faster jungle-leaning styles push toward 176 to 180 BPM. 174 BPM is a reliable starting point for most subgenres.</p>
 
         <h3>What makes a breakbeat different from a regular drum loop?</h3>
-        <p>A breakbeat is built from short, individually placed and edited hits rather than a straight repeating pattern. Producers chop, repeat, reverse, and rearrange the kicks and snares so the rhythm feels syncopated and edited, which is what gives drum and bass its rolling, off-kilter energy even at high tempo.</p>
+        <p>A breakbeat is built from short, individually placed and edited hits rather than a straight repeating pattern. Producers chop, repeat, reverse and rearrange the kicks and snares so the rhythm feels syncopated and edited, which gives drum and bass its rolling energy even at high tempo.</p>
 
-        <h3>Why does my sub bass sound weak on laptop speakers?</h3>
-        <p>Sub-heavy bass built on a sine or triangle wave under roughly 80 Hz often won't reproduce on small speakers at all, so it can sound thin or missing on a laptop even when it's correctly balanced. Check the low end on headphones or a subwoofer, and consider layering in a touch of upper harmonic content so the bass still reads on smaller speakers.</p>
+        <h3>Why does my drum and bass sub bass sound weak on laptop speakers?</h3>
+        <p>Sub-heavy bass built on a sine or triangle wave under roughly 80 Hz often will not reproduce on small speakers at all, so it can sound thin or missing on a laptop even when it is correctly balanced. Check the low end on headphones or a subwoofer. A saw-based preset such as Fat Saw has upper harmonics, so it still reads on small speakers where Sub Sine would vanish.</p>
 
         <h3>Do I need to use a real chopped drum sample to get this sound?</h3>
-        <p>No. You can build a convincing chopped break entirely with the Tracks drum machine and piano roll by programming individual hits and editing their timing and length — the technique matters more than the source. If you do want to work from a real recorded break, Tracks' stem extraction can also pull drums out of an existing track. See <a href="/blog/split-song-into-stems">How to split a song into stems</a>.</p>
+        <p>No. You can build a convincing chopped break entirely on a Tracks drum track by programming individual hits and editing their timing and velocity in its piano roll. The technique matters more than the source. If you do want to work from a real recorded break, Tracks' stem extraction can also pull drums out of an existing track. See <a href="/blog/split-song-into-stems">How to split a song into stems</a>.</p>
 
         <h3>How long should a drum and bass track be?</h3>
         <p>Most drum and bass tracks run 4 to 6 minutes, long enough to fit two full drops with a breakdown between them. Shorter, DJ-tool-style tracks built around a single drop can run closer to 2 to 3 minutes.</p>
@@ -149,7 +188,7 @@
         <div class="cta-card">
           <div>
             <h3>Start building your drum and bass track now</h3>
-            <p>Drum machine, synth, sidechain, and automation — everything you need, free in your browser, no account required.</p>
+            <p>Drum machine, synth, sidechain, and automation, everything you need, free in your browser, no account required.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
