@@ -98,8 +98,8 @@ export async function startLive(app: DawApp): Promise<LiveSession> {
     slip.anchor(Date.now(), beat)
     send({ type: 'tempo', bpm: app.project.bpm, beat })
   }
-  // read every half second, not with the 30 s ping: at the listeners' 0.1% easing a
-  // 50 ms slip takes 50 s to close, so it has to be seen within seconds
+  // read every quarter second, not with the 30 s ping: at the listeners' 0.1% easing a
+  // 50 ms slip takes 50 s to close, so it has to be seen within a second or two
   const watchSlip = (): void => {
     if (!app.transport.playing || socket?.readyState !== WebSocket.OPEN) { slip.reset(); return }
     const beat = slip.read(Date.now(), app.transport.positionBeat(), app.project.bpm)
@@ -251,7 +251,7 @@ export async function startLive(app: DawApp): Promise<LiveSession> {
       reseedSignatures()
       outbox.flush(send)
       ping = setInterval(() => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }, 30_000)
-      clearInterval(slipTimer); slipTimer = setInterval(watchSlip, 500)
+      clearInterval(slipTimer); slipTimer = setInterval(watchSlip, 250)
     }
     ws.onmessage = event => {
       try {
