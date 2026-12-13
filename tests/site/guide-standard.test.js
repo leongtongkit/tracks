@@ -55,6 +55,15 @@ describe('guide standard', () => {
     expect(() => buildExample(song([kick, pad({ duck: { by: 'Nobody', amount: 0.5 } })]))).toThrow(/another track/)
   })
 
+  test('an example track can be a SoundFont track with no bank loaded, but not also a preset or a kit', () => {
+    const song = (track) => ({ name: 'Bank', bpm: 90, key: { root: 0, scale: 'major' }, bars: 1, tracks: [{ name: 'Piano', notes: [[0, 60, 1, 0.7]], ...track }] })
+    const p = buildExample(song({ soundfont: true }))
+    expect(p.tracks[0].kind).toBe('soundfont')
+    expect(p.tracks[0].soundfont.id).toBeNull()
+    expect(() => buildExample(song({ soundfont: true, preset: 'Warm Pad' }))).toThrow(/not more than one/)
+    expect(() => buildExample(song({ soundfont: true, kit: '808' }))).toThrow(/not more than one/)
+  })
+
   const rebuilt = posts.map(p => p.slug).filter(slug => !pending.has(slug))
   test.each(rebuilt)('%s carries its own picture or sound made in Tracks', (slug) => {
     const body = article(slug)

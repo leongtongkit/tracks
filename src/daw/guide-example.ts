@@ -14,6 +14,8 @@ export interface ExampleTrack {
   preset?: string
   /** a drum track with this kit (notes use General MIDI drum pitches: 36 kick, 38 snare, 42 hat …) */
   kit?: '808' | '909'
+  /** a SoundFont track with no bank loaded: Tracks ships no .sf2, so the reader loads one of their own (it plays silent until then) */
+  soundfont?: true
   /** mixer volume 0..1 */
   volume?: number
   /** mixer pan -1..1 */
@@ -59,9 +61,9 @@ export function buildExample(spec: ExampleSong): Project {
   p.loop = { on: true, start: 0, end: len }
   p.tracks = spec.tracks.map((t): TrackData => {
     if (!t.notes?.length) throw new Error(`track "${t.name}" has no notes`)
-    if (t.kit && t.preset) throw new Error(`track "${t.name}" has both a kit and a preset`)
+    if ([t.kit, t.preset, t.soundfont].filter(Boolean).length > 1) throw new Error(`track "${t.name}" can be a kit, a preset or a SoundFont, not more than one`)
     if (t.preset && !PRESETS.some(d => d.name === t.preset)) throw new Error(`track "${t.name}": no preset named "${t.preset}"`)
-    const track = t.kit ? newTrack(t.name, { kind: 'drums' }) : newTrack(t.name, { preset: t.preset })
+    const track = t.kit ? newTrack(t.name, { kind: 'drums' }) : t.soundfont ? newTrack(t.name, { kind: 'soundfont' }) : newTrack(t.name, { preset: t.preset })
     if (t.kit) track.drums.kit = t.kit
     if (t.volume !== undefined) track.mixer.volume = t.volume
     if (t.pan !== undefined) track.mixer.pan = t.pan
