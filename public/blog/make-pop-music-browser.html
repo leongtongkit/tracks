@@ -21,15 +21,43 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make a pop song in your browser",
-        "description": "Build a complete pop song in the Tracks browser studio — write a four-chord loop, program a groove that supports the vocal, lock the bassline to the kick, write a hook, then mix and export.",
+        "description": "Build an 8-bar pop chorus in the browser at 112 BPM in C major: House Piano chords on C, G, Am and F, a 909 groove with the clap on 2 and 4, an Upright Bass that hits with the kick, and a Pop Pluck hook that repeats.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Most pop sits between 100 and 130 BPM, depending on whether the song leans upbeat or mid-tempo." },
-          { "@type": "HowToStep", "name": "Write a four-chord loop", "text": "Open the piano roll on a synth or SoundFont piano and write a simple four-chord progression using plain triads, then repeat that loop under the whole song so the harmony never distracts from the hook." },
-          { "@type": "HowToStep", "name": "Program a groove that stays out of the way", "text": "In the drum machine, build a steady, uncomplicated beat with a strong backbeat, keeping fills reserved for section transitions so the groove supports the vocal instead of competing with it." },
-          { "@type": "HowToStep", "name": "Lock the bassline to the kick", "text": "Add a bass track and write a part that rhythmically matches the kick drum pattern, so the low end reads as one tight unit instead of two separate parts." },
-          { "@type": "HowToStep", "name": "Write and record the hook", "text": "Write a short, repeatable melodic phrase for the chorus, keep the lyric simple, and record several takes of the lead vocal, comping the best phrases into one performance." },
-          { "@type": "HowToStep", "name": "Build the pre-chorus lift", "text": "Add a pre-chorus section that raises energy just before the hook — thinning the arrangement, then building it back up, or riding a rising vocal line into the chorus." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Build a vocal chain with EQ, compression, and de-essing, balance the bass and kick, glue the mix bus, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set your tempo",
+            "text": "Pick a tempo between about 100 and 120 BPM that leaves room for a voice; the example uses 112 BPM in C major."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write a four-chord loop",
+            "text": "On a House Piano track, write C, G, Am and F, one chord per bar, with close voicings so the hand barely moves."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program a groove that stays out of the way",
+            "text": "On a 909 track, put the kick on beats 1 and 3, the clap on 2 and 4 and eighth-note hats, and save fills for the bar before a section change."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Lock the bassline to the kick",
+            "text": "Put a bass note under every kick hit, playing the root of the current chord."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write and record the hook",
+            "text": "Write a short hook in a narrow range that comes back unchanged, then record and comp the vocal with the count-in."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Build the pre-chorus lift",
+            "text": "Raise the energy into the chorus with a fill, a riser or a rising EQ high lane on the last bar."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mix and export",
+            "text": "Put the vocal up front, keep the kick and bass balanced, then export to WAV or MP3."
+          }
         ]
       }
     </script>
@@ -64,81 +92,92 @@
         <h1>How to make a pop song in your browser</h1>
         <p class="art-meta">By Tongkit Leong · September 9, 2026 · 9 min read</p>
 
-        <p class="lede">A pop song is built on a simple, repeatable chord loop, a groove that never distracts from the vocal, a bassline locked tight to the kick, and a hook you can hum after one listen — and you can build all four from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
+        <p class="lede">A pop song is built on a simple, repeatable chord loop, a groove that never distracts from the vocal, a bassline locked tight to the kick, and a hook you can hum after one listen. You can build all four from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a pop song</h2>
+        <h2>What makes a track read as pop</h2>
         <p>Pop production draws from every other genre, but a few things separate a track that reads as pop from one that reads as something else:</p>
         <ul>
-          <li><strong>A simple chord loop</strong> — a four-chord progression built from plain triads, usually the same loop repeating under verse, pre-chorus, and chorus alike.</li>
-          <li><strong>A groove built to support, not distract</strong> — a steady beat with a clear backbeat, saving any complexity for short fills between sections.</li>
-          <li><strong>A locked bassline</strong> — bass that rhythmically tracks the kick drum, so the low end reads as one solid element instead of two competing parts.</li>
-          <li><strong>A hook</strong> — a short, memorable melodic and lyrical phrase, almost always in the chorus, built to be repeated and remembered.</li>
-          <li><strong>Built-in lift</strong> — a pre-chorus or build section that visibly raises energy right before the hook lands, so the chorus feels like a payoff.</li>
+          <li><strong>A simple chord loop:</strong> a four-chord progression built from plain triads, usually the same loop repeating under verse, pre-chorus, and chorus alike.</li>
+          <li><strong>A groove built to support, not distract:</strong> a steady beat with a clear backbeat, saving any complexity for short fills between sections.</li>
+          <li><strong>A locked bassline:</strong> bass that rhythmically tracks the kick drum, so the low end reads as one solid element instead of two competing parts.</li>
+          <li><strong>A hook:</strong> a short, memorable melodic and lyrical phrase, almost always in the chorus, built to be repeated and remembered.</li>
+          <li><strong>Built-in lift:</strong> a pre-chorus or build section that visibly raises energy right before the hook lands, so the chorus feels like a payoff.</li>
         </ul>
-        <p>Tracks has everything you need for this built in — a subtractive/FM synth and SoundFont playback for chords, the drum machine for the groove, mic recording with take comping for the vocal, and a full mixer for the final chain.</p>
+        <p>Tracks has everything you need for this built in: a subtractive/FM synth and SoundFont playback for chords, the drum machine for the groove, mic recording with take comping for the vocal, and a full mixer for the final chain.</p>
 
-        <h2>Step 1: Set your tempo</h2>
+        <h2>The chorus we are building: 112 BPM in C major</h2>
+        <p>The example below is an 8-bar chorus, the part of a pop song you build first because everything else is measured against it. It has four tracks: <strong>Lead hook</strong> on the Pop Pluck preset, <strong>Piano chords</strong> on House Piano, <strong>Bass</strong> on Upright Bass, and <strong>Drums</strong> on the 909 kit. Open it in the studio and play it before you read on, then change things as you go.</p>
+
+        <figure class="guide-example">
+          <img src="/media/guides/make-pop-music-browser.jpg" width="1280" height="720" loading="lazy" alt="The Lead hook track open in the piano roll at 112 BPM in C major, its short phrase in bars 1 to 3 repeating in bars 5 to 7, above the Piano chords, Bass and Drums tracks" />
+          <figcaption>Listen for the clap landing on beats 2 and 4, the bass hitting with the kick, and the same four-note hook coming back in bar 5. The tempo is 112 BPM in C major, with a Reverb send of 15% on the lead.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-pop-music-browser.mp3"></audio>
+          <a href="/studio#s=1.7VvbjqQ4Ev2Vkp-ZEjZ33mZmV9qWZqSW9vLSqgdnYjLZBMxwqa7aVv37KgxJQmXQZLS6d6uneaok80Q4bA4nHGHqE3tksbBYKQvFYvZeV3f7o6675i4r735lFttVBYs5FxY7qWcWf2K11i2LbYs1e5mDTSH_rWv2YrE2K9TfswOAyq5gsWuxRJUsduE3VVT6d1mx-MMDmKpSNf3nQtYnVQ8XudYV2OuSxW3dKYs1raz78VSZsNgR4KyW-xNYfGJZwmK2D9009P2IjfP4Tcnk7qj1iVnslIEha57L9sgsVsl2f4QxHlnMZxN_n3d7MNjLVh10_cxiVg1fPepsr8Co0AnAK50_M4sd8gwu7Xvbg4k8_QtgDYu5_WIx3exNiKqUu1wl5wl9lI_goZEfmcX0vjWXsJyqyMyHNCv7b3L1qHLwHngW68qsgVX5xPa6K1sTe6LaDrBwd5qqVjIBtPfyYk1GTWXefOGw38WoDxZLC8C-HruWbaYNuRNVtUcWw01Js7xVNcDb5wpCy_XHSjYN3Pau1WkKZLdti9Wq0aUs4a4L4N7jz0Ufi4nwpJ7_ASSES-fF_A4-ZWHYKw0lbIgaPvHQYo2ZZN1fzuJ4DRZzsHh5sVieakOl83LCopkJKhZ7FmtlfVBtA96qzLDbvoxgW31YtrlBmAf7nuADlvvJPKJ1Aj99YEnWtLpuM12CXGTtvu6ao6phRY2SwDN3lI35JlG5hAenVo-q3rEHa2o9PPfD7UvqzJDl3rFYq8tznEX2xGL-MhtpbrjLYBqhxRL9sWxkUYFKuRPLIay51XkpwgtdxuGAZ-MkcDN3YuYb1TqAELgzD_3sZ_IGmgk_C9diqVLJbiCVCEdLAZI3LNh88Cb7jxoIvgfH04gd4E0hm4FlB5mVw_R6RRfAB5bUXWFW4pS1LGahHbLJoxhdAADu19K46z--S1hcdnluDUnBt61xoMhism2H2di2A1PIlWx6uQzPUm9mAosrk5575u-H6xF6v9xivQzYFtOlao4wLKwkcHsz2Ux-TJMHeDp1VyaphhTVb4t602F_AyJcq0a178pEPfW5sMie-qf5UeddL0Ow06hkaYYoOpC2s9ToXI8X6g_ziF4yaHNUecosltbwE3cuOmCxP4aUedY8mN9gWSl5ysrDxdC2rywj1PKYHY7zQX3Edjrqg8X2uqheKWh7rGEd84TFP0GaHvYMzky8-Ey7AFbIk-qqPpscTAZY8mrf26DsudZ1v-iJ-mvzOvfIcWvhjdPxbEA3qkx-NqN6_cUv_d3v2qprzd7bCLzFEtingjDrroY9S3_zR8cg37JrNSi5xfZ5Vk22z6lSga-ky6a77VyVB0hnDhQHulWDKo-_J53Zn0RAmH6_EPgWGxJHaEjcY_mIdYNVLCyAQfN7V1zQEYp2CFG4qF8XxXpjFPOYBYr2R8_RmuMQDRh3G1GWGL8fuGPOMbCPLzHsRm8H4zdkIQwXW7cAx_pri-FN0cEa4-bodc7N8Ks3ZooW9hrvZmi-zrwZXqxwbwZ21-7ODO2RponfoCXfwRqpZujzU8PXHUfX0ACHOpcbs8DrB0gZjWoaU5p8eABjI5fcS_zIDfaXbsP7TJba9E2S5taGw99016g7YzlvOZzUc_NNOg5tncnykKv_TduB1OzwJ6M630ez46u3HZzwVdvBFGuzxoM7bzz4S40HMfQSor6VYHoK5nETn-s8eGf0CN46D9-089A_IueViCYdBGdSxn_1xsN5kzp0Hhx4zKetB8ebjb51Ht5EibeZbCZv0OSrdR78rfHwFhsP367rwFM7cp2dpHcdHMgl5y27PW7Z_cn2HoW6t0MDFOoiUC-6GeqL26F4ACEWwO3QhcVCofhijf2AGyJAsQsh4FgPx_oEvyh2YW4oFp-bwFizQAUUu8AFHLsQA0pHAnZhzXAsvmaCwEgUuxQDip3yYbE8DwLHSQX3LuX5L32hdVNZ_s-qzg7H9m6wmdTlu_6b13V5oU0Bf6nLOf1VgL4kOtepP_HPFqrh1yrKkX7AytA_amkerVbmzrwyd5cqc3eotYc3AsCuP-b3sMrcG9DDKwFQ6_WVubeV5n_OlwK22nyrzTeTzeRt1ebhVpv_WLW576X2LtyF9Np8epzmhgvHdFendBNkMDulGw8KA9RtgJ7wX6Ceh0fgX0UwQc4iCLAIpmCkjp5FsHD-OB7Zcww6C2FyYB-gjqcxcIEF4SwE4V4H4SwE4aFBOHgQPoEN_Pp8d4kOk7P3dT4IjJJLhBDXnFxihEBJuUAJgbJygRMCoeUCJwTOS5wTAiXmAicchJgLnHBwYk45sXyIboeun9r2pUr_i9lTjmV6MlziZfq7Mmvn5XnX1xL_5xf1v4v6-E9Slbs2tSxffFP_XGjz8xl4cKm0t7p8q8vfZl0e2dFWl28mm8l3ZrLV5Vtd_mV1uSuDxE3T9Eve1L_s0J3LW7wRVpcvYaeVGAaNUKhzO_QSrJiUd_hJqT15VRpHu2i86545ybMgeBYkzw7Bs0Py7BJI4d9OCu_2Ox3cDvXvUb8-Wuq6hDVzSWu2hp169kiefYJnn-Q5IHgOSJ5DAoP4mgZNsNHtvOAEDQoJCxGSFiIieI5okkVRQ06UQ5Ie0gSRr6URtAN5S84hZBJO0CLuUhSGUwSf0xSfUySf0zSfU6SR07SRU8SR09RxBp-gfdz5WrpCO8-3kI-QsThFxSjqz2nyzyn6z2kJgFMkldM0lVNEldNUVZA2xIQdsSCkI0FQMiEo6iQoSUPQkoagJA1B3EWTttE0VRUUVRU0VRWUrbQg7KUFIYEJgjYJShoQtDQgKGlA0NKAoOikoOmkoOikoOmkoOyUHcJOWRCSjEMp122S3lDSgKClAUFJA4KWBhyKTjo0nXQoOunQdHIGX90NnSd5-c9zd-E_9_3PI6-OcR_O5wv9acN_AQ">Open this example in the studio</a>
+        </figure>
+
+        <h2>Pick a tempo that leaves room for a voice</h2>
         <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. Pop covers a wide range, but most of it clusters here:</p>
         <ul>
           <li><strong>Mid-tempo pop:</strong> 90–105 BPM. Laid-back and conversational, common in pop-R&amp;B crossovers.</li>
           <li><strong>Upbeat pop:</strong> 105–120 BPM. The most common range for radio-leaning pop, energetic without feeling rushed.</li>
           <li><strong>Dance-pop:</strong> 120–130 BPM. Closer to house and EDM, built for movement as much as listening.</li>
         </ul>
-        <p>If you're unsure where to start, 116–120 BPM is a dependable default — fast enough to feel energetic, slow enough that a vocal can sit comfortably on top of it.</p>
+        <p>The example sits at 112 BPM, in the upbeat band. If you're unsure where to start, 116–120 BPM is a dependable default: fast enough to feel energetic, slow enough that a vocal can sit comfortably on top of it.</p>
 
-        <h2>Step 2: Write a four-chord loop</h2>
-        <p>Add an instrument track and load a piano SoundFont or a clean synth pad. Open the piano roll and write four chords using plain major and minor triads — a I–V–vi–IV loop or a vi–IV–I–V loop are both pop staples used across thousands of songs because they resolve cleanly and repeat without getting tiring.</p>
-        <p>Keep the voicings simple and consistent rather than reharmonizing every section. Pop typically repeats the same four chords under the verse, pre-chorus, and chorus, changing the arrangement and melody on top rather than the harmony underneath — that repetition is what makes the chorus land as familiar the moment it starts. If you want a primer on building and auditioning these shapes, see <a href="/blog/chord-progressions-piano-roll">Chord progressions in the piano roll</a>.</p>
+        <h2>I–V–vi–IV under the whole chorus</h2>
+        <p>Add an instrument track and load a piano SoundFont or a clean synth. The example uses the House Piano preset. Open the piano roll and write four chords using plain major and minor triads. In C major the loop is C, G, Am, F, one chord per bar, played twice across the 8 bars. A I–V–vi–IV loop and a vi–IV–I–V loop are both pop staples used across thousands of songs because they resolve cleanly and repeat without getting tiring.</p>
+        <p>Keep the voicings simple and close together. In the example the C and Am chords sit in root position (C–E–G and A–C–E), while the G chord is played as B–D–G and the F chord as A–C–F, so your hand barely moves between bars. Pop typically repeats the same four chords under the verse, pre-chorus, and chorus, changing the arrangement and melody on top rather than the harmony underneath, and that repetition is what makes the chorus land as familiar the moment it starts. If you want a primer on building and auditioning these shapes, see <a href="/blog/chord-progressions-piano-roll">Chord progressions in the piano roll</a>.</p>
 
         <h3>Keeping the loop from feeling static</h3>
-        <p>Since the chords barely change, movement has to come from elsewhere — a rhythmic strum pattern instead of held chords, a plucked arpeggio doubling the pad, or automation opening a filter across a section. See <a href="/blog/automation-in-your-mix">How to use automation to make your mix move</a> for ways to add motion without touching the harmony.</p>
+        <p>Since the chords barely change, movement has to come from elsewhere: a rhythmic strum pattern instead of held chords, a plucked arpeggio doubling the pad, or an EQ high automation lane that brightens a part across a section. See <a href="/blog/automation-in-your-mix">How to use automation to make your mix move</a> for ways to add motion without touching the harmony.</p>
 
-        <h2>Step 3: Program a groove that stays out of the way</h2>
-        <p>Open the 808 or 909 drum machine and build a steady beat with kick on beats 1 and 3, a clear snare or clap backbeat on 2 and 4, and a consistent hi-hat pattern underneath. Quantize this pattern tightly — unlike a laid-back genre such as R&amp;B, pop usually wants a drum pocket that feels confident and on-grid, not behind the beat. See <a href="/blog/quantize-swing-groove-explained">Quantize, swing, and groove explained</a> if you want a touch of swing on the hats without losing that solid feel.</p>
-        <p>Resist adding fills or extra percussion throughout the verse and chorus. Save busier patterns — a snare roll, an extra kick hit, a crash — for the one or two bars right before a section changes, so the groove reads as steady support for the vocal rather than something competing for attention.</p>
+        <h2>A 909 groove with the clap on 2 and 4</h2>
+        <p>Open the 808 or 909 drum machine and build a steady beat with kick on beats 1 and 3, a clear snare or clap backbeat on 2 and 4, and a consistent hi-hat pattern underneath. The example uses the 909 kit: kick on beats 1 and 3, clap on beats 2 and 4, and closed hats on every eighth note, with the on-beat hats at velocity 0.6 and the offbeat ones at 0.4 so the pattern ticks instead of buzzing. Quantize this pattern tightly. Unlike a laid-back genre such as R&amp;B, pop usually wants a drum pocket that feels confident and on-grid, not behind the beat. See <a href="/blog/quantize-swing-groove-explained">Quantize, swing, and groove explained</a> if you want a touch of swing on the hats without losing that solid feel.</p>
+        <p>Resist adding fills or extra percussion throughout the verse and chorus. Save busier patterns (a snare roll, an extra kick hit, a crash) for the one or two bars right before a section changes, so the groove reads as steady support for the vocal rather than something competing for attention. The example does exactly that: a crash on bar 1 and bar 5, an open hat on the last half beat of bars 4 and 8, and one extra kick before beat 4 in every even bar.</p>
 
-        <h2>Step 4: Lock the bassline to the kick</h2>
-        <p>Add a bass track using a clean sub or plucked synth patch and open the piano roll. Rather than writing an independent bassline, match its rhythm to the kick drum pattern you just built — a bass note under every kick hit, holding or repeating the current chord's root. This is what makes a pop low end feel like one unified low-frequency element instead of two parts pulling in different directions.</p>
+        <h2>A bass that moves with the kick</h2>
+        <p>Add a bass track using a clean sub or plucked synth patch and open the piano roll. Rather than writing an independent bassline, match its rhythm to the kick drum pattern you just built: a bass note under every kick hit, holding or repeating the current chord's root. This is what makes a pop low end feel like one unified low-frequency element instead of two parts pulling in different directions.</p>
+        <p>The example's Bass track plays the chord roots on beat 1, beat 3 and the last beat of each bar. Upright Bass sounds one octave below the note you write, so the written C3, G3, A3 and F3 are heard as C2, G2, A2 and F2, low enough to carry the chorus without turning to rumble.</p>
         <p>See <a href="/blog/bassline-locks-with-kick">Locking your bassline to the kick</a> for the full workflow, and <a href="/blog/eq-cheat-sheet-by-instrument">EQ cheat sheet: what to cut and boost by instrument</a> to keep the bass and kick from smearing into a single indistinct rumble once they're playing together.</p>
 
-        <h2>Step 5: Write and record the hook</h2>
-        <p>Before you record anything, write the chorus melody first, even if you write the verse afterward. A pop hook is usually short — four to eight notes repeated with small variation — built from a narrow, singable range and placed on the strongest words in the line. If a melody idea doesn't come easily over the chords, try humming over the loop first and transcribing whatever phrase you keep repeating; that instinct is usually the hook.</p>
-        <p>Plug in a mic and record the lead vocal using Tracks' built-in recording with count-in. Record the chorus in several passes and use take comping to build one confident performance line by line rather than settling for a single take — see <a href="/blog/take-comping-best-vocal-take">Take comping: building the best vocal take</a>. If pitch needs tightening afterward, Tracks' built-in autotune can correct it naturally or push it toward an obvious, stylized effect — see <a href="/blog/autotune-in-browser-natural-or-robotic">Autotune in the browser: natural or robotic</a> for the difference.</p>
+        <h2>Writing a hook that repeats</h2>
+        <p>Before you record anything, write the chorus melody first, even if you write the verse afterward. A pop hook is usually short, four to eight notes repeated with small variation, built from a narrow, singable range and placed on the strongest words in the line. The example's Lead hook plays on Pop Pluck and never leaves a range of ten semitones, from A4 to G5. Bars 1 to 3 (E E G E, then D C D, then C E C A) come back unchanged in bars 5 to 7, and only the last bar of each four changes, so the ear learns the phrase on the first pass and recognises it on the second. If a melody idea doesn't come easily over the chords, try humming over the loop first and transcribing whatever phrase you keep repeating. That instinct is usually the hook.</p>
+        <p>Plug in a mic and record the lead vocal using Tracks' built-in recording with count-in. Record the chorus in several passes and use take comping to build one confident performance line by line rather than settling for a single take. See <a href="/blog/take-comping-best-vocal-take">Take comping: building the best vocal take</a>. If pitch needs tightening afterward, Tracks' built-in autotune can correct it naturally or push it toward an obvious, stylized effect. See <a href="/blog/autotune-in-browser-natural-or-robotic">Autotune in the browser: natural or robotic</a> for the difference.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 6: Build the pre-chorus lift</h2>
-        <p>A pop chorus rarely just starts — it arrives after a section built to raise tension first. Two reliable approaches:</p>
+        <h2>Getting from verse to chorus</h2>
+        <p>A pop chorus rarely just starts. It arrives after a section built to raise tension first. Two reliable approaches:</p>
         <ul>
-          <li><strong>Strip back, then build:</strong> thin the arrangement to just chords and a light beat at the start of the pre-chorus, then add elements back in — bass, fuller drums, a rising synth line — across four or eight bars leading into the chorus.</li>
+          <li><strong>Strip back, then build:</strong> thin the arrangement to just chords and a light beat at the start of the pre-chorus, then add elements back in (bass, fuller drums, a rising synth line) across four or eight bars leading into the chorus.</li>
           <li><strong>Rising vocal line:</strong> write a pre-chorus melody that climbs in pitch or intensity toward the last line, so the chorus melody feels like a natural release of that built-up energy rather than an abrupt jump.</li>
         </ul>
-        <p>A short riser or filter sweep on the last beat before the chorus — automate a low-pass filter opening on a synth or noise layer — is a common way to punctuate that arrival. See <a href="/blog/automation-in-your-mix">How to use automation to make your mix move</a> for how to set that up.</p>
+        <p>A short riser or filter sweep on the last beat before the chorus is a common way to punctuate that arrival: draw an EQ high lane rising on a synth or noise layer (automation reaches the three EQ bands, the two sends, volume and pan, not the synth filter itself). See <a href="/blog/automation-in-your-mix">How to use automation to make your mix move</a> for how to set that up.</p>
 
-        <h2>Step 7: Arrange the full song</h2>
-        <p>Pop arrangements are usually tighter and more predictable than genres like R&amp;B or ambient — the structure itself is part of what makes a pop song easy to follow. A dependable layout:</p>
+        <h2>Laying the chorus into a full song</h2>
+        <p>Pop arrangements are usually tighter and more predictable than genres like R&amp;B or ambient, and the structure itself is part of what makes a pop song easy to follow. A dependable layout:</p>
         <ol>
           <li><strong>Intro (4–8 bars):</strong> the chord loop and a light beat, or a cappella vocal, establishing the hook's melody early.</li>
           <li><strong>Verse (8–16 bars):</strong> full groove and bass under a lower-energy vocal, setting up the story.</li>
           <li><strong>Pre-chorus (4–8 bars):</strong> the lift described above, building toward the hook.</li>
-          <li><strong>Chorus (8–16 bars):</strong> full arrangement, the hook melody repeated, the loudest and busiest point of the song.</li>
+          <li><strong>Chorus (8–16 bars):</strong> full arrangement, the hook melody repeated, the loudest and busiest point of the song. Your 8-bar example goes here.</li>
           <li><strong>Second verse and pre-chorus:</strong> often shortened slightly on repeat to keep momentum toward the second chorus.</li>
-          <li><strong>Bridge (4–8 bars):</strong> a contrasting section — a key or chord change, a stripped-back moment, or a new melodic idea — that sets up one final chorus.</li>
+          <li><strong>Bridge (4–8 bars):</strong> a contrasting section (a key or chord change, a stripped-back moment, or a new melodic idea) that sets up one final chorus.</li>
           <li><strong>Final chorus and outro:</strong> often the hook repeated once more, sometimes a half-step up, before fading or cutting out.</li>
         </ol>
-        <p>Keep verses and choruses close in length once you settle on a structure — pop listeners build an expectation for where the hook lands, and a track that keeps to that expectation tends to feel more satisfying on a first listen.</p>
+        <p>Keep verses and choruses close in length once you settle on a structure. Pop listeners build an expectation for where the hook lands, and a track that keeps to that expectation tends to feel more satisfying on a first listen.</p>
 
-        <h2>Step 8: Mix and export</h2>
-        <p>Before you export, the vocal and low end need the most attention — they're what most listeners judge a pop mix by:</p>
+        <h2>Vocal up front, low end under control, then export</h2>
+        <p>Before you export, the vocal and low end need the most attention, because they're what most listeners judge a pop mix by:</p>
         <ol>
-          <li>Build a vocal chain on the lead: EQ to clear mud and add presence, compression to keep it consistent and upfront, and a de-esser to control harsh "s" sounds — see <a href="/blog/vocal-chain-order-explained">Vocal chain order explained</a> and <a href="/blog/de-esser-explained">De-esser explained</a>.</li>
-          <li>Confirm the bass and kick are locked together in level as well as rhythm — if one buries the other, a light EQ cut or sidechain duck usually fixes it, see <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a>.</li>
-          <li>Route the full mix through a group bus with light compression to glue the elements together — see <a href="/blog/mix-group-buses-sends">Mix groups, buses, and sends explained</a>.</li>
-          <li>Set a competitive final loudness on the master bus so the track holds up against other streaming pop — see <a href="/blog/master-track-for-streaming">Mastering your track for streaming</a>.</li>
+          <li>Build a vocal chain on the lead: EQ to clear mud and add presence, compression to keep it consistent and upfront, and a de-esser to control harsh "s" sounds. See <a href="/blog/vocal-chain-order-explained">Vocal chain order explained</a> and <a href="/blog/de-esser-explained">De-esser explained</a>.</li>
+          <li>Confirm the bass and kick are locked together in level as well as rhythm. If one buries the other, a light EQ cut or sidechain duck usually fixes it: see <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a>.</li>
+          <li>Route the full mix through a group bus with light compression to glue the elements together. See <a href="/blog/mix-group-buses-sends">Mix groups, buses, and sends explained</a>.</li>
+          <li>Set a competitive final loudness on the master bus so the track holds up against other streaming pop. See <a href="/blog/master-track-for-streaming">Mastering your track for streaming</a>.</li>
         </ol>
-        <p>When the balance feels right, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the whole time; Tracks never uploads it anywhere.</p>
+        <p>When the balance feels right, export to WAV for a clean master file or MP3 to share online. See <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the whole time; Tracks never uploads it anywhere.</p>
 
         <h2>Frequently asked questions</h2>
 
@@ -146,7 +185,7 @@
         <p>Most pop falls between 100 and 130 BPM, with mid-tempo pop around 90–105 BPM, upbeat radio pop around 105–120 BPM, and dance-pop closer to 120–130 BPM. 116–120 BPM is a common, dependable default if you're unsure where to start.</p>
 
         <h3>What chords should I use for a pop song?</h3>
-        <p>A four-chord loop built from plain triads — I–V–vi–IV and vi–IV–I–V are the two most common progressions in modern pop. The trick isn't picking unusual chords, it's repeating a simple loop confidently under the whole song so the hook, not the harmony, is what listeners remember.</p>
+        <p>A four-chord loop built from plain triads. I–V–vi–IV and vi–IV–I–V are the two most common progressions in modern pop. The trick isn't picking unusual chords, it's repeating a simple loop confidently under the whole song so the hook, not the harmony, is what listeners remember.</p>
 
         <h3>What makes a hook actually work?</h3>
         <p>Simplicity and repetition. A strong hook is usually short, sits in a narrow and easily singable range, and repeats with only small variation across the chorus. If a phrase feels catchy the first time you hum it over your chord loop, that's usually a better hook than something more elaborate you have to work to write.</p>
@@ -157,7 +196,7 @@
         <div class="cta-card">
           <div>
             <h3>Start building your pop song now</h3>
-            <p>Chords, drum machine, vocal recording, and a full mixer — everything you need, free in your browser, no account required.</p>
+            <p>Chords, drum machine, vocal recording, and a full mixer: everything you need, free in your browser, no account required.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
