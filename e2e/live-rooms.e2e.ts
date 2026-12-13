@@ -1,5 +1,6 @@
 import type { Browser, BrowserContext, Page } from '@playwright/test'
 import { chromium, expect, firefox, test } from '@playwright/test'
+import { bestOffset, clockSample, type ClockSample } from '../src/worker/room-protocol'
 
 // Live rooms (go-live): one performer in the studio, listeners on /live/<code>.
 // Runs against the local wrangler dev (the room DO runs locally) and on staging
@@ -174,14 +175,14 @@ type ProbeRead = { wall: number; recs: { beats: number; buffer: number; maxRate:
 /** the room's clock as a listener should follow it: seed, then each tempo anchor, read from a raw room socket */
 async function roomClock(url: string) {
   let anchor: { doNow: number; beat: number; bpm: number } | null = null
-  const pongs: number[] = []
-  const off = () => { const raws = pongs.slice(2).sort((a, b) => a - b); return raws.length ? raws[Math.floor(raws.length / 2)] : 0 }
+  const pongs: ClockSample[] = []
+  const off = () => pongs.length ? bestOffset(pongs) : 0 // the quickest round trip, as the listener reads it: a reply held up in this busy test process moves nothing
   const ws = new WebSocket(url.replace(/^http/, 'ws'))
   ws.onmessage = (event) => {
     const m = JSON.parse(String(event.data)) as { type: string; t?: number; doNow?: number; beat?: number; bpm?: number; barClock?: { doNow: number; beat: number; bpm: number } }
     if (m.type === 'seed' && m.barClock) anchor = m.barClock
     if (m.type === 'tempo' && typeof m.beat === 'number' && typeof m.bpm === 'number') anchor = { doNow: typeof m.doNow === 'number' ? m.doNow : Date.now() + off(), beat: m.beat, bpm: m.bpm }
-    if (m.type === 'pong' && typeof m.doNow === 'number' && typeof m.t === 'number') pongs.push(m.doNow - (m.t + Date.now()) / 2)
+    if (m.type === 'pong' && typeof m.doNow === 'number' && typeof m.t === 'number') pongs.push(clockSample(m.t, Date.now(), m.doNow))
   }
   await new Promise<void>((resolve, reject) => { ws.onopen = () => resolve(); ws.onerror = () => reject(new Error('room clock socket failed')) })
   ws.send(JSON.stringify({ type: 'hello' }))
@@ -478,8 +479,10 @@ test.describe.serial('a live set', () => {
     const before = (await lag()).starts
     await stallPerformer(300)
     await expect.poll(async () => (await lag()).starts, { timeout: 20_000 }).toBeGreaterThan(before)
-    await probed!.page.waitForTimeout(1_000)
-    const after = await settled(8)
+    // read the re-set grid as the base was read: settled, then a median. A re-set pins the grid on one
+    // reading of the audio clock, which moves in blocks (Linux Firefox: several ms); steering smooths that out within seconds
+    await probed!.page.waitForTimeout(6_000)
+    const after = await settled(12)
     console.log(`STALL-300: sources ${before} -> ${(await lag()).starts}, re-set grid ${after.toFixed(1)} ms vs ${probed!.base.toFixed(1)} ms before`)
     expect(Math.abs(after - probed!.base), 'the re-set grid sits on the room clock again').toBeLessThanOrEqual(5)
     await stallPerformer(0)
