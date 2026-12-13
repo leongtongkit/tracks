@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parallel compression explained: add punch without squashing your mix | Tracks</title>
+    <meta name="description" content="Parallel compression blends a heavily compressed copy of a track with the untouched original, adding punch and density without flattening dynamics. Here is how to do it in the free Tracks browser studio." />
+    <link rel="canonical" href="https://freetracks.app/blog/parallel-compression-explained" />
+    <meta property="og:title" content="Parallel compression explained: add punch without squashing your mix" />
+    <meta property="og:description" content="Heavy compression on a copy, blended under the original: the classic trick for punchy drums and thick vocals. Here is how to do it in your browser." />
+    <meta property="og:url" content="https://freetracks.app/blog/parallel-compression-explained" />
+    <meta property="og:type" content="article" />
+    <meta property="og:image" content="https://freetracks.app/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://freetracks.app/og.png" />
+    <meta name="google-adsense-account" content="ca-pub-4201800488909351" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/site.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "Parallel compression explained: add punch without squashing your mix",
+        "description": "Blend a heavily compressed copy of a track under the original in the Tracks browser studio to add punch and density while keeping natural dynamics.",
+        "step": [
+          { "@type": "HowToStep", "name": "Make a copy of the track", "text": "Copy the clips from your drum, bass or vocal track onto a second track, so you have an untouched original and a duplicate that will carry the heavy compression." },
+          { "@type": "HowToStep", "name": "Compress the copy hard", "text": "Turn on the compressor on the copy only, with the Comp button on its mixer strip. Use a high ratio (6:1 to 10:1), a low threshold so it works constantly, and a fast attack so it clamps transients." },
+          { "@type": "HowToStep", "name": "Blend it under the original", "text": "Start the compressed copy's fader all the way down and raise it slowly until the track feels thicker and punchier, then stop." },
+          { "@type": "HowToStep", "name": "Check against the original", "text": "Mute and unmute the copy at matched loudness, and make sure the blend sounds better, not just louder." },
+          { "@type": "HowToStep", "name": "Group and glue", "text": "Put both tracks on one group bus so a single fader moves the combined sound." }
+        ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Guides", "item": "https://freetracks.app/blog/" },
+          { "@type": "ListItem", "position": 2, "name": "Parallel compression explained: add punch without squashing your mix", "item": "https://freetracks.app/blog/parallel-compression-explained" }
+        ]
+      }
+    </script>
+    <script defer src="https://freetracks.app/cdn-cgi/zaraz/i.js"></script>
+    <script src="/consent.js" defer></script>
+    <script src="/ads.js" defer></script>
+  </head>
+  <body class="site">
+    <header class="site-nav">
+      <a class="brand" href="/"><span class="brand-mark">●</span><span class="brand-name">TRACKS</span></a>
+      <nav class="nav-links">
+        <a href="/help/">Help</a>
+        <a href="/blog/">Guides</a>
+        <a href="/community/">Community</a>
+        <a class="nav-cta" href="/studio">Open studio</a>
+      </nav>
+    </header>
+
+    <main>
+      <article class="article">
+        <a class="art-back" href="/blog/">← All guides</a>
+        <h1>Parallel compression explained: add punch without squashing your mix</h1>
+        <p class="art-meta">By Tongkit Leong · December 13, 2026 · 6 min read</p>
+
+        <p class="lede">Parallel compression means blending a heavily compressed copy of a sound underneath the untouched original. You keep the original's natural dynamics and add the weight, density and punch of heavy compression. You can do it in <a href="/studio">Tracks</a> with a duplicate track, a compressor and one fader.</p>
+
+        <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
+
+        <h2>What parallel compression actually does</h2>
+        <p>Normal compression is in series: the whole signal goes through the compressor, and loud parts get turned down. Push it hard and the track gets dense, but it also gets flat and lifeless.</p>
+        <p>Parallel compression splits the job. One copy stays clean, so transients and dynamics survive. The other copy is crushed. When you blend them, quiet details in the crushed copy come up, while the loud peaks still come from the clean one.</p>
+        <p>The result is a sound that is bigger and steadier without sounding squashed. It is a favorite on drums, but it works on bass, vocals and full mixes too.</p>
+
+        <h2>When to use it</h2>
+        <ul>
+          <li><strong>Drums that feel thin.</strong> The clean kick and snare keep their snap, and the crushed copy adds body and room.</li>
+          <li><strong>Vocals that disappear in quiet phrases.</strong> The compressed copy lifts soft words without making loud ones harsh.</li>
+          <li><strong>Bass that is uneven.</strong> A crushed copy fills in weak notes while the original keeps the attack.</li>
+          <li><strong>A mix that feels lifeless after normal compression.</strong> If you have already squashed a track and it sounds flat, blending in the original can bring it back.</li>
+        </ul>
+        <p>If a sound already feels dense, skip it. Parallel compression adds density, so more of it is not the fix for a crowded mix. For that, see <a href="/blog/fix-muddy-mix-browser">how to fix a muddy mix</a>.</p>
+
+        <h2>How to do it in Tracks</h2>
+        <figure class="guide-example">
+          <img src="/media/guides/parallel-compression-explained.jpg" width="1280" height="720" loading="lazy" alt="The Tracks mixer with two drum strips playing the same beat: Drums with its compressor off and its fader at 75, and Drums crush with Comp on at Thr -40, Rat 10:1, Atk 1 ms, Rel 80 ms and Mk 300, its fader at 35" />
+          <figcaption>Listen to four bars at 96 BPM: the same 909 beat plays on two tracks. Drums stays clean at 75; Drums crush is compressed hard (threshold -40, ratio 10:1, 1 ms attack) and blended in at 35, which lifts the quiet ghost snares under the clean hits. A Sub Sine bass plays along.</figcaption>
+          <audio controls preload="none" src="/media/guides/parallel-compression-explained.mp3"></audio>
+          <a href="/studio#s=1.7VtNb9s4EP0rwZzZgNSXJd1abA89LLBAF3sJfKBFyhYiiaooOckG-e-LoWRZSuh6CewCTatTrPjNcIYcvhk9JM9whNQjUPNKQgp_8JaXpSxvRNtX-qaobz7fVEWtWiCwaypIk4jAvXyC9BlapTpIAwI64yUaD8AXAl1Rya_FHkF1XxmMkDWkAX4nq0b9zhtI77ZoKmuph88Vb-9lOz6USjVor2pIu7aXBHTH2w5SSkDWAlIWobOWZ_do8QyFgBQSP-d0J2KYEvoN8wAC9wUagRgfG95lB_R_hJRN4C910QGBjHdyr9onSKHXElM_qiKTCK-UQGCjyicgsC8LfKS3NMTwH_9CmIaU0RcCSmcmMFnzXSnFKY0HfkQPmj8AAZV15pES0LIqzIe8qIfflPIoS_S-IdDXhcateIZM9XVnghay6xHKPAK6aSUXCA5fXshs0ZyX-mdedUsgrxD7eu2Wd4UypS1k0x0gxTPJi7KTLcK7pwZDK9VDwzVWRNZ3Ks8hDSilBFqpVc3rzJxujCV3_FgN0dBb31yBP7H2zOOL-R698soULTc1gUVhwmQhAT0m1-JPL1zE8grujejgjH4hUObKlNNpT3HnTJYS0pBAx9u97DS6awpT2_S8BCVDZNScks0DvXXwgXv-aC5nK_CrOxCF7lTbFapGnii6rO31wdyc7KDa3ty4Ax_ukpAlx8vTyqNsd7Alc-vxxo9nKNrCVAzueKfqU5xV8Qgpe1mstDTcFZhGTECoh1rzqkF-CmaWY1hLq9NWxOeamZbDYpuSsJsFM7PI8NUeySBYeBiyXzpAujRZbkICuZRid6qs8-pYZOOOLY118bccyzxDz_OQfSyciuuxzva8qMf8DJczDwti5MT0Ge6LDjmUJjC7kMkZgOBhM4274eMXAWndlyUZ-0FEybRQQoB33ZgMpT6mUEquB86MTyxvMsHd5WIoPvPz7u0Kg19GYCADSkDVUh9wWSRXLO7VZDX5NU22eDtVX4tcYZsaJqLBdBxvkIVbqWX3pRbyceiIVfE43OajKvuBhpCFGl6bJaoeue1ENapU04P8Zq7ouY_qgyxzIJC3-BXzzzxA4NvY_U7THOY3WjaS3xf1_mxo-u_SMrFaHor9YbloZLGdr7olkKmqeU2_hxb3sRSQfmDxNDn4C_JiC-5CWMXvZd8M7WRvWsAlr_SWBgTyUql22HQhP-vXzYdP40U4pRNSRGtZi4_j3FSLT8PR913TI1uP7E5A9BjpM5ZAi2PLcPKTV-Ru3ncKaZxAVhbNbGymkjPBwh3Mp-xS1ntsZiwiUKtOjpQ8fS_6cTohp2nBjwicuoap4AHrXcHGcyxm_130ZoZmVmx89hzOwL4LmJlbcMLb4P7c9e0VsDf3TS3YwJuwwQJr9TxD-_btuOqYuTj2HBx7Lo59B8f2Tb7gOHCoz8ihPiOn-rRjL5TcxgUcOtXnxqk-A4dDCVwO5Qo0WCbo4DhycBy5ON44OLZv8gXHsUN9smtkGy_AThWaOJGiE98mTiXK7IR0qUZjh4OJXQ4mcXCcOJGzC-0zN953In4n5mfXmveiUK-x7qJQA7dW79a-nZiX-W6lauemS6XKXLonc2qfzKV_MqcGyly6AHNqA8ylD1zY7IXrLQ72WmptFKS7LZoPc-3G96Qv6Ss5-MaIRqso_NOuuorCqyi8isKrKPxjC3aryWrybkRh_1cRhYeBbK4JB3QaHPAlbk5e7A15nVRh__2rwiIRuyg2xL-qwqsqvKrCqyq8qsKrKryqwqsqvKrCqyr8blVhIWIexjw5q8KfBrVvlIP1U90dLsrBX_vdzddBJZtJwrvBw_8gCQ9LnXTSD953hdLkXcizP4kozMJrovC_lISDVxpvHI4iL_NWSXiVhH9QSTim8SoJryaryTsz-c8k4egXUYTXPxM-_Xdd4uVZmG_cBWHzdjnOClFg13ined4Knb_1nd-G2Bm6OUNtstUigsSu4tkiSKwRRJYINsweQWyLgF6QaWwhUPurL7XtgmePYXrbXAThXXgFtwXh2YMILEGEyTyIN69h29NwMIwK_wA">Open this example in the studio</a>
+        </figure>
+
+        <h3>Step 1: Copy the track</h3>
+        <p>Copy the clips from the track you want to thicken onto a second track. Add the second track with the same instrument (for drums, + Drums and the same kit). Then select the original clip and press Cmd C (Ctrl C on Windows). Tracks pastes onto the track of the selected clip, so double-click the new track's lane to give it an empty clip, which selects it, press |&lt; to move the playhead to the start, and press Cmd V. Name the copy something like "Drums crush" so you can tell them apart. Both tracks should line up exactly, because any offset between them causes phase problems.</p>
+
+        <h3>Step 2: Compress the copy hard</h3>
+        <p>Turn on the compressor on the copy only: in the Mixer tab, press Comp on the copy's channel strip and set its Thr, Rat, Atk and Rel dials. Typical starting points:</p>
+        <ul>
+          <li><strong>Ratio:</strong> 6:1 to 10:1.</li>
+          <li><strong>Threshold:</strong> low enough that the compressor is working almost all the time, with 10 dB or more of gain reduction on the loudest hits.</li>
+          <li><strong>Attack:</strong> fast, so the transients get clamped. The clean track supplies those.</li>
+          <li><strong>Release:</strong> medium to fast, so it recovers between hits and the sound pumps in time with the groove.</li>
+        </ul>
+        <p>It should sound over-compressed on its own. That is the point. See <a href="/blog/compressor-attack-release-explained">compressor attack and release explained</a> if those controls are new.</p>
+
+        <h3>Step 3: Blend it in</h3>
+        <p>Pull the copy's fader all the way down, play the section, and raise it slowly. Stop as soon as the track feels fuller. Most of the time the right level is lower than you expect, often 6 to 12 dB below the clean track.</p>
+
+        <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
+
+        <h3>Step 4: Check it honestly</h3>
+        <p>Louder always sounds better at first. Mute and unmute the copy with its M button, and when you do, lower the clean track's fader a little so the loudness matches; the master strip in Tracks has a meter but no fader. If the blend still sounds better, keep it. If not, lower the copy or drop it.</p>
+
+        <h3>Step 5: Group the pair</h3>
+        <p>Route both tracks to one group bus so a single fader controls the combined sound. This keeps your balance intact when you change the level later. Our guide to <a href="/blog/mix-group-buses-sends">group buses and sends</a> covers the routing.</p>
+
+        <h2>Common mistakes</h2>
+        <ul>
+          <li><strong>Blending too much.</strong> If you can clearly hear the crushed copy, it is too loud. It should add weight, not announce itself.</li>
+          <li><strong>Timing offset.</strong> A copy that is even a few milliseconds late smears the transient and thins the low end. Keep clips aligned.</li>
+          <li><strong>Compressing the original too.</strong> The clean track is the whole reason this works. Leave it alone, or only touch it lightly.</li>
+          <li><strong>Doing it on everything.</strong> Use it on the sounds that need it. A mix where every track has a crushed twin loses its dynamics.</li>
+          <li><strong>Judging at different volumes.</strong> Always compare at matched loudness.</li>
+        </ul>
+
+        <h2>Frequently asked questions</h2>
+
+        <h3>Is parallel compression the same as the compressor's mix knob?</h3>
+        <p>It is the same idea. Some compressors have a dry/wet blend, which does the same thing inside one effect. Using a duplicate track gives you separate control over the copy, such as extra EQ or saturation, before you blend it in.</p>
+
+        <h3>Is it the same as sidechain compression?</h3>
+        <p>No. Sidechain compression uses one track to duck another, which creates the pumping effect in dance music. Parallel compression blends a processed copy of the same track. See <a href="/blog/sidechain-compression-explained">sidechain compression explained</a> for the other technique.</p>
+
+        <h3>What is the difference between parallel compression and just compressing harder?</h3>
+        <p>Compressing harder in series squashes everything, including the transients that give a sound its attack. Parallel keeps the clean transients and only borrows the density from the compressed copy.</p>
+
+        <h3>Can I use it on the whole mix?</h3>
+        <p>Yes, but start with individual groups like drums or vocals. They are easier to judge, and you avoid adding density to parts that did not need it. For the order of operations, see <a href="/blog/how-to-mix-a-track-basics">how to mix a track</a>.</p>
+
+        <h3>Does this work in the browser version of Tracks?</h3>
+        <p>Yes. The <a href="/studio">studio</a> has a compressor on every track, group buses and per-track faders, which is everything you need. It runs in your browser with no download or account, and your project stays on your device.</p>
+
+        <div class="cta-card">
+          <div>
+            <h3>Try it on your own drums</h3>
+            <p>Duplicate a track, crush the copy and blend it in. Free, in your browser, no account.</p>
+          </div>
+          <a class="btn-primary" href="/studio">Open the studio →</a>
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-foot">
+      <div class="foot-cols">
+        <div><span class="brand-name">TRACKS</span><p class="foot-tag">A free music studio for the open web.</p></div>
+        <nav>
+          <a href="/studio">Studio</a>
+          <a href="/blog/">Guides</a>
+          <a href="/community/">Community</a>
+          <a href="https://synth.freetracks.app/">Synth</a>
+        </nav>
+      </div>
+      <p class="foot-fine">Built by JFound · Your music never leaves your device. · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/privacy#cookie-settings" data-cookie-settings>Cookie settings</a> · <a href="/feedback">Send feedback</a></p>
+    </footer>
+    <script type="module" src="/assets/coffee-site.js"></script>
+  </body>
+</html>

@@ -41,6 +41,11 @@ show the first track), and `--show "<label>"` scrolls it until the control with 
 the middle, so a guide about a knob shows that knob: `--panel instrument --show Detune`. `--click "<button>"` presses a button first, by the name it shows (`--panel mixer --click edit` opens the first track's EQ editor).
 Look at the picture before you keep it, and write the alt text and caption from what it shows.
 
+Presets play at their own octave: Sub Sine sounds two octaves below the note you write, and Fat Saw,
+Acid Line, Square Growl, FM Knock and Upright Bass one octave below. Write a Sub Sine bass around C3 to
+C4 to hear it around C1 to C2, and listen to the MP3 before you keep it. The checker refuses a part
+that sounds below C1, and a studio link whose notes differ from the example file.
+
 Write the link as `href="/studio#example"`; `--write` replaces it with the real share link.
 
 A guide that is already long and correct keeps its text: give it its example and fix only what the
