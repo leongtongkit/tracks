@@ -316,6 +316,11 @@ main { max-width: var(--maxw); margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem)
 .article .art-meta { font-family: var(--font-mono); font-size: 0.72rem; color: var(--bone-dim); margin-bottom: 2rem; }
 .article h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--bone); margin: 2.2rem 0 0.8rem; }
 .article h3 { font-family: var(--font-display); font-weight: 600; font-size: 1.18rem; color: var(--bone); margin: 1.6rem 0 0.5rem; }
+.article .guide-example { margin: 1.8rem 0; }
+.article .guide-example img { display: block; width: 100%; height: auto; border: 1px solid var(--well-edge); border-radius: 6px; }
+.article .guide-example figcaption { font-size: 0.92rem; color: var(--bone-dim); margin: 0.6rem 0; }
+.article .guide-example audio { display: block; width: 100%; margin: 0.6rem 0 0.4rem; }
+.article .guide-example a { font-family: var(--font-mono); font-size: 0.8rem; }
 .article p, .article li { color: var(--body-grey); font-size: 1.02rem; margin-bottom: 1rem; }
 .article ul, .article ol { padding-left: 1.4rem; margin-bottom: 1rem; }
 .article a { color: var(--led); }
