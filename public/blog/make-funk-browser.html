@@ -17,44 +17,44 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/site.css" />
         <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to make funk music in your browser",
-  "description": "Build a funk groove: a syncopated bass line, a sixteenth-note drum pattern with ghost notes, short muted chords, and a punchy mix.",
-  "step": [
-    {
-      "@type": "HowToStep",
-      "name": "Set the tempo and feel",
-      "text": "Open Tracks and set the BPM between 95 and 115 in 4/4. Funk is built on sixteenth notes, so set the grid to 1/16 and add a little swing if you want a looser feel."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Program the drums",
-      "text": "On the drum machine, put the kick on beat 1 with one or two syncopated kicks, the snare on beats 2 and 4, a closed hi-hat on every sixteenth note, and quiet ghost-note snares between the backbeats."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Write the bass line",
-      "text": "On a bass track, write a one-bar riff that lands hard on beat 1, leaves space, and uses short notes, octave jumps, and a few rests."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Add chicken-scratch guitar chords",
-      "text": "Write short, muted chord stabs on a guitar or electric piano track, using one dominant seventh or ninth chord for the whole loop."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Add horns or a keys line",
-      "text": "Write a short, punchy riff on a brass or synth track that answers the bass line and leaves gaps."
-    },
-    {
-      "@type": "HowToStep",
-      "name": "Mix for punch",
-      "text": "Balance bass and kick first, keep the guitar thin with a high-pass filter, and compress the drums gently."
-    }
-  ]
-}
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "How to make funk music in your browser",
+        "description": "Build a four-bar funk groove at 104 BPM in E minor: a bass that hits the one with ghost notes between, a 909 beat with ghost snares, Clavinet stabs in the gaps and a horn answer.",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Set 104 BPM and a sixteenth grid",
+            "text": "Set the tempo to 104 BPM, the key to E minor and the piano roll grid to 1/16, so every note can sit on a sixteenth."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write a bass line that hits the one",
+            "text": "On an Upright Bass track, play a loud E on beat 1 of each bar and fill the gaps with short ghost notes at low velocity."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program the drums",
+            "text": "On a 909 drum track, put the kick on the one, the snare on 2 and 4, a few quiet ghost snares, and sixteenth hats with accented and soft hits."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add Clavinet stabs in the gaps",
+            "text": "Play short Em9 stabs on Clavinet on the off-beat sixteenths, leaving space around the bass."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add a horn answer",
+            "text": "Give a Trumpet Section track a short phrase in bars 2 and 4 that answers the groove."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mix for punch",
+            "text": "Keep the kick and bass loud and dry, high-pass the Clavinet and horns in the mixer EQ, and balance the levels."
+          }
+        ]
+      }
     </script>
     <script type="application/ld+json">
 {
@@ -97,51 +97,66 @@
         <h1>How to make funk music in your browser</h1>
         <p class="art-meta">By Tongkit Leong · November 15, 2026 · 7 min read</p>
 
-        <p class="lede">Funk is a groove built on tight sixteenth-note drums, a syncopated bass line that hits hard on beat 1, and short, muted guitar chords over a single chord. You can program all of it in the <a href="/studio">Tracks browser studio</a> for free, with no install and no account.</p>
+        <p class="lede">Funk is a groove built on tight sixteenth-note drums, a syncopated bass line that hits hard on beat 1, and short, muted chords over a single chord. You can program all of it in the <a href="/studio">Tracks browser studio</a> for free, with no install and no account.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>What makes funk sound like funk</h2>
+        <h2>The one and the sixteenth-note pocket</h2>
         <ul>
           <li><strong>The one.</strong> Every part locks onto beat 1 of the bar, and the groove leans on it.</li>
-          <li><strong>Sixteenth-note subdivision.</strong> Hi-hats and guitar play a fast grid, while the notes you accent are sparse.</li>
+          <li><strong>Sixteenth-note subdivision.</strong> Hi-hats and keys play a fast grid, while the notes you accent are sparse.</li>
           <li><strong>A syncopated bass line</strong> with short notes and plenty of rests. Silence is part of the sound.</li>
-          <li><strong>One chord for a long time.</strong> Funk often stays on a single dominant seventh or ninth chord and gets its motion from rhythm, not harmony.</li>
+          <li><strong>One chord for a long time.</strong> Funk often stays on a single dominant seventh or ninth chord (or a minor ninth, as here) and gets its motion from rhythm, not harmony.</li>
           <li><strong>Short, dry sounds.</strong> Notes are clipped so the groove stays tight.</li>
         </ul>
-        <p>Tracks gives you what you need: a piano roll with velocity and swing, the 808 and 909 drum machines and a sampler, a subtractive and FM synth, SoundFont (.sf2) playback for guitars and brass, and a mixer with EQ and compression.</p>
+        <p>Everything below is one four-bar loop at 104 BPM in E minor, built from four tracks: an Upright Bass, a Clavinet, a Trumpet Section and a 909 drum track. Play it first, then open it in the studio and read the notes.</p>
 
-        <h2>Step 1: Set the tempo and feel</h2>
-        <p>Open the <a href="/studio">studio</a> and set the BPM between 95 and 115. Funk feels busy but not rushed. Set the grid to 1/16 so you can place notes on every sixteenth. Light swing helps if you want a looser, more relaxed pocket, and the <a href="/blog/quantize-swing-groove-explained">quantize and swing guide</a> explains how the setting changes the feel.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-funk-browser.jpg" width="1280" height="720" loading="lazy" alt="The studio with the Upright Bass part open in the piano roll at 104 BPM in E minor: the velocity lane shows a tall bar on the first beat of each bar and short ghost-note bars between, above the Clavinet stabs, Trumpet answer and 909 beat tracks" />
+          <figcaption>Listen for the bass landing on beat 1 at velocity 0.95 while the ghosted notes between it sit around 0.3 to 0.4, and for the Clavinet stabs filling the gaps. Bars 2 and 4 end with a Trumpet Section answer.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-funk-browser.mp3"></audio>
+          <a href="/studio#s=1.7VxLb-Q4Dv4rgc6ewPLbvs0sZoE-7Glm99LIQWWrqoyyLbcflWSD_PcF_SjbiRibsw1078anpFIfJeozSVOklBd2ZZFlsELkkkXs721xuStVfJHNXVrc_X6Xp4WqmMEOZc4ibjoGu8hnFr2wSqmGRY7B6lhkINojXw3WpLn8Iz0BqGjzDpPIgkUOfCfzUv1DlCz6-gCispB1_3suqoushg-ZUiXIq4JFTdVKg9WNqBoWmQaTRcIi7sFglYgvIPHC0oRFjLuOf_SsmN2W88-ySk_n5u43UdfMYJcUZFn9XDRnZrBSNPEZprmyiGMysWjkSVXPLGKH_i9XlcYSxHKVdAtXhWIGO2UpfDTvTe7Ccp7-BbgaWHs1mKrjTlFZiEMmk3FZj-IKQ9RpIZnBVNx0n3_hBqtlnnbrPcJ38EsmrzKDCQKDtUVaAzkvLFZt0XT6J7JpAcotg9VlJUUCYPf11cCmbapUFKeMMLXt_hdzH0VWz9YsHmfzmh9O6xNnfTDYMQfs27kr0aSqM_hEls2ZRfBsjmnWyArgzXMJqmXqsRyeftuo45FFoWkarJK1KkQRy-EhyOL6a94rY97bnWf8CSYJH8HYZXGFQUXe2bLobAM8KBnk60Gugp_cXWgyoN0BbQ1oZ0BbQC3LjqozqqUVVaKRLHIN1ojqJJsahivTztTNaQrT6BUzu2ekG8G8J4wBjD91Llsl8NVXlqR1o6omVQWEj7SJq7Y-S4gl8VlVLbBbnkXd_SWRmXiGieVVVgf2YMylhzgwPMGkSjt7AeIaVYx65ukTi_jrYqal4CGFZQQGS9RjUYu8hKjlzCQHtZZSIxXBZDG36cDUbovQizkzMa-LYicICc5ihH71ywEgiHar9F2DHaVMDoNh2dPs9uuNsaVwnf5bDkYew8hzlW0wnFzUg52dRFoM6-tDvAUGwZKqzTsqLmnDIhaYAZu5YzgBANyT2Q3X__olYVHRZpkxvCU807hNFBpMNM2wGNME85eZFHUfOoMx9ncrAXZF0htf9_Pr-xn6cbnB-lBgGkwVsj7DtBDrwLh3kV3kc4o8gHeqtkiOCt5SfZ7Uiw7ZDkThStay-VIk8ql_H-bpU-_NV5W1fRgKXHDFopsibyG2jaFGZer2QX7rXHR6i9ZnmR2ZwY4VfMXtKQ4Y7NvwYh9zPFjfIFlKcUmL0yRomu8kQ63kOT2dl5N6Gtn5rA8Gi1Vevg2_5wp4zBLIiIJb3mAvghdfxC6A5eIi27J_nZy6VwA2qnkPmcAxU6rqSU_k7_Xbl4-4ZRfubTmuCehaFsmvQ9ZUJL_1j75tyhai9RDdDZa0oOkLmEAFWUv_5G-jQuwWbaMgjBssztJylkz7hzA82LbF5rl3JosTvMy4Z7BCNXIIybfvk7YatB2SBcc02PjScDsLHrD38F4b4JYWb8_x_F4Ld60b3F-g10efwS394I49De4u4KTR7Q7z4fDOAu5-zGMwAzsEyh0i5S6JcpdGikej3F8Be3MsxreLwLV8-xPfc0UCAuEBkfCQRHhII5ybNMb5Fg-d4znNzDmn2Dls8N5jXT3vHHVQFwkuNsK8r48u9obx53iHSD3qqcj4Lka9qafeXaXefX2AF2Mt67rbgX19APnuvRALL5Fm7ExFlr9l4poWsrmrG3HYXGYZpZYllot81pVYSpU9L0os9ArLt1ZUcnPBwfteJRakygEDaKorn7O4Ynlvqiv2m9qK6y6LKz5WXOFDuQQ8pe6rKkPBxPR15ZURz8f6Cp_ge33lZ6yv9M41SvkzKUdXXrH38speXtlFdpGfu7zi7uWVT1ZesU3XStyEE8ori13BtElxtZsUDB1S0J5-64mhPaQYY63o7bob4CEJPtN8E9zTw61VzoMN6JCCnmm-Be1p0fY65xvQIQU9Z3wD2kPQa3x7W-AhCT7TfBPc08Mdkn9iaL1_ImjEPzG03j9dmn9icMQ_ETjmnxgc8U-P5J8YWu-fCBrxTwyt90-f5J8YWu-fCBrxTwyt90-f5p8YHPFPBI75JwZH_DMg-SeG1vsngkb8E0Pr_TOk-ScGR_wTgWP-icER_-TrSUuwBa73UAyOuCgK1_so35C4bIHrvRSDI26KwvV-yjnNUVE84qkYHnNVFI_4KsfSHa5PMTG4Q4Mj9X4E7iPKYCkPR3wEwztEvE_D-5g-WPrA9W6CwR0a3CfBfUQZLH_gejfB4A4N7pPgPqrMGu_eJrxDxPs0vL_QB-0T2aEV-pwHU5_oz6rNS9nciaJ-7PbPm_pEo9QfMh5q3fMTuZX-SO536BcRGiie7lCsPeugmPMOikPvFt1m_cXfz-JGlvOmXcSh9r9sGC37RTbSL7LG47V87BcF7kfHccezu3w8vDtD7-2in7Fd9GOP4w5XF961i5xJyLL2htEusot8DpHv1jDy9n7R5-oXmYHHHd_xt_eLkCOW_mxfhpdSZ3hPj5-OZPoz8FQvCDecgJvBgw-2oOvK8NWlrp9_m-1rQnxbc7Rjxw0P1rStCc3w7iBFM21o-ncxtqH5UqRvDr21fdb1Yzcx1LT-x2wm_k-2MI5JvU-IbWHMd1sYf7oiuF8o3HcwP-eJt9AM9w3MLrKL_I-JfL8LhfsG5nNtYOKD6_qub_-V-4SznN6edgDLC4WaToWj7wOPUD4BZ23OxTk3bf9mNuziGtHihpUOvRxbv8OxA-0dH6R1janCV4YO9dg15pAmNKoFhRDszuZMaytA8au6WNtXaSHXqZBHY9FIQS6b2vpDCBaFQqRPjWlirxmJpQev8Yf0m1E1KEvErt7Nn42F4ld1cSghx9lOiUOjxKFQgtVKEHNFGuqYKmtDh3rsGiFIaxzVgkIIdhUZiyRInxvTxdu-So8WSTwaKUiBD4kkHoVC5DQjpon2ejYWSfzt_CGHE1E19PdaPe0SfWIkQU4bYroElEgSbKckoFESUJ46dmEdMVfkGCOmSkiIJOF2QpATiagWFEKwO_ZYJAmJWRohaeUmLZZwYvKK_X8AJJpwUrKLnbxElVnNXy0EvUojNYWl5bAbkljbwgXW1bEoYYUTkl5OTGM5KTNF_yUDZr3EVJav5rIIeJUWYjLLSdks-p8k0E0PMZ_lhByVO8QIQ0xqsSYgFmFISTB2ThRVZjWvtRD0Ko3E1Bb7bxz6rIVvSG6XEWZTdvuu3fkwFuH7kvx_AA">Open this example in the studio</a>
+        </figure>
 
-        <h2>Step 2: Program the drums</h2>
-        <p>Open the drum machine and build a one-bar pattern:</p>
+        <h2>Set 104 BPM and a sixteenth grid</h2>
+        <p>Open the <a href="/studio">studio</a> and set the BPM between 95 and 115; the example uses 104. Funk feels busy but not rushed. Pick E minor as the key, then set the piano roll grid to 1/16 so you can place notes on every sixteenth. The quantize menu has a swing option (Swing 25% is a light touch) if you want a looser pocket, and the <a href="/blog/quantize-swing-groove-explained">quantize and swing guide</a> explains how it changes the feel. The example is left straight.</p>
+
+        <h2>A bass line that hits the one and ghosts the rest</h2>
+        <p>Add a track with the Upright Bass preset (FM Knock also works, with a rounder knock). Both sound one octave below the note you write, so the E2 written in the piano roll is heard as E1. Each bar of the example does the same things:</p>
         <ul>
-          <li><strong>Kick:</strong> on beat 1, plus one or two syncopated hits, for example the "a" of 2 and the "and" of 3.</li>
-          <li><strong>Snare:</strong> on beats 2 and 4, at full velocity.</li>
-          <li><strong>Closed hi-hat:</strong> on every sixteenth note, with accents on the beats and quieter notes in between.</li>
-          <li><strong>Ghost-note snares:</strong> very quiet hits in the gaps around the backbeats.</li>
+          <li>a half-beat note on beat 1 at velocity 0.95, the loudest thing in the bar;</li>
+          <li>a ghosted E a sixteenth later, at velocity 0.35, so the one is followed by almost-silence;</li>
+          <li>an octave jump to E3 (heard as E2) on the "and" of 2, then a sixteenth ghost E;</li>
+          <li>a G on the "and" of 3, a ghosted E, a quiet G and a short E to close the bar.</li>
+        </ul>
+        <p>Bars 2 and 4 change the ending so the loop does not feel copied. Bar 2 walks up G, A, B into the next bar. Bar 4 starts on A instead of E, which is the one place the groove moves. Keep every note short: long, ringing bass notes blur the groove. Drag the velocity bars under the grid to make the ghosts quiet, and see <a href="/blog/bassline-locks-with-kick">how to lock a bassline with the kick</a> if the two fight.</p>
+
+        <h2>Drums: kick on the one, ghost snares, accented sixteenths</h2>
+        <p>Add a drum track and choose the 909 kit (the 808 works too). The example is one bar repeated four times, with small changes:</p>
+        <ul>
+          <li><strong>Kick:</strong> on beat 1 at 0.95 and on the "and" of 3 at 0.8, so it lines up with the bass.</li>
+          <li><strong>Snare:</strong> on beats 2 and 4 at about 0.9.</li>
+          <li><strong>Ghost snares:</strong> four hits near 0.3 on quiet sixteenths between the backbeats (the "a" of 1, the "a" of 2, the "e" of 3 and the "a" of 4).</li>
+          <li><strong>Closed hi-hat:</strong> on every sixteenth, at 0.8 on the beat, 0.6 on the "and" and 0.35 on the other two. In bars 2 and 4 the hat on the "and" of 4 is an open hat.</li>
+          <li><strong>Crash:</strong> once, on beat 1 of bar 1.</li>
         </ul>
         <p>The ghost notes are what make it feel played. Our <a href="/blog/ghost-notes-snare-groove-browser">ghost notes guide</a> covers velocity values in detail, and <a href="/blog/hi-hat-patterns-groove-browser">hi-hat patterns</a> shows how to vary the sixteenths.</p>
 
-        <h2>Step 3: Write the bass line</h2>
-        <p>Add a bass track and write a one-bar riff in the piano roll. Start with a strong note on beat 1, then leave a gap. Use short notes, a jump of an octave, and a few rests. A good starting riff in E: a long E on beat 1, a short E an octave up on the "and" of 2, a short G, then a quick walk back down to E.</p>
-        <p>Keep the notes short. Long, ringing bass notes blur the groove. If the bass and kick fight, read <a href="/blog/bassline-locks-with-kick">how to lock a bassline with the kick</a>.</p>
-
-        <h2>Step 4: Add chicken-scratch guitar chords</h2>
-        <p>On an electric guitar SoundFont or an electric piano, write short, muted chord stabs. Use one dominant ninth chord such as E9 for the whole loop. Place the stabs on sixteenth notes that sit between the hi-hat accents, and keep each note very short, one sixteenth or less. Lower the velocity of a few so some hits sound like scrapes.</p>
-
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 5: Add a horn or keys line</h2>
-        <p>Write a short, punchy riff on a brass SoundFont or a synth. Let it answer the bass line instead of playing over it: you play, the bass plays, you play again. Two or three notes per phrase is plenty. For a clavinet-style keys sound, try a synth with a fast decay and no sustain; the <a href="/blog/adsr-envelope-explained">ADSR guide</a> shows how.</p>
+        <h2>Clavinet stabs in the gaps</h2>
+        <p>The chicken-scratch part goes on a Clavinet track: a square wave plus a saw an octave up, with a phaser already switched on in the preset. Its amp envelope decays fast, so every note is a short click. Play an Em9 voiced without the root (G, B, D, F#), five stabs a bar, each one a sixteenth or less. The stabs sit on the "a" of 1, the "e" of 2, the "a" of 3, the "e" of 4 and the "a" of 4, which are the quiet sixteenths between the hi-hat accents. Vary the velocity between 0.5 and 0.8 so a few hits sound like scrapes.</p>
+        <p>In bar 4 the stabs move to A9 (C#, E, G, B), still rootless. The C# over an E minor home gives the loop a Dorian colour: the scale is E minor with a raised sixth, which is why funk minor sounds brighter than a sad minor key. If you want a different keys sound, the <a href="/blog/adsr-envelope-explained">ADSR guide</a> shows how a fast decay and no sustain make a clav-like tone.</p>
 
-        <h2>Step 6: Mix for punch</h2>
+        <h2>A horn answer in bars 2 and 4</h2>
+        <p>Add a Trumpet Section track (Stab Brass is a good alternative). It plays only at the end of bars 2 and 4, from the "and" of 3: D, E, then a held G in bar 2, and G, E, D, B in bar 4. Let it answer the bass instead of playing over it: the bass plays, the horns answer, the bass plays again. Two to four notes per phrase is plenty, and the rests are what make it sound like a call and response.</p>
+
+        <h2>Mixing for punch</h2>
         <ol>
-          <li>Set the faders first: kick and bass balanced, snare above them, guitar and horns lower.</li>
-          <li>Add a high-pass filter on the guitar and keys so they stay thin and leave the low end to the bass.</li>
-          <li>Use gentle compression on the drum group, with a medium attack so the hits keep their snap.</li>
-          <li>Use a very short room reverb or none at all. Funk is dry.</li>
+          <li>Set the faders first: kick and bass balanced, snare above them, Clavinet and horns lower. The example uses 0.85 for the bass, 0.8 for the drums, 0.6 for the horns and 0.55 for the Clavinet.</li>
+          <li>Open the EQ editor on the Clavinet and add a High pass band so it stays thin and leaves the low end to the bass.</li>
+          <li>Use gentle compression on the drums, with a medium attack so the hits keep their snap.</li>
+          <li>Keep reverb low or off. Funk is dry, and the Trumpet Section preset already has a little room built in.</li>
         </ol>
         <p>When you are happy, export a WAV or MP3. The walkthrough is in <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a>. Your project stays in your browser the whole time, and Tracks never uploads it.</p>
 
@@ -151,18 +166,18 @@
         <p>Most funk sits between 95 and 115 BPM in 4/4, with a sixteenth-note feel. Faster funk exists, but this range is where the pocket is easiest to find.</p>
 
         <h3>What chords are used in funk?</h3>
-        <p>Dominant seventh and ninth chords, often just one for the whole loop, such as E9 or A7. Some songs add a second chord a fourth higher.</p>
+        <p>Dominant seventh and ninth chords, often just one for the whole loop, such as E9 or A7. Minor ninths like the Em9 here are common too, and some songs add a second chord a fourth higher.</p>
 
         <h3>What is the one in funk?</h3>
         <p>It is the first beat of the bar. Funk players accent it heavily and build the rest of the pattern around it, usually with a rest right after.</p>
 
-        <h3>Do I need a real bass or guitar?</h3>
-        <p>No. You can write the bass line in the piano roll and use a SoundFont guitar or electric piano. Short notes and good velocity changes matter more than the exact instrument.</p>
+        <h3>Which Tracks sounds work for funk?</h3>
+        <p>For bass, Upright Bass and FM Knock. For the chicken-scratch part, Clavinet, or a SoundFont guitar if you load your own .sf2. For horns, Trumpet Section or Stab Brass. Short notes and good velocity changes matter more than the exact instrument.</p>
 
         <div class="cta-card">
           <div>
             <h3>Start your funk groove now</h3>
-            <p>Piano roll, drum machine, SoundFont instruments, and a full mixer, free in your browser with no account.</p>
+            <p>Piano roll, 808 and 909 drums, a 16-pad sampler, synth presets, SoundFont playback and a full mixer, free in your browser with no account.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

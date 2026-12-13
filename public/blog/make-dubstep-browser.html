@@ -21,15 +21,48 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make dubstep in your browser",
-        "description": "Build a dubstep track in the Tracks browser studio — program a half-time drum groove, a wobbling bassline with automated filter cutoff, and a heavy drop, then mix and export.",
+        "description": "Build an 8-bar dubstep sketch in the browser at 140 BPM in F minor: a half-time 808 beat with the snare on beat 3, a Talk Wob bass whose LFO makes the wobble, ducked under the drums, and a dark pad that brightens on an EQ high lane into a snare roll.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Dubstep is almost always written at 140 BPM, but the snare only lands on beat 3, so it's felt in half-time at roughly 70 BPM." },
-          { "@type": "HowToStep", "name": "Program the half-time drum groove", "text": "Open the 808 or 909 drum machine. Place the snare or clap on beat 3 only. Leave the rest of the bar mostly open, with kicks placed sparsely and syncopated around the snare rather than on every downbeat." },
-          { "@type": "HowToStep", "name": "Build the wobble bass patch", "text": "Add a synth track and use the subtractive synth. Pick a saw or square oscillator, close the filter down to a low cutoff, and add resonance so the filter has an audible character to sweep." },
-          { "@type": "HowToStep", "name": "Automate the filter cutoff to create the wobble", "text": "Write a sustained low note in the piano roll, then draw a repeating automation curve on the filter cutoff parameter, moving it up and down in a rhythmic pattern locked to the grid so the tone opens and closes in time." },
-          { "@type": "HowToStep", "name": "Add sidechain ducking", "text": "Set the wobble bass and any pad or lead layers to duck against the kick using Tracks' sidechain ducking, so the low end still gives the kick room to hit in a dense drop." },
-          { "@type": "HowToStep", "name": "Arrange the build and drop", "text": "Structure the track around a sparse intro, a rising build section with a filter sweep or riser, and a drop where the full wobble bass and drum groove hit at once, then repeat with variation." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Compress the bass for a consistent low end, keep the drop from clipping with a limiter, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set your tempo",
+            "text": "Set 140 BPM and feel it at 70: the example runs at 140 BPM in F minor with a half-time beat."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program the half-time beat",
+            "text": "On an 808 track, put one kick on beat 1 and the snare on beat 3 of each bar, with sparse hats around them."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Load a wobble bass",
+            "text": "Pick the Talk Wob or Dub Wob preset: its LFO moves the filter, and the Rate knob sets how fast it wobbles."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write the bass part",
+            "text": "Write long bass notes on the chord roots; Talk Wob sounds one octave below the written note."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add a dark pad",
+            "text": "Add a quiet Dark Drift pad on the same chords to fill the space behind the bass."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Duck the bass under the kick",
+            "text": "In the mixer, set the bass track's Duck source to the drums and raise Amt so the kick gets through."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Build into the drop",
+            "text": "Draw an EQ high lane rising on the pad and turn the last bar into a snare roll."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Level the bass and export",
+            "text": "Balance the bass against the drums, then export to WAV or MP3."
+          }
         ]
       }
     </script>
@@ -64,95 +97,118 @@
         <h1>How to make dubstep in your browser</h1>
         <p class="art-meta">By Tongkit Leong · July 30, 2026 · 8 min read</p>
 
-        <p class="lede">Dubstep runs on a half-time drum groove, a wobbling bassline built by automating a synth's filter cutoff, and a drop built around sidechain-tight low end — and you can program all three from scratch in the <a href="/studio">Tracks browser studio</a>, with no software to install and no account to create.</p>
+        <p class="lede">Dubstep runs on a half-time drum groove, a bass that wobbles, and a drop built around a clean low end. You can program all three from scratch in the <a href="/studio">Tracks browser studio</a>, with no software to install and no account to create. This guide builds one 8-bar sketch at 140 BPM in F minor, and every setting it names is in the example song you can open and edit.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a dubstep track</h2>
-        <p>Before you open the drum machine, it helps to know what actually separates dubstep from other 140 BPM genres:</p>
+        <h2>What a dubstep track is made of</h2>
+        <p>Before you open the drum machine, it helps to know what separates dubstep from other 140 BPM genres:</p>
         <ul>
-          <li><strong>Half-time groove</strong> — the snare or clap lands on beat 3 of a bar instead of beats 2 and 4, so a 140 BPM track feels like it's moving at roughly 70 BPM.</li>
-          <li><strong>Wobble bass</strong> — a sustained low synth tone whose tone rhythmically opens and closes, usually by sweeping a filter cutoff up and down in time with the beat.</li>
-          <li><strong>Sparse, spacious verses</strong> — long stretches with just a beat and a simple bass pattern, so there's real headroom for a drop to feel like an event.</li>
-          <li><strong>Builds and drops</strong> — a rising section with a filter sweep or riser that resolves into a dense, bass-heavy drop where the full arrangement hits at once.</li>
-          <li><strong>Tight low end</strong> — the kick and the wobble bass are kept from colliding with sidechain ducking, so a bass-heavy drop still has a punchy, defined kick underneath it.</li>
+          <li><strong>Half-time groove:</strong> the snare or clap lands on beat 3 of a bar instead of beats 2 and 4, so a 140 BPM track feels like it is moving at roughly 70 BPM.</li>
+          <li><strong>Wobble bass:</strong> a sustained low synth tone whose brightness rhythmically opens and closes, usually by sweeping a filter cutoff up and down in time with the beat.</li>
+          <li><strong>Sparse, spacious verses:</strong> long stretches with just a beat and a simple bass pattern, so there is real headroom for a drop to feel like an event.</li>
+          <li><strong>Builds and drops:</strong> a rising section with a filter sweep, a snare roll or a riser that resolves into a dense, bass-heavy drop where the full arrangement hits at once.</li>
+          <li><strong>Tight low end:</strong> the kick and the wobble bass are kept from colliding with sidechain ducking, so a bass-heavy drop still has a punchy, defined kick underneath it.</li>
         </ul>
-        <p>Tracks has everything this needs — the 808/909 drum machine for the groove, a subtractive synth with a resonant filter for the wobble, a piano roll for writing it, and a mixer with parameter automation and sidechain ducking for shaping the drop.</p>
+        <p>Tracks has everything this needs: 808 and 909 drum kits for the groove, a synth with a resonant filter and two LFOs for the wobble, a piano roll for writing it, and a mixer with automation lanes and sidechain ducking for shaping the build.</p>
 
-        <h2>Step 1: Set your tempo</h2>
+        <h2>Set 140 and feel it at 70</h2>
         <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. Dubstep's tempo is one of the more consistent things about the genre:</p>
         <ul>
-          <li><strong>140 BPM</strong> is the standard dubstep tempo and a safe default if you're not sure where to start.</li>
-          <li>Some tracks push to <strong>142–150 BPM</strong> for a more aggressive, riddim-leaning feel, or drop closer to <strong>135 BPM</strong> for a slower, heavier drop.</li>
-          <li>Because the snare only lands on beat 3, the track is felt at roughly half that number — set the tempo before writing the wobble pattern, since it changes how many steps fit into each wobble cycle.</li>
+          <li><strong>140 BPM</strong> is the standard dubstep tempo and a safe default if you are not sure where to start. The example song uses it.</li>
+          <li>Some tracks push to <strong>142 to 150 BPM</strong> for a more aggressive, riddim-leaning feel, or drop closer to <strong>135 BPM</strong> for a slower, heavier drop.</li>
+          <li>Because the snare only lands on beat 3, the track is felt at roughly half that number. Set the tempo before you write the wobble, since it decides how many wobbles fit into each bar.</li>
         </ul>
+        <p>The example's key is set to F minor. Four chords carry the eight bars: F minor, D flat, B flat minor and C minor, two bars each.</p>
 
-        <h2>Step 2: Program the half-time drum groove</h2>
-        <p>Add a track and open the drum machine. On a 16-step grid representing one bar, place the snare or clap on step 9 only — beat 3 — and leave beats 2 and 4 empty. This is the same half-time placement that defines trap and a handful of other 140 BPM genres, and skipping it is the fastest way to make a pattern feel like something else entirely; see <a href="/blog/make-trap-beats-browser">How to make trap music in your browser</a> if you want to compare the two grooves side by side.</p>
-        <p>Keep the kick pattern sparse rather than filling every gap — a kick on step 1, an occasional kick just ahead of the snare to push into it, and open space everywhere else. Dubstep grooves lean on restraint; the space between hits is what makes room for the bass to carry the track.</p>
+        <h2>One kick, one snare, a lot of air</h2>
+        <p>The example's drum track uses the 808 kit. The kick sits on beat 1 of every bar, and the snare sits on beat 3 with a clap (MIDI 39) layered under it at a lower velocity so the hit has a softer front edge. Beats 2 and 4 stay empty. This is the same half-time placement that defines trap and a handful of other 140 BPM genres, and skipping it is the fastest way to make a pattern feel like something else entirely; see <a href="/blog/make-trap-beats-browser">How to make trap music in your browser</a> if you want to compare the two grooves side by side.</p>
+        <p>Keep the kick pattern sparse rather than filling every gap. In the example there is one extra kick, on the "and" of beat 2 in bars 2, 4 and 6, just ahead of the snare to push into it. The hats are quiet and few: only beats 2 and 4 for the first four bars, then eighth notes through bar 7 and the first half of bar 8, at velocities between 0.35 and 0.5. Dubstep grooves lean on restraint, and the space between hits is what leaves room for the bass to carry the track.</p>
 
-        <h2>Step 3: Build the wobble bass patch</h2>
-        <p>Add a new instrument track and open the subtractive synth. Pick a saw or square wave oscillator for a bright, harmonic-rich starting tone, then close the filter cutoff down to a low setting so the raw tone sounds dark and muffled before any movement is added. Push the filter's resonance up so the cutoff frequency itself has an audible edge — this is what gives a wobble its buzzy, vocal-like character rather than just a plain volume swell.</p>
-        <p>Open the piano roll on this track and write a single sustained low note, held for a full bar or more. The wobble effect comes entirely from movement on the filter, not from the notes themselves, so keep the underlying pitch simple at this stage.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-dubstep-browser.jpg" width="1280" height="720" loading="lazy" alt="The Talk Wob wobble bass at 140 BPM in F minor open in the Instrument panel, with its LFO set to a triangle wave at Rate 2.2 and Filter 2600, above the Wobble bass, Drums and Dark pad tracks" />
+          <figcaption>Listen for the wobble: the Talk Wob bass opens and closes about 2.2 times a second while it holds a note, with the kick on beat 1 and the snare on beat 3 underneath. In the last two bars the pad brightens as its EQ high lane climbs from 0 to +10 dB and the snare turns into a sixteenth-note roll.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-dubstep-browser.mp3"></audio>
+          <a href="/studio#s=1.7VpLj9s4DP4rA57VwM_E8a2L7qI97GmL7aHIQbHkxIhtubacmdnB_PcF5UfkjDKOtl2gj5zy-kiRFPWJZPwER4g9AiUtOMTwnubpG5kV_O5ebLc5v8vKuz_uiqwUNRDYVgXEbuAQOPBHiJ-gFkJCHBJoEpqjfId8JoA6_sp2CCrbAuKAAOMlxAH-xotK_EkriD9vUJSXvOneF7Q-8Lr_kAtRobwoIZZ1ywk0ktYSYocALxnEvofKapocUOIJMgYx8O2a8YivYPTpU-fJljYNEDhkKArNYyn3QKCiMtnjKkeI3VHkI80Pd5_EFggkVPKdqB8hhi4kQOAosoSjUCGY8lqUAgjs8gw_OgsnRFce_kZYA7HrPBMQTaKM5CXd5pwNLt3TI2po6D0QEIlUH9-4BBpeZMrVNCu5epPzI89RfUSgLbMG4_IEiWhLqWxnXLYIdT0CTVVzyhAcPj8TbdWU5s2lZZ1XV139EKtuCKQFYs_XrqnMhEp1xiu5hxg3Jc1yyWuEy8cKTdvSklVdoiStFGkK8SpyCNS8ESUtcddXmH3Ht0VnS3cWPmISogX-s_oVNdJCZS9VCeFg_uM7tBdf1wRqfHUnVvTg8Awc9GAPwwp5KlQm9dGUdUbLncrLmkoOsYdyktY7LhtUWmUqxZ3TQt7ScUhnoKM2atgYDP-gxlmEM2o0HRj2B3VYa4Y_fQaWNVLUMhMlEkcmk7pt9hxZJNmLusUIV3vaqG8Yz-kjLsyPvN7ChujSPQP028jqTCXNwicgRTnYWWQPEGMstZWmgtsM3YgIMHFfNrSokK8CTbI3ayo1hCI6pc24HObb6IRZLNDEloq_dkgIwURD5_1UAdKn8nIVEkg5Z9shwU6rY671EZsKN9k_vM_0BDXrJvuYQQVt-oTb0azs_evI3cOEAFa3hQrFIZMQQ-REoJ3J9QmA4C6YSl339gODuGzznPT3w9Ih40JrAlTK3hnH8dGFnNOm481oYH3lCUaXsi751Ovnlyt0el0CHR84BETJmz0uiwSLyX0TuYn8miIbPJ2iLVkq8K7qKqROtC90kIVr3nD5oWT8obsUi-yhO81HkbcdDSELVbRUSxQtcttANSIX4wf-RR3R_irNxX2z53kKBNIaf3L9Ew8Q-NLf7kN1h_71khWnh6zcnQQd54Xk2ii5z3b76aJLg6y-6oZAIorqnH73NcYxZ1iLRWPx4E_Iy51wF8IKeuBt1V0nO3UFXNLqLLAiSHMh6i7ojP_enF8-dKgxkL97d0IH0Q0v2du-dCrZb93Wt7Jqka17difAWrT0CVOgTlR1s-VJsKJYG2u6kcNpKwXSOYEkzyqtnA5XaZg4fgh69Z3zcoeXmo-Ng5C8p-bxd9bWELtodV80hD6B4fJQidxBvRHqGbFRqIF91KfgjqZ5GZ7QGji43oiljRGRQW-wNup1HZNiDTxR7Lpm91yje65nYUdgZcfSFLnIrDkyhi66oHlt9HDlGD30jGlktsMz59EFO7whHn5Ha308NNUTdDSP3iCLNLxpVLn6eYPi6vBo563n23eqbhq7UNZ_NHehH8pMTjvQtquXz_vPSuSP37L__BkawR-y_czF_Vn3Gaj7S2s_Va2uN6DYCV3Vgg5dpRv2beXq1FZ-bRM66Rwt-sZb73nrPW-9503kJvKziXyz3jO6tZ4_fuvZbfyo9dWWc-mHPHQ8z77l1PsKf2ku6AesZ2qFlnq_MirV2yZvxAaGRnZiwIVmxQQ9WRBOWt45E3RwYBGE0MK30Ni2aZpXhmb6ikAYoRcCsbIJRGQRiLVFIFxjml1ojY3YC965s6k2QRsz6IJ_7mwKTcA2W-0aE-5COIzYS-GYzc4p2mh0cDLaON64KnjLGUP8KXoxZ_gEPpfTU-UrO-XGMzAzxblqbyIrqyM7q-dOo39xnjSv3LO5JDTwFZZ4jp0lc8d9qtw8GLxwKCfoK0yxubhsbi4NfI2Pnp3Vc6Q2Ve7bKbe5RzXwNZYEdpbMgafKQzvlFje1GXtp561I07MjTc-KND070vRsCgfPigg9OyL0rIjQsyNC38ht2tYvJ2Czbh0-UW7kNg29moAX5hzX8dFUYA4__cvIVUP7VwVem9-nbsQpWzNtfk_rw11F2bUPkin8uzpLzwb5nYr_e44_8xzZ8itG6narrrVVw19zkB-F0zm--5_m-O5ieJBs2Y_lo1DN5b3FdzjEd2cfRPOc2yD_Oxvk94_aqjm-jwuOk_xolArC2yj_JnIT-TVEvtko__YU2U8wyjc_ReZrI33gX95nu73axi2n3dD9SPOWKyuHL7F5fvktDvj7b11Hpd7Z3wOB5zoRD5n93wMr9V9S_2CVY-x3jNDweqi5i4pMUPd6qNkAI9RswDjJ1LGhBfaCtWas2dxxVnLFNpixvgV2pWFf9Hebodroao9_AQ">Open this example in the studio</a>
+        </figure>
+
+        <h2>The wobble is an LFO, not a drawn curve</h2>
+        <p>Add a new instrument track and open its synth. The wobble comes from a low-frequency oscillator (LFO) pushing the filter's cutoff up and down, over and over, while the oscillators hold a steady note. Tracks has two LFOs per instrument, and each has a wave shape, a <strong>Rate</strong> in hertz and a depth for each thing it moves (<strong>Pitch</strong>, <strong>Filter</strong> and <strong>Amp</strong>). Point <strong>Filter</strong> at a depth of a couple of octaves and the cutoff swings that far on every cycle.</p>
+        <p>You do not have to build this from nothing. The preset list has a wobble category with Dub Wob, Talk Wob and Grime Growl, and the example uses Talk Wob: a saw oscillator through a band-pass filter, with a triangle LFO at 2.2 Hz moving the filter by 2600 cents. Because it is a band-pass, the sound sweeps through vowel-like peaks instead of just getting brighter and darker, which is where the talking character comes from. Dub Wob is the heavier, slower choice: a saw and a detuned square through a low-pass filter with a distortion stage, and its LFO runs at 0.9 Hz.</p>
+        <p>Automation lanes in Tracks cover volume, pan, the two sends and the three EQ bands, so there is no lane for the filter cutoff. For this sound that does not matter, since the LFO is doing the moving. If you want the cutoff of a different synth sound to sit somewhere else, turn the <strong>Cutoff</strong> knob in the Filter panel. See <a href="/blog/automation-in-your-mix">How to use automation to make your mix move</a> for what the lanes can do.</p>
+
+        <h3>Where the wobble lands against the grid</h3>
+        <p>The LFOs are free-running. They are set in hertz, not locked to the tempo, and they do not restart on each note. At 140 BPM a beat lasts 0.43 seconds, which is 2.33 beats a second, so Talk Wob's 2.2 Hz is close to one wobble per beat and slides slowly against the grid, about a full cycle every 17 beats. That slow drift is part of why the bass feels alive. To pin the wobble to the beat as tightly as possible, nudge <strong>Rate</strong> toward 2.33 (the knob runs from 0.05 to 30 Hz). Double that, about 4.7 Hz, gives eighth-note wobbles, 7 Hz gives triplets for a loping feel, and 1.17 Hz gives one wobble every two beats.</p>
+        <p>Different shapes read differently. A triangle is smooth and rounded, a square flips between open and closed for a choppier stutter, and a sawtooth opens slowly and snaps shut, which reads as more aggressive. Push the filter's <strong>Reso</strong> up if the peak of each wobble needs more bite.</p>
+
+        <h3>Writing the bass part</h3>
+        <p>Talk Wob plays one octave below the note you write, so the example's F written as F3 (the piano roll shows F3) sounds as F2. That keeps the lowest bass note at C2 and out of the range that small speakers cannot reproduce. The notes are short and punchy in bars 1 to 6: a note on beat 1 held for 1.5 beats, another on beat 3 held for 1.25, and in bars 1, 3 and 5 a quick octave jump on the "and" of beat 4. The roots follow the chords: F3, D flat 3, B flat 3 and C3.</p>
+        <p>In bars 7 and 8 the bass holds one long note per bar, almost the full 4 beats at velocity 0.95. Nothing else is moving there, so the wobble is the thing you hear.</p>
 
         <h3>Layering for weight</h3>
-        <p>A single oscillator can sound thin under a full drop. Try duplicating the bass track and detuning the second layer slightly, or blending in a sine sub underneath the saw layer, so the wobble has both the buzzy mid-range bite and real low-end weight.</p>
+        <p>A single oscillator can sound thin under a full drop. Duplicate the bass track and detune the second layer slightly, or blend in a Sub Sine underneath (it sounds two octaves below the note you write), so the wobble has both the buzzy mid-range bite and real low-end weight. If you do, check that both layers duck together against the kick.</p>
 
-        <h2>Step 4: Automate the filter cutoff to create the wobble</h2>
-        <p>This step is what actually makes it dubstep rather than just a bass drone. On the synth track's filter cutoff parameter, draw an automation curve that moves the cutoff up and down in a repeating pattern locked to the grid — see <a href="/blog/automation-in-your-mix">How to use automation to make your mix move</a> for the basics of drawing automation curves in Tracks if you haven't used the feature before.</p>
-        <p>A few starting patterns worth trying:</p>
-        <ul>
-          <li><strong>Straight eighth-note wobble:</strong> cutoff up and down on every eighth note for a steady, driving pulse.</li>
-          <li><strong>Triplet wobble:</strong> the same up-and-down movement grouped in threes per beat, for the loping, off-kilter feel common in a lot of dubstep.</li>
-          <li><strong>Uneven wobble:</strong> a mix of long and short movements within the bar, so the pattern doesn't repeat identically every beat.</li>
-        </ul>
-        <p>Once the basic curve is in, exaggerate the shape — a sharper rise into each open point and a slower fall reads as more aggressive, while a smoother curve on both sides feels rounder and more melodic. Try automating resonance alongside cutoff for extra bite at the peak of each wobble.</p>
+        <h2>A dark pad that stays out of the way</h2>
+        <p>The third track is Dark Drift, a slow-attack saw pad that moves its own filter with a very slow LFO at 0.12 Hz. The chords sit around middle C: F minor is written as C4, F4 and A flat 4, and D flat, B flat minor and C minor follow in the same register, each held as whole two-bar notes at velocity 0.6. Dark Drift also plays one octave below the written notes, so the pad sounds around C3 to A flat 3, above the bass. Keeping the pad in that gap between the bass and the top of the arrangement is what stops the drop from turning to mud.</p>
+        <p>The track's mixer volume is 0.5, so it sits behind the drums and bass, and a small Duck (30%) keyed to the drums dips it a little on each kick.</p>
 
-        <h2>Step 5: Add sidechain ducking</h2>
-        <p>A wobble bass that's constantly loud will fight the kick for space in a dense drop. Set the bass track — and any pad or lead layers running under the drop — to duck slightly whenever the kick hits, using Tracks' built-in sidechain ducking. See <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for the full walkthrough of setting it up.</p>
-        <p>Keep the ducking amount modest on the wobble bass itself, since the filter automation is already doing most of the rhythmic work — the goal here is just enough duck that the kick still reads as a distinct transient rather than getting buried under the sustained low end.</p>
+        <h2>Duck the bass so the kick gets through</h2>
+        <p>A wobble bass that is constantly loud will fight the kick for space in a dense drop. In the mixer, find the <strong>Duck</strong> section on the bass track, choose the drum track as the source and raise <strong>Amt</strong>. The example uses 50% on the bass and 30% on the pad. See <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for the full walkthrough of setting it up.</p>
+        <p>Keep the ducking amount modest on the wobble bass itself, since the LFO is already doing most of the rhythmic work. The goal is just enough dip that the kick still reads as a distinct hit rather than getting buried under the sustained low end.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 6: Arrange the build and drop</h2>
-        <p>Dubstep arrangements are built almost entirely around the contrast between sparse and dense sections. A common structure looks like this:</p>
+        <h2>Eight bars with a build at the end</h2>
+        <p>Dubstep arrangements are built almost entirely around the contrast between sparse and dense sections. The example is a small version of that. Bars 1 to 4 are the sparse verse: two hats per bar, one open hat at the end of bar 4 and a crash on beat 1 of the loop. Bars 5 to 8 add eighth-note hats and move the chords to B flat minor and C minor, and the last two bars are the build.</p>
+
+        <h3>Brighten the pad on the EQ high lane</h3>
+        <p>The pad track carries an automation lane on <strong>EQ high</strong>. It stays flat at 0 dB until bar 7 (beat 24), then ramps to +10 dB by the end of bar 8, so the pad opens up and gets airier as the drop approaches. Press the <strong>A</strong> button on the track in the arrangement, pick EQ high from the menu that appears, and draw the points on the bar grid. Volume works the same way if you would rather swell the pad than brighten it.</p>
+
+        <h3>Turn the snare into a roll</h3>
+        <p>In the last bar the snare plays six hits from beat 3 to the end of the bar, two eighth notes and then four sixteenths, with velocity climbing from 0.6 to 0.95. The hats drop out halfway through the bar, which clears the way for the loop to start again with a crash on the kick.</p>
+
+        <h3>Stretching it into a full song</h3>
+        <p>A full track usually stacks sections like these, each built around the same contrast:</p>
         <ol>
-          <li><strong>Intro (8–16 bars):</strong> a simple beat, minimal or no bass, atmosphere and space.</li>
+          <li><strong>Intro (8 to 16 bars):</strong> a simple beat, minimal or no bass, atmosphere and space.</li>
           <li><strong>Verse (16 bars):</strong> the half-time groove enters along with a simpler version of the bass, still leaving room.</li>
-          <li><strong>Build (4–8 bars):</strong> strip most elements back out, then bring in a rising synth, a filter sweep that opens over the section, or a riser sample, climbing toward the drop.</li>
+          <li><strong>Build (4 to 8 bars):</strong> strip most elements back out, then bring in a rising synth, the Riser or Sweep Noise preset, or a snare roll, climbing toward the drop.</li>
           <li><strong>Drop (16 bars):</strong> the full wobble bass pattern and drum groove hit together at maximum density.</li>
           <li><strong>Breakdown (8 bars):</strong> pull back again before a second, often more varied drop.</li>
         </ol>
-        <p>Use the Tracks timeline to duplicate sections and mute or solo tracks so you can audition exactly how much gets stripped out before the build, since a drop only lands as hard as the contrast that precedes it.</p>
+        <p>Use the Tracks timeline to duplicate sections and the M and S buttons on each track to mute or solo it, so you can audition exactly how much gets stripped out before the build. A drop only lands as hard as the contrast that precedes it.</p>
 
-        <h2>Step 7: Mix and export</h2>
+        <h2>Level the bass and export</h2>
         <p>Before you export, spend a few minutes balancing levels in the Tracks mixer:</p>
         <ol>
-          <li>Compress the bass track with a moderate ratio so the wobble stays consistent in level as the filter sweeps between open and closed.</li>
-          <li>Double-check the sidechain duck on the bass and any pads — during the drop, the kick should still be clearly audible rather than swallowed by low end.</li>
-          <li>Use an EQ cut around the low-mids on competing layers, like a lead or pad, so they don't cloud the space the wobble bass needs.</li>
-          <li>Put a limiter on the master track before the drop — dense, bass-heavy sections are where clipping is most likely to sneak in.</li>
+          <li>Turn on <strong>Comp</strong> on the bass track with a moderate ratio so the wobble stays consistent in level as the filter sweeps between open and closed.</li>
+          <li>Double-check the Duck on the bass and any pads. During the drop, the kick should still be clearly audible rather than swallowed by low end.</li>
+          <li>Use an EQ cut around the low-mids on competing layers, like a lead or pad, so they do not cloud the space the wobble bass needs.</li>
+          <li>Watch the master meter in the drop. The mixer has a limiter protecting the master output, but dense, bass-heavy sections are where clipping is most likely to sneak in, so lower the track faders instead of relying on it.</li>
         </ol>
-        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
+        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online. See <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
 
         <h2>Frequently asked questions</h2>
 
         <h3>What BPM is dubstep?</h3>
         <p>Almost all dubstep is written at 140 BPM, with some tracks ranging from 135 to 150 depending on how aggressive or heavy the drop is meant to feel. Because the snare only lands on beat 3, the track is felt at roughly half that tempo.</p>
 
-        <h3>How do I get a wobble bass sound without a dedicated bass plugin?</h3>
-        <p>Write a sustained low note with a saw or square wave synth, then draw a repeating automation curve on the filter cutoff parameter so the tone opens and closes rhythmically. The wobble comes from that filter movement, not from anything special about the oscillator — Tracks' subtractive synth and automation tools cover both parts.</p>
+        <h3>How do I get a wobble bass sound in Tracks?</h3>
+        <p>Pick Dub Wob, Talk Wob or Grime Growl from the wobble category of the instrument presets, then write a sustained low note. The wobble comes from the LFO moving the filter, so you can set its speed with the <strong>Rate</strong> knob and its depth with <strong>Filter</strong> in the LFO panel. No drawing of automation is needed.</p>
+
+        <h3>Can I sync the wobble to the tempo?</h3>
+        <p>Not exactly. Tracks' LFO rate is in hertz and keeps running between notes. Work out the speed you want (at 140 BPM, 2.33 Hz is one wobble per beat), set <strong>Rate</strong> close to it, and listen for how the pattern drifts. A slight drift often sounds better than a perfect lock.</p>
 
         <h3>Why does my wobble bass sound thin?</h3>
-        <p>A single saw or square layer can lack low-end weight on its own. Try layering a plain sine wave underneath at the same pitch to fill in the sub-bass, or detuning a second copy of the main layer slightly for width, then check that both layers are ducking together against the kick.</p>
+        <p>A single saw or square layer can lack low-end weight on its own. Try layering a Sub Sine underneath for the sub-bass, or detuning a second copy of the main layer slightly for width, then check that both layers are ducking together against the kick.</p>
 
         <h3>Do I need special dubstep drum samples?</h3>
-        <p>No. The half-time groove that defines dubstep comes from the pattern — snare on beat 3, sparse syncopated kicks — more than from any specific drum sound. Tracks' built-in 808 and 909 drum machines cover the core sounds, and the sampler lets you load your own one-shots if you want something more specific.</p>
+        <p>No. The half-time groove that defines dubstep comes from the pattern (snare on beat 3, sparse syncopated kicks) more than from any specific drum sound. Tracks' built-in 808 and 909 kits cover the core sounds, and the <strong>+ Sampler</strong> track lets you load your own one-shots if you want something more specific. <strong>+ Pads</strong> adds a 16-pad bank you can play and sequence.</p>
 
         <div class="cta-card">
           <div>
             <h3>Start building your dubstep track now</h3>
-            <p>Drum machine, synth, filter automation, and a full mixer — everything you need, free in your browser, no account required.</p>
+            <p>Drum machine, wobble synth, automation lanes and a full mixer: everything you need, free in your browser, no account required.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

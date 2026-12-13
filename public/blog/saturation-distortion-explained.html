@@ -21,13 +21,33 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "Saturation and distortion explained: add warmth and grit",
-        "description": "Add warmth or grit to a track with the Drive effect in the Tracks browser studio, then set Drive, Tone and Mix.",
+        "description": "Add warmth or grit with the Drive effect in a Tracks track's Instrument panel: start low, tame the fizz with Tone, blend with Mix and compare it on and off in the full mix.",
         "step": [
-          { "@type": "HowToStep", "name": "Open Insert FX on the track", "text": "Select the track in the mixer and find the Insert FX section. Drive is the first module in the rack." },
-          { "@type": "HowToStep", "name": "Turn Drive on at a low setting", "text": "Enable Drive and start with the Drive knob low. Saturation shows up as a thicker, slightly louder-sounding tone, not an obvious effect." },
-          { "@type": "HowToStep", "name": "Shape the top end with Tone", "text": "Use the Tone knob, a low-pass filter after the clipping stage, to roll off the fizzy upper harmonics that distortion adds." },
-          { "@type": "HowToStep", "name": "Blend with Mix", "text": "Use the Mix knob to blend the driven signal with the clean one, so you keep the original punch and add only as much grit as the part needs." },
-          { "@type": "HowToStep", "name": "Compare with Drive bypassed", "text": "Toggle Drive off and on while the full mix plays. Keep it only if the part sounds better in context, not just better solo." }
+          {
+            "@type": "HowToStep",
+            "name": "Open the Instrument panel",
+            "text": "Select the track and open its Instrument panel. Synth tracks show their patch effects rack; other tracks and group buses show an Insert FX rack. Turn Drive on."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Start low",
+            "text": "Set Drive low and play the part in the full mix, listening for the sound to get thicker rather than obviously distorted."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Set Tone",
+            "text": "Lower Tone until the harsh fizz goes, then raise it a little if the part loses presence."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Blend with Mix",
+            "text": "If the part loses punch when driven hard, pull Mix back so some of the clean signal comes through."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "A/B in context",
+            "text": "Switch Drive on and off with everything playing; if it does not help the full mix, turn it down or off."
+          }
         ]
       }
     </script>
@@ -62,7 +82,7 @@
         <h1>Saturation and distortion explained: add warmth and grit</h1>
         <p class="art-meta">By Tongkit Leong · October 30, 2026 · 7 min read</p>
 
-        <p class="lede">Saturation and distortion both work by clipping a signal so it generates new harmonics: a little makes a sound warmer and thicker, a lot makes it gritty and aggressive. In the <a href="/studio">Tracks browser studio</a> the Drive effect in each track's Insert FX rack does both, free, with nothing to install.</p>
+        <p class="lede">Saturation and distortion both work by clipping a signal so it generates new harmonics: a little makes a sound warmer and thicker, a lot makes it gritty and aggressive. In the <a href="/studio">Tracks browser studio</a> the Drive effect in each track's Instrument panel does both, free, with nothing to install.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
@@ -79,7 +99,13 @@
         </ul>
 
         <h2>How Drive works in Tracks</h2>
-        <p>Every track has an Insert FX section in the mixer with six modules in a fixed order: Drive, Crush, Chorus, Phaser, Delay and Reverb. Drive is the first. It sits before the gate, EQ and compressor, so the harmonics it creates become the material the rest of the channel strip shapes.</p>
+        <p>Each track has effects in its Instrument panel: Drive, Crush, Chorus, Phaser, Delay and Reverb. Synth tracks use their patch effects rack; other tracks and group buses have an Insert FX rack. Drive comes first in the default order and sits before the channel gate, EQ and compressor, so the harmonics it creates become the material the rest of the channel strip shapes.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/saturation-distortion-explained.jpg" width="1280" height="720" loading="lazy" alt="The Tracks studio with a four-bar 100 BPM example: Driven bass, Clean piano and 808 beat tracks, and the Square Growl bass's Instrument panel scrolled to its effects, with Drive switched on at Drive 50, Tone 35 and Mix 60." />
+          <figcaption>Listen to the driven Square Growl bass against the clean House Piano chords and 808 beat at 100 BPM. The bass preset has Drive at 0.5, Tone at 0.35 and Mix at 0.6; its written notes sound one octave lower.</figcaption>
+          <audio controls preload="none" src="/media/guides/saturation-distortion-explained.mp3"></audio>
+          <a href="/studio#s=1.7VlLb-M2EP4rwZzZQNTLsm67bdHuoUCBLXoJfKAl2lYtkVpScpIG_u_FULQeCZ1E2w36iE-J42_ew-F84QMcIPUJCFZxSOEHVRy4uFozra-YyK-ykjNxle2kyjUQWNcVpNTzCOz5PaQPoKRsIPUI6IyVqKBif0gFRwJNUfHPxRZBoq0gDQnkXEAa4ne8quUvrIb0ZoWiXHDd_V4xtefKfiilrFFeCkgb1XICumGqs8dFDimNUZli2R4lHqDIIQXKN_7Syz1wBQUE9gWKgr4XzQ4I1KzJdmjlACntRT5_aZniVz8peVsCgYw1fCvVPaRgtRxkkXEUq2SOArUs74HAtizwo3ftRRjM3e8I05izIwGpM-MmF2xd8vwU1C07oAZtTAIBmTXmL99RAppXhYl3Uwhufin5gZdoIY4ItKLQmJ0HyGQrGhNBzpsWsdQnoGvFWY7o6HgkZy2z2-fNJiOzf8fqhpX6nFnv2WAXM62uCGwqxD62rVhTSNPxOa-bHaRYmE1RNlwhvLmv0bVS3tZdnbO2kZsNpAtsesW1FExg4X1MBBeHD1XnjHcdRuZU_IbtiJ-DowGgVlaZPmamMbyAgHEzIKBtbAp_Un_iikX7Fu1HFu4P8COBciNNT51yipkzUXJIIwINU1veaNRXF6bRvcGGRzrPPFMllwZT7tfqwJzfmfOqcvzqBvJCN1I1hRQ4O4omU63ecYVp3UnVYn7rHdPmLzkvGZ4gxQ9crWFFxtKTIZDjcT75Jk2nXAd43Io7cy6OE1tW1JZ_XWAgCYFc3grNqhqHVmhl6bF3bCp1SkYydM31YDA69mG4xcKRWGyG2BZnQjjR0MU_VYAz1ES3iAhsOM_Xp94arGOb2ZxNhXXxJ7eNnqHmscsBtk7FtG21LSuEja-b8D62BOSqrUwq9kUDKSReAqMjuRwACO6SadR1v37KIRVtWRJ7ScQe6Q0tCbCmscGYE6F4yZnuRmdyGv0mEswuy7v2Mz9vnlro9FIC3TjwCEjB9Q7NYs9ge19ELiLvU2SFp1O2It9IvKm6NakTtdsOzmHFNW8-iZzfdXdiVdx1p_kgy7YbQws8icJYqFocbadJI0vZf-BfzAkdLlK94-UGCGwUfkWDYQwQ-GLVnoY7hmcla872hdgOgp73RHLplNwV293UaOyQHVtdEchkVT-evjuFaSxz3ImSfnUIJrOLTkYXwiq2523d3SZbcwOc0-pdeyGBTSml6nKe8x_147uH9QtG1IcTeYjWXOQf7OIk8o9d5dumbhuzh5vhTiBv0dMH7ACFi0tX-F4rjm7WNhKnOIGsLOrxKu0xyjZhBOPNu-Rii3cZjQkI2XA7kfvv81bZu8RuC2FCwN4ZiW8auMNSjMiiQxd6MUb7PXbRY6NowMYjbODAjr0YQUOXw5Hb4cjtcOR2OHY57LsdXrgcjpwOJw6Ho8Dt8NLp8Ag9cZh6z6dt4jGlrvACp8vUd_l8Jsk0cDt9Jss0dPnhnXE6er6JkuMKZ4HmWput82aFwvYo5BnlwXpgld8balwXTMjXssqfZav51a9WZEQq9_z-bUhlowomtiV_PdF6I1b51Go8shq8U1YZJI9opTkhU1o5ZZXxOVZ54olLSxPpiSc6WSW16BOppD34vXFKW8GeVAYDqYxGvPBbMcruiJwysRwxw2BC6S6E8kIoLyIXkX-jyDcjlPgv7AujfFeMkma57-fL-YzS0AK7K8TDfh-PiYYTG87ALtzYcIYPTuwZH5zYpRubzPDBiY1mYM_40BO5MTiaA479OeBJOc5SM4-zwPejbKBmiZdcrTlrBl7WLRbneNknUTRTQtZ2C-QbvPK9IT35Z0jR_4SKhd6LVCx45QNfZMkVjR698PmRi4ud4L5FhwP6QsbelIxdnvcubOwichH5T4tc2NiFjX0lG_PDZegvM_4173t-v6YH8fCAEo13ehd29Jw0xvov6HU-7r2sNpzhbjRDb_x6dxcz1CYz3F3O0EtfKpv7Ye8Vil-q2wQ8p3L0pdK5n_VeVuyNnhfp8Mw58NJo4sYstD8LHcxCh7PQ0Sx0PAu9mIVOZqGX86ozs5jzqknnlZPOqyedV1D6moo--RfJ6rS4d2v8Xw">Open this example in the studio</a>
+        </figure>
         <p>Drive pushes the signal into a soft-clipping curve (a tanh waveshaper) and has three controls:</p>
         <ul>
           <li><strong>Drive</strong> sets how hard the signal hits the curve. Low settings are subtle warmth; high settings are heavy fuzz. Output level is compensated as you turn it up, so it does not simply get louder.</li>
@@ -89,8 +115,8 @@
 
         <h2>How to add saturation in Tracks</h2>
 
-        <h3>Step 1: Open Insert FX</h3>
-        <p>Open the <a href="/studio">studio</a>, select the track in the mixer, and find the Insert FX section. Turn Drive on.</p>
+        <h3>Step 1: Open the Instrument panel</h3>
+        <p>Open the <a href="/studio">studio</a>, select the track and open its Instrument panel. Find Drive in the synth effects rack or the Insert FX section for other track types, then turn Drive on.</p>
 
         <h3>Step 2: Start low</h3>
         <p>Set Drive low. Play the part in the full mix and listen for the sound getting thicker, not for an obvious effect. You are looking for the point where it starts to feel fuller.</p>
@@ -134,7 +160,7 @@
         <p>Drive adds harmonics by clipping the waveform. Crush reduces bit depth and sample rate for a grainy, lo-fi texture. They sound different and can be combined. See <a href="/blog/creative-fx-chorus-phaser-bitcrusher">chorus, phaser, distortion and bitcrusher</a>.</p>
 
         <h3>Can I use it on the whole mix?</h3>
-        <p>Drive is a per-track insert, so apply it to individual parts. To glue several parts, send them to a group bus first; see <a href="/blog/mix-group-buses-sends">group buses and sends</a>.</p>
+        <p>Apply Drive to individual parts or to a group bus in its Instrument panel. To glue several parts, route them to a group bus and turn Drive on there; see <a href="/blog/mix-group-buses-sends">group buses and sends</a>.</p>
 
         <h3>Does it cost anything or upload my music?</h3>
         <p>No. Tracks is free and runs in your browser, and your projects stay on your device.</p>
@@ -142,7 +168,7 @@
         <div class="cta-card">
           <div>
             <h3>Try Drive on your own track</h3>
-            <p>Add warmth or grit in the Tracks mixer. No download, no account, nothing uploaded.</p>
+            <p>Add warmth or grit in the Tracks Instrument panel. No download, no account, nothing uploaded.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

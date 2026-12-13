@@ -21,14 +21,38 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make a remix in your browser",
-        "description": "Import a finished track, split it into stems, keep the elements you want, match tempo, and build a new arrangement around them — entirely in the Tracks browser studio.",
+        "description": "Import a recording you have the rights to, split it into stems, keep one part, match its tempo with Warp and build a new arrangement around it in the Tracks browser studio.",
         "step": [
-          { "@type": "HowToStep", "name": "Import the original track", "text": "Drag the MP3 or WAV of the song you're remixing onto the timeline, or use the Import button. It loads as a waveform clip on a new audio track." },
-          { "@type": "HowToStep", "name": "Split it into stems", "text": "Select the clip, choose Extract Stems, and run the separation. You get four isolated tracks: vocals, drums, bass, and other." },
-          { "@type": "HowToStep", "name": "Keep what you want, mute the rest", "text": "Solo each stem, decide which ones belong in your remix, and mute or delete the ones you're replacing." },
-          { "@type": "HowToStep", "name": "Match tempo and key", "text": "Set the stem's original BPM and use Warp to repitch or stretch it to your project's tempo, so it locks in with everything you add around it." },
-          { "@type": "HowToStep", "name": "Build a new arrangement", "text": "Add your own drum pattern, bassline, or synth parts around the kept stem using the piano roll, drum machine, and sampler, and rearrange the song structure to feel like your version rather than a copy." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "EQ and level the new elements against the original stem, then export the finished remix as WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Import the original track",
+            "text": "On an audio track, drag an MP3 or WAV onto the lane or use Import audio in the track editor. It appears as a waveform clip on that track."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Split it into stems",
+            "text": "Select the clip and choose Extract stems in its audio editor. Tracks separates it on your device into vocals, drums, bass and other on new tracks; a part that comes out nearly silent is left out, and some bleed between parts is normal."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Keep what you want, mute the rest",
+            "text": "Solo each stem, decide which ones belong in your remix, and mute or delete the ones you're replacing."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Match tempo and key",
+            "text": "Set the kept stem's original tempo with Orig BPM in the audio editor, then pick Repitch (pitch follows speed) or Stretch (pitch stays) in the Warp menu so it follows your project tempo."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Build a new arrangement",
+            "text": "Add your own drum pattern, bassline, or synth parts around the kept stem using the piano roll, drum machine, and sampler, and rearrange the song structure to feel like your version rather than a copy."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mix and export",
+            "text": "EQ and level the new elements against the original stem, then export the finished remix as WAV or MP3."
+          }
         ]
       }
     </script>
@@ -63,63 +87,74 @@
         <h1>How to make a remix in your browser</h1>
         <p class="art-meta">By Tongkit Leong · September 13, 2026 · 9 min read</p>
 
-        <p class="lede">A remix starts from a finished track instead of a blank project: you import the song, split it into stems, keep the piece you want — usually the vocal — and rebuild everything else around it. In <a href="/studio">Tracks</a> you can do the whole thing without leaving the browser: import, Extract Stems, Warp to your tempo, and arrange a new track around what you kept.</p>
+        <p class="lede">A remix starts from a finished track instead of a blank project: you import the song, split it into stems, keep the piece you want (usually the vocal), and rebuild everything else around it. In <a href="/studio">Tracks</a> you can do the whole thing without leaving the browser: import, Extract stems, Warp to your tempo, and arrange a new track around what you kept.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>What a remix actually is</h2>
-        <p>A remix takes an existing recording apart and reassembles some of it inside a new production. That's different from a cover, where you re-perform someone else's song with your own instruments, and different from a mashup, which layers two or more existing tracks together mostly untouched. A remix usually keeps one real piece of the original — most often the lead vocal — and replaces everything around it: new drums, new bass, a new chord progression, sometimes a completely different genre or tempo.</p>
+        <h2>Choose the piece that survives the remix</h2>
+        <p>A remix takes an existing recording apart and reassembles some of it inside a new production. That's different from a cover, where you re-perform someone else's song with your own instruments, and different from a mashup, which layers two or more existing tracks together mostly untouched. A remix usually keeps one real piece of the original — most often the lead vocal, and replaces everything around it: new drums, new bass, a new chord progression, sometimes a completely different genre or tempo.</p>
         <p>The three moves that make up almost every remix are the same regardless of genre: pull an element out of the original, make it fit a new tempo and key, and build new material around it. Tracks has a dedicated tool for each step.</p>
 
-        <h2>Before you start: rights matter</h2>
-        <p>Being able to isolate a vocal or drum loop from a commercial release doesn't give you permission to release the result. If you're remixing for practice, a portfolio, or a private edit, that's low-risk. If you plan to publish or distribute a remix built on someone else's copyrighted recording, you need the rights holder's permission or a license — the tool doing the separation has no bearing on that. The safest way to publish freely is to remix your own tracks, royalty-free acapellas, or stems the original artist has released for remixing.</p>
+        <h2>Start with material you have permission to use</h2>
+        <p>Being able to isolate a vocal or drum loop from a commercial release doesn't give you permission to release the result. Even a private practice edit should use material you have permission to work with; permission to publish is a separate question. If you plan to publish or distribute a remix built on someone else's copyrighted recording, you need the rights holder's permission or a license, and the tool doing the separation has no bearing on that. The safest way to publish freely is to remix your own tracks, royalty-free acapellas, or stems the original artist has released for remixing.</p>
 
-        <h2>How to make a remix in Tracks</h2>
-        <p>Open the <a href="/studio">Tracks studio</a> — no download or account needed — and work through these steps.</p>
+        <h2>Bring the source into the studio</h2>
+        <p>Open the <a href="/studio">Tracks studio</a>, which needs no download or account, and work through these steps.</p>
 
-        <h3>Step 1: Import the track you're remixing</h3>
-        <p>Drag the MP3 or WAV file onto the timeline, or use the Import button. It appears as a waveform clip on a new audio track. Play it back to confirm the file is the version you want to work from.</p>
+        <h3>Import and audition the recording</h3>
+        <p>On an audio track, drag an MP3 or WAV onto its lane, or use <strong>Import audio</strong> in the track editor. The file appears as a waveform clip on that track. Play it back to confirm the file is the version you want to work from.</p>
 
-        <h3>Step 2: Split it into stems</h3>
-        <p>Select the clip and choose Extract Stems. Tracks separates it into four tracks — vocals, drums, bass, and other — processing locally in your browser with the Web Audio API. A typical three-minute song takes one to three minutes to separate, depending on your device. See <a href="/blog/split-song-into-stems">How to split a song into stems</a> for the full walkthrough of this step, including how to clean up bleed afterward.</p>
+        <h3>Separate the parts in the audio editor</h3>
+        <p>Select the audio clip and choose <strong>Extract stems</strong> in its audio editor. Tracks separates the clip into vocals, drums, bass and other, placing the detected parts on new tracks; an effectively silent part can be omitted. Separation runs locally in the browser, and the time it takes depends on the recording and your device. See <a href="/blog/split-song-into-stems">How to split a song into stems</a> for the full walkthrough of this step, including how to clean up bleed afterward.</p>
 
-        <h3>Step 3: Decide what to keep</h3>
-        <p>Solo each stem and listen. Most remixes keep the vocal and discard the rest, but there's no rule — you might keep the vocal and the bassline and replace only the drums, or flip an instrumental hook from the "other" stem and drop the vocal entirely. Mute or delete whatever you're not carrying into the new version, and rename the tracks you're keeping so the project stays readable as it grows.</p>
+        <h3>Audition the parts you could carry forward</h3>
+        <p>Solo each stem and listen. Most remixes keep the vocal and discard the rest, but there's no rule. You might keep the vocal and the bassline and replace only the drums, or flip an instrumental hook from the "other" stem and drop the vocal entirely. Mute or delete whatever you're not carrying into the new version, and rename the tracks you're keeping so the project stays readable as it grows.</p>
 
-        <h3>Step 4: Match tempo and key</h3>
-        <p>The original track was almost certainly not made at the tempo you want to remix it at. Set the kept stem's original BPM in the clip's audio editor, then use Warp to either repitch it (vinyl-style, pitch follows speed — cleanest for small tempo changes) or stretch it (tempo changes, pitch stays put — better for a vocal you're slowing down or speeding up a lot). <a href="/blog/time-stretch-repitch-browser">Time-stretch and repitch explained</a> covers when to use each mode and how far you can push it before artifacts show up.</p>
+        <h2>Fit the kept part to a different pulse</h2>
+        <p>The source may have a different tempo from the version you want to make. The Warp menu also offers Off when you do not want tempo following. Set the kept stem's original tempo with <strong>Orig BPM</strong> in the clip's audio editor, then use <strong>Warp</strong> to either repitch it (vinyl-style, where pitch follows speed, which is cleanest for small tempo changes) or stretch it (tempo changes while pitch stays put, which is better for a vocal you're slowing down or speeding up a lot). <a href="/blog/time-stretch-repitch-browser">Time-stretch and repitch explained</a> covers when to use each mode and how far you can push it before artifacts show up.</p>
 
-        <h3>Step 5: Build a new arrangement around it</h3>
-        <p>This is where the remix becomes yours. Program a new drum pattern in the 808 or 909 drum machine, sketch a bassline and chords in the piano roll using the subtractive or FM synth, and rearrange the song structure — a remix rarely follows the original's verse-chorus layout exactly. Chop the kept stem into smaller pieces if you want to rearrange the vocal phrasing itself; drag the clip onto the timeline, split it at the points you want, and move the pieces to new positions.</p>
+        <h3>A four-bar kept hook and its new setting</h3>
+        <p>Listen to this 124 BPM example in A minor. Its hook was written in Tracks to stand in for a stem the reader has the rights to; it is not an extracted recording. The first track, <strong>Kept hook</strong>, uses EP Glow and repeats the written A4, C5, E5 and C5 phrase in each bar. EP Glow sounds those notes at the written octave, with a quieter layer an octave higher. Repeating the same phrase makes it easy to hear how changing the backing can change its setting without rewriting the part being kept.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-a-remix-browser.jpg" width="1280" height="720" loading="lazy" alt="A remix sketch in Tracks at 124 BPM: the Kept hook on EP Glow open in the piano roll above a new 909 groove and a new Sub Sine part that changes the harmony under it" />
+          <figcaption>Listen to the repeated EP Glow hook against a 124 BPM 909 groove and a changing Sub Sine bass. The bass moves through written A3, F3, C4 and G3, one root per bar.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-a-remix-browser.mp3"></audio>
+          <a href="/studio#s=1.7Vrfb9s2EP5XjHtmA1E_bElvHVAMxbBhWIe9BH6gJcoWLJEqSTnJAv_vw1GSLadyE6YI1m56qhV9d7w7Hj_eXfUIB0h9AoLVHFL4g9fl_cLs-GLPG7PYSbkHApumhpT6IYE9f4D0EZSUBtKEgM5YhXJ1KaSCIwFT1vxTuUWQaGtIQwI5F5CG-I7XjfyVNZDerlGUC6673zVTe676h0rKBuWlgNSolhPQhikDqUeAixxSukRlimV7lHiEMocUOPd4RsMVnHz5ZeTBvkRB0A_C7IBAw0y2wzUOkNKTwIffFz9X8g4IZMzwrVQPkKLHGggcZJlxlKhljthGVg9AYFuV-OjdeBF6cf8XwjSk1DsSkDqz9nHBNhXPB2_u2AE16FJwICAzY589AprXpf1R4Cv8UfEDr1D9ikArSo0heYRMtsJYw3NuWoRSn4BuFGc5gqPjkVxb1aiSiW01Xpl-dWX_G1YuWKVHDrO7N_N3TaCoEfvEa8VMKXvRxuysQ_4RV6wMVyhgHho0rpJ3DdO401lrZFFAGvqeR0BxLQUTmd3kGBPw8L7u7PFu_MieiD8xFfE5OFoAqmW1zWFmc8MLCFhL8cRYYERAdaaPbenRtEeHA7oHB8cjgaqQNqkus0gxwyGNCBimttxo1NaUNsm98woe6ezy7DZNafBuHHRg0O_tSVU5vrqFvNRGKlNKgaxRmky1escVRnUnVYvhbXZM27_kvGJ4hBQ_cLWBNRlL98e_T6BclTZlMBJGisHOuryHlB4vVroU3JToRkwgl3dCs7pBsgpHkr1ZF2wzRGI1SppBxrtBIut9uFxrEAtHYkvLXVtkhLMG3PPO-UsFSJ3WyVVEoOA83wxpFZ1kMcP6gF0yZPk3HguMSs4zVD222fcxc2qm-zzbslL0-dxTO2YE5KqtbSz2pYEUYi-G0ZFMzgAEd9G06rqfH3NIRVtVpL8dlh45LZQQYMb07tjjoHjFme6oMx443wYC48vyLvvsv7dfrtDppQQ6OvAISMH1DpfFeGB2zyKzyP9TZI2nU7YiLyReU1191In2hQ7SsOKam48i58gQR0sV3Wk-yKqtBwJsmLAr1C2SW09UWlby9MA_2xN6vkb1jlcFECgUvqLBmQYIfO7VDsSF7vWSDWf7UmzPgp73hWQyKbkrt7vLRZcTsuNV1wQyWTdP-XenMIxVDuk7Gp9qh-CCu-gFdSGsZnveNt11srV3wDWt3o0XEigqKVUX85x_0PoJnp2qi-jkTuQhWnORv-8LJ5H_1O18a5oWybondwJ5i5Y-YgYorFq6jT9pRepmrZHI4gSyqmxGNfTKo8EmSHwYl9wVF1u8zeiSgJCG94x8ep-3qre2LxaWCYGhjItsAvfYG7zYvoCv_Gl4d5khmp6xy2ls4KA3dDA5dDM5cjB55aA3djA5djM5cTCZUpft8x2Mpr5jbgQuZj-veY2UoLnWtva8XaO0PRFhwaOEB-zcVf7G7xaJlyy2SsoDP7eWXW10rbX8KEpz2Ve2XRX8Bn3lG7ZZ_05z9720lOdCH-8F_1znv7Ch9J5tKIMX9pNR3yFiauveOdV1pFMN5QD3e3R4Rs8d5Zt2lE96w3jUG0YXDeH31FIOZZ7tKf1RRzkWekVDmXjJ3FDOIrPIDyYyN5RzQ_m6hrKI_SLJOH1NQ-mfavXgXNjH8UVDGU2gw3NlH_njNsBBM3XS7Dto9p00Bw6ag2-Pxqg7e9aKK9jQweLQyeIp7DXNkZPmpYPmpZPmlYPm1bdH48qeTFpxBRs7WBw7WZw4aE7cctmFNKgjazjRhhtvTEbkyr5M23EN7MJI1I2SqAsnUUdScmEP6kYf1IU_qBuBTMfk2uY8f3SvjqOWeb4q4lVxOY7S7WaxY6qW4uGlnzp8ajeLT12bPppJbbqBxZt_6_DO_-qkJvkh5kP_kakUjZ6bSr1wJhU-GTLFwzcO1J9nUvNM6judSc0fOcwis8iPJzLPpOaZ1OtmUrG_8eKieMVHDnT0_8fRarq69x2w4RQ2mMYuHbDxBBYvqsluZMq5q-BJ76Ir4En3oq_2Oevhyu0u4H8A">Open this example in the studio</a>
+        </figure>
+        <p>The new 909 groove puts a kick on every beat, claps on beats two and four, and closed hats between the kicks. The new Sub Sine part plays the roots A, F, C and G twice per bar, suggesting A minor, F major, C major and G major beneath the unchanged hook. Those are written A3, F3, C4 and G3 in the piano roll; Sub Sine sounds two octaves below, as A1, F1, C2 and G1. Together the changing roots imply a new harmonic context, while the steady kick gives the phrase a dance pulse.</p>
+        <p>To try the idea with your own permitted stem, first decide which phrase deserves to stay intact. Set the project BPM to the new pulse, align the start of the phrase with the grid, and listen at the loop boundary. If the hook crosses a bar line, leave enough space for its tail instead of chopping through it. This example is a self-contained four-bar sketch: extend it by introducing the hook on its own, bringing in drums and bass, then removing elements for contrast before the full groove returns.</p>
 
-        <h3>Step 6: Mix and export</h3>
-        <p>Balance levels between the original stem and your new elements — a kept vocal often needs EQ to sit against a completely different backing track than the one it was mixed for. A high-pass filter around 100–150 Hz on the vocal, some compression to even out the performance, and a touch of reverb to tie it to the new instrumental usually gets it close. When it's balanced, export the finished remix as WAV or MP3. See <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for bounce settings.</p>
+        <h2>Write a new backing around the hook</h2>
+        <p>This is where the remix becomes yours. Program a new drum pattern in the 808 or 909 drum machine, sketch a bassline and chords in the piano roll using the subtractive or FM synth, and rearrange the song structure, since a remix rarely follows the original's verse-chorus layout exactly. Chop the kept stem into smaller pieces if you want to rearrange the vocal phrasing itself; drag the clip onto the timeline, split it at the points you want, and move the pieces to new positions.</p>
+
+        <h2>Balance the old and new recordings</h2>
+        <p>Balance levels between the original stem and your new elements. A kept vocal often needs EQ to sit against a completely different backing track than the one it was mixed for. A high-pass filter around 100–150 Hz on the vocal, some compression to even out the performance, and a touch of reverb to tie it to the new instrumental usually gets it close. When it's balanced, export the finished remix as WAV or MP3. See <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for bounce settings.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>A few remix approaches to try</h2>
+        <h2>Three ways to transform the source</h2>
 
-        <h3>Vocal-over-new-beat</h3>
-        <p>The classic approach: keep only the vocal stem, discard everything else, and build a full new instrumental from scratch. This gives you the most creative freedom and works in any genre you can produce in Tracks — a house remix of a rock vocal, a lo-fi flip of a pop hook, a drum and bass edit of an acapella.</p>
+        <h3>Put a vocal over a new beat</h3>
+        <p>The classic approach: keep only the vocal stem, discard everything else, and build a full new instrumental from scratch. This gives you the most creative freedom and works in any genre you can produce in Tracks: a house remix of a rock vocal, a lo-fi flip of a pop hook, a drum and bass edit of an acapella.</p>
 
-        <h3>Drum flip</h3>
+        <h3>Turn the original drums into raw material</h3>
         <p>Keep the drum stem instead of the vocal. Chop it into one- or two-bar loops, rearrange them, layer your own 808 or kick on top, and build a beat that uses the original groove as raw material rather than a backing track. See <a href="/blog/sample-chopping-flip">Sample chopping and flipping</a> for chopping technique.</p>
 
-        <h3>Tempo-flip remix</h3>
-        <p>Take the whole track, drop the tempo by a large amount (a fast pop song slowed to half-time, for example), and stretch every stem to match. This alone can turn an upbeat original into something moodier without changing a single note — pair it with a simpler drum pattern and more space in the arrangement to sell the mood shift.</p>
+        <h3>Change the mood with a tempo flip</h3>
+        <p>Take the whole track, drop the tempo by a large amount (a fast pop song slowed to half-time, for example), and stretch every stem to match. This alone can turn an upbeat original into something moodier without changing a single note. Pair it with a simpler drum pattern and more space in the arrangement to sell the mood shift.</p>
 
         <h2>Frequently asked questions</h2>
 
         <h3>Do I need the original project file to remix a song?</h3>
-        <p>No. Stem extraction is built for exactly this case — you only have the finished mix, not the multi-track session. It won't be as clean as working from real stems, but it's usually clean enough to build a remix around.</p>
+        <p>No. Stem extraction is built for exactly this case, where you only have the finished mix and not the multi-track session. It won't be as clean as working from real stems, but it's usually clean enough to build a remix around.</p>
 
         <h3>Will my stem sound perfectly isolated?</h3>
-        <p>Not perfectly — some bleed between stems is normal, especially on dense mixes. A little EQ on the kept stem (cutting frequencies that belong to instruments you removed) tightens it up. See the stem-splitting guide above for specific EQ moves.</p>
+        <p>Not perfectly. Some bleed between stems is normal, especially on dense mixes. A little EQ on the kept stem (cutting frequencies that belong to instruments you removed) tightens it up. See the stem-splitting guide above for specific EQ moves.</p>
 
         <h3>Can I remix a track that's a different key from what I want?</h3>
-        <p>Yes, within reason. Repitching a vocal up or down a few semitones is usually unnoticeable; pushing it further starts to change the character of the voice. If the key change is large, consider whether stretch (which preserves pitch) combined with your own new chords built around the vocal's existing key is a better fit than forcing the vocal itself to shift.</p>
+        <p>Yes, within reason. Repitching changes the character of a vocal, especially with larger shifts; listen for whether the result suits the remix. If the key change is large, consider whether stretch (which preserves pitch) combined with your own new chords built around the vocal's existing key is a better fit than forcing the vocal itself to shift.</p>
 
-        <h3>Does any of this get uploaded anywhere?</h3>
+        <h3>Does remixing audio send my recording anywhere?</h3>
         <p>No. Import, stem extraction, warping, and every effect in Tracks run locally in your browser using the Web Audio API. Nothing is uploaded, there's no account, and your project stays on your device.</p>
 
         <h3>What file format should I export my remix as?</h3>
@@ -127,8 +162,8 @@
 
         <div class="cta-card">
           <div>
-            <h3>Build a remix for free in your browser</h3>
-            <p>Import a track, split it into stems, and rebuild the rest around it — no upload, no account, nothing leaving your device.</p>
+            <h3>Make the kept part your starting point</h3>
+            <p>Import a track, split it into stems, and rebuild the rest around it — no upload, no account, and nothing leaving your device.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

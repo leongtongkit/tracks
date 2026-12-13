@@ -21,15 +21,43 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make synthwave in your browser",
-        "description": "Build a complete synthwave track in the Tracks browser studio — program a driving eighth-note bassline, gated-reverb drums, lush pad chords, and a soaring lead, then arrange and export.",
+        "description": "Build an 8-bar synthwave sketch in the browser at 108 BPM in A minor: a driving eighth-note Fat Saw bass, Warm Pad chords, gated-reverb drums from a Rev send and a Retro Solo lead.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Synthwave usually sits between 80 and 118 BPM, with 100–110 BPM as a dependable middle ground for the classic driving feel." },
-          { "@type": "HowToStep", "name": "Program the gated-reverb drums", "text": "Open the 808 or 909 drum machine and lay down a steady rock-style beat: kick on 1 and 3, snare or clap on 2 and 4. Send the snare to a reverb bus, then automate the send level to cut off sharply after the hit for the classic 80s gated sound." },
-          { "@type": "HowToStep", "name": "Write a driving eighth-note bassline", "text": "Add a synth track, set a sawtooth or square oscillator with a low-pass filter, and write a repeating one- or two-bar pattern of even eighth notes in the piano roll, mostly on a single root note with occasional octave jumps." },
-          { "@type": "HowToStep", "name": "Layer a lush pad chord progression", "text": "On a second synth track, voice a slow-moving two- or four-chord progression with a slower attack and a long release, and send it generously to reverb for width and depth." },
-          { "@type": "HowToStep", "name": "Add a soaring lead melody", "text": "On a third synth track, write a simple, singable melody with long, sustained notes, then automate the filter cutoff to swell in over the phrase for a classic synthwave lead sound." },
-          { "@type": "HowToStep", "name": "Arrange the track", "text": "Block out an intro, verse, chorus, and outro on the Tracks timeline, keeping the drums and bassline present throughout and reserving the lead for choruses so it has more impact when it enters." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Balance the kick and bassline, compress the drum bus for punch, keep the pads and reverb sends from washing out the mix, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Pick a tempo",
+            "text": "Set the tempo in the synthwave range; the example runs at 108 BPM in A minor."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write the bass",
+            "text": "Add a Fat Saw track and play eighth notes on the root of each chord without resting."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add pad chords",
+            "text": "Add Warm Pad chords on Am, F, C and G with some Rev send so they fill the middle."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Build gated-reverb drums",
+            "text": "Put kick and hats on one 909 track and the snare and clap on another with a high Rev send."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Bring in the lead",
+            "text": "Add a Retro Solo lead in the second half and draw an EQ high or Volume lane so it swells in."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Arrange with layers",
+            "text": "Build the song by adding and removing layers instead of writing new parts."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Set the levels",
+            "text": "Keep the bass and kick loud and clear and sit the pad behind them."
+          }
         ]
       }
     </script>
@@ -64,83 +92,94 @@
         <h1>How to make synthwave in your browser</h1>
         <p class="art-meta">By Tongkit Leong · August 3, 2026 · 8 min read</p>
 
-        <p class="lede">Synthwave is built from a driving eighth-note bassline, gated-reverb drums, lush analog-style pad chords, and a soaring lead melody — and you can program all four from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
+        <p class="lede">Synthwave is four things stacked up: a driving eighth-note bassline, gated-reverb drums, lush analog-style pad chords, and a soaring lead melody. You can program all four from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create. This guide builds one 8-bar sketch in A minor at 108 BPM, and every part of it is a real project you can open and pull apart.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a synthwave track</h2>
-        <p>Before you open the drum machine, it helps to know what separates synthwave from other electronic genres. It borrows its sound from 1980s film scores and analog synthesizers, and a handful of production choices make that era instantly recognizable:</p>
+        <h2>Five habits that make a track sound like synthwave</h2>
+        <p>The genre borrows its sound from 1980s film scores and analog synthesizers, and a handful of production choices make that era instantly recognizable:</p>
         <ul>
-          <li><strong>Gated-reverb drums</strong> — a big, roomy snare or clap where the reverb tail cuts off sharply instead of trailing away naturally, the signature sound of 80s drum production.</li>
-          <li><strong>Driving eighth-note bass</strong> — a steady, pulsing bassline that rarely rests, giving the track constant forward motion under everything else.</li>
-          <li><strong>Lush pad chords</strong> — slow-moving, reverb-drenched chords that fill out the middle of the mix and carry most of the emotional weight.</li>
-          <li><strong>A soaring lead</strong> — a simple, memorable melody, usually with a filter or volume swell so notes bloom in rather than snapping on.</li>
-          <li><strong>Verse/chorus structure with a steady pulse</strong> — synthwave tends to keep its groove constant through a track, using arrangement density rather than tempo or rhythm changes to build energy.</li>
+          <li><strong>Gated-reverb drums:</strong> a big, roomy snare or clap where the reverb tail cuts off sharply instead of trailing away naturally, the signature sound of 80s drum production.</li>
+          <li><strong>Driving eighth-note bass:</strong> a steady, pulsing bassline that rarely rests, giving the track constant forward motion under everything else.</li>
+          <li><strong>Lush pad chords:</strong> slow-moving, reverb-drenched chords that fill out the middle of the mix and carry most of the emotional weight.</li>
+          <li><strong>A soaring lead:</strong> a simple, memorable melody, usually with a filter or volume swell so notes bloom in rather than snapping on.</li>
+          <li><strong>A steady pulse from start to finish:</strong> synthwave tends to keep its groove constant through a track, using arrangement density rather than tempo or rhythm changes to build energy.</li>
         </ul>
-        <p>Tracks has every tool you need for this built in — the 808/909 drum machine for the beat, a subtractive synth for the bass, pads, and lead, reverb sends for the gated snare and pad width, and automation for the filter swells that give the lead its glow.</p>
+        <p>Tracks has the tools for all five built in: the 808/909 drum machine for the beat, a subtractive synth for the bass, pads and lead, reverb sends for the gated snare and pad width, and automation lanes for the swells that give the lead its glow.</p>
 
-        <h2>Step 1: Set your tempo</h2>
+        <h2>Pick a tempo on the highway scale</h2>
         <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. Synthwave covers a fairly wide range depending on the mood you're after:</p>
         <ul>
-          <li><strong>Slower, moodier cuts:</strong> 80–95 BPM. More cinematic, more spacious.</li>
-          <li><strong>Classic driving synthwave:</strong> 100–110 BPM. The most common range, built for a steady highway-drive feel.</li>
-          <li><strong>Darksynth and outrun-leaning tracks:</strong> 110–118 BPM. More urgency, more aggression.</li>
+          <li><strong>Slower, moodier cuts:</strong> 80 to 95 BPM. More cinematic, more spacious.</li>
+          <li><strong>Classic driving synthwave:</strong> 100 to 110 BPM. The most common range, built for a steady highway-drive feel.</li>
+          <li><strong>Darksynth and outrun-leaning tracks:</strong> 110 to 118 BPM. More urgency, more aggression.</li>
         </ul>
-        <p>105 BPM is a safe, versatile starting point if you're not sure which end of the genre you're aiming for.</p>
+        <p>105 BPM is a safe, versatile starting point if you're not sure which end of the genre you're aiming for. The sketch below uses 108, just inside the classic range, in A minor, where Am, F, C and G are the four chords that make the progression.</p>
 
-        <h2>Step 2: Program the gated-reverb drums</h2>
-        <p>Add a track and open the drum machine. Lay down a simple rock-style pattern on the 16-step grid: kick on steps 1 and 9, snare or clap on steps 5 and 13. This straightforward backbeat is what most synthwave drum parts are built on — the interest comes from the drum sound itself, not a complicated pattern.</p>
-        <p>To get the gated-reverb effect, send the snare or clap to a reverb bus with a fairly long decay, then open the automation lane on that send and draw the level dropping sharply to zero right after the hit instead of fading out naturally. The result is a huge, roomy snare that stops dead instead of trailing off — the single most recognizable texture in synthwave drum production. See <a href="/blog/reverb-delay-explained">Reverb and delay explained</a> for more on how the reverb sends work in Tracks.</p>
+        <h2>The 8-bar sketch, track by track</h2>
+        <p>The example has five tracks and loops eight bars. The chords run Am, F, C, G for one bar each, then once more. The drums play the whole time, the lead stays out until bar 5, and a crash cymbal marks bars 1 and 5. Listen for the bass pushing straight through every bar, then for the snare ringing out into the reverb on beats 2 and 4.</p>
 
-        <h2>Step 3: Write a driving eighth-note bassline</h2>
-        <p>Add a new instrument track and open the subtractive synth. Set the oscillator to a sawtooth or square wave and apply a low-pass filter with the cutoff around the midrange — round and warm, not buzzy.</p>
-        <p>Open the piano roll on the bass track and write a repeating one- or two-bar pattern using even eighth notes, mostly locked to a single root note with an occasional jump up an octave for lift. This constant, pulsing motion is what gives synthwave its forward-driving energy, so resist the urge to make the pattern too busy — repetition is the point.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-synthwave-browser.jpg" width="1280" height="720" loading="lazy" alt="The studio at 108 BPM in A minor with the Eighth-note bass track open on the Instrument panel showing the Fat Saw preset (two saw oscillators, low-pass filter cutoff 950), above Warm Pad chords, Drums, Gated snare and Retro Solo lead tracks across 8 bars">
+          <figcaption>An 8-bar synthwave loop at 108 BPM in A minor. Listen for the Fat Saw bass pulsing on eighth notes under the Warm Pad chords, the snare and clap on beats 2 and 4 sent 60 percent to the reverb, and the Retro Solo lead coming in at bar 5.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-synthwave-browser.mp3"></audio>
+          <a href="/studio#s=1.7VxNb-M4Ev0rAc_qQKQ-7VsvdmbQhwUW24vdQyMH2qJtIZKo0Uc62Ub--6Ik2ZLiqrVrtjNIp3WKP149UiTrkXyk8008iLVyRKFzI9bi81PRHL7qB3OTFjcfb_K0sJVwxKbMxVq6sSPuzZNYfxOVtY1YrxxRb3UGgT3y2RFNmpvP6R5ARZuLte-IxBRi7cN3Ji_t33Qp1l_uINQUpu5f57q6N9XwJrO2hHhbiHVTtcYRdaOrRqxdR5giEWtPAVmlt_cQ8U2kiVgLHUXGBDIRp4f5Jd0fmsOHwjbmZqPrWjjiPoV4UcNjCkeUutkeoKgHsZanuF91c_NZfxWO2OrG7G31JNZiIHiw6dZARG4TwJY2exKO2GcpvHVv3QAe5vFfAKuhzZ4dYettV01T6E1mkuNDQTNDXbqS7Lbp3n6QjqhNnnYPu0uL7iPXEZl5MBkUEDmiLdIa2uab2Nq2aMTagzZuWgBL3xF1WRmdANh_fnb-cLkXi5WTYtW02GBe7E5nNVWue1bs_1PqnSN2OWBfll3pJrXdQE9M2RzEGvpll2aNqQDePJVQtcx-Lftu3raN3e3EehW4jqhMbQtdQL_LWwVj8OFj3lfGvfWCLin-CaOxe__cAYBV590w1t24cKGT4JUKHFHDi9ARFfyVwawuA1wOcBkPcIg74p8dke1sN6iOrQpt1z2nEevAEY2u9qapgbBMu0HujoW4Tl83t-snjMG9ZXBAqz92CVsl8NUXkaR1Y6smtQWIR9psq7Y-GFCS7cFWLbRwedB190liMg0pVJkHU23EnTONnqlAUqXdkOmaorHdYLn1IeHSx34AzAobYocRsEnhSWJHJPZrUeu8BNnyh1j5fKrZPOrYGvE4cG7nBQ7PgYf5k7Cwk7E9qII_Y-gbYE4AKtqNpihwxM6YZHMcXmPpMNKGRpsH1-l_zDDWt8A8rbIHYyfX9TDY9jothufrNV7BmBBJ1eZdU9ynjViL2I3FJCtXIwDAfWN2dP3LT4lYF22WOcM0EbrOqaCVI3TTDA_TJUVlMqPrXjzjo_h3TwKtq5N-_HV_v5yX0PNKR_SK4DrCFqY-QLEwaGB8LyFLyM8ZcgfZadsi2VmYrPqFUh86LHVAiCtTm-ZTkZjHflrM08c-mx9s1uZH-St10ZWQtyBtR6WxmT29Mb93GTrOpfXBZDvhiF0FX0lvlAFH_D5M70d1h8cbIkuj79NiPwa67lnkCo08pPvDvNAQiZ2WeueIrc3Ll-p7qKAZswTWRfFp9eDNtEvOpAtgub43bdnPJvtuBqBY3VvXd8Qus7bq2zwxv9Qv5x59WmMEp8cJXEDXpkg-DmunIvlL3_NtU7Yg1oO4OyJpoabfYARUsHbpO_7ECtKt28aCijtim6XlZDG92sZ65W9A9se1d2aKPcxlHuwXbGMGRT59n7TVcUYe1gvw8jhpdAN4wMIT_U90FEzgkkEtedSKQa141B6D2sOpgwin9lFqiVL7RK0lTn0JPKUOeNQhgzrkUUcM6ohoaw-njlHqGKWOiVrHOPWKQb3iUUs8HXFuSeUjRY4nJEFOZCQsClFyPCU9nJzKSaIzJZ6UBDmRlSQ5npYEOZWXFPkl9IycyMyAElg8NQmFpXKTIseTkyAnspMkx9OTIKfykyLHE5QgJzKU0nCFZyiuWYrKUEIPFZ6hBDk1Z1LkeIYS5FSGUuR4hhLk1LxJJJHCMxQXLkVlKKGK6hJ6Rk7NnRQ5nqEEOZWhFDmeoQQ5kaGUnis8Q3HhUlSGUh2KZyhBTs2hBLmHZyhO7lEZSpHjGUqQExk61_M72M3Upq474-zLHRB0i_ldHCV-lEyc8X_rKr_5u05uwPRKrjbGj2FzZ7zsPnhtY_zcKP4AE-7JlIK2OPOKg9ErVjOvOL7aGD8v93KxUz8-nBYbvhtjXEbu3Bnv6jRzxuV1zvhqMLqPtnjc-9zyNn5pi3fme999Mwtd3v58jvjQfSdL3Bsd8WBian8vO7xPkElLIG64_9bs8OHssHfDewt_8MPDSa0XQ3wJWUJ-jpDvZogHiyH-Fg3xbj54LU9cb_XODTyf74l70D3nfkA4tcQR6GRLdRHqo1Afq4B3PRSvKwYl6hpjrMHVUAYr0QInO_GKGuDY1fXYUOHY8Pq2RbFEM-BYvB0UOhbxoYBj8fqiWKK-Ch1jeF-gWA4v1Q6MEYlj8fGAYmfjgdyey00Sa2_jjtvzv3aLydOmPBne4pvyT0XazDfkbb-N-PN35D_ehbF3shv33bPdePzyntqV19SC472z4348Gq6dKfSa2hGuBrQ_opct-atuyZcbapMN-cpdLRvyJWQJ-cFClhtq73tD_oq7cW-zk_7O-yM31MYTNC8cD9zwe2GXsSOvmpzkjUv_aIqdHOThaB-_-XaZWvKoFYNa8ag9BrXHo_YZ_RIysD6jyj6vypfAU-qARx0yqEMedcSgjnjUMaNfJCdpY0adY16dVwzqFTPHOfohuQLCUhCmhEiOSkpO6kqOOkmmPEmOPkmmQEmOkkimlEiOlkimmEiOXkpWEnN0SjKFSnKUSjKlSnIkRTI1RXJERTJVRbFWO5xEVhy9Uky9Uhy9UtwlD2vNw1QVxVEVxVQVxRFPxUlkxdErxdQrxdErxdQrxVEVxVQVxVEVxVQVxRFPj5XIHL1STL1SHL1STL3yOKriMVXF46iKx1SVY8XViByPiGJsGiSQ5AFRtNtsNrH0xgOi33Rjkpu60JVZjonebanLMdFyTLQcEy3HRG_bwl9ClpAf5pgoWi5uvslzom5SeaWToiRypdmGu-tPiiS25SJ-3oxBx1V9gJ-LXKRFoQRtcD0tCiVoo-tpUShBu7qeFoUStJLTZ5xOk4xew7EUMaPfcCxFzOg5HEsRM_oOxxLEitF5OJYiZnQejqWIGZ2HYyliRufhWIqY0Xk4llI1Rufh2Bkx6YIEnmuM70-uyf7DNJW9-Wwze5OZ7keoV_2KdQyb-yEDx0s_JLeFnfkhPtcPaapUF_vM_Cn2BMuJiSaF-j-nJ-KpF57I2T94XByR9-WIzH_Lupo4G_70Z6Hf3RHpyz0aIiDeMz9ELf_Y8e1tPJeQJeQNhnw3PyRc7JA3aYd4r2eHyNCPt0qFDDvk9DvD05o9Gg-gZ0ecx42DHJHj7_DmF0PODkMjhXKebm2MyHDcMeD_30lOthdEVSfXDWboyYksui-TGPH8WP38yXy0Cqcz7wmnRDlP-ya8XZFd091x-u4n8_8C">Open this example in the studio</a>
+        </figure>
+
+        <h3>Bass: eighth notes that never rest</h3>
+        <p>Add a new instrument track and pick the Fat Saw preset: two sawtooth oscillators, a low-pass filter with the cutoff around 950 Hz, and a little distortion, so it is round and warm, not buzzy. Fat Saw plays one octave below the note you write, which is where a bass belongs. In the sketch the root notes are written at A2, F2, C3 and G2 and sound at A1, F1, C2 and G1.</p>
+        <p>Open the piano roll on the bass track and write eight even eighth notes per bar, all on that bar's root note, with the last one jumping up an octave for lift. Accent the notes that land on the beat (velocity 0.9) and keep the ones between them a little softer (0.75). This constant, pulsing motion is what gives synthwave its forward-driving energy, so resist the urge to make the pattern busier. Repetition is the point.</p>
 
         <h3>Keeping the bass and kick from fighting</h3>
         <p>If the bass and kick feel muddy together, open the mixer and apply an EQ cut on the bass track around the frequency where the kick is loudest. This carves out room so the kick's attack stays punchy while the bass fills in the sustain underneath it.</p>
 
-        <h2>Step 4: Layer a lush pad chord progression</h2>
-        <p>On a second synth track, voice a slow-moving two- or four-chord progression — minor keys and simple I–vi or i–VI style movements are a genre staple. Set the amplitude envelope with a slower attack and a long release so the chords swell in and overlap smoothly instead of snapping on and off.</p>
-        <p>Send the pad generously to a reverb bus for width and depth, and consider loading a warm pad or string SoundFont for extra texture layered underneath the synth pad. Keep the pad's volume behind the bass and drums in the mix — its job is to fill space, not to lead.</p>
+        <h2>Pad chords that fill the middle</h2>
+        <p>On a second synth track, load Warm Pad and voice the progression in the octave around middle C: Am as A3, C4, E4, then F as F3, A3, C4, C as G3, C4, E4, and G as G3, B3, D4. Slow-moving minor-key movement like this is a genre staple. Warm Pad already has a slow attack and a long release built in, so the chords swell in and overlap smoothly instead of snapping on and off. If you build a pad from scratch, set the amplitude envelope that way yourself.</p>
+        <p>The sketch sends the pad to the reverb at 35 percent for width and depth. You can also load a warm pad or string SoundFont for extra texture layered underneath the synth pad. Keep the pad's volume behind the bass and drums in the mix, because its job is to fill space, not to lead.</p>
 
-        <h2>Step 5: Add a soaring lead melody</h2>
-        <p>On a third synth track, write a simple, singable melody using long, sustained notes rather than fast runs — synthwave leads work because they're memorable, not because they're complex. A sawtooth wave with a touch of chorus gives a classic wide, analog-style lead tone; see <a href="/blog/creative-fx-chorus-phaser-bitcrusher">Chorus, phaser, distortion, and bitcrusher</a> for how to dial that in.</p>
-        <p>Open the automation lane on the lead track and draw the filter cutoff rising over the first part of each phrase, so notes bloom in from muffled to bright rather than starting at full volume. Reserve the lead for the chorus or the track's biggest moments — letting the verses run without it makes the lead's entrance land harder.</p>
+        <h2>Gated-reverb drums, built from a Rev send</h2>
+        <p>Click <strong>+ Drums</strong> to add an 808/909 drum machine track and choose the 909 kit. Lay down a simple rock-style pattern on the 16-step grid: kick on steps 1 and 9, closed hats on every other step, and the snare on steps 5 and 13. This straightforward backbeat is what most synthwave drum parts are built on. The interest comes from the drum sound itself, not a complicated pattern.</p>
+        <p>The sketch splits the snare onto its own drum track, with a clap layered on the same two steps, so the reverb touches only the snare and clap and leaves the kick and hats dry. In the mixer, turn the track's <strong>Rev</strong> dial in the Send section up to 60 percent. Rev is a plate reverb, and that tail is what makes the snare feel huge.</p>
+        <p>To get the gate itself, press the <strong>A</strong> button on that track to open its automation lane, choose <strong>Reverb send</strong> as the target, and draw the level dropping sharply to zero right after each hit instead of fading out naturally. The result is a huge, roomy snare that stops dead instead of trailing off, the single most recognizable texture in synthwave drum production. See <a href="/blog/reverb-delay-explained">Reverb and delay explained</a> for more on how the reverb sends work in Tracks.</p>
+
+        <h2>A lead that blooms in</h2>
+        <p>The lead in the sketch is the Retro Solo preset, a mono triangle and sawtooth blend with chorus and a short delay already on it. It plays at the pitch you write, so the melody sits around E5 and G5 with no octave surprise. Write a simple, singable melody using long, sustained notes rather than fast runs: a held E over Am, C then A over F, E to G and back over C, D then B over G. Synthwave leads work because they're memorable, not because they're complex. A sawtooth wave with a touch of chorus gives a classic wide, analog-style lead tone; see <a href="/blog/creative-fx-chorus-phaser-bitcrusher">Chorus, phaser, distortion, and bitcrusher</a> for how to dial that in.</p>
+        <p>Open the automation lane on the lead track and draw its EQ high lane rising from a cut back to 0 dB over the first part of each phrase, so notes bloom in from muffled to bright rather than starting at full brightness (automation lanes cover volume, pan, the two sends and the three EQ bands, not the synth filter itself). Reserve the lead for the chorus or the track's biggest moments. Letting the earlier bars run without it makes the lead's entrance land harder, which is exactly why the sketch holds it until bar 5.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 6: Arrange the track</h2>
+        <h2>Arrange by adding and removing layers</h2>
         <p>Synthwave arrangements tend to build through density rather than through tempo or rhythm changes. A common structure looks like this:</p>
         <ol>
-          <li><strong>Intro (8–16 bars):</strong> drums and bass only, or a bare pad, to set the mood before the full arrangement enters.</li>
+          <li><strong>Intro (8 to 16 bars):</strong> drums and bass only, or a bare pad, to set the mood before the full arrangement enters.</li>
           <li><strong>Verse (16 bars):</strong> drums, bass, and pad, with the lead held back.</li>
-          <li><strong>Chorus (16 bars):</strong> the full arrangement — drums, bass, pad, and the lead melody on top.</li>
+          <li><strong>Chorus (16 bars):</strong> the full arrangement: drums, bass, pad, and the lead melody on top.</li>
           <li><strong>Breakdown (8 bars):</strong> strip back to pad and bass, letting the reverb tails breathe before the drums return.</li>
           <li><strong>Final chorus (16 bars):</strong> full arrangement returns, often with a second lead layered on top for extra lift.</li>
-          <li><strong>Outro (8–16 bars):</strong> fade the lead and pad out, leaving drums and bass to close.</li>
+          <li><strong>Outro (8 to 16 bars):</strong> fade the lead and pad out, leaving drums and bass to close.</li>
         </ol>
-        <p>Block these sections out on the Tracks timeline before you polish any one part — see <a href="/blog/song-structure-arrangement">How to arrange a song</a> for more on building a structure from scratch.</p>
+        <p>Your 8-bar sketch already follows the first move of that plan: four bars without the lead, then four with it. Block the longer sections out on the Tracks timeline before you polish any one part. See <a href="/blog/song-structure-arrangement">How to arrange a song</a> for more on building a structure from scratch.</p>
 
-        <h2>Step 7: Mix and export</h2>
+        <h2>Levels that keep the low end clean</h2>
         <p>Before you export, spend a few minutes balancing levels in the Tracks mixer:</p>
         <ol>
           <li>Balance the kick and bassline first so they share the low end without fighting.</li>
-          <li>Apply a compressor on the drum bus with a fast attack and a moderate ratio to glue the kick and gated snare together.</li>
-          <li>Watch the pad's reverb send — it's easy for a wide, wet pad to wash out the bass and lead if it's pushed too hard.</li>
-          <li>If the bass and pad still feel crowded together, try a light sidechain duck on the pad triggered by the kick — see <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for how to set it up.</li>
+          <li>Turn on the <strong>Comp</strong> compressor on the drum track with a fast attack and a moderate ratio to glue the kick and hats together.</li>
+          <li>Watch the pad's reverb send. It's easy for a wide, wet pad to wash out the bass and lead if it's pushed too hard.</li>
+          <li>If the bass and pad still feel crowded together, try a light sidechain duck on the pad triggered by the kick. See <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for how to set it up.</li>
         </ol>
-        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
+        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online. See <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
 
         <h2>Frequently asked questions</h2>
 
         <h3>What BPM is synthwave?</h3>
-        <p>Most synthwave sits between 80 and 118 BPM. Slower, moodier tracks run 80–95 BPM, the classic driving feel sits around 100–110 BPM, and darker, more aggressive darksynth pushes toward 110–118 BPM. 105 BPM is a solid starting point if you're not sure which subgenre you're aiming for.</p>
+        <p>Most synthwave sits between 80 and 118 BPM. Slower, moodier tracks run 80 to 95 BPM, the classic driving feel sits around 100 to 110 BPM, and darker, more aggressive darksynth pushes toward 110 to 118 BPM. 105 BPM is a solid starting point if you're not sure which subgenre you're aiming for.</p>
 
         <h3>Why does synthwave always use gated reverb on the snare?</h3>
-        <p>Gated reverb was a hardware quirk of 1980s drum production — a noise gate cutting off a reverb tail early, by accident at first and then by design. It gives a snare a huge, roomy sound without the wash of a long, natural decay, and it's become one of the clearest sonic signatures of the era that synthwave draws from.</p>
+        <p>Gated reverb was a hardware quirk of 1980s drum production: a noise gate cutting off a reverb tail early, by accident at first and then by design. It gives a snare a huge, roomy sound without the wash of a long, natural decay, and it's become one of the clearest sonic signatures of the era that synthwave draws from.</p>
 
-        <h3>Do I need real analog synth hardware to get the synthwave sound?</h3>
-        <p>No. The genre's sound comes from a handful of production choices — sawtooth and square waves, low-pass filtering, chorus for width, and generous reverb — all of which are built into the Tracks synth and effects. The gear matters less than the arrangement and the filter movement.</p>
+        <h3>Which Tracks presets sound closest to classic synthwave?</h3>
+        <p>Fat Saw for the bass, Warm Pad for the chords and Retro Solo for the lead are the three used in the example above. Fat Saw and Warm Pad are built from sawtooth waves, Retro Solo from a triangle and a sawtooth, and all three lean on low-pass filtering and chorus or reverb, so you don't need analog hardware to get the sound. The gear matters less than the arrangement and the filter movement.</p>
 
         <h3>How long should a synthwave track be?</h3>
         <p>Most synthwave tracks run 3.5 to 5 minutes, long enough for a full verse-chorus-breakdown arrangement without overstaying the central groove. Instrumental tracks built for video or game soundtracks can run shorter, closer to 2 to 3 minutes.</p>
@@ -151,7 +190,7 @@
         <div class="cta-card">
           <div>
             <h3>Start building your synthwave track now</h3>
-            <p>Drum machine, synth, reverb sends, and automation — everything you need, free in your browser, no account required.</p>
+            <p>Drum machine, synth, reverb sends, and automation, all free in your browser with no account required.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

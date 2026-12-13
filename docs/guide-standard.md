@@ -79,6 +79,29 @@ Markup, inside the article where the example belongs (not stuck at the top or bo
 - **URLs never change.** Rewriting a guide keeps its slug. Never remove, rename, redirect or
   noindex a guide URL.
 
+### Voice
+
+These rules cover every public text page: the guides, the home page, About, Contact, Terms and
+Privacy, and the guide titles and summaries in `posts.json`.
+
+- **A person explaining to a friend.** Plain words, "you", and the reason behind each step.
+- **Vary the sentences.** Mix short sentences with longer ones. Do not open three sentences in a
+  row the same way.
+- **Concrete over general.** Real numbers (BPM, bars, steps, dB, Hz) and the studio's real control
+  names, not "adjust the settings until it sounds right".
+- **No throat-clearing and no recap.** Start with the useful part and stop when it is said.
+- **At most 3 em dashes in a page's article text.** Use a comma, a colon, a full stop or brackets.
+- **No stock phrases:** delve, unlock, unleash, elevate, seamless, game-changer, embark, tapestry,
+  plethora, myriad, ever-evolving, "a testament to", "in today's", "whether you're a beginner or",
+  "look no further", "dive into", "it's worth noting", "in conclusion", "in summary", "without
+  further ado".
+- **No invented experience.** Never write an anecdote, a personal history or a credential for the
+  author ("when I was touring…", "after 15 years of producing…"). Never state a fact about the
+  author that the author has not given.
+- **Clean text and files.** No zero-width, no-break, soft-hyphen, bidi or other invisible
+  characters, and no EXIF, XMP, C2PA or ID3 metadata in the guide pictures and sounds.
+- **Legal pages** (Terms, Privacy) may change style only: their meaning stays exactly the same.
+
 ## The checker
 
 `npx vitest run tests/site/guide-standard.test.js` runs on every deploy. For every guide it
@@ -87,3 +110,9 @@ on disk, that every image has alt text, width and height, that every example aud
 "Open this example in the studio" share link that opens a song, and that the genre-guide heading
 rule holds. Guides written before this standard are listed in the test as not yet rebuilt; that
 list only shrinks.
+
+`npx vitest run tests/site/voice.test.js` checks the voice rules: no invisible characters in any
+public page or `posts.json`, no stock phrase on any text page or in any guide title or summary, at
+most 3 em dashes in each text page's article text, and no metadata in `public/media/guides/`. Pages
+written before these rules are listed in `tests/site/voice-pending.json`; that list only shrinks,
+and the test refuses a listed page that already passes.

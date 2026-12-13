@@ -64,14 +64,14 @@
         <h1>How to use a MIDI keyboard in a browser DAW (Web MIDI)</h1>
         <p class="art-meta">By Tongkit Leong · June 21, 2026 · 7 min read</p>
 
-        <p class="lede">To record a MIDI keyboard in your browser, plug it in via USB, open Chrome or Edge, allow MIDI access when the browser asks, and select the device in <a href="/studio">Tracks</a> — the Web MIDI API handles the connection without any drivers or software install on your end.</p>
+        <p class="lede">To record a MIDI keyboard in your browser, plug it in via USB, open Chrome or Edge, allow MIDI access when the browser asks, and select the device in <a href="/studio">Tracks</a>. The Web MIDI API handles the connection, so you install no drivers or software.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
         <h2>What the Web MIDI API actually does</h2>
-        <p>The Web MIDI API is a browser feature that lets a web page read MIDI data from connected hardware — keyboards, drum pads, controllers, interfaces — directly through a USB connection. It works the same way a desktop DAW reads MIDI, except the permission gate is the browser rather than a driver installer.</p>
-        <p>Chrome and Edge support Web MIDI natively as of their current versions. Firefox and Safari do not include it by default. If you are using Firefox or Safari, you will need to switch to Chrome or Edge for MIDI recording to work.</p>
-        <p>On the hardware side, any keyboard or controller with a standard USB MIDI connection works. Bluetooth MIDI is not yet covered by the Web MIDI API in most browsers, so a physical USB cable is the reliable option.</p>
+        <p>The Web MIDI API is a browser feature that lets a web page read MIDI data from connected hardware (keyboards, drum pads, controllers, interfaces) directly over a USB connection. A desktop DAW reads MIDI in much the same way, except that here the browser asks for permission instead of a driver installer.</p>
+        <p>Chrome and Edge support Web MIDI natively as of their current versions. Firefox and Safari do not include it by default, so if you use either of them, switch to Chrome or Edge for MIDI recording to work.</p>
+        <p>On the hardware side, any keyboard or controller with a standard USB MIDI connection works. Most browsers do not yet cover Bluetooth MIDI in the Web MIDI API, so a physical USB cable is the reliable option.</p>
 
         <h2>What you need</h2>
         <ul>
@@ -80,26 +80,26 @@
           <li>Google Chrome or Microsoft Edge (any reasonably recent version)</li>
           <li>The <a href="/studio">Tracks studio</a> open in a browser tab</li>
         </ul>
-        <p>You do not need to install any drivers on Windows or Mac for class-compliant USB MIDI devices — operating systems handle them automatically. If your keyboard requires its own driver, install that first, then connect.</p>
+        <p>Class-compliant USB MIDI devices need no drivers on Windows or Mac, because the operating system handles them automatically. If your keyboard requires its own driver, install that first, then connect.</p>
 
         <h2>Step 1: Connect the keyboard and open the studio</h2>
         <p>Plug the keyboard into a free USB port. Most keyboards power on automatically when connected to a computer via USB; check your keyboard's manual if it does not. Open Chrome or Edge and navigate to the <a href="/studio">Tracks studio</a>.</p>
-        <p>It does not matter whether you connect the keyboard before or after opening the browser tab, but connecting before the page loads makes device detection slightly more reliable across different operating systems.</p>
+        <p>You can connect the keyboard before or after opening the browser tab, but connecting before the page loads makes device detection slightly more reliable across different operating systems.</p>
 
         <h2>Step 2: Allow MIDI access</h2>
-        <p>The first time Tracks tries to read from a MIDI device, Chrome or Edge will show a permission prompt in the browser toolbar asking whether to allow MIDI device access. Click <strong>Allow</strong>.</p>
-        <p>If the prompt disappeared before you responded, or if you previously clicked Block, fix it this way:</p>
+        <p>The first time Tracks tries to read from a MIDI device, Chrome or Edge shows a permission prompt in the browser toolbar asking whether to allow MIDI device access. Click <strong>Allow</strong>.</p>
+        <p>If the prompt disappeared before you responded, or if you clicked Block earlier, fix it like this:</p>
         <ol>
           <li>Click the lock icon (or the tune icon in some Chrome versions) to the left of the address bar.</li>
           <li>Find <strong>MIDI devices</strong> in the permissions list.</li>
           <li>Change the setting from Block to Allow.</li>
           <li>Reload the page.</li>
         </ol>
-        <p>You only need to do this once per browser profile. Chrome and Edge remember the permission for the site.</p>
+        <p>You only do this once per browser profile, since Chrome and Edge remember the permission for the site.</p>
 
         <h2>Step 3: Select your MIDI device in Tracks</h2>
-        <p>Inside the Tracks studio, open Settings, then find MIDI in under Recording. Your connected keyboard should appear in the input device list by its model name — for example, "Arturia KeyStep 37" or "KORG microKEY2". Select it.</p>
-        <p>If the device does not appear, try these steps in order:</p>
+        <p>Inside the Tracks studio, open Settings, then find MIDI in under Recording. Your connected keyboard should appear in the input device list by its model name, for example "Arturia KeyStep 37" or "KORG microKEY2". Select it.</p>
+        <p>If the device does not appear, work through these in order:</p>
         <ul>
           <li>Unplug and re-plug the USB cable, then reload the page.</li>
           <li>Confirm that Chrome or Edge has MIDI access permission (Step 2 above).</li>
@@ -108,16 +108,16 @@
         </ul>
 
         <h2>Step 4: Play an instrument live</h2>
-        <p>Add an instrument track in the Tracks timeline. You can choose a synth with subtractive or FM sounds, the 808 or 909 drum machine, a sampler, a 16-pad sample bank, or a SoundFont (.sf2) player. Load your own samples or SoundFont bank where needed. With the track armed and MIDI input active, play a key on your keyboard — the instrument should respond in real time through your computer's audio output.</p>
-        <p>If you hear a delay between pressing a key and hearing the sound, that is MIDI or audio latency. Tracks does not offer an audio buffer size setting; close other browser tabs or applications consuming CPU. Most setups get latency below 20 ms, which is imperceptible for most players.</p>
+        <p>Add an instrument track in the Tracks timeline. You can choose a synth with subtractive or FM sounds, the 808 or 909 drum machine, a sampler, a 16-pad sample bank, or a SoundFont (.sf2) player. Load your own samples or SoundFont bank where needed. With the track armed and MIDI input active, play a key on your keyboard. The instrument should respond in real time through your computer's audio output.</p>
+        <p>A delay between pressing a key and hearing the sound is MIDI or audio latency. Tracks does not offer an audio buffer size setting, so close other browser tabs or applications that use CPU. Most setups get latency below 20 ms, which most players cannot perceive.</p>
 
         <h2>Step 5: Record your performance</h2>
-        <p>Enable the record arm button on the instrument track you want to record onto. Then press the main Record button in the transport bar. By default Tracks plays a one-bar count-in before recording starts, so you have time to get ready. In Settings under Recording, Count-in can also be set to Off or 2 bars. Perform your part, then press Stop.</p>
-        <p>The recorded notes appear as a MIDI clip on the timeline. Every note's pitch, velocity (how hard you pressed the key), and duration is captured exactly. Velocity matters for expressive playing: lighter touches produce quieter, softer notes on most instruments, while harder presses produce more aggressive, louder attacks.</p>
-        <p>Your project data — including the MIDI recording — stays entirely in your browser and is never uploaded anywhere. See the <a href="/blog/make-a-song-beginners">beginner's guide to making a song</a> for more detail on how the arrangement view and transport controls work together.</p>
+        <p>Enable the record arm button on the instrument track you want to record onto. Then press the main Record button in the transport bar. By default Tracks plays a one-bar count-in before recording starts, which gives you time to get ready. In Settings under Recording, Count-in can also be set to Off or 2 bars. Perform your part, then press Stop.</p>
+        <p>The recorded notes appear as a MIDI clip on the timeline. Every note's pitch, velocity (how hard you pressed the key) and duration is captured exactly. Velocity matters for expressive playing. On most instruments a lighter touch gives quieter, softer notes, and a harder press gives louder, more aggressive attacks.</p>
+        <p>Your project data, including the MIDI recording, stays entirely in your browser and is never uploaded anywhere. The <a href="/blog/make-a-song-beginners">beginner's guide to making a song</a> explains in more detail how the arrangement view and transport controls work together.</p>
 
         <h2>Step 6: Edit in the piano roll</h2>
-        <p>Select the recorded MIDI clip to open it in the piano roll. This is where you fix mistakes, adjust timing, and shape the feel of the part without re-recording anything.</p>
+        <p>Select the recorded MIDI clip to open it in the piano roll. Here you fix mistakes, adjust timing and shape the feel of the part without re-recording anything.</p>
 
         <figure class="guide-example">
           <img src="/media/guides/use-midi-keyboard-browser.jpg" width="1280" height="720" loading="lazy" alt="Tracks piano roll showing the Keys phrase track: fifteen notes of a four-bar C major melody, several starting just before or after their grid lines, with velocity bars of different heights below." />
@@ -127,42 +127,42 @@
         </figure>
 
         <h3>Correcting notes</h3>
-        <p>If you hit the wrong key at any point, click the incorrect note to select it and delete it with the Delete key, then draw the correct note in its place with the pencil tool. To move a note to a different pitch, drag it up or down. To move it in time, drag it left or right.</p>
+        <p>If you hit a wrong key, click the incorrect note to select it, delete it with the Delete key, then draw the correct note in its place with the pencil tool. To move a note to a different pitch, drag it up or down. To move it in time, drag it left or right.</p>
 
         <h3>Quantizing timing</h3>
-        <p>If your timing was slightly off, choose a resolution in the piano roll Grid menu and press Quantize; it applies to every note in the clip. Choose 1/8 note for melodic lines or 1/16 for faster passages. Quantize snaps each note's start to the nearest grid line at that resolution. For a more human feel, choose Swing 25%, Swing 50%, or Swing 75% in the adjacent menu before pressing Quantize; this nudges off-beat notes later rather than aligning them to a straight grid.</p>
+        <p>If your timing was slightly off, choose a resolution in the piano roll Grid menu and press Quantize. It applies to every note in the clip. Choose 1/8 note for melodic lines or 1/16 for faster passages. Quantize snaps each note's start to the nearest grid line at that resolution. For a more human feel, choose Swing 25%, Swing 50% or Swing 75% in the adjacent menu before pressing Quantize. That nudges off-beat notes later instead of aligning them to a straight grid.</p>
 
         <h3>Adjusting velocities</h3>
-        <p>The piano roll in Tracks shows note velocity as bar height at the bottom of the editor. Click and drag individual velocity bars up or down to make specific notes louder or quieter. This is useful for accenting certain beats or calming down notes that came out too aggressive. Adjust each velocity bar individually; dragging one bar changes its note.</p>
+        <p>The piano roll in Tracks shows note velocity as bar height at the bottom of the editor. Click and drag individual velocity bars up or down to make specific notes louder or quieter. That helps you accent certain beats or calm down notes that came out too aggressive. Each bar works on its own, so dragging one bar changes only its note.</p>
 
         <h2>Step 7: Record multiple takes</h2>
-        <p>Tracks supports take comping for audio clips, but MIDI recordings do not have separate takes within a clip. For a keyboard part, record a pass and listen back before deciding whether to keep it. You can undo a pass and try again, or record another part on a different instrument track for comparison.</p>
-        <p>After recording, select a MIDI clip to hear and edit its notes in context. You can correct pitches, move notes, adjust their lengths, and change individual velocities in the piano roll. Use the other tracks as accompaniment while deciding which performance has the feel you want.</p>
-        <p>This workflow works particularly well for solos, melodic leads, and anything where feel and expression matter more than technical precision. Try a few passes and listen to each one before editing; a few small changes in the piano roll can preserve the feel of a performance while correcting a missed note. Keep the version that fits the rest of the song.</p>
+        <p>Tracks supports take comping for audio clips, but a MIDI recording has no separate takes within a clip. For a keyboard part, record a pass and listen back before you decide to keep it. You can undo a pass and try again, or record another part on a different instrument track to compare.</p>
+        <p>After recording, select a MIDI clip to hear and edit its notes in context. In the piano roll you can correct pitches, move notes, adjust their lengths and change individual velocities. Play the other tracks as accompaniment while you decide which performance has the feel you want.</p>
+        <p>This workflow suits solos, melodic leads and anything where feel and expression matter more than technical precision. Try a few passes and listen to each one before editing. A few small changes in the piano roll can fix a missed note and keep the feel of the performance. Keep the version that fits the rest of the song.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
         <h2>Using your MIDI keyboard for more than melodic parts</h2>
-        <p>A MIDI keyboard connected to Tracks can play any instrument — not just melodic synths. Route it to the 808 or 909 drum machine and each key triggers a different drum sound. Route it to the 16-pad sampler and MIDI notes 36 through 51 trigger the corresponding loaded samples. This makes the keyboard a versatile performance tool for building beats and layering sounds, not just writing melodies.</p>
-        <p>You can also shape the sound while mixing using the mixer controls in Tracks. MIDI input handles notes, pitch bend, and sustain, but Tracks does not map MIDI controller knobs or faders to mixer parameters. Adjust track volumes, EQ parameters, and send levels directly in the mixer after recording the keyboard part.</p>
-        <p>For tips on shaping your recorded parts with EQ and compression after the performance is in, see <a href="/blog/how-to-mix-a-track-basics">How to mix a track: EQ, compression, and reverb basics</a>.</p>
+        <p>A MIDI keyboard connected to Tracks can play any instrument, not just melodic synths. Route it to the 808 or 909 drum machine and each key triggers a different drum sound. Route it to the 16-pad sampler and MIDI notes 36 through 51 trigger the corresponding loaded samples. That makes the keyboard a versatile tool for building beats and layering sounds as well as writing melodies.</p>
+        <p>You can also shape the sound with the mixer controls in Tracks. MIDI input handles notes, pitch bend and sustain, but Tracks does not map MIDI controller knobs or faders to mixer parameters. After recording the keyboard part, adjust track volumes, EQ parameters and send levels directly in the mixer.</p>
+        <p>To shape your recorded parts with EQ and compression once the performance is in, see <a href="/blog/how-to-mix-a-track-basics">How to mix a track: EQ, compression, and reverb basics</a>.</p>
 
         <h2>Frequently asked questions</h2>
 
         <h3>Does Web MIDI work in Safari or Firefox?</h3>
-        <p>Not by default. Safari does not include Web MIDI support. Firefox does not support it natively either, though a third-party browser extension exists that adds partial support. For reliable MIDI recording with no extra steps, use Chrome or Edge.</p>
+        <p>Not by default. Safari does not include Web MIDI support, and Firefox does not support it natively either, though a third-party browser extension exists that adds partial support. For reliable MIDI recording with no extra steps, use Chrome or Edge.</p>
 
         <h3>Do I need to install drivers for my MIDI keyboard?</h3>
-        <p>Usually not. Most USB MIDI keyboards are class-compliant, meaning Windows and macOS recognize and connect to them automatically with no additional software. Some keyboards — particularly those with advanced audio features or proprietary firmware — require the manufacturer's driver. Check your keyboard's documentation; if a driver is needed, install it before connecting the keyboard and opening the browser.</p>
+        <p>Usually not. Most USB MIDI keyboards are class-compliant, meaning Windows and macOS recognize and connect to them automatically with no additional software. Some keyboards, particularly those with advanced audio features or proprietary firmware, require the manufacturer's driver. Check your keyboard's documentation, and if a driver is needed, install it before you connect the keyboard and open the browser.</p>
 
         <h3>Can I use a MIDI controller (not a keyboard) with Tracks?</h3>
-        <p>Yes. Drum pads, pad controllers, breath controllers, and any other MIDI-over-USB device that sends standard MIDI messages work the same way. Drum pads send note-on and note-off messages just like keyboard keys do. The note number determines which pitch or drum sound is triggered, and the velocity determines the volume.</p>
+        <p>Yes. Drum pads, pad controllers, breath controllers and any other MIDI-over-USB device that sends standard MIDI messages work the same way. Drum pads send note-on and note-off messages just like keyboard keys. The note number decides which pitch or drum sound is triggered, and the velocity decides the volume.</p>
 
         <h3>Can I record MIDI from a keyboard on one track while other tracks play back?</h3>
-        <p>Yes. Arm only the track you want to record onto, then start recording. All other tracks in the Tracks timeline play back normally during the recording pass, so you can hear your drums, bass, and chord tracks while you perform the new part on top of them.</p>
+        <p>Yes. Arm only the track you want to record onto, then start recording. All other tracks in the Tracks timeline play back normally during the recording pass, so you hear your drums, bass and chord tracks while you perform the new part on top of them.</p>
 
         <h3>Does my MIDI recording stay saved if I close the browser tab?</h3>
-        <p>Your project is saved in your browser's local storage and is not uploaded to any server. It will still be there when you reopen the tab in the same browser on the same device. However, local browser storage can be cleared by certain browser settings or privacy tools. To be safe, export your project as a .tracks.json file to your downloads folder after any session you want to keep. You can reload it by importing it back into the studio.</p>
+        <p>Your project is saved in your browser's local storage and is not uploaded to any server. It will still be there when you reopen the tab in the same browser on the same device. Certain browser settings or privacy tools can clear local browser storage, though. To be safe, export your project as a .tracks.json file to your downloads folder after any session you want to keep. You can reload it by importing it back into the studio.</p>
 
         <h3>What if my keyboard is connected but Tracks shows no MIDI input?</h3>
         <p>First confirm that Chrome or Edge has MIDI device permission for the site (check the lock icon in the address bar). Then unplug and re-plug the keyboard and reload the page. On Windows, check Device Manager to confirm the keyboard appears without errors. On Mac, open Audio MIDI Setup and verify the keyboard shows up in the MIDI Studio view. If it appears there but not in Tracks, a page reload after the device is recognized usually resolves it.</p>
@@ -170,7 +170,7 @@
         <div class="cta-card">
           <div>
             <h3>Connect your keyboard and start recording</h3>
-            <p>Plug in via USB, open the studio, and your keyboard is ready to play any instrument in Tracks — free, in your browser.</p>
+            <p>Plug in via USB, open the studio, and your keyboard is ready to play any instrument in Tracks. Free, in your browser.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

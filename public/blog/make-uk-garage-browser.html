@@ -23,12 +23,36 @@
         "name": "How to make UK garage in your browser",
         "description": "Build a complete UK garage track in the Tracks browser studio — program a shuffled 2-step drum pattern, a sliding sub bassline, and pitched vocal chops, then mix and export.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. UK garage typically sits between 130 and 136 BPM." },
-          { "@type": "HowToStep", "name": "Program the 2-step drum pattern", "text": "Open the drum machine and lay down a shuffled 2-step kick and snare pattern, then push the hats and off-beat percussion late against the grid for the genre's signature skip." },
-          { "@type": "HowToStep", "name": "Write a sliding sub bassline", "text": "Add a synth track, use a sine or triangle wave for a clean low end, and write a bassline built from short, syncopated notes that slide and duck around the kick." },
-          { "@type": "HowToStep", "name": "Chop and pitch a vocal", "text": "Record or import a vocal line, chop it into short phrases with the sampler, and pitch individual chops up for the classic sped-up garage vocal hook." },
-          { "@type": "HowToStep", "name": "Arrange with space", "text": "Build the track around a filtered intro, a full 2-step groove for the main sections, and a stripped breakdown that drops back to just bass and vocal chops." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Balance the drums and bass, sidechain the bass lightly to the kick, keep the low end mono, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set your tempo",
+            "text": "Open Tracks and set the BPM in the transport bar. UK garage typically sits between 130 and 136 BPM."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program the 2-step drum pattern",
+            "text": "On a 909 drum track, place kicks on beat 1 and the and of 2, snares and claps on 2 and 4, and offbeat hats; choose a swing amount in the piano roll's Straight menu and press Quantize to push them late for the genre's skip."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Answer the kick with a sub phrase",
+            "text": "Add a Sub Sine bass with short, syncopated notes that land between the kicks. Sub Sine plays two octaves below the written note, so write it around A3 to E4. For slides, set the voice to mono or legato on the Instrument panel and raise Glide."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Turn a voice into a garage hook",
+            "text": "Record your own vocal with Record my voice, select the audio clip and use Slice to pads, then raise individual pads with Tune for the pitched-up garage chop sound."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Arrange with space",
+            "text": "Build the track around a filtered intro, a full 2-step groove for the main sections, and a stripped breakdown that drops back to just bass and vocal chops."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mix and export",
+            "text": "Balance the drums and bass, duck the bass lightly from the kick, check the low end on a mono output, then export to WAV or MP3."
+          }
         ]
       }
     </script>
@@ -63,92 +87,105 @@
         <h1>How to make UK garage in your browser</h1>
         <p class="art-meta">By Tongkit Leong · August 9, 2026 · 8 min read</p>
 
-        <p class="lede">UK garage is built from a shuffled 2-step drum pattern, a sliding sub bassline that ducks and syncopates around the kick, and pitched-up vocal chops sitting around 130 BPM — and you can program all three from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
+        <p class="lede">UK garage is built from a shuffled 2-step drum pattern, a sliding sub bassline that ducks and syncopates around the kick, and pitched-up vocal chops sitting around 130 BPM. You can program all three from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a UK garage track</h2>
-        <p>UK garage grew out of speeding up and re-editing house records in the mid-90s, and that lineage still shows in three load-bearing elements almost every garage track shares:</p>
+        <h2>The skip, sub and space in 2-step</h2>
+        <p>A garage groove mixes several ingredients. The example below concentrates on the rhythm, sub and stabs:</p>
         <ul>
-          <li><strong>A 2-step drum pattern</strong> — a broken kick-and-snare rhythm that skips the four-on-the-floor kick of house music in favor of a shuffled, syncopated groove with a heavy swing feel.</li>
-          <li><strong>A sliding, syncopated sub bass</strong> — a low bassline built from short, off-grid notes that glide and pop around the kick rather than holding long sustained tones.</li>
-          <li><strong>Pitched vocal chops</strong> — short vocal phrases, often chopped from soulful or R&B-style takes and pitched up, used as hooks, fills, and texture rather than a full lead vocal.</li>
-          <li><strong>Heavy swing and shuffle</strong> — almost nothing in a garage beat sits exactly on the grid; hats, percussion, and even bass notes are nudged late for a bouncing, walking feel.</li>
-          <li><strong>Filtered, dubby space</strong> — garage tracks lean on filter sweeps and reverb-soaked stabs to leave room for the groove to breathe between hits.</li>
+          <li><strong>A 2-step drum pattern</strong>: a broken kick-and-snare rhythm that skips the four-on-the-floor kick of house music and goes for a shuffled, syncopated groove with a heavy swing feel.</li>
+          <li><strong>A sliding, syncopated sub bass</strong>: a low bassline of short, off-grid notes that glide and pop around the kick instead of holding long tones.</li>
+          <li><strong>Pitched vocal chops</strong>: short vocal phrases, often chopped from soulful or R&B-style takes and pitched up, used as hooks, fills and texture instead of a full lead vocal.</li>
+          <li><strong>Heavy swing and shuffle</strong>: hats and percussion can be nudged late for a bouncing, walking feel while the backbeat stays firm.</li>
+          <li><strong>Filtered, dubby space</strong>: garage tracks lean on filter sweeps and reverb-soaked stabs, which leave room for the groove to breathe between hits.</li>
         </ul>
-        <p>Tracks has what you need for this built in — the drum machine and piano roll's swing control for the shuffled groove, a subtractive synth for the sliding sub, the 16-pad sampler for chopping and pitching vocals, and sidechain ducking to keep the low end tight under the kick.</p>
+        <p>Tracks gives you a drum editor and piano roll for the groove, a synth for sub bass, audio slicing to a 16-pad track for vocal chops, and mixer ducking to keep parts apart. The example uses four bars at 132 BPM in A minor: a 909 drum kit, Sub Sine bass and EP Glow chord stabs.</p>
 
-        <h2>Step 1: Set your tempo</h2>
-        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. UK garage sits in a tighter range than most 4/4 dance genres:</p>
+        <h2>Choose the pace of the skip</h2>
+        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. UK garage sits in a tighter range than most 4/4 dance music:</p>
         <ul>
-          <li><strong>Speed garage and bassline-leaning styles:</strong> 130–132 BPM. Heavier low end, closer to house in feel.</li>
-          <li><strong>Classic 2-step garage:</strong> 132–134 BPM. The most common range, where the genre's core sound lives.</li>
-          <li><strong>UK funky and faster, bouncier styles:</strong> 134–138 BPM. Lighter, more percussive, more upbeat.</li>
+          <li><strong>Speed garage and bassline-leaning styles:</strong> 130–132 BPM. Heavier low end, closer to house.</li>
+          <li><strong>Classic 2-step garage:</strong> 132–134 BPM. The most common range, and where the core sound lives.</li>
+          <li><strong>UK funky and faster, bouncier styles:</strong> 134–138 BPM. Lighter, more percussive and more upbeat.</li>
         </ul>
-        <p>130–132 BPM is the safest starting point if you're not sure which corner of the genre you're aiming for — the swing and syncopation matter more to the feel than the exact number.</p>
+        <p>130–132 BPM is the safest place to start if you are not sure which corner of the genre you want. The swing and syncopation matter more to the feel than the exact number.</p>
 
-        <h2>Step 2: Program the 2-step drum pattern</h2>
-        <p>Add a track and open the drum machine. A 2-step pattern breaks from a straight house beat by pulling the kick off the downbeat: try a kick on beat one and again on the "and" just before beat three, with the snare landing on beats two and four as an anchor. That gap where a four-on-the-floor kick would normally fall is what gives 2-step its skipping, broken feel.</p>
-        <p>Once the kick and snare are down, layer in shuffled hi-hats and a shaker or rim-shot pattern on the off-beats, then push the swing hard. Open the piano roll toolbar and find the <strong>Swing</strong> slider — garage grooves typically want more swing than most genres, often in the 30–50% range, so the hats bounce noticeably behind the grid instead of sitting tight on it. See <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a> for the full mechanics of dialing in a groove.</p>
+        <h2>Build the broken 909 rhythm</h2>
+        <p>Add a track and open the drum machine. A 2-step pattern breaks from a straight house beat by pulling the kick off the downbeat. Try a kick on beat one and again on the "and" just before beat three, with the snare landing on beats two and four as an anchor. The gap where a four-on-the-floor kick would normally fall gives 2-step its skipping, broken feel.</p>
+        <p>With the kick and snare down, add shuffled hi-hats and, if you like, shaker or rim-shot offbeats. In the piano roll toolbar the menu initially marked <strong>Straight</strong> offers Swing 25%, Swing 50% and Swing 75%; choose a grid and press <strong>Quantize</strong> to apply the chosen swing to note starts. It is not a playback swing slider, and quantizing affects every note in that clip, so listen to the kick and snare after you apply it. <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a> covers the full mechanics of dialing in a groove.</p>
 
-        <h3>Percussion fills</h3>
-        <p>Garage tracks use short percussion fills — a quick roll of shaker hits, a reversed cymbal, a single extra snare hit — to mark the transition into a new section. Keep these fills short and infrequent; used too often they stop reading as transitions and start reading as clutter.</p>
+        <p>In the example, each bar starts with a 909 kick on beat 1 and another on the “and” of beat 2. The snare and clap sit on beats 2 and 4, leaving beat 3 without a kick. Closed hats mark the beats and add a late offbeat at 0.625 beats after each one; that placement gives the hats a shuffle without moving the backbeat. The fourth bar adds a quiet snare just before the loop turns around.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-uk-garage-browser.jpg" width="1280" height="720" loading="lazy" alt="The 2-step drums clip in Piano roll view: kicks on beat 1 and the and of 2, snare and clap on 2 and 4, and closed hats with the offbeat ones placed late, above the Sub bass and Electric stabs tracks" />
+          <figcaption>Listen for the 132 BPM 2-step: 909 kicks on beat 1 and the and of 2, snares and claps on 2 and 4, and late offbeat hats. Sub Sine and short EP Glow stabs answer the drums over four bars in A minor.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-uk-garage-browser.mp3"></audio>
+          <a href="/studio#s=1.7VrbjqM4EP2VqJ49Le4B3mak0Wq0Wmml2d2XVh4ccBIUwAw26e5t5d9XZQiXHrsJ0vRqLnlKCKfKx8Vx2VXhGU4QOwRKWjCI4e_fV3ta0z1bOe-EZNUqK1fvV0VW8hoIbKsCYtt1CBzZE8TPUHMuIY4IiITmaN8izwRkVrDP2R5BZVNA7BFIWQmxh_dYUfE_aAXx_QZNWclE-72g9ZHV3UXOeYX2vIRY1g0jICStJcQWAVamENsBOqtpckSLZ8hSiMHdMs_yPRv6OXUzSeumEEDgmKEtXC4rKpMDDnOC2O5tPpWZBAIJlWzP6yeIoREMQ3DiWcIQXvAUgRXPn4DAPs_w0rqzfJzF4z8IExDb1pkAF4nix0q6zVl6mc0DPaEHQR-AAE-kurQICFZk6ssuK9tfcnZiOXpfE2jKTGBEniHhTSkV6ZTJBqG2Q0BUNaMpgv3zmYwG3dFc_MyjbgjsCsS-HLumMuNK5Cmr5AFifCa7LJesRrh8qpBazh8qKlARSSP5bgexZ1kWgZoJXtIyUU83ROWd3hctG-vOVSvhL5Sgujyr--iVFkq7VGkCRaFo2j4B0U2uxk_Hn3B5AXc6tDegzwTyHVdyusQUI6dmySD2CUha75kU6K7KlLatYQiLtMws9ZR0Hqy7BT4w5o9qjdYp3rqHNBOS1zLjJeaLTCZ1Iw5q5SQHXjdqxR1ou5ZSllNcPDU7sXoLGzK27hZ-9wzTOlOKwYhLXl54FtkjxPZ5MtLUcJvhNEICKX8oBS0qTFPeyLKjNbW6hCIcNNMPh2LrJ6E380ZmgUpbe0wG3sRDO_upA8yaapZrn8COsXR7UdYwOoqsi9jUWGT_sk7mCXoeU3ZROAUVnc72NCu7-bU53UFBdDkxfoZjJiGGyIpgtCCjAYDgNpjKXfv1Uwpx2eQ56baFwCL9QBEBKmU3GctycQo5o6LNmeEl2auZYHRp2opPfd5_PULr1ybQJgOLAC-ZOOCwmFxR3DeTm8mvabLB1cmbMt1x3Kbag1Fr2h1vMAvXTDD5qUzZY7sjFtlju5pPPG_aNIRZqKKlGqJoMLddUg3PeX_BvqglOuyj4sDyHRDY1XjLdoc8QOBLt_tdDnU4v86yYvSYlfvBUO2_U8tIa3nI9ofpoIHGdjzqhkDCi-pl-j3UGMc8hfidHfYnB3eSvOxJ7kJYQY-sqdrtZK-2AJNX687yCOxyzus26Cn7KF5uPrQ_Xvj9dHwL0YKV6fvu3FSmH9pH38iqwWzdZXcCaYNMn1ECNR5b2iffe8XcTRvJMY0TSPKsGp2eU4c5YRI6MD5s56zc42ZmBwRKLlmXkvv7aaNOJ3gi604LbkDgsms4SsIt2MYpvQoPx2gtNhywY9fuHDiY9Rz14MCf9TyA1yOsNhqeMzgeU8ZLbTxGBt4s7bH3SaivcD6OtjMD9ifgpd61QRxTt8fgK7yPn5C3RIP-Ig3qsQYNrpdoUO_ZoEG9Z70GtdEwadBbqsE58AS7VCXBEg0GS71rg2jS4HqhBsMlGowWaTBaokF7NmsGs64NIjS41qtQGw-TCsOlKtTyNqgwWqoTey6L-1P0Yv-zedyeoBcq0dZmcuOW7C7bk2f32Ynz2fQZzPs2qXEuga5nY2KSo33V9jZP3bQ1X7O_TRUzl9OnirwqqYezsTQq8pq8Pn1UqpR4VQm-f97gsVwwIVT_536DHtSpdMvs7c51_aGn-7nZrrZtu67r54qnUh6M_VzEf27bXKOebufhDXq67VCXRuc759VOZ_RD9Fd_kq6u7c91da_s6XovmrSh33VpbefW0731dL_Tnm5ohbee7s3kZvKDmXyznm54a-n-Wi3dgDJnF3jBgpbu-LTu-f1p3V8PtZW-c-jqwePaypk47-GBN8C9SStwQLs658GYiWdi7uqZB1rmrp55YGBu6Zmv9cxdPfPQwNwL9cxHPQpXj54UtJaeu-_rudu2lvzI_YS87Zji7hvYe9rA-wb2niHyjoG9rw-9P2ZvLDatwKEWi7ZDsfkxZ4mss2QlJN1eXXJ-_HP1W84fphXnkT39LxXn25V-k1FlndFyn49Htl8d2flBi8521t3mYY9KAce58mUiZ_ZlImypXFV5ul0pGXWlpHupPLUvE9kd2rugO7B7qzvftu7sNcM6DfaiGYpG7zsrO7v3LFXV2e4Bl7pzGNFxboXnzeRm8muYfLPCM7gVnt9j4an-jnmr2jNytiGL7PX1tee48HAcbcE3-WdJDx_VZFfBPT3cXUbGADeRMcENZHwDGXcZ3MDdADdxXy8jY4IbyBjgJjKRHj6uVq-A-84yuG-QmEFjJjYmvImOEW_iYxLxUrzpb3iTjE38TcI08THhja8FXMPnq-p_czmDtifS_wA">Open this example in the studio</a>
+        </figure>
+        <p>To enter the same pattern yourself, make a four-bar drum clip, switch to <strong>Piano roll</strong> and draw the hits on the named drum rows. Set a fine grid to place the hats between the main beats. Each late hat sits an eighth note plus an extra eighth of a beat after the preceding beat. Vary the velocities so the offbeats are softer than the anchors. The kick pattern repeats, so the missing downbeats are easy to hear.</p>
+        <h3>Small fills at the turn</h3>
+        <p>Garage tracks use short percussion fills to mark the move into a new section: a quick roll of shaker hits, a reversed cymbal, a single extra snare hit. Keep them short and infrequent. Used too often, they stop sounding like transitions and start sounding like clutter.</p>
 
-        <h2>Step 3: Write a sliding sub bassline</h2>
-        <p>Add a new instrument track and open the subtractive synth. For a clean garage sub, start with a sine or triangle oscillator — the tone should be pure and low, leaving headroom for the vocal chops and hats to sit above it without a fight for frequency space.</p>
-        <p>Open the piano roll and write a bassline built from short, syncopated notes rather than long held tones. Garage basslines typically dodge around the kick — landing in the gaps the 2-step pattern leaves open — and often slide between notes for a bouncing, almost vocal-like movement. Try writing a simple two- or three-note phrase, then nudge individual notes off the grid slightly so the bass locks into the same shuffled pocket as the drums.</p>
+        <h2>Answer the kick with a sub phrase</h2>
+        <p>Add a synth track and choose Sub Sine for a clean garage sub. Its sine oscillator is set two octaves below the written notes, which leaves a low tone under the hats and stabs. If you want more harmonics, a triangle oscillator is another place to start.</p>
+        <p>Open the piano roll and write a bassline of short, syncopated notes instead of long held tones. Garage basslines dodge around the kick, landing in the gaps the 2-step pattern leaves open, and they often slide between notes for a bouncing, almost vocal-like movement. Write a simple two- or three-note phrase, then nudge individual notes slightly off the grid so the bass sits in the same shuffled pocket as the drums.</p>
 
-        <h3>Locking the bass to the kick</h3>
-        <p>Because a 2-step kick lands in unusual places, a bass note landing right on top of it can clash badly in the low end. A light sidechain duck on the bass triggered by the kick keeps both audible without turning the low end to mud — see <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for how to set it up, and <a href="/blog/bassline-locks-with-kick">How to lock a bassline to the kick</a> for a full walkthrough of writing around the kick pattern itself.</p>
+        <p>The example’s Sub bass moves through written A3, F3, C3 and G3, one root per bar, with each root answered by its fifth: written E4, C4, G3 and D4 respectively. Because Sub Sine is two octaves down, those roots sound A1, F1, C1 and G1, and the fifths sound E2, C2, G1 and D2. Each bar places short notes between the kick hits, and the example uses no sidechain.</p>
+        <p>For a sliding variation, open the synth’s Instrument panel and set <strong>Voice + FM</strong> to <strong>mono</strong> or <strong>legato</strong>, then raise <strong>Glide</strong> and try overlapping notes. The example itself keeps the preset and does not show that adjustment. Compare the slide with the dry, separate notes, and use only enough to connect a phrase without blurring its rhythm.</p>
+        <h3>Answer the sub with electric stabs</h3>
+        <p>The Electric stabs track uses EP Glow for two short chord hits per bar, on the “and” of beats 2 and 4. Its written triads are A3–C4–E4, F3–A3–C4, C3–E3–G3 and G3–B3–D4: A minor, F major, C major and G major, all in A minor. EP Glow sounds those written notes with a sine oscillator and adds a triangle layer an octave higher: A4–C5–E5, F4–A4–C5, C4–E4–G4 and G4–B4–D5. Keep the notes short and listen to their tails between the drums. A modest reverb send of 0.12 gives them space without filling every gap.</p>
+        <p>When you extend the loop, try changing the second stab’s timing or removing one hit. A repeated chord does not need to be loud to stick in the ear. Leave the kick and snare recognizable, and let the bass phrase supply the movement under the harmony. The example’s four chords make a complete cycle that can repeat while a vocal hook comes and goes.</p>
+        <h3>Let the kick and sub take turns</h3>
+        <p>A 2-step kick lands in unusual places, so a bass note right on top of it can clash badly in the low end. A light sidechain duck on the bass, triggered by a separate kick track, keeps both audible without turning the low end to mud. <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> shows the setup, and <a href="/blog/bassline-locks-with-kick">How to lock a bassline to the kick</a> walks through writing around the kick pattern itself.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 4: Chop and pitch a vocal</h2>
-        <p>Vocal chops are one of the most recognizable parts of the genre's sound. If you've recorded a vocal take, open it in the Tracks 16-pad sampler and slice it into short phrases — a word, a syllable, a breath. See <a href="/blog/sample-chopping-flip">How to chop and flip a sample</a> for the mechanics of slicing audio into playable pads.</p>
-        <p>Once you have chops loaded, pitch a few of them up using the sampler's pitch control for the classic sped-up garage hook sound, and leave one or two at their original pitch for contrast. Arrange the chops across the timeline as short, repeated hooks rather than a continuous vocal line — a single chopped phrase looping under the drop does more work in garage than a full verse. If you'd rather record your own take from scratch, see <a href="/blog/record-vocals-in-browser">How to record and tune vocals in your browser</a> for the setup, and Tracks' built-in autotune if you want to tighten pitch before chopping.</p>
+        <h2>Turn a voice into a garage hook</h2>
+        <p>Vocal chops are among the most recognizable parts of the genre's sound. If you have recorded or imported a vocal take, select its audio clip and use <strong>Slice to pads</strong> to cut at detected transients onto a new 16-pad track. A word, a syllable or a breath can make a useful short phrase. <a href="/blog/sample-chopping-flip">How to chop and flip a sample</a> explains how slicing audio into playable pads works.</p>
+        <p>Once you have chops loaded, select individual pads and raise their <strong>Tune</strong> for a sped-up garage hook sound; leave one or two at their original pitch for contrast. Arrange the chops across the timeline as short, repeated hooks, not a continuous vocal line. A single chopped phrase looping under the drop does more work in garage than a full verse. To record your own take from scratch, see <a href="/blog/record-vocals-in-browser">How to record and tune vocals in your browser</a> for the setup. Tracks' built-in autotune can tighten the pitch before you chop.</p>
 
-        <h2>Step 5: Arrange with space</h2>
-        <p>Garage arrangements lean on filtered builds and dubby breakdowns rather than constant density. A dependable shape looks like this:</p>
+        <h2>Stretch the four-bar groove into sections</h2>
+        <p>Garage arrangements lean on filtered builds and dubby breakdowns, not constant density. A dependable shape looks like this:</p>
         <ol>
           <li><strong>Intro (8–16 bars):</strong> a filtered or stripped version of the beat, often just hats and a vocal chop, building toward the full groove.</li>
           <li><strong>Main groove (16–32 bars):</strong> the full 2-step pattern, sliding bass, and vocal hooks locked in together.</li>
-          <li><strong>Breakdown (8–16 bars):</strong> strip back to bass and vocal chops alone, or drop the drums out entirely and let a filtered pad or stab carry the section.</li>
+          <li><strong>Breakdown (8–16 bars):</strong> strip back to bass and vocal chops alone, or drop the drums out completely and let a filtered pad or stab carry the section.</li>
           <li><strong>Second groove (16–32 bars):</strong> the full arrangement returns, sometimes with a new percussion fill or an added vocal chop for variation.</li>
           <li><strong>Outro (8–16 bars):</strong> filter the beat back down, often ending on the vocal chop alone.</li>
         </ol>
-        <p>Block these sections out on the Tracks timeline before refining any single part — see <a href="/blog/song-structure-arrangement">How to arrange a song</a> for more on building a structure from scratch.</p>
+        <p>Block these sections out on the Tracks timeline before you refine any single part. <a href="/blog/song-structure-arrangement">How to arrange a song</a> goes further into building a structure from scratch.</p>
 
-        <h2>Step 6: Mix and export</h2>
-        <p>Before you export, spend a few minutes balancing levels in the Tracks mixer:</p>
+        <h2>Balance the garage low end and space</h2>
+        <p>Before you export, spend a few minutes on levels in the Tracks mixer:</p>
         <ol>
-          <li>Balance the kick and sub bass first — with a syncopated 2-step pattern, if those two don't sit right together the whole groove will feel unsteady.</li>
-          <li>Apply a light sidechain duck on the bass from the kick so the low end stays defined through the busier sections.</li>
-          <li>Keep everything below roughly 100 Hz mono for a stable, punchy low end on club systems and small speakers alike.</li>
-          <li>Use reverb sends sparingly on vocal chops and stabs to add space without washing out the shuffle in the drums — see <a href="/blog/reverb-delay-explained">Reverb and delay explained</a> for how much space a mix actually needs.</li>
+          <li>Balance the kick and sub bass first. In a syncopated 2-step pattern, the whole groove feels unsteady if those two do not sit right together.</li>
+          <li>If the kick has its own track, use the bass mixer’s Duck section to select it as the source and adjust Amt lightly. Duck responds to whichever track you choose, so picking the example’s combined drum track would make it react to the snares and hats too.</li>
+          <li>Keep the sub centered and check the low end in mono, so the balance stays stable and punchy on club systems and small speakers alike.</li>
+          <li>Use reverb sends sparingly on vocal chops and stabs, so they add space without washing out the shuffle in the drums. <a href="/blog/reverb-delay-explained">Reverb and delay explained</a> covers how much space a mix actually needs.</li>
         </ol>
-        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
+        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online. <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> has the full walkthrough. Your project stays in your browser the entire time, and Tracks never uploads it anywhere.</p>
 
         <h2>Frequently asked questions</h2>
 
         <h3>What BPM is UK garage?</h3>
-        <p>Most UK garage sits between 130 and 138 BPM. Speed garage and bassline-leaning styles run 130–132 BPM, classic 2-step sits around 132–134 BPM, and faster UK funky-leaning styles push toward 134–138 BPM. 130–132 BPM is a reliable starting point for most subgenres.</p>
+        <p>A useful range for UK garage and related styles is 130–138 BPM. Speed garage and bassline-leaning styles run 130–132 BPM, classic 2-step sits around 132–134 BPM, and faster UK funky-leaning styles push toward 134–138 BPM. For most subgenres, 130–132 BPM is a reliable place to start.</p>
 
         <h3>What makes 2-step different from a straight house beat?</h3>
-        <p>A straight house beat puts a kick on every quarter note. A 2-step pattern pulls kicks off that grid, often skipping a beat entirely and landing a kick on an off-beat instead, which is what gives the rhythm its broken, shuffled feel even at a similar tempo to house.</p>
+        <p>A straight house beat puts a kick on every quarter note. A 2-step pattern pulls kicks off that grid, often skipping a beat entirely and landing a kick on an off-beat instead. That is what gives the rhythm its broken, shuffled feel even at a tempo close to house.</p>
 
         <h3>Do I need real vocal recordings to get the garage chop sound?</h3>
-        <p>No. You can record a short vocal phrase yourself through a microphone in Tracks and chop it with the sampler, or use spoken word, a hummed melody, or any short vocal-like recording as source material. The chopping and pitching technique matters more than where the source came from.</p>
+        <p>No. You can record a short vocal phrase yourself through a microphone in Tracks and slice the audio clip to pads. Spoken word, a hummed melody or any short vocal-like recording also works as source material. The chopping and pitching matter more than where the source came from.</p>
 
         <h3>Why does my bassline sound muddy against the kick?</h3>
-        <p>In a 2-step pattern, bass notes and kick hits often land close together in time, and without some separation they'll mask each other in the low end. A light sidechain duck on the bass, or an EQ cut on the bass around the kick's dominant frequency, keeps both audible. See <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a>.</p>
+        <p>In a 2-step pattern, bass notes and kick hits often land close together in time, and without some separation they mask each other in the low end. Leave more space between hits, add a light duck from a separate kick track, or cut the bass with EQ around the kick's dominant frequency. See <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a>.</p>
 
         <h3>How long should a UK garage track be?</h3>
-        <p>Most UK garage tracks run 3 to 5 minutes, long enough to fit two full grooves with a breakdown between them. Shorter, DJ-tool-style edits built around a single hook can run closer to 2 to 3 minutes.</p>
+        <p>Most UK garage tracks run 3 to 5 minutes, which is long enough for two full grooves with a breakdown between them. Shorter DJ-tool edits built around a single hook can run 2 to 3 minutes.</p>
 
         <div class="cta-card">
           <div>
-            <h3>Start building your UK garage track now</h3>
-            <p>Drum machine, synth, sampler, and sidechain — everything you need, free in your browser, no account required.</p>
+            <h3>Start your own 2-step groove</h3>
+            <p>Drums, synths, sampled pads, and mixer ducking are ready in your browser.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

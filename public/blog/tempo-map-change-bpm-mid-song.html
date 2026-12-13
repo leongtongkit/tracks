@@ -21,14 +21,38 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to change tempo mid-song with a tempo map",
-        "description": "Add tempo change points to the Tracks tempo map so a song can speed up, slow down, or jump to a new BPM at an exact bar instead of staying at one fixed tempo.",
+        "description": "Set a starting BPM, then add tempo flags on the arrangement ruler where the song should jump to a new tempo, and build a gradual change from several small jumps.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your song's starting tempo", "text": "Set the base BPM in the transport bar before you build anything, since every clip and pattern lines up to that starting tempo." },
-          { "@type": "HowToStep", "name": "Decide where the tempo needs to change", "text": "Mark the exact bar where a section needs a new BPM, using markers or the arrangement as a reference rather than guessing by ear." },
-          { "@type": "HowToStep", "name": "Add a tempo change point on the tempo map", "text": "Open the tempo map and add a new tempo point at that bar, entering the new BPM value." },
-          { "@type": "HowToStep", "name": "Choose a jump or a ramp", "text": "Set the tempo change to snap instantly at the bar line, or to ramp gradually from the old BPM to the new one over a chosen number of bars." },
-          { "@type": "HowToStep", "name": "Add a time signature change if needed", "text": "Add a time signature change at the same bar if the new section also needs a different meter, such as a 3/4 bridge inside a 4/4 song." },
-          { "@type": "HowToStep", "name": "Play through the transition and adjust", "text": "Listen to the section before and after the change together, and adjust the ramp length or jump point until the transition feels intentional rather than jarring." }
+          {
+            "@type": "HowToStep",
+            "name": "Set the starting tempo",
+            "text": "Set the song's BPM in the transport bar; that tempo holds from beat 0 until the first tempo flag."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Find the bar where the tempo changes",
+            "text": "Play the song and note the bar where the new section starts, such as bar 5 in a song that moves from 90 to 110 BPM."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add a tempo flag",
+            "text": "Shift+double-click the arrangement ruler at that bar and enter the new BPM. A plain double-click adds a section marker instead; flags snap to the nearest quarter beat."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Jump or step toward the new tempo",
+            "text": "One flag makes an instant jump. For a gradual change, add several flags a beat or a bar apart with BPM values stepping toward the target, because Tracks holds each tempo until the next flag."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Edit or remove flags",
+            "text": "Click a flag to change its BPM, or Alt-click it (Option-click on a Mac) to delete it. The time signature is one setting for the whole song."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Play through the change",
+            "text": "Loop across the transition and adjust the flag's bar or BPM until the change lands where the music needs it."
+          }
         ]
       }
     </script>
@@ -63,79 +87,86 @@
         <h1>How to change tempo mid-song with a tempo map</h1>
         <p class="art-meta">By Tongkit Leong · August 29, 2026 · 8 min read</p>
 
-        <p class="lede">A tempo map is a track of tempo change points running alongside your song, letting the BPM jump or ramp to a new value at an exact bar instead of staying fixed for the whole track. In the <a href="/studio">Tracks browser studio</a>, you set your starting BPM in the transport bar, then add tempo points on the tempo map wherever the song needs to speed up, slow down, or snap to a new tempo.</p>
+        <p class="lede">A tempo map is a track of tempo change points running alongside your song, letting the BPM jump to a new value at an exact bar, or approximate a ramp with several jumps instead of staying fixed for the whole track. In the <a href="/studio">Tracks browser studio</a>, you set your starting BPM in the transport bar, then add tempo points on the tempo map wherever the song needs to speed up, slow down or snap to a new tempo.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
         <h2>What a tempo map actually is</h2>
-        <p>Most songs run at one tempo from the first bar to the last, and the transport bar's single BPM field is all you ever touch. A tempo map is what sits underneath that field for the songs that need more than one number — it's a list of tempo change points, each tied to a specific bar, that the transport reads through as playback moves forward. Between two points the tempo either holds steady or moves smoothly from one value to the next, depending on how you set the change.</p>
-        <p>Every clip, pattern, and piano roll note in Tracks is stored in musical time — bars and beats, not seconds — so when the tempo map changes speed, everything already arranged stays locked to the beat. A kick on beat one of bar 33 is still on beat one of bar 33 whether that bar plays at 90 BPM or 140 BPM; only the amount of real time it takes to get there changes.</p>
+        <p>Most songs run at one tempo from the first bar to the last, and the transport bar's single BPM field is all you ever touch. For songs that need more than one number, a tempo map sits underneath that field. It is a list of tempo change points, each tied to a specific bar, that the transport reads through as playback moves forward. Between two points the tempo holds steady, and each point jumps instantly to its new value. To approximate a gradual ramp, add several points a beat or a bar apart and step the BPM toward your target.</p>
+        <p>Every clip, pattern and piano roll note in Tracks is stored in musical time (bars and beats, not seconds), so when the tempo map changes speed, everything already arranged stays locked to the beat. A kick on beat one of bar 33 is still on beat one of bar 33 whether that bar plays at 90 BPM or 140 BPM; only the amount of real time it takes to get there changes.</p>
+
+        <figure class="guide-example">
+          <img src="/media/guides/tempo-map-change-bpm-mid-song.jpg" width="1280" height="720" loading="lazy" alt="An eight-bar song in Tracks with an EP Glow melody and an 808 groove at 90 BPM and a 110 BPM tempo flag on the arrangement ruler at bar 5" />
+          <figcaption>Listen to the repeating melody and 808 groove jump from 90 BPM to 110 BPM at bar 5, after four bars. The tempo flag marks beat 16 on the arrangement ruler.</figcaption>
+          <audio controls preload="none" src="/media/guides/tempo-map-change-bpm-mid-song.mp3"></audio>
+          <a href="/studio#s=1.7ZlRb-M2DID_SsFnrbBkO7H9dgMOwz0MGLBhL0UelFhOvNqWT5bT64r894Gyk9g9eS23FTvg-nRxTVIUSX2ieU9whEwwaGStIIPfVN3qm91BNnt1I-3NVpqbGBhs2xqyNGBwrx4hewKjtYUsYNDtZIWKtfxDGzgxsGWtfi33KNT0NWQRg1w1kEX4Dq3_LFvI7p5gq6SFjK9G45wHpw3aU43qILvbMKiluVdmfKi0btGobiCzplcMOivN4IRqcshCgSsYubvvnP0yhwxkWqzCIsYtjDv8-MvNT5V-uKlVpfNHYHBfojZ0j409AINW2t0BFzpCxp9rAYOdtGqvzSNkGIsOGBx1uVOoUescZVtdod19VeJjcBvEuJUvv6NYBxkPTgx0t3NOqkZuK5Wft_Qgj2ihKxsFDPTOumcMs6pL96PAV_ijUkdVofk1g74pO4zLE-x031jneK5sj6JcMOhao2SOwvHpxJZWtaaUzb6arsz_dmXxL1YuZNVNNiwf3my_GwZFjbLPdm2kLfWo2tqD2xCWUFFWVhlUsI8tOlfph1Z2mOldb3VRQBaJIGBgVKcb2exckhOswuOHevAnuBWxOyu_YT3ic3hyAmhW1q6QpauNIGTgPE0ZdE4wZmAG16e-jNJ8lI7O0qNweDoxqArtimpeRUZaBVnMwEqzV7ZDa23pijy4rhCwwa_ApclnIbgl2MCgf3HH1eT46g7ysrPa2FI3iJPS7kzfHZTBqB606TG87UF27i-5qiQeIaOOymxhw6baIwPGAspN6UoGI2F1c_azLr9Axk-zleaK2xK3kTDI9UPTybpFjEUTzdGtGXLOkVhPiuasE9wi4sY9zNc6q0UTtZUD2B6JcLWAOR82PzeAUHWbXMcMCqXy7bms4osuVtgYsDkmyz_xWGBUcrVD01OfhcDKqWU31tlels1YzwOWBVYE5KavXSzuSwsZJEECkyOZXgVQeIimMzf8_JRD1vRVxcZ7YxWwy0IpA2ntuB13HIyqlOwGdCZn8LtAYHxlPlSf-_fu6xUGu5zBgIOAgW5Ud8BlMR5Y3e8q7yrfp8oGT6fum7zQeE0NTdKgOjY6iGGjOmU_NblCQpwcKobTfNRVP4BoFeNRbNwSdY90G0nV6UpfHtRnd0Sv92h3UFUBDAqDr3h45QCDzyNYz-TC_Y2arZL3ZbO_KgbBV5qpV_NQ7g_zRVce3emqGwY7XbfPAXwwGMcqh-wHnlyah3AGLz5jF4rV8l717XCf7N0lsGQ1uA0iBkWltRmCnquPXfdMXl7ai_iynThA6U41-Yexc2ryH4fU97btrevNHd0Z5D16-oQlYLBtGTJ_sYrslr3ViHEGu6psJ510kgRJsA5SmDbelWr2eJ2F-AWhrRqRfHmf9647wVtrbBcQ_edGTrgSHoS5Vzi6CK-mwsIrvPYLhxTLkVdY-H2OvcKx3_LKK5z6hdcUy8kLG5z5nFJCx70pXIsFaX8Ol2x7kxinC-Xhz-KSJ_40Lnniz-OSbX8il8ran8mF6uP-VC757c_l0pnxH8eF0hb-XC5UoPAfyIXiFv5cLtn253KhvIU_lwsRFN5cLtW38OdyybY3l0v1Lfy5XPAk9OdyCYD-XM5sb9zsRXWd-8K626D6gP0tV1zw5DpASYLkZm-0Pqrr8GTo_peGJ5-a0s4nJ_3wnfcGk5M3HCT8P-OLb2Vocv2UxcZHXL9kXzkyCV4cmYSvnJjE4wwEud2NmzPDzMU3MjmLi1E6ukq_z0zedGbybPqRTKYf8Wzk8S0NTc7fMW5qIiYzk6nS-8jkXeVd5btQ-c9GJuv3icn3NTFJiyhI03XxTyYm4tKnh6tLn57Ek67-KsuvTX10berjmfBt_IJ45J3FTNxIrh8usVf2FW5wkhuCEA1BcUOQ3AgJ0QgpboQkNyJCNCKKGxHJjZgQjZfsztyISW6sCNFYUdxYkdxYE6KxprixJrmREKKRUNxISG6khGikFDdSGr4oGOUkjnIiSEkkpaGUxlJOgSkn0ZTTcMopPOUkoHIaUTkFqZzEVE6DKqdQlZOwymlc5RSwchJZOQ2tnMJWToIrp9GVU_DKSXzlNMByCmE5CbGcxlhBYawgMVbQGCsojBUkxgpiv0pqWGkdK42xgsJYQWKsoDFWUBgrSIwVNMYKCmMFibGCxlhBYawgMVbQGCsojBUkxgoaYwWFsYLEWEFjrKAwVpAYK2iMDSmMDUmMDWmMDSmMDUmMDV_D2K_-d3JznpgP8_O_AA">Open this example in the studio</a>
+        </figure>
 
         <h2>Why you'd want tempo to change mid-song</h2>
-        <p>A single fixed tempo is right for most tracks, and you should default to it. A tempo map earns its place when a section genuinely needs to feel faster or slower than the rest of the song, not as a way to fix a groove that just isn't working at its current speed.</p>
+        <p>A single fixed tempo is right for most tracks, so make it your default. A tempo map earns its place when a section genuinely needs to feel faster or slower than the rest of the song. It is not a way to fix a groove that isn't working at its current speed.</p>
         <ul>
-          <li><strong>A half-time or double-time drop.</strong> Drum and bass and dubstep producers often write a break that feels like it drops to half speed without the underlying grid actually changing — but a genuine tempo drop is a different, more dramatic tool, snapping the whole song to a new, slower feel for a breakdown before ramping back up.</li>
-          <li><strong>An intro that settles into the song.</strong> A slow, rubato-feeling intro that gradually speeds up into the first verse's steady tempo is a common way to give a song a sense of arrival, rather than starting the listener at full speed immediately.</li>
-          <li><strong>A live, human feel.</strong> Real bands drift a few BPM across a performance without anyone noticing. A very slight, gradual tempo ramp across a whole song — a couple of BPM over three minutes — can make a programmed arrangement feel less metronomic.</li>
-          <li><strong>A tempo-driven outro.</strong> Slowing down over the last few bars, the way a live drummer might ritardando into a final hit, reads as an ending in a way that a track that just stops does not.</li>
-          <li><strong>Sampling something recorded at a different tempo.</strong> If you're building a section around a sample or a loop that was written at a different BPM than the rest of your song, a tempo change is sometimes a cleaner fix than time-stretching the sample itself. See <a href="/blog/time-stretch-repitch-browser">time-stretching and repitching in the browser</a> for the alternative approach when the rest of the song can't move.</li>
+          <li><strong>A half-time or double-time drop.</strong> Drum and bass and dubstep producers often write a break that feels like half speed without the underlying grid changing. A genuine tempo drop is a different, more dramatic tool: it snaps the whole song to a new, slower feel for a breakdown before ramping back up.</li>
+          <li><strong>An intro that settles into the song.</strong> A slow, rubato-feeling intro that gradually speeds up into the first verse's steady tempo gives a song a sense of arrival, instead of putting the listener at full speed straight away.</li>
+          <li><strong>A live, human feel.</strong> Real bands drift a few BPM across a performance without anyone noticing. A very slight, gradual tempo ramp across a whole song, a couple of BPM over three minutes, can make a programmed arrangement feel less metronomic.</li>
+          <li><strong>A tempo-driven outro.</strong> Slow down over the last few bars, the way a live drummer might ritardando into a final hit, and it sounds like an ending in a way that a track that just stops does not.</li>
+          <li><strong>Sampling something recorded at a different tempo.</strong> If a section is built around a sample or loop written at a different BPM from the rest of your song, a tempo change is sometimes a cleaner fix than time-stretching the sample itself. See <a href="/blog/time-stretch-repitch-browser">time-stretching and repitching in the browser</a> for the alternative approach when the rest of the song can't move.</li>
         </ul>
 
         <h2>How to set a tempo change in Tracks</h2>
 
         <h3>Step 1: Set your song's starting tempo</h3>
-        <p>Before you build anything, set the base BPM for the song in the transport bar. This is the tempo the whole arrangement lines up to by default, so it's worth settling on before you've programmed drum patterns or recorded takes against a placeholder number.</p>
+        <p>Before you build anything, set the base BPM for the song in the transport bar. The whole arrangement lines up to this tempo by default, so settle on it before you program drum patterns or record takes against a placeholder number.</p>
 
         <h3>Step 2: Decide exactly where the tempo needs to change</h3>
-        <p>Find the precise bar where the new section starts — not roughly, the exact bar. If you've already blocked your song out with markers, this is usually the same bar a section marker sits on. See <a href="/blog/song-structure-arrangement">how to arrange a song</a> if you haven't blocked out sections yet; doing that first makes tempo mapping far less guesswork.</p>
+        <p>Find the precise bar where the new section starts: the exact bar, not roughly. If you've already blocked your song out with markers, it is usually the same bar a section marker sits on. See <a href="/blog/song-structure-arrangement">how to arrange a song</a> if you haven't blocked out sections yet; doing that first takes most of the guesswork out of tempo mapping.</p>
 
         <h3>Step 3: Add a tempo point on the tempo map</h3>
-        <p>Open the tempo map and add a new tempo point at that bar, then enter the new BPM. The map keeps a record of every tempo point in the song in order, so you can always see, and edit, the full history of tempo changes rather than hunting for where a change happens by ear.</p>
+        <p>Shift+double-click the arrangement ruler at that bar, then enter the new BPM. A plain double-click adds a section marker; tempo points snap to the nearest quarter beat. Click a tempo flag to change its BPM, or Alt-click it (Option-click on Mac) to delete it. The map keeps every tempo point in the song in order, so you can see and edit the full list of tempo changes instead of hunting for a change by ear.</p>
 
         <h3>Step 4: Choose a jump or a gradual ramp</h3>
-        <p>Decide whether the change should be instant — the tempo snaps to the new value right at the bar line, useful for a hard drop into a breakdown — or gradual, ramping smoothly from the old BPM to the new one across a span of bars you choose. A ramp of four to eight bars usually reads as a natural speed-up or slow-down; a ramp of one bar or less starts to feel closer to a jump.</p>
+        <p>Decide whether the change should be one instant jump, which suits a hard drop into a breakdown, or a series of smaller jumps that approximates a gradual ramp. Add several tempo flags a beat or a bar apart and step their BPM values toward the target; Tracks holds each value until the next flag rather than interpolating smoothly. Spread those steps across four to eight bars for a gentler speed-up or slow-down. A shorter span feels closer to a jump.</p>
 
         <h3>Step 5: Add a time signature change if the section needs one</h3>
-        <p>If the new section is also in a different meter — a 3/4 bridge inside an otherwise 4/4 song, for example — add a time signature change at the same bar. Tempo and time signature changes are independent, so you can change one without the other, but they often land at the same section boundary in practice.</p>
+        <p>Tracks uses one time signature for the whole song, so you cannot add a mid-song time signature change for a 3/4 bridge inside an otherwise 4/4 song. Set the song's time signature for the meter you need, and use tempo flags independently to change BPM at a section boundary.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
         <h3>Step 6: Play through the transition and adjust</h3>
-        <p>Play from a few bars before the change through a few bars after it, in context, rather than soloing the moment of the change itself. A ramp that looks reasonable on the tempo map can still feel abrupt or sluggish against the actual arrangement, and the only real test is hearing it land against the drums and bass that carry it.</p>
+        <p>Play from a few bars before the change through a few bars after it, in context, instead of soloing the moment of the change. A ramp that looks reasonable on the tempo map can still feel abrupt or sluggish against the actual arrangement. The only real test is hearing it land against the drums and bass that carry it.</p>
 
         <h2>Things to watch for</h2>
-        <p>Tempo mapping is simple mechanically, but a few habits keep it from causing problems elsewhere in the song:</p>
+        <p>Tempo mapping is simple mechanically, but a few habits stop it causing problems elsewhere in the song:</p>
         <ul>
-          <li><strong>Recorded audio doesn't retime itself automatically.</strong> MIDI notes and step patterns follow the tempo map without any extra work, since they're stored as musical positions. A recorded vocal or instrument take is audio, and audio only follows a tempo change smoothly if it's been time-stretched to match — otherwise a change in BPM changes how the recording sits against the beat around it. Check any audio clips that cross a tempo change point by ear.</li>
-          <li><strong>Big jumps read as a new section, not a mistake — use that.</strong> A large, sudden tempo jump is a strong musical statement, not a subtle one. That's exactly the effect you want for a hard breakdown, but it's worth being deliberate about, since a big jump in the wrong place reads as an error rather than a choice.</li>
-          <li><strong>Don't use a tempo ramp to fix a groove that feels wrong at its written tempo.</strong> If a pattern feels rushed or dragging at its current BPM, that's usually a swing, quantize, or arrangement issue, not a reason to bend the tempo map around it. See <a href="/blog/quantize-swing-groove-explained">quantize and swing explained</a> for the more direct fix.</li>
-          <li><strong>Keep the tempo map visible while you arrange around it.</strong> Once a song has more than one or two tempo points, it's easy to forget where they are while you're deep in a different section. Glancing at the tempo map before adding new patterns near a change point avoids programming something that assumes the wrong BPM.</li>
+          <li><strong>Recorded audio doesn't retime itself automatically.</strong> MIDI notes and step patterns follow the tempo map without extra work, since they're stored as musical positions. A recorded vocal or instrument take is audio, and audio only follows a tempo change smoothly if it's been time-stretched to match. Otherwise a change in BPM changes how the recording sits against the beat around it. Check any audio clips that cross a tempo change point by ear.</li>
+          <li><strong>Big jumps read as a new section, not a mistake: use that.</strong> A large, sudden tempo jump is a strong musical statement, not a subtle one. That is exactly the effect you want for a hard breakdown, so be deliberate about it: a big jump in the wrong place sounds like an error rather than a choice.</li>
+          <li><strong>Don't use a tempo ramp to fix a groove that feels wrong at its written tempo.</strong> If a pattern feels rushed or dragging at its current BPM, that's usually a swing, quantize or arrangement issue, not a reason to bend the tempo map around it. See <a href="/blog/quantize-swing-groove-explained">quantize and swing explained</a> for the more direct fix.</li>
+          <li><strong>Keep the tempo map visible while you arrange around it.</strong> Once a song has more than one or two tempo points, you can easily forget where they are while you're deep in a different section. A glance at the tempo map before you add patterns near a change point stops you programming something that assumes the wrong BPM.</li>
         </ul>
 
         <h2>Frequently asked questions</h2>
 
         <h3>Will a tempo change mess up patterns I've already programmed?</h3>
-        <p>No. MIDI notes, drum machine patterns, and piano roll parts are stored by bar and beat position, not by real time, so they stay locked to the beat through a tempo change automatically. Only the real-time duration of each bar changes, not where notes fall within it.</p>
+        <p>No. MIDI notes, drum machine patterns and piano roll parts are stored by bar and beat position, not by real time, so they stay locked to the beat through a tempo change automatically. Only the real-time duration of each bar changes, not where notes fall within it.</p>
 
         <h3>Can I have more than one tempo change in a song?</h3>
-        <p>Yes. The tempo map holds as many tempo points as the song needs, each at its own bar, and you can mix instant jumps and gradual ramps freely across the same song.</p>
+        <p>Yes. The tempo map holds multiple tempo points, each at its own position, and you can combine isolated instant jumps with a series of smaller jumps that approximates a gradual ramp across the same song.</p>
 
         <h3>What's the difference between a tempo ramp and just picking a new fixed BPM for a section?</h3>
-        <p>A ramp transitions smoothly from one BPM to another over a span of bars you choose, so the change is heard as a gradual speeding-up or slowing-down. A jump changes the tempo instantly at the bar line, with no transition — the song is simply at a new tempo starting on that beat. Which one fits depends entirely on whether you want the listener to feel the transition happen or feel like they've arrived somewhere new.</p>
+        <p>A ramp is a gradual transition from one BPM to another over a span of bars, heard as a speeding-up or slowing-down. In Tracks, approximate it with several tempo flags: each flag makes an instant step, and the tempo holds between flags. A jump changes the tempo instantly at the bar line, with no transition, so the song is simply at a new tempo from that beat. Which one fits depends on whether you want the listener to feel the transition happen or to feel they've arrived somewhere new.</p>
 
         <h3>Do I need a tempo map for a normal song at one fixed tempo?</h3>
-        <p>No. If your song runs at one BPM throughout, the single tempo field in the transport bar is all you need — a tempo map with a single starting point is functionally identical to a fixed tempo. It's only worth opening once a song actually needs more than one tempo.</p>
+        <p>No. If your song runs at one BPM throughout, the single tempo field in the transport bar is all you need, and a tempo map with a single starting point behaves exactly like a fixed tempo. Only open it once a song needs more than one tempo.</p>
 
         <h3>Does a time signature change require a tempo change too?</h3>
-        <p>No, they're independent. You can change meter without changing BPM, change BPM without changing meter, or change both together at the same bar if a section needs it.</p>
+        <p>Tempo and meter are separate settings, so you can change BPM without changing the song's meter. Tracks has one time signature for the whole song, however, so it cannot change meter at a particular bar.</p>
 
         <h3>Can I do this in the Tracks browser studio?</h3>
-        <p>Yes. Tracks' arrangement view includes a tempo map alongside markers and time signature changes, all editable without leaving the browser. Open the <a href="/studio">studio</a> and try adding a tempo point at a section boundary. For blocking out where those boundaries should sit first, see <a href="/blog/song-structure-arrangement">how to arrange a song</a>.</p>
+        <p>Yes. The Tracks arrangement view shows tempo flags alongside section markers, and the song has one time signature setting for the whole arrangement. You can edit all of it without leaving the browser. Open the <a href="/studio">studio</a> and try adding a tempo point at a section boundary. For blocking out where those boundaries should sit first, see <a href="/blog/song-structure-arrangement">how to arrange a song</a>.</p>
 
         <div class="cta-card">
           <div>
             <h3>Give your song more than one tempo</h3>
-            <p>Add tempo and time signature changes right on the timeline in the free Tracks studio — no plugins, no download, nothing uploaded.</p>
+            <p>Add tempo changes on the timeline and set a time signature for the whole song in the free Tracks studio. No plugins, no download, nothing uploaded.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

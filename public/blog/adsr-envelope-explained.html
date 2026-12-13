@@ -22,7 +22,7 @@
         "@type": "BlogPosting",
         "headline": "ADSR envelope explained: attack, decay, sustain, release",
         "datePublished": "2026-10-28",
-        "dateModified": "2026-10-28",
+        "dateModified": "2026-12-13",
         "author": { "@type": "Person", "name": "Tongkit Leong" },
         "publisher": { "@type": "Organization", "name": "JFound" },
         "mainEntityOfPage": "https://freetracks.app/blog/adsr-envelope-explained",
@@ -80,12 +80,20 @@
         <p>Release is the time the note takes to fade out once the key comes up. A short release cuts the note off tightly. A long release lets it ring out and overlap the next note, which makes pads and ambient parts sound smooth and connected.</p>
 
         <h2>The ADSR knobs in the Tracks synth</h2>
-        <p>The Tracks synth has two envelopes on every patch, each with its own Attack, Decay, Sustain, and Release knobs. They are described in the <a href="/blog/synth-sound-design-subtractive-fm">subtractive and FM sound design guide</a>, and both run in the browser with nothing to install.</p>
+        <p>The Tracks synth has two envelopes on every patch, each in its own panel (Amp Env and Filter Env) with Atk, Dec, Sus, and Rel knobs for Attack, Decay, Sustain, and Release. They are described in the <a href="/blog/synth-sound-design-subtractive-fm">subtractive and FM sound design guide</a>, and both run in the browser with nothing to install.</p>
         <ul>
           <li><strong>Amp envelope</strong> — shapes the volume of the note. Attack runs from 1 ms up to 4 s, Decay from 5 ms to 4 s, Sustain from 0 to 1, and Release from 5 ms up to 8 s.</li>
-          <li><strong>Filter envelope</strong> — shapes the filter cutoff over the life of the note, with the same four controls. The Env Amt knob in the filter section sets how far the envelope pushes the cutoff, and it can go negative to sweep the filter downward instead of up.</li>
+          <li><strong>Filter envelope</strong> — shapes the filter cutoff over the life of the note, with the same four controls. The Env knob in the filter section sets how far the envelope pushes the cutoff, and it can go negative to sweep the filter downward instead of up.</li>
         </ul>
         <p>Using the two together is where sounds get character. The amp envelope decides how loud the note is over time; the filter envelope decides how bright it is over time. A bass that opens bright and quickly closes down feels "plucked" even though its volume stays steady.</p>
+
+        <p>The example below gives two sounds the same four chords (C, Am, F, G) at 100 BPM. Warm Pad uses a slow Atk of 0.9 and a Rel of 1.8, so it swells in and rings on after each chord ends, while Pop Pluck uses an Atk of 0.001 and a Sus of 0 and stops almost at once.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/adsr-envelope-explained.jpg" width="1280" height="720" loading="lazy" alt="The studio with the Warm Pad track selected and its Instrument panel open: the Amp Env knobs read Atk 900 ms, Dec 500 ms, Sus 85 and Rel 1.80 s, next to the Filter Env, above the pad, Pop Pluck, Sub Sine and 808 tracks of the four-bar example" />
+          <figcaption>Listen to the pad rise over about a second after each chord starts, then keep sounding for nearly two seconds after the chord ends, in the one-beat gap before the next one. The short Pop Pluck notes on the off-beats have no sustain, so each one is gone as soon as it has spoken.</figcaption>
+          <audio controls preload="none" src="/media/guides/adsr-envelope-explained.mp3"></audio>
+          <a href="/studio#s=1.7VpNk6M4Ev0rjjxrKhDf5tYbu4c-bETH9MTuoaMOMsg2U4AYBPWxHf7vGynAgEuaQrvbO9NdnKqwX2Y-iSTJl_JXeITEJVCxkkMCH_76-edkV7NsJ594UexYle3qoksfgMChLiGhjkPggb9A8hUaIVpIHAIyZQVal-xX0cCFQJuX_HN-QlDVlZD4BDJeQeLjd7ysxd9ZDcmXezTlFZf9_yVrHngzXBRC1GgvKkjapuMEZMuaPh6vMkhoiM4alj6gxVfIM0gg8Gjg7f0jXFf0T9aUu08sAwIPOdqBfKnaMxCoWZueMcQjJFSHT1nLT6J5gQRq9cGjyFOOFqXIEFuL4gUInIocL507J8BFPP8DYRL36kJAyFTR4xU7FDwbF_PEHtGDZE9AQKStusSt5GWu_jnmFYfkJ-oTKPgjL9B_EBDoqlzinnyFVHRVC0mAe9t2iHZdArJuOMsQHV8u5D-N-3ZYbwpLw3nYcBn2yAq5Pq4zCxtpotJZ1MVig8vlnsCxROxt7Ia1uVBZnvG6PUOC9-WYFy1vEN6-1EitEE81kxLve9eK4xESGmGyN1yKilUpHzjx6vFD2bNx7mignoZfMA3x2rsoALplpcpfhh_vCfQsCUh1awICDST0Ll4wYfiRO2DjARsO0OByIVAchcqmcTtx09QCuUqEljUn3kr0Vecqu53Jv0N6To66QToPiuBaH7jdz-oJbTL86gtkuWxF0-aiwmqRt2nTyTNvcEfPoulwa-szk-qTjBcMn52GP_LmAPdkbj089sPty5pcJcudR6AV1cizzJ8hoZdFpKXhIcdlxAQy8VRJVtZYpPyZ5UBrUWVmOzFmyzWac-cHl-silsFGO39mF6qidcJa4F9doId-9UsHWDPVKqOAwJHz7DDm1BQe02vYsWVpzP-Fjz_mTMZTdO3chTPWmDolk0OanVheDRnW13QXUwKypivVZjzkLSQQOzHMnsb9BEBwv53KXf_vxwySqisKMrwWQodcA-0JsLYdluM4Hi6i4Ez2RTMei73aCNxflvXpp_5-eR2h90sJ9JXAISAqLs8YFvcD03sz2Uzep8k9Pp2iq7KjwHdU3xj1pkOLg3W44ZK3H6uMP_evwzJ_7p_mR1F05fiuq1mlIpQdFrehUElRiOsF_009odM7VJ55ge3XscGvqDeVAQK_DW7HwoXLGyxrzh7y6jQZOs4ry73W8pyfzsugocZ2HvWeQCrK-rb-nhvcxiLDriu-dg3eonbRRelCWMkeeFf375OTegeYvDp3jk_gWAjR9Hue8b9JeYNn19YiuC4ncBAteZV9GHqmKvtLf-e7tu5a1Xmr4k4gw14di7LoGmxZ-ht_9Yqlm3WtwCpOIC3yetY8R6kT770A-4Gp1y54dcK3GTZ5lWj5UJGv32ddozZp6BWw7I_9m8peI9BfC4y0QP8VMFgLNHDUAPUc47WhXwMNoTXAQAvEpvc29nrkfi0ydGfIe3xgJJdStWZf7tFU5UvIgz13fDaJrU-i3n0a5OIqtTU3mMut4aP_v-BaCBCd7vk9BfLH6J4fRW3RG7Xl3mitaJXUcrBGZ2N1lmqRTX95q7UWYHcJdje19W3V1o1sirVy6xuorb4ajGLL9Zday42vlq77SmyNDVCvtmZaa67QNqm1mWwm78Lkfya1wk1qvS-p5Yauz3gQrpdaVE0kO9WduMG1U49cfU9vQIdWaL1ecK2YmNB6Jia0nolnxcSE1jMxofVMAj06tEIbeJvQet6hFRMD2sDEhNYziayYGNAGJia0nsneiokBbWBiQusnAtSxomKCm556E9xAxvDcm8hYliAT3EDG8MAZxj8meETt4PoJD_XtyBjgJjImuIGMqbgYyJjqhYGMCT4nYxwBBfHBCX3Hm0ZAn7vD7nNe8R1qE7l2DjRaLcdAh35C8A2mQH2ocTLyk_u7o5H9dzGQ-VHGQMGrQ_d4OQhaOQbyh8mOuzxzV7MdzSAouIH7A9rdzt1_0EnQf3Xuvo2Cvh-ZvplsJt_NKGg7dX9no6BDlIU8dWP7U3clsF4fLMfaeQpde_y98LrXeg11XvWiMdZ5DbReZ-qV6rDaM-uF30jv19f5jdbIm4g6B-8QBZO8iZ14d-CsnYRN_342CZuPVd4uRU3XN2J_8NH2dyEufhBJ4ztvSRpssVeJmlGl0PGXxNEkUzZRs4maTdRsomYz2Uz-ZKIGf6O4qZr3pGpoxNIozSwOuJ3pFOLapXvTeV4caH4l7NxNHb0_HUMtoLPjDS3Ym6OpjkSslxXrOVArDu56x4vjct2uRSb02zS89VvhrWfsWXHwLXLCX0_CtyKh3WL9RrzhduHVikO43nFolROhFY1o_VZE6xlHVhxii5yI15OIrUjs12_Efj2HvV2tsqiCy18GvJkV1LJq2pRNm7ppVzipa5Ea1KLMUrvKSS1KJ7WondSueFKLirj8ScLb-WFXQalFCaUWNZSuKaKvhnv3o-TsBei_AQ">Open this example in the studio</a>
+        </figure>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
@@ -110,7 +118,7 @@
           <li><strong>Decide the job first.</strong> Is this a short rhythmic sound or a long sustained one? That tells you whether to start with a snappy envelope or a slow one.</li>
           <li><strong>Set the amp envelope.</strong> Play a few notes and adjust Attack until the start feels right, then Release until the end of each note fits the part.</li>
           <li><strong>Set sustain.</strong> Hold a long note. If it should keep ringing, push Sustain up; if it should die away on its own, pull it down and shape the fall with Decay.</li>
-          <li><strong>Add the filter envelope.</strong> Raise Env Amt and give the filter envelope a short decay for a brightness "blip" at the start of each note. This is the quickest way to make a flat patch sound alive.</li>
+          <li><strong>Add the filter envelope.</strong> Raise the filter's Env knob and give the filter envelope a short decay for a brightness "blip" at the start of each note. This is the quickest way to make a flat patch sound alive.</li>
           <li><strong>Check it in the mix.</strong> A long release on a bass can smear into the next note and blur the low end, so shorten it until the notes stay distinct. For pads, a long release is usually what you want. If a sound still feels static, a slow <a href="/blog/lfo-modulation-explained">LFO</a> adds movement on top.</li>
         </ol>
 

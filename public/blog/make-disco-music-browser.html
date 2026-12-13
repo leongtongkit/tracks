@@ -21,15 +21,38 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make disco music in your browser",
-        "description": "Build a complete disco track in the Tracks browser studio — program a four-on-the-floor kick, a syncopated octave bassline, string stabs, chicken-scratch guitar, and a breakdown, then arrange and export.",
+        "description": "Build a four-bar disco groove in the Tracks browser studio: a 909 kick on every beat, offbeat open hats and claps on 2 and 4, a Fat Saw octave bassline and House Stab chords on the offbeats, then add strings and guitar, arrange it and export it.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Disco sits between 110 and 125 BPM, with 118 BPM as a dependable middle ground for a classic four-on-the-floor groove." },
-          { "@type": "HowToStep", "name": "Program the four-on-the-floor kick and open hi-hat", "text": "Open the 808 or 909 drum machine and place a kick on every quarter note — steps 1, 5, 9, and 13 of a 16-step grid. Add an open hi-hat on every off-beat eighth note for the classic disco shuffle, and a rimshot or clap on beats 2 and 4." },
-          { "@type": "HowToStep", "name": "Write a syncopated octave bassline", "text": "Add a synth or sampled bass track and open the piano roll. Write a busy, syncopated pattern that jumps between a root note and the octave above it, landing ahead of and behind the beat rather than square on it — this driving, walking motion is the engine of a disco groove." },
-          { "@type": "HowToStep", "name": "Add chicken-scratch rhythm guitar", "text": "Record or program a muted, percussive guitar figure playing short 16th-note strums, using a fast low-pass filter or the pickup's natural muted tone so it reads as rhythm rather than melody. Pan it to one side to leave room for the strings." },
-          { "@type": "HowToStep", "name": "Layer string stabs", "text": "Load a string SoundFont or a synth pad and voice sustained or stabbed chords in a high register, doubling the vocal or bassline's key moments. Automate a swell into the chorus for the lush, cinematic lift disco strings are known for." },
-          { "@type": "HowToStep", "name": "Build a breakdown and re-entry", "text": "Duplicate a section, strip it back to bass, hi-hats, and a hand-clap or conga loop, then bring the kick, guitar, and strings back in together for the next chorus. This strip-down-and-return shape is the classic disco arrangement trick." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Balance the kick and bass first so they share the low end without fighting, glue the drums with a compressor on the drum bus, send the strings and vocals to a reverb bus for space, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set the tempo",
+            "text": "Set the studio to 118 BPM in C major; disco usually sits between 110 and 125 BPM."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program the 909 pulse",
+            "text": "On a 909 track, put the kick on steps 1, 5, 9 and 13; on a second 909 track, put open hats on steps 3, 7, 11 and 15 and claps on steps 5 and 13."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write the octave bass",
+            "text": "On a Fat Saw track, play each chord root and the note an octave above it in a syncopated pattern over C, A minor, F and G; Fat Saw sounds an octave below the written notes."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add offbeat chords",
+            "text": "On a House Stab track, play short C, Am, F and G chords on every offbeat."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add strings and guitar",
+            "text": "Load your own string SoundFont or use a synth pad for held or stabbed chords, and record or program a muted guitar scratch in the gaps."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Arrange, mix and export",
+            "text": "Repeat the four bars in 8-bar sections, drop the kick for a breakdown and bring it back, route the drums to a group bus with a compressor, then export WAV or MP3."
+          }
         ]
       }
     </script>
@@ -64,95 +87,102 @@
         <h1>How to make disco music in your browser</h1>
         <p class="art-meta">By Tongkit Leong · September 5, 2026 · 8 min read</p>
 
-        <p class="lede">Disco is built on a four-on-the-floor kick, a busy syncopated bassline jumping between a note and its octave, chicken-scratch rhythm guitar, and lush string stabs — and you can program all four from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
+        <p class="lede">Disco is built on a four-on-the-floor kick, a busy syncopated bassline jumping between a note and its octave, chicken-scratch rhythm guitar, and lush string stabs. You can program all four from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a disco track</h2>
-        <p>Before you open the drum machine, it helps to know what separates disco from the house and funk grooves it grew out of:</p>
+        <h2>The ingredients of this disco groove</h2>
+        <p>Before you open the drum machine, it helps to know the roles that give this groove its disco character:</p>
         <ul>
-          <li><strong>Four-on-the-floor kick</strong> — a kick drum on every single beat, giving the track the same unbroken pulse that later defined house music.</li>
-          <li><strong>Open hi-hat shuffle</strong> — an open hi-hat on every off-beat, creating the "chick-chick" swing that makes disco feel like it's dancing rather than marching.</li>
-          <li><strong>Syncopated octave bassline</strong> — a busy, walking bass part that jumps between a root note and the octave above it, landing just ahead of or behind the beat instead of square on it.</li>
-          <li><strong>Chicken-scratch guitar</strong> — short, muted, percussive guitar strums that function as rhythm rather than melody.</li>
-          <li><strong>String and horn stabs</strong> — orchestral hits and swells that give disco its lush, cinematic lift, usually doubling the vocal hook or the chorus.</li>
+          <li><strong>Four-on-the-floor kick</strong>: a kick drum on every single beat, which gives the track the unbroken pulse that later defined house music.</li>
+          <li><strong>Offbeat open hi-hat</strong>: an open hi-hat on every off-beat. It makes the "chick-chick" lift that has disco dancing rather than marching.</li>
+          <li><strong>Syncopated octave bassline</strong>: a busy, walking bass part that jumps between a root note and the octave above it, landing just ahead of or behind the beat instead of square on it.</li>
+          <li><strong>Chicken-scratch guitar</strong>: short, muted, percussive guitar strums that work as rhythm rather than melody.</li>
+          <li><strong>String and horn stabs</strong>: orchestral hits and swells that lift the track, usually doubling the vocal hook or the chorus.</li>
         </ul>
-        <p>Tracks has every tool you need for this built in — the 808/909 drum machine for the groove, a subtractive synth or sampler for the bass, mic or MIDI recording for the guitar part, and SoundFont playback for realistic strings.</p>
+        <p>Tracks provides an 808/909 drum machine, synths and sample playback, audio and MIDI recording, and SoundFont playback. For a SoundFont part, supply your own .sf2 bank; the four-bar example uses built-in presets instead.</p>
 
-        <h2>Step 1: Set your tempo</h2>
-        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. Disco sits in a fairly narrow, danceable tempo band:</p>
+        <h2>Find the dancefloor pulse</h2>
+        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. Disco lives in a fairly narrow tempo band that people can dance to:</p>
         <ul>
           <li><strong>Slower / soulful disco:</strong> 108–115 BPM. Warmer and more laid-back, closer to funk.</li>
           <li><strong>Classic disco:</strong> 115–122 BPM. 118 BPM is a dependable starting point for most disco subgenres.</li>
           <li><strong>Uptempo / Italo disco:</strong> 122–128 BPM. Brighter, more driving, closer to early house.</li>
         </ul>
-        <p>Set the tempo before you write anything else — the bassline's syncopation only feels right once the groove's pocket is locked in.</p>
+        <p>Set the tempo before you write anything else so you can judge the bassline against the groove. The example is four bars at 118 BPM in C major; open it below and loop it while you explore each part.</p>
 
-        <h2>Step 2: Program the four-on-the-floor kick and hi-hat shuffle</h2>
-        <p>Add a track and open the drum machine. Working on a 16-step grid where each step is a sixteenth note, place the kick on steps 1, 5, 9, and 13 — one hit on every quarter note. Add an open hi-hat on steps 3, 7, 11, and 15, the off-beat eighth notes, and let each hit ring slightly longer than a closed hat so it produces the classic disco "chick" sound.</p>
-        <p>Layer a rimshot or clap on steps 5 and 13 for the backbeat, and a shaker or closed hi-hat on the remaining sixteenth notes at low velocity to keep the groove moving without cluttering it. A conga or tambourine loop on the sampler adds extra swing under the kit.</p>
+        <h2>The 909 pulse and offbeat lift</h2>
+        <p>Add a <strong>+ Drums</strong> track and choose the 909 kit. The example keeps the kick on its own track and the hats and claps on a second 909 track, so they can be balanced independently. Open the drum machine. Working on a 16-step grid where each step is a sixteenth note, place the kick on steps 1, 5, 9, and 13, which is one hit on every quarter note. Add an open hi-hat on steps 3, 7, 11, and 15, the off-beat eighth notes. An open hat rings longer than a closed one, which gives the classic disco "chick" sound.</p>
+        <p>Layer a rimshot or clap on steps 5 and 13 for the backbeat, and a shaker or closed hi-hat on the remaining sixteenth notes at low velocity to keep the groove moving without cluttering it. A conga or tambourine loop loaded into a sampler adds extra movement under the kit. In the example, the open hats land on each offbeat and the claps land on beats 2 and 4. Listen to the space between the kick hits rather than adding every optional percussion layer at once.</p>
 
-        <h2>Step 3: Write a syncopated octave bassline</h2>
-        <p>Add a new instrument track and open the piano roll. Disco basslines are busier than house or techno — instead of a simple repeating pattern, write a walking line that jumps between the root note and the octave above it, filling in passing notes on the way. Push a few notes slightly ahead of the beat and let others land slightly behind it, so the line has a forward-leaning bounce instead of sitting rigidly on the grid.</p>
-        <p>A picked electric bass sound or a sawtooth synth with a punchy envelope both work well. Keep the pattern locked to one or two chords per bar so the syncopation reads as rhythm, not a melody competing with the vocal.</p>
+        <h2>Make the bass jump and answer</h2>
+        <p>Add a new instrument track and open the piano roll. Disco basslines are busier than house or techno. Instead of a simple repeating pattern, write a walking line that jumps between the root note and the octave above it, filling in passing notes on the way. Push a few notes slightly ahead of the beat and let others land slightly behind it. The line then leans forward and bounces instead of sitting rigidly on the grid.</p>
+        <p>The example uses <strong>Fat Saw</strong>: in successive bars its written roots are C4, A3, F3 and G3, each answered by the note one octave higher. Fat Saw sounds an octave below those written notes, so the first C4 is heard around C3. Each bar places the root on beats 1, 2-and, and 4, and its octave on the last sixteenth before beat 2, one sixteenth after beat 3, and beat 4-and; the repeating shape makes the chord changes easy to hear. A picked electric bass sound or a sawtooth synth with a punchy envelope both work well. Keep the pattern locked to one or two chords per bar so the syncopation reads as rhythm, not a melody competing with the vocal.</p>
 
-        <h3>Keeping the bass and kick from clashing</h3>
-        <p>With this much bass movement, low-end clutter is the biggest risk. Open the mixer and apply an EQ cut on the bass track around the frequency where the kick is loudest, and consider a light sidechain duck triggered by the kick so the two never mask each other — see <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for how to set it up.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-disco-music-browser.jpg" width="1280" height="720" loading="lazy" alt="The Tracks studio with a four-bar 118 BPM disco groove: Disco octave bass, 909 kick, 909 hats and clap and Offbeat chords tracks, the bass lane jumping between roots and octaves, and the House Stab chords open in the piano roll on every offbeat." />
+          <figcaption>Listen for the 118 BPM 909 kick on every beat, offbeat open hats and the Fat Saw bass jumping between each written root and its octave. House Stab chords answer on the offbeats over C, Am, F and G.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-disco-music-browser.mp3"></audio>
+          <a href="/studio#s=1.7VpLc-M2Ev4rqj5jVXyL5C3ZR-0ctvYwW3uZ8gEiQYkRSXAIUmOvy_99q0FKIm10bCQzySTmyXp83f2x0Wj0Z-ERzpB6DBpeC0jhb6XK5EZmPT-LzaGT8iw2ZbP5KzDYtzWkrhszOIkHSB-hk7KH1GGgMl6hcc1_kh08MejLWnwsDwhqhhrSgEEuGkgD_E7UrfwXbyH9dIemohFqfF3z7iS66U0lZYv2soG07wbBQPW8G-OJJofUjdBZx7MTWjxCmUMKTiGcII92YH6gPVcKGJxKdADqoemPwKDlfXbEWGdI3avhP3i_-ci_AIOM9-IguwdIYXJwlmUm0KKWOWJbWT0Ag0NV4ltn64T4NPf_RZiC1HWeGEiVaZ6i4ftK5Jen-sLP6EHpSCNNSP_iMlCiLvXTFmWjP3IYVOIsKgywYzA0pcLkPEImh6aH1Mck9wOC3YCBajvBcwQHT0_sF8d9Naw7C-vNw4bLsAWvFBXXeRH210S9Y1DUiH0eu-N9KXW156Ltj5DiuhRl1YsO4f1Di9Qq-aUdlzkbelkUkCahw6ATSja8wXV3tx4W4fmHeiTjbP1Q74r_YDnq908agF55reuY67pwcJHwlRcyUPgiYtDhXzdccJng7gTHXacudhf8E4OqkLqoLlnF3OnnFJCGDHreHUSv0GFb6iJ3bkEcNnJz9DqZPDhbCx-Y9Xu9Y7scv_oEeal62fWlbLB7lH3WDeooOkzsUXYDZrg9cqU_yUXFcQt14iy6PdyxufWiDeRdqUtGp6KXuli2AW648n4sgEWwyXaqgH2JTxIzyOWXRvG6xb4VTLbu05XZ0uqSjfhWONtlwOk5zGbBzCzSfeyAXSFYeBgTsHSAbVRX0y5kUAiR7y_ldYuOlTYlbWmsyv-JqdYz9Dyn7GPt1FxNxXbgZTM939jkPawJyLuh1qk4lT2kEDsxzHZlcgMgeEymdje-_JBD2gxVxaZzInLYNVDCgPf99DB6U3SiElyNzTO-dH_9JJhdno_1p_9-ehlh9OsyGDuCw0A2Qh0xLBYN1vdqspq8T5M73J1yaPJC4mE1Tkqj6TTqYCPuhBL9hyYX9-OxWJf3424-y2oY21AY41ZsdIh6wN52aTWyktc34rPeorfDVB1FVQCDosOvXP_WBxh8ns73S3vH55ssW8FPZXO4GTrOC8vEaHksD8dl0MhgO496xyCTdfu8_R47zGOV42AUX8cHf9G83EXvQljNT2Jox-PkoI8AyquzdQIGRSVlNyY9F39Xzw8ffh0ywuvjhA6ilWjyH6bhqcl_HJd-6Nuh17O47u4M8gGZPmIJdDi8jCt_9Yq9mw-9xDbOIKvKdjZOx17CRRQFMJ--K9Ec8DBzIwaN7MXUkq_f54MeUHyPXQYGbP3TqRF7uoQn8BYPtgl_g--8K3w3h7vb8BXvu3gG9_SE8LPegxncf435HLt9zfMMHJgchztzSgJzSqLEnJLQnJKZ90VKInNK5t7nKdm9xnyONaZk7nkGjo2OfXNKYiIloTklCZES35wS1yFyEppz4rqvcV-AzVkJjVlBIWNwHZrT4npEXnbE7vGJxIREYgIiMTsiMa95XzgPzYmZ-X66w7ashFJaAny6Q3PdlfI4cRLhejeRnzjJ5lRmp5u2H0dTStt_aMp-KeyHUYZ8a2H_dYXu7yOv_ySiPtAzwUzVa_2zVPVvFPXhRaVfRP1uEumeUdRf4N6EDm7o9ybppzW8anr_JunDmSpf9fw30POJk6x6fjVZTf5gJl9Nz2MXWvX8e9LzXhIXYZQkv0TP36Z0P7rN9Iuh3gLrWWB9C2xggTUpEAobWWB3FtjYApvYrIXVwtmsnGuzdK7N2rk2i-e-vnqkgPS9MCsSL1oKyCPv1YY3-SareLsqyT9t1FVJrkpyVZKrkvy-p_zVZDX5wyjJaFWS70xJhsFun-380EJJGn_xCW4Te7T4tco03SfEL1VWnj0rtFG_EDzMvwpTngMrtFHtEDzMv61RniMrtFHbEjzMPwlTnmMrtFELEzwSu8qzLFSrSrUrVdeuVs1im6JiV62uXbma1TlF5S0FS4p5L4md3S5IbmL-30WxF7zf4MSev_m-9z_loMTmY8_3Sz1_Eg-_xZXvlxp3eeM7-hXa2irsN4r6eeCd-Pmr5vPAqGN-X1Xv-c9U_fM738Fb73x7k0r3L6Lee9Od74uod9_vje93IurHnUJr-qul_i_Qetv7uxBPq8lq8h2afDVNH6y3vd-ZpnccLxeFsLntPR_cQ9Ot6Shc3Pc2wwM7-M4Md-3IUHCCDAUnyHh2ZCg4QYaCE2R8OzIUnCBDwQkygR0ZCk6QoeCJGR7akaHgBBkKTpCJ7MhQcIIMBSfI7OzIUHCCDAUnyMR2ZCh4aAcnyCR2ZCg4QYaCE2RcyxZM4gk6JJ7iY9uFKTzFh8JTfIhWGVriI88STx1SRLck-VDdleJj2Y1domGSfKgGS_Gh8BQfomeSfKgeS_Gh8As-L_7ZeHeRvKMA_j8">Open this example in the studio</a>
+        </figure>
 
-        <h2>Step 4: Add chicken-scratch rhythm guitar</h2>
-        <p>If you have a guitar and an audio interface, plug in and record a muted rhythm part directly using Tracks' mic input — mute the strings with your picking hand and strum short, percussive 16th notes on the off-beats. If you're working entirely in the browser, program the same rhythm on a sampler pad using a muted guitar one-shot, or use a SoundFont guitar patch played staccato in the piano roll.</p>
-        <p>Roll off some low end with an EQ so the part reads as texture rather than competing with the bass, and pan it to one side to leave the center of the mix open for vocals and strings.</p>
+        <h3>Give the kick space beneath the bass</h3>
+        <p>With this much bass movement, low-end clutter is the biggest risk. Open the mixer and apply an EQ cut on the bass track around the frequency where the kick is loudest, and consider a light sidechain duck triggered by a separate kick track to make room on each hit. See <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for how to set it up.</p>
 
-        <h2>Step 5: Layer string stabs</h2>
-        <p>On a new track, load a string SoundFont or a synth pad and voice a chord progression in a high register — a I–vi–IV–V loop or similar is a disco staple. For punchy stabs, set a fast attack and short decay so the strings hit and pull back between vocal phrases. For the big choruses, switch to a slower attack and let the chord swell and sustain for a cinematic lift.</p>
-        <p>Automate the string section's volume or filter to swell into the chorus, so the arrangement has a clear lift each time the hook returns. See <a href="/blog/automation-in-your-mix">How to use automation to make your mix move</a> for how to draw that kind of curve in Tracks.</p>
+        <h2>Offbeat harmony and soaring strings</h2>
+        <p>The example uses <strong>House Stab</strong> for short chords on every offbeat. In C major, the four bars are C (C4–E4–G4), Am (C4–E4–A4), F (C4–F4–A4) and G (B3–D4–G4): a I–vi–IV–V loop. House Stab sounds these written pitches with a quieter layer an octave below. To add a contrasting orchestral colour, load your own string SoundFont on a new track or use a synth pad and voice the same progression in a high register. On a synth pad, for punchy stabs, set a fast attack and short decay so the strings hit and pull back between vocal phrases. For the big choruses, switch to a slower attack and let the chord swell and sustain for a cinematic lift.</p>
+        <p>Automate the string section's volume to swell into the chorus, so the arrangement has a clear lift each time the hook returns. See <a href="/blog/automation-in-your-mix">How to use automation to make your mix move</a> for how to draw that kind of curve in Tracks.</p>
+
+        <h2>A dry guitar scratch between beats</h2>
+        <p>If you have a guitar and an audio interface, plug in and record a muted rhythm part directly using Tracks' mic input. Mute the strings with your picking hand and strum short, percussive 16th notes on the off-beats. If you're working entirely in the browser, load a muted guitar one-shot into a <strong>+ Pads</strong> track and program the same rhythm, or use a SoundFont guitar patch played staccato in the piano roll.</p>
+        <p>Roll off some low end with an EQ so the part reads as texture rather than competing with the bass, and pan it to one side to leave the center of the mix open for vocals and strings. The example leaves guitar out, so there is room to add your own part. Start with a few short strums in the gaps between the chord stabs, then add sixteenth-note strokes only where they make the rhythm more compelling. A little variation in velocity can keep repeated strokes from sounding equally forceful.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 6: Build a breakdown and re-entry</h2>
+        <h2>Pull the band away, then bring it back</h2>
         <p>Disco arrangements lean on a strip-down-and-return moment, usually right before the final chorus. In the Tracks timeline, duplicate an 8- or 16-bar section and mute the kick, guitar, and strings, leaving just the bassline, hi-hats, and a hand-clap or conga part playing on their own. Let the vocal or a simple call-and-response phrase carry this section.</p>
-        <p>Bring the full arrangement — kick, guitar, and strings together — back in right after the breakdown for the final chorus. That contrast between the stripped-back section and the full band snapping back in is the moment that makes a disco chorus land.</p>
+        <p>Bring the full arrangement back in right after the breakdown for the final chorus. That contrast between the stripped-back section and the full band snapping back in is the moment that makes a disco chorus land.</p>
 
-        <h2>Step 7: Arrange the full track</h2>
-        <p>A typical disco arrangement runs longer than most modern pop, since the genre grew out of extended club and DJ edits. A solid structure looks like this:</p>
+        <h2>Stretch the groove into a disco arrangement</h2>
+        <p>A disco arrangement can run longer than a radio edit, with extended sections that give DJs room to mix. A solid structure looks like this:</p>
         <ol>
           <li><strong>Intro (8–16 bars):</strong> drums and bass only, easing the dancefloor in.</li>
           <li><strong>Verse (8–16 bars):</strong> add guitar and light strings under the vocal.</li>
-          <li><strong>Chorus (8–16 bars):</strong> full arrangement — kick, bass, guitar, strings, and vocal hook.</li>
+          <li><strong>Chorus (8–16 bars):</strong> full arrangement with kick, bass, guitar, strings, and vocal hook.</li>
           <li><strong>Breakdown (8 bars):</strong> strip back to bass, hi-hats, and percussion.</li>
           <li><strong>Final chorus (8–16 bars):</strong> full band returns, often with an added string or horn line.</li>
           <li><strong>Outro (8–16 bars):</strong> fade or strip back down to drums and bass alone.</li>
         </ol>
-        <p>These lengths are conventions, not rules, but sticking close to multiples of 8 bars keeps the groove easy to follow and easy to edit later.</p>
+        <p>These lengths are conventions, not rules, but sticking close to multiples of 8 bars keeps the groove easy to follow and easy to edit later. The example is a four-bar building block, not a finished arrangement: repeat it, then remove or reintroduce parts at section boundaries. Try keeping the bass figure through the breakdown while holding back the kick, then return the kick and chords together. That makes the listener feel the contrast without needing a new chord progression.</p>
 
-        <h2>Step 8: Mix and export</h2>
+        <h2>Keep the dancefloor mix clear</h2>
         <p>Before you export, spend a few minutes balancing levels in the Tracks mixer:</p>
         <ol>
           <li>Balance the kick and bass first so they share the low end without stacking directly on top of each other.</li>
-          <li>Apply a compressor on the drum bus with a fast attack and a moderate ratio to glue the kick, hats, and clap into one tight groove.</li>
-          <li>Send the strings and vocals to a shared reverb bus for depth, keeping the send subtle enough that the guitar and bass stay tight and dry.</li>
-          <li>Use a group bus to sum the guitar and strings together before the master, so you can balance the "band" as a whole against the rhythm section — see <a href="/blog/mix-group-buses-sends">Mix groups, buses, and sends explained</a> for how buses work in Tracks.</li>
+          <li>Route the drum tracks to a <strong>+ Group</strong> bus with their mixer <strong>Out</strong> menus, then apply a compressor on that drum bus with a fast attack and a moderate ratio to glue the kick, hats, and clap into one tight groove.</li>
+          <li>Use the mixer <strong>Rev</strong> sends on the strings and vocals for shared reverb and depth, keeping the send subtle enough that the guitar and bass stay tight and dry.</li>
+          <li>Use a group bus to sum the guitar and strings together before the master, so you can balance the "band" as a whole against the rhythm section. See <a href="/blog/mix-group-buses-sends">Mix groups, buses, and sends explained</a> for how buses work in Tracks.</li>
         </ol>
-        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
+        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online. See <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Keep a local copy of your project as well as the audio export.</p>
 
         <h2>Frequently asked questions</h2>
 
-        <h3>What BPM is disco music?</h3>
+        <h3>Where should a disco groove sit in BPM?</h3>
         <p>Most disco sits between 110 and 125 BPM. Slower, soulful disco runs 108–115 BPM, classic disco sits around 115–122 BPM, and uptempo or Italo disco pushes toward 122–128 BPM. 118 BPM is a safe, versatile starting point.</p>
 
-        <h3>What makes a bassline sound "disco" instead of just "house"?</h3>
+        <h3>How does an octave bassline give disco its bounce?</h3>
         <p>Motion and syncopation. House basslines tend to be short, repeating, and gated in the gaps around the kick. Disco basslines are busier and more melodic, walking between a root note and its octave with notes pushed ahead of or behind the beat, closer to a live funk or R&B bass performance than a looped synth pattern.</p>
 
-        <h3>Do I need real strings or a live guitarist to make this work?</h3>
-        <p>No. A good string SoundFont played in the piano roll and a sampled or programmed guitar part will get you most of the way there. If you do have a guitar or a MIDI keyboard, Tracks supports both mic and Web MIDI recording, so you can capture a live performance and layer it in alongside the programmed parts — see <a href="/blog/use-midi-keyboard-browser">How to use a MIDI keyboard in a browser DAW</a>.</p>
+        <h3>Can programmed strings and guitar carry a disco arrangement?</h3>
+        <p>Yes. A string SoundFont you load yourself and play in the piano roll and a sampled or programmed guitar part will get you most of the way there. If you do have a guitar or a MIDI keyboard, Tracks supports both mic and Web MIDI recording, so you can capture a live performance and layer it in alongside the programmed parts — see <a href="/blog/use-midi-keyboard-browser">How to use a MIDI keyboard in a browser DAW</a>.</p>
 
-        <h3>How long should a disco track be?</h3>
+        <h3>How long can a disco arrangement run?</h3>
         <p>A radio edit typically runs 3 to 4 minutes, while a classic club or "extended" disco mix can run 6 to 8 minutes with longer intros, breakdowns, and outros built for DJ mixing. Start with the shorter structure above and stretch individual sections if you want the extended version.</p>
 
         <div class="cta-card">
           <div>
-            <h3>Start building your disco track now</h3>
-            <p>Drum machine, synth, sampler, and SoundFont strings — everything you need, free in your browser, no account required.</p>
+            <h3>Take the disco groove further</h3>
+            <p>Use the drum machine and synths in your browser, or bring your own samples and SoundFont bank for additional colours.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

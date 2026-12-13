@@ -67,11 +67,11 @@
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
         <h2>What velocity actually is</h2>
-        <p>When a drummer hits a snare or a pianist presses a key, they rarely apply the exact same force twice in a row. Some hits land harder, some softer, and that variation in force is what velocity captures. On a MIDI keyboard, velocity is measured from how fast you push a key down. In the piano roll, every note carries a velocity value even if you never played it on a keyboard at all — drawing a note with the pencil tool still gives it a velocity, just a default one.</p>
-        <p>The practical effect of velocity is volume: a higher-velocity note plays back louder than a lower-velocity one, using the exact same pitch, the exact same instrument, and the exact same timing. Nothing else about the note changes. That's what makes velocity such a precise dial for dynamics — you're not touching a track fader or an EQ, you're adjusting how hard one specific note hits.</p>
+        <p>When a drummer hits a snare or a pianist presses a key, they rarely apply the exact same force twice in a row. Some hits land harder, some softer, and that variation in force is what velocity captures. On a MIDI keyboard, velocity is measured from how fast you push a key down. In the piano roll, every note carries a velocity value even if you never played it on a keyboard at all: drawing a note with the pencil tool still gives it a velocity, just a default one.</p>
+        <p>The practical effect of velocity is volume: a higher-velocity note plays back louder than a lower-velocity one, using the exact same pitch, the exact same instrument, and the exact same timing. Nothing else about the note changes. That's what makes velocity such a precise dial for dynamics: you're not touching a track fader or an EQ, you're adjusting how hard one specific note hits.</p>
 
         <h2>Why flat velocity sounds robotic</h2>
-        <p>Drum machines and piano rolls make it trivially easy to draw a run of notes that are all identical — same length, same pitch, same everything, including velocity. That precision is exactly what a grid is good for. But real playing is never that even. A hi-hat pattern played by a drummer has natural loudness variation between hits even at a fast, steady tempo, and a bassline played by a bass player accents certain notes over others without thinking about it.</p>
+        <p>Drum machines and piano rolls make it trivially easy to draw a run of notes that are all identical: same length, same pitch, same everything, including velocity. That precision is exactly what a grid is good for. But real playing is never that even. A hi-hat pattern played by a drummer has natural loudness variation between hits even at a fast, steady tempo, and a bassline played by a bass player accents certain notes over others without thinking about it.</p>
         <p>When every note in a pattern sits at identical velocity, the ear picks up on the sameness almost immediately, even if the listener couldn't name why the part sounds off. It's the same effect covered in <a href="/blog/quantize-swing-groove-explained">quantize and swing explained</a>, but for volume instead of timing: quantize removes timing variation, and flat velocity removes volume variation. A beat can have perfect swing and still sound dead if every hit is exactly as loud as the last one.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
@@ -79,26 +79,33 @@
         <h2>How to edit velocity in the Tracks piano roll</h2>
 
         <h3>Step 1: Program or record the part first</h3>
-        <p>Draw the notes in the piano roll, or record them from a MIDI keyboard, without stopping to fix dynamics yet. Get the pitches and timing right first — velocity editing is a pass you do afterward, on notes that already exist.</p>
+        <p>Draw the notes in the piano roll, or record them from a MIDI keyboard, without stopping to fix dynamics yet. Get the pitches and timing right first: velocity editing is a pass you do afterward, on notes that already exist.</p>
 
         <h3>Step 2: Find the velocity lane</h3>
         <p>Below the main note grid in the piano roll is a labeled "VEL" lane. Every note in the clip has a matching bar in this lane, positioned directly under it, with the bar's height showing how hard that note currently hits.</p>
 
         <h3>Step 3: Drag bars up or down</h3>
-        <p>Click and drag any bar in the velocity lane to change that note's velocity on its own — taller means louder, shorter means softer. Because each bar lines up with one note, you can pick out a single snare hit, a single chord stab, or a single bass note and adjust it without touching anything around it.</p>
+        <p>Click and drag any bar in the velocity lane to change that note's velocity on its own: taller means louder, shorter means softer. Because each bar lines up with one note, you can pick out a single snare hit, a single chord stab, or a single bass note and adjust it without touching anything around it.</p>
 
         <h3>Step 4: Shape a phrase, not just individual hits</h3>
-        <p>Random variation helps, but intentional shaping helps more. Push velocity up on the notes that should feel like the point of emphasis — the downbeat of a bar, the top note of a melodic run, the snare on beat two and four — and pull it down on connecting or passing notes around them. A bassline that locks with the kick, for example, often reads better when the notes landing under the kick hit harder than the notes filling space between kicks; see <a href="/blog/bassline-locks-with-kick">how to write a bassline that locks with the kick drum</a> for the rhythmic side of that same idea.</p>
+        <p>Random variation helps, but intentional shaping helps more. Push velocity up on the notes that should feel like the point of emphasis (the downbeat of a bar, the top note of a melodic run, the snare on beat two and four), and pull it down on connecting or passing notes around them. A bassline that locks with the kick, for example, often reads better when the notes landing under the kick hit harder than the notes filling space between kicks; see <a href="/blog/bassline-locks-with-kick">how to write a bassline that locks with the kick drum</a> for the rhythmic side of that same idea.</p>
+        <p>The example below plays C, Am, F and G as eighth-note arpeggios on a House Piano at 96 BPM,. Bars 1 to 3 accent the beats and leave the notes between them soft, and bar 4 builds note by note.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/velocity-editing-piano-roll.jpg" width="1280" height="720" loading="lazy" alt="The studio with the House Piano part open in the piano roll at 96 BPM in C major: the velocity lane under the notes shows tall bars on the beat, shorter bars between them, and a run of bars in bar 4 that grow taller as the phrase builds, above the Sub Sine bass and 808 beat tracks" />
+          <figcaption>On the beat the House Piano notes sit at 0.75 to 0.9 and the notes between them at 0.4 to 0.5. In bar 4 the velocities climb from 0.35 to 0.95, so the part swells.</figcaption>
+          <audio controls preload="none" src="/media/guides/velocity-editing-piano-roll.mp3"></audio>
+          <a href="/studio#s=1.7VpLb-M2EP4rxpy5gd6v27Yo0D0UKLBFL0EOtETbbCRSK0pO0sD_vRhKsqWEWoXtLrDd9Smy_c03Dw2HnGGe4QiZR0DQikEGf7JS5rx92qgDrbnYb7jY_AwEtnUFWRoRuGdPkD1DI2ULmUNA5bREwYr-JRs4EWh5xT7yPYJEV0EWECiYgCzA31hVy99oDdntHYoywVT_XNHmnjXDh1LKGuWlgKxtOkZAtbTp9TFRQOZGSNbQ_B4lnoEXkAHNaez5vgNnZ36VnWKb3zkVclMjAYF7jvKgnkR7AAI1bfMDqjpC5prkgEBOW7aXzRNk6LwCAkfJc4ZSlSwQX8vyCQjsS44fnRsnRIce_0SYgsx1TgSkyrWpTNBtyYrRsQd6RIa24VTsSwYEZN7q7zC2rOL6YcdF_03JjqxEFXFIoBNcYYieIZedaLUHBWs7xLoeAVU3jBaIDk8nsqRa0YfPao0mWv3_onVHS_V2tTNnLbXeEdhViH2pu6EtlzrdC1a3B8jwzex42bIG4e1TjaaV8qGmCl903rVyt4PMTxyHQMOUFFTk-h0nmIrH91VvjXMT6KXxB-YkfsQEZeKIrLTSyUx1ZjioG59SAgr_ovENPngzUwa0O6DDEX0GnwiUO6lTaowoxk37yCALCbS02bNWIVvNdZo7Fw0O6e1y9DsyMWilb-XAiD_qJdsU-NMtFFy1smm5FFg9eJs3nTqwBoN6kE2H0a0PVOlvClZSXEANO7JmC3dkKj3UgeENFg3X-XLjE2ilGO2s-CNk7mmmaS645ehGQqCQD0LRqsaqFUwkB7NmZWeMRHpJGFSsZZwb_3T2Ya5rFAsmYpEuYnusB8GZITyNzs8JsIZqDbjMd4wV2yGt_HCmfQjYXFjxv9mQ4zkyXwKEQicsTWrIsj3lYkhmXeBdD_MBiqardCTueQsZJE4Ck9WYXgAI7mOp6frHDwVkoitLMmwSkUPOilICtG0HZxzHRxdKRlVfNpOx9GtPMLq06HNP_719raHndQn0lcAhIAVTB1SLbxBz-ypyFfkxRe5wdcpOFDuJe1R_TOpFh4MOFuGGKdZ-EAV77LfDij_2q_koy64a97qaCq2h6rC0jZVGlvL8gX3SK_Syh6oDK3dAYNfgT65_KQMEPg3b-lhq0b1Bsmb0nov9RdBxXkmmRskD3x_mSiOD7FTrHYFcVvXL6ntoMIxlAdk7NzmfGvxZ7XJnpQthFb1nXd1vJnu9AyyxOjdOQGBXStn0MS_YL0q9wNPz0SI8uxM6iFZMFO-HM5MofurffNfWXavP4bq4Eyg6tPQZM6DBI0v_4s-sWLpp10qs4gTykteTo3TsBNRPPTwMXE7eJRN73MvciICQLRsq8vn3otNHkyAk41kBK_-4aegEHrDokQEdnNHhBO0asfEZG8_AZurYO8ODCdpboU6mWCujfRuj_VXqqdHBSqSTqdWBldVmbGq2OrQKdbRCPTU6sjI6tjE6Xg-1N4EnFlmdLFCHRqtTG6tTq1C75rVojrW7tBjNZrvm1bhgt7uwHCfkM8ON6zG8kPsz8qUV6Znfpbu2JmfkC2sydi_wWRjNq_JCHsUz9KrpcTTFm9GTQjVHr7Kn4ekONz_FlNI91u0dEujan6Z-SFMvvoxRPnbbzUcu2Gbbd8VvmqGMQvMBysDw5QcoQ-s6zhPeeZ8dKKT_izHGdzI8ccO14cl8dOIvjU6CYRjiDcOQJBymIa5xdhK-gAfj7CS8Dk--7vDkxRgkmYxBwtns4zo9uU5PriJXkW9R5ItNT-Lr9OTHmp7sPCcNQ8e3n57oful1d5dMWxNvBWsYFUyh0z5wShutYA1d8Qwammldk2tTsKn_m2HjBWKjc9PZzWKHE7peSPMov3Q4iZNstoxOLoj7PXqpufkgeDtvbLr-MPYVGpvvrsH4TtqawFm9E_bf2NiMnYo7XvPGl1bl2thcG5trY3NtbK4iV5FvrLGJro3Nj9XYxNHWYd42-TfXwt7llO5H04sI03XsAth4KzzFJuZewbcBG00OPOM10fTyzIz2zVfZ69SuHbUxdgvUnh21MXoL1L4ddWCTHpFFehitWHrjsQ04Mns4sSNec3AhdoFd7NbAS3f1b6A2RnqBeiEeS9TGWC9Qx3bUiU0yuauVyXhZ_4YEca1Kk9HohXgkdvEwWr1AnVoWMpsi6dpWSasyaVkn3dVNxjhketOWZLXNuFYlyl0oDgtlx-zlUggt9wOzn0vkljuCOeJL5JYl0xzzJXLLonkedF6Qk3-LeT2NvBt75L5j_gc">Open this example in the studio</a>
+        </figure>
 
         <h3>Step 5: Use Humanize for a fast baseline pass</h3>
-        <p>The piano roll toolbar includes a Humanize button that adds subtle random variation to both timing and velocity across every note in the clip at once. It's a fast way to knock the stiffness off a part you drew in with the pencil tool before you go back and hand-shape the notes that matter most. Humanize is a starting point, not a substitute for the manual shaping in Step 4 — random variation alone can't create the intentional accents a real performance has.</p>
+        <p>The piano roll toolbar includes a Humanize button that adds subtle random variation to both timing and velocity across every note in the clip at once. It's a fast way to knock the stiffness off a part you drew in with the pencil tool before you go back and hand-shape the notes that matter most. Humanize is a starting point, not a substitute for the manual shaping in Step 4. Random variation alone can't create the intentional accents a real performance has.</p>
 
         <h2>Where velocity matters most</h2>
         <ul>
-          <li><strong>Hi-hats and shakers</strong> — repeated fast notes are the first place flat velocity gets noticed, since the ear hears the same short sound over and over. Even small variation between hits goes a long way here.</li>
-          <li><strong>Melodic lines</strong> — a melody with velocity shaped around its phrasing feels sung or played, not typed. Louder on the notes that carry the phrase, softer on the notes that connect them.</li>
-          <li><strong>Chords and pads</strong> — less critical, since sustained sounds mask small velocity differences, but still useful for making a chord progression swell into a chorus rather than jumping in at full volume.</li>
-          <li><strong>Basslines</strong> — velocity differences between the root notes and the passing or ghost notes help a bassline sit in the mix instead of pushing every note forward with equal weight.</li>
+          <li><strong>Hi-hats and shakers</strong>: repeated fast notes are the first place flat velocity gets noticed, since the ear hears the same short sound over and over. Even small variation between hits goes a long way here.</li>
+          <li><strong>Melodic lines</strong>: a melody with velocity shaped around its phrasing feels sung or played, not typed. Louder on the notes that carry the phrase, softer on the notes that connect them.</li>
+          <li><strong>Chords and pads</strong>: less critical, since sustained sounds mask small velocity differences, but still useful for making a chord progression swell into a chorus rather than jumping in at full volume.</li>
+          <li><strong>Basslines</strong>: velocity differences between the root notes and the passing or ghost notes help a bassline sit in the mix instead of pushing every note forward with equal weight.</li>
         </ul>
 
         <h2>Frequently asked questions</h2>
@@ -107,21 +114,21 @@
         <p>Only volume. Velocity in Tracks changes how loud a note plays back; it doesn't move the note in time or change which pitch it plays. For timing feel, see <a href="/blog/quantize-swing-groove-explained">quantize and swing explained</a>.</p>
 
         <h3>What velocity does a note get if I draw it with the pencil tool instead of playing it?</h3>
-        <p>A default mid-range velocity, which you can then drag up or down in the velocity lane like any other note. You don't need a MIDI keyboard to get dynamic variation into a part.</p>
+        <p>A default velocity of 0.8, so its bar sits about four-fifths of the way up the lane. You can then drag up or down in the velocity lane like any other note. You don't need a MIDI keyboard to get dynamic variation into a part.</p>
 
         <h3>Can Humanize ruin a part if I click it more than once?</h3>
         <p>It can push timing and velocity further from where you left them each time you run it, so it's best used once on a fresh part, then followed by manual adjustment rather than repeated clicks. If a pass goes too far, undo and try again with lighter manual edits instead.</p>
 
         <h3>Does velocity affect drum machine patterns or only the piano roll?</h3>
-        <p>Drum patterns in Tracks are built from notes in the same underlying piano roll data, so the velocity lane and per-note editing described here apply to drum tracks as well. See <a href="/blog/free-online-drum-machine">the free online drum machine guide</a> for the rest of the drum programming workflow.</p>
+        <p>Drum patterns in Tracks are built from notes in the same underlying piano roll data, so the velocity lane and per-note editing described here apply to drum tracks as well. A drum track opens in the step grid, which has no velocity lane, so switch it to the Piano roll view first. See <a href="/blog/free-online-drum-machine">the free online drum machine guide</a> for the rest of the drum programming workflow.</p>
 
         <h3>Is there a fast way to edit velocity in a browser DAW without a MIDI keyboard?</h3>
-        <p>Yes. Open the <a href="/studio">studio</a>, draw or select a clip, and drag the bars in the velocity lane under the piano roll — no MIDI hardware required. If you do have a keyboard, connecting it lets you record velocity from your actual playing instead of drawing it by hand; see <a href="/blog/use-midi-keyboard-browser">how to use a MIDI keyboard in a browser DAW</a>.</p>
+        <p>Yes. Open the <a href="/studio">studio</a>, draw or select a clip, and drag the bars in the velocity lane under the piano roll. No MIDI hardware required. If you do have a keyboard, connecting it lets you record velocity from your actual playing instead of drawing it by hand; see <a href="/blog/use-midi-keyboard-browser">how to use a MIDI keyboard in a browser DAW</a>.</p>
 
         <div class="cta-card">
           <div>
             <h3>Give your parts some dynamics</h3>
-            <p>The velocity lane, quantize, and swing are all built into the free Tracks piano roll — no plugins, no downloads.</p>
+            <p>The velocity lane, quantize, and swing are all built into the free Tracks piano roll: no plugins, no downloads.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>

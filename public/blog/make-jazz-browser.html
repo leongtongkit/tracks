@@ -21,15 +21,43 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make jazz music in your browser",
-        "description": "Build a jazz progression in the Tracks browser studio — voice extended chords, swing the ride and hi-hat pattern, write a walking bassline that outlines the changes, comp a piano part, and mix it with headroom for dynamics.",
+        "description": "Build a four-bar jazz turnaround in the Tracks browser studio: a swung ride, a walking Upright Bass, rootless EP Glow chords and room for a melody, mixed with headroom.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo and feel", "text": "Open Tracks and set the BPM. A relaxed swing sits around 100-130 BPM, a medium-up tune around 140-180 BPM, and a ballad below 80 BPM. Turn on swing in the piano roll or step grid so eighth notes fall unevenly instead of straight, which is what gives jazz its lilt." },
-          { "@type": "HowToStep", "name": "Voice an extended chord progression", "text": "On a piano or electric piano track, write a ii-V-I progression using seventh chords instead of plain triads. Add the 9th, 11th, or 13th on top and drop the root an octave or leave it out entirely, since a bass track will cover it, for a lighter, more open voicing." },
-          { "@type": "HowToStep", "name": "Comp the chords with space", "text": "Instead of holding each chord for a full bar, break the progression into short stabs and syncopated hits that leave gaps. Vary the rhythm from bar to bar so the comping breathes rather than repeating a fixed pattern." },
-          { "@type": "HowToStep", "name": "Write a walking bassline", "text": "Add a bass track and write one note per beat in the piano roll, mostly chord tones and passing tones that lead smoothly into the root of the next chord. Keep the line moving mostly in steps with the occasional small leap for interest." },
-          { "@type": "HowToStep", "name": "Program a swung ride and brushed drums", "text": "Open the drum machine and program a ride cymbal pattern with a swung eighth-note feel, a soft kick on beat 1 and loosely around beat 3, and a light snare comping pattern instead of a fixed backbeat. Keep velocities low and varied for a brushed, acoustic feel." },
-          { "@type": "HowToStep", "name": "Add a lead melody or solo", "text": "On a saxophone, trumpet, or lead synth track, write the head melody in the piano roll, or record a solo live over the changes with a MIDI keyboard. Let the melody phrase around the chord changes rather than locking rigidly to the grid." },
-          { "@type": "HowToStep", "name": "Mix with headroom for dynamics", "text": "Use light compression so the natural dynamics of the performance survive, add a short room reverb to glue the instruments together, and leave the master a few dB below full scale before exporting to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set the tempo",
+            "text": "Set the BPM in the transport bar. Relaxed swing sits around 100 to 130 BPM; the example uses 120."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Swing the ride",
+            "text": "Add a drum track and write Ride on every beat with a late offbeat two thirds of the way through beats 2 and 4, plus Hat Closed on 2 and 4. To swing notes you have played, pick a Swing amount in the piano roll and press Quantize. Tracks has no brush kit."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Voice the chords",
+            "text": "On an EP Glow track, write rootless voicings of Dm9, G13, Cmaj9 and Am9, a ii-V-I-vi in C major, and let the bass play the roots."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Comp with space",
+            "text": "Play the chords as short hits on and between the beats instead of holding each one for a whole bar, and vary the rhythm from bar to bar."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Walk the bass",
+            "text": "On an Upright Bass track, write one quarter note per beat: the root and fifth on beats 1 and 3, and a note a half step from the next root on beat 4. Upright Bass sounds an octave below the written notes."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add a melody",
+            "text": "Write a head melody on another instrument track, or record one with a MIDI keyboard or a microphone, and leave gaps for the piano to answer."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Mix with headroom",
+            "text": "Use the mixer's Comp gently, add a little of the Rev plate reverb send, keep the master a few dB below full scale, then export to WAV or MP3."
+          }
         ]
       }
     </script>
@@ -64,82 +92,69 @@
         <h1>How to make jazz music in your browser</h1>
         <p class="art-meta">By Tongkit Leong · September 23, 2026 · 9 min read</p>
 
-        <p class="lede">Jazz is built on extended chords, a swung rhythmic feel, and a walking bassline that outlines the harmony one note at a time — and you can program all three from scratch in the <a href="/studio">Tracks browser studio</a>, with no software to install and no account to create.</p>
-
+        <p class="lede">A swung ride cymbal, a bass that walks through the changes, and chords that answer in short phrases can turn four bars into a small jazz ensemble. Build this C major turnaround in the <a href="/studio">Tracks browser studio</a>, then use it as the foundation for a melody and solo.</p>
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>What makes a track sound like jazz</h2>
-        <p>Jazz draws on a different vocabulary than most popular genres, and a handful of ingredients do most of the work:</p>
+        <h2>Hear the ride carry a 120 BPM swing</h2>
+        <p>Set the studio to 120 BPM and make a four-bar loop in 4/4. Jazz spans a wide range: a ballad under 80 BPM gives long phrases room, relaxed swing often sits around 100–130 BPM, and medium-up or up-tempo playing can reach 140–200 BPM or more. The example sits in the relaxed range, leaving enough space to hear each bass note and chord.</p>
+        <p>Start with a 909 drum track named Swing ride. Use Ride (MIDI 51) on all four beats, with an extra note two thirds of the way through beats 2 and 4. That creates the familiar “ding, ding-a-ding” pattern: the offbeat arrives later than an even eighth, giving the pair a long-short lilt. Repeat it in each bar, with ride velocities between 0.40 and 0.65 so the accents are not identical.</p>
+        <p>Put Hat Closed (MIDI 42) on beats 2 and 4 as a stand-in for the hi-hat pedal, and add only two soft snare accents across the four bars. There are no kick notes in this example. Tracks has no built-in brush kit; the ride and soft snare velocities stand in for brushes rather than reproducing their sound. You can add a soft kick on beat 1 or an occasional light hit elsewhere, and use loose snare accents instead of a fixed backbeat if the arrangement needs more weight.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-jazz-browser.jpg" width="1280" height="720" loading="lazy" alt="The Walking Upright Bass in the piano roll, one quarter note per beat through Dm9, G13, Cmaj9 and Am9, under the swing ride and EP Glow comp clips" />
+          <figcaption>At 120 BPM, listen for the swung 909 ride and the quarter-note Upright Bass walking through Dm9, G13, Cmaj9 and Am9. EP Glow answers with short chord hits rather than holding each chord for a whole bar.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-jazz-browser.mp3"></audio>
+          <a href="/studio#s=1.7VpLj9s4DP4rAc_qwHL8vrWL7qKHBRboPg6DHJRYSdyxJVeW59HB_PcFZcexp1ITd1ug3ckpD3-kPlIkJTJ5hFvIfAKCVRwy-FW26tWaqcUH9unTQrdKMCVbkS8KsfgFCKzrCjLqewRu-ANkj6Ck1JB5BJoNK1FDxT5IBU8EdFHx98UOQaKtIAsI5FxAFuAzXtXyd1ZDdr1CUS54072vmLrhqv9QSlmjvBSQadVyAo1mqluPixwyGqEyxTY3KPEIRQ4ZJH7gr6kXw2DV-7tC7BaqyDkQuClQEnLVVg0QqJne7HGRW8joIPFOFBoIbJjmO6keIIO24QoI3MpiwxFeyRyBtSwfgMCuROWZd-WFaMP93whrIKPeEwHZbAw7Lti65PnBljt2ixoadgcE5Eabj-hJXhXmzbYQ3Tclv-Ulao8JtKJo0B-PsJGt0IZ0znWLUOoTaGrFWY7g8OmJjBbdsrL5P6-6IrCtEPt8bcV0IU2Q57zWe8hwT7ZFqblCuH6okVop72rWYERsWi23W8gCz_MIKN5IwcTG7G6CcXf7uurYeFdLkwd_YgCaj0_mOWpllYlcZmICg8LQpCGBpjdO4asfTrg8g_s9OjiinwiUW2nC6eBT9JyxkkMWEtBM7bhuUF1dmNj2jkt4pGPmmV2yafCuZuhAn9-bDFU5PrqGvGi0VLqQAqtFoTeqbfYmczZ7qVqTcXvW5VLOS4bJo_gtV2tYkbF0n_b9HuaqMBGDHtdSHHhWxT1k9Gmy0lRwXaAZCYFc3omGVTUWqWAk2dOaSh1ckRxjZlgOg20wwi4WjMQiU7R2WAyCiYbO-qkCrJnGyjgksOU8Xx8i67g6BlnvsalwU3zifZhvUPOY8hIDp2JNH2c7VojevkNFR0BXE7NHuCk0ZJB6KYwSMj0CENw506jr3r7LIRNtWZL-UIg8MiyUEmBa98Z43hJNKDlrupqZHEq9sQS9y_Iu-Mzr9ecrdHopga4YeASk4M0el8XiisF9EbmIvEyRFWYn3tq2Eo-p7lrUifbXG6zCijdcvxM5v-9OxKq477L5VpZtV4bCEFNRmCWqFmvbodTIUg4f-EeTosdztNnzcgsEtgof0eWxDhD42J9-hysd2tdL1pzdFGJ3FDTn71QytUrui91-umhkkR2vuiKwkVX9vPzuFfqxzCF7RZPh5rCcFC86qV0Iq9gNb-vuONmZI8Cl1bvyAgLbUkrVOT3nb5vnhw8brhfhYE7oIbrhIn_d35tE_qbb-lbXrTYXb1PdCeQtMn3EEFB4bel2ftCKtZu1WmIZJ7Api3p0d-YsCsPY3J2PV-2Six0eZjQiIKTmfUkenuetuZ3gjay_LYSUQH9qhLEJ4Q5MT4CjcAy-iqL4hEAwwvunmEQj8PIUk7Hm5UwmIzMHaOBbocvzocEcT4dzPB3OtC-a4-lTiieejmcyCc93X3w-NJnj6XSOp9O5kXQyvcaupifza6J7boKl53uQzkgBejJxJyXkZOZOasjs1D2ZZROHn0yzie65eUZnVAc6IxV8C3SZDNCl74hAB3iFx2nDm8b0bdcrlO5OE4-mcb5mx0nMP6zEM37xV62K3V4v3nQtdz-TaR6E3jtnMs9kRrOZdffN89lMJYWczGbo_OFM1xofJhav6BdHFsl_GJRMltWqYGJXzlgaG8SXOKRJ585oAteMJuiHLkk_dFn2Qxd6GdFcRjQ_6ogm8ZLLiOYichH5yUS-2YgmvoxoXtiIJs6XLE3j5deMaJJkuMJHx9Ygntz3reDw2NH41kZiDE6P4MQ66hiDo2NnlVqHHSNwGNo5h1ZwauccnfDGhHN8QvOEc2LV7Nk5p1ZwYOdM7VsY20lT6x6GDk9T6yaGsSM87LvoOXhbt3Fs5YS3dR8jOubt7DXjLY02YTDqNd_-sfitlHcLU0XO7DF7mWl7ecMfbO3lN_jpf9pdfr9f4U81l1_uLf2ftLXsrO5PCDq68Pv-mf8A8E92l3545l8Aln3DmB7ay7DvGK3tJe3RwbNmdHnpLr9vdznEDO9jcAiaY2sY_GDNZf_XKNNbUvTK0F0eV_T9S3t5EbmIvAyRb9ZeRpf28oW1l3nieSHNva9pL_3Y1hGE4zu-HRzMAYdzwKkdPP3p8wzebgEHd7eAg79bwGHDcg5_O9jB3Q528LaDHZwDGzicA3ZxtoMdnO1gB41oDmcr2MXZDnZwtoMdNGJXMLl4OwVc3N0CDv5uAQelZA5_K3g01TkD7DDUDo7t4HSu350CLu5uAQd_t4DDhtH46AwD7GgXewfaVUPtaBdv38rbVW7taJeVVrTzsLCjXVbai6KL96wSakc7ec-quM_-znIOd7eEi79TwmmDW2Jix2eDxNWhoe3a238B">Open this example in the studio</a>
+        </figure>
+        <h3>Place the long and short eighths</h3>
+        <p>In this example the offbeat ride notes are written directly at 1.667 and 3.667 beats from the start of each bar, rather than at 1.5 and 3.5. When entering a new part, the piano roll also offers Straight, Swing 25%, Swing 50%, and Swing 75% in its swing menu. Choose a grid and swing setting, then press Quantize: the setting is applied to note starts by that action, rather than turning swing on continuously. Listen and adjust the placement to suit the phrase; quantizing an already placed part can move its notes.</p>
+        <p>Varying velocities gives the cymbal pulse a sense of motion even though its timing repeats. Swing can also shape eighth-note comping or a melody; the quarter-note walking bass here does not need an offbeat delay. Compare a straight pair with the delayed offbeat and notice how the space before the next beat becomes shorter.</p>
+
+        <h2>Four chords that turn back toward D minor</h2>
+        <p>The progression is Dm9, G13, Cmaj9, Am9: ii–V–I–vi in C major. The ii and V lead toward the home chord, while vi gives the last bar a gentle route back to ii when the loop repeats. Seventh chords supply the essential colour; ninths and thirteenths add colour beyond a plain triad. An eleventh can also colour a suitable voicing, but listen for clashes and leave out notes that obscure the line.</p>
+        <p>Add an instrument track named EP Glow comp and choose <strong>EP Glow</strong>. Its main oscillator sounds at the written pitch, with a quieter layer an octave higher. In the piano roll use these compact voicings, from low to high:</p>
         <ul>
-          <li><strong>Extended chords</strong> — sevenths, ninths, elevenths, and thirteenths instead of plain major and minor triads, which give the harmony its characteristic color and tension.</li>
-          <li><strong>Swing feel</strong> — eighth notes played unevenly, with the first note of each pair held slightly longer than the second, instead of the straight, even eighths used in most electronic and pop music.</li>
-          <li><strong>Walking bass</strong> — a bassline that moves in steady quarter notes, mostly stepwise, connecting one chord to the next rather than holding or repeating the root.</li>
-          <li><strong>Comping, not strumming</strong> — chords played as short, syncopated stabs with space between them, reacting to the soloist rather than filling every beat.</li>
-          <li><strong>Room for dynamics and phrasing</strong> — melodies and solos that breathe around the beat instead of locking rigidly to the grid.</li>
+          <li>Dm9: C4, E4, F4, A4.</li>
+          <li>G13: B3, E4, F4, A4.</li>
+          <li>Cmaj9: B3, D4, E4, G4.</li>
+          <li>Am9: G3, B3, C4, E4.</li>
         </ul>
-        <p>Tracks has what you need for this already built in — a piano roll for writing chords and basslines by hand or by ear, swing and quantize controls for the groove, a drum machine for the ride and brushes, and a mixer with compression and reverb for gluing it together at the end.</p>
+        <p>The bass supplies the missing roots, so the upper part can leave them out. This rootless approach keeps the voicing lighter than stacking every chord tone in one register; another option is to put the root an octave lower. Notice how several notes remain in place or move by a step as the chord changes. That smooth voice leading helps the harmony sound connected even when the piano leaves a gap.</p>
+        <h3>Make the electric piano answer the rhythm</h3>
+        <p>Place short hits instead of whole-bar holds. In bars 1 and 3 the example strikes on beat 1, the swung offbeat after beat 2, and beat 4; bars 2 and 4 strike on beats 1 and 3 and the swung offbeat after beat 4. Each note is 0.27 beats long. These gaps allow the ride and bass to speak and leave room for a soloist; change the rhythm from bar to bar rather than repeating a rigid block.</p>
+        <p>Comping is accompaniment that responds to the rest of the band. Try removing a hit while the melody is busy, then answering a long melody note with a chord. Compare the same voicings as sustained chords and as short stabs in the piano roll: the notes can be identical while the role of the instrument changes completely.</p>
 
-        <h2>Step 1: Set your tempo and turn on swing</h2>
-        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM. Jazz covers a wide tempo range depending on the style:</p>
+        <h2>Walk the roots and approach the next change</h2>
+        <p>Add an <strong>Upright Bass</strong> track named Walking Upright Bass. Write one quarter note per beat, with a little space between notes. This preset sounds one octave below its written piano-roll notes: written D4 sounds as D3, for example. The example uses these written notes, one per beat:</p>
         <ul>
-          <li><strong>Ballad:</strong> under 80 BPM. Slow, spacious, built around long melodic phrases.</li>
-          <li><strong>Relaxed swing:</strong> 100–130 BPM. The classic mid-tempo jazz feel.</li>
-          <li><strong>Medium-up to up-tempo:</strong> 140–200+ BPM. Faster walking bass, denser comping, more energetic solos.</li>
+          <li>Over Dm9: D4, F4, A4, F♯4.</li>
+          <li>Over G13: G3, B3, D4, B3.</li>
+          <li>Over Cmaj9: C4, E4, G4, A♭3.</li>
+          <li>Over Am9: A3, C4, E4, D♭4.</li>
         </ul>
-        <p>Once the tempo is set, turn on swing in the piano roll or step grid. Swing shifts every second eighth note later in its beat, so instead of two evenly spaced notes you get a long-short pattern. Try a swing amount around 55-65% as a starting point, and nudge it until the groove feels like it's leaning forward rather than sitting flat.</p>
-
-        <h2>Step 2: Voice an extended chord progression</h2>
-        <p>Add an instrument track, load a piano or electric piano sound, and open the piano roll. A dependable jazz starting point is a ii-V-I progression — for example Dm7, G7, and Cmaj7 in the key of C. Instead of stopping at plain triads, stack a seventh on top of each chord, and try adding a 9th on the ii and I chords or a 13th on the V chord for extra color.</p>
-        <p>Leave the root out of the upper voicing, or drop it an octave lower, since the bass track will cover it. This "rootless voicing" is a classic jazz piano technique and it makes the chord sound lighter and less cluttered than stacking every note in one register.</p>
-
-        <h3>Comp with space instead of holding chords</h3>
-        <p>Rather than sustaining each chord for a full bar, break the progression into short, syncopated stabs — a chord landing just before or just after a beat instead of squarely on it. Vary the rhythm from bar to bar so the comping reacts and breathes rather than repeating one fixed pattern. This is one of the biggest differences between a jazz comping part and a pop or rock chord part, and it's easy to hear once you try both back to back in the same piano roll clip.</p>
-
-        <h2>Step 3: Write a walking bassline</h2>
-        <p>Add a bass track and open the piano roll. Write one note per beat, mostly quarter notes, moving through the chord tones of whatever chord is currently playing — root, third, fifth, and seventh — plus the occasional passing tone that steps between them. On beat 4 of each bar, choose a note a half step or whole step away from the root of the next chord, so the line leads smoothly into the following change instead of jumping.</p>
-        <p>Keep the line mostly stepwise with an occasional small leap for interest, and let it move in one continuous direction across a bar rather than bouncing back and forth. A good walking bassline should feel like it could be sung from start to end.</p>
-
-        <h2>Step 4: Program a swung ride and brushed drums</h2>
-        <p>Open the drum machine and build a light, acoustic-feeling groove instead of a programmed electronic beat. Program a ride cymbal pattern with the swing feel from Step 1 carrying the pulse, a soft kick landing mostly on beat 1 with occasional light hits elsewhere, and a snare playing loose comping accents rather than a fixed backbeat on 2 and 4.</p>
-        <p>Keep velocities low and uneven across the pattern — jazz drumming leans on dynamic variation far more than a steady, quantized electronic groove does. If your kit includes brush or rimshot samples, layer those in on the snare for a softer, more acoustic texture than a standard snare hit.</p>
+        <p>Beats 1 and 3 outline each chord with its root and fifth. The F♯ approaches G, B approaches C, A♭ approaches A, and D♭ approaches D as the loop repeats; these half-step approaches give the changes forward motion. Chord tones, passing tones and a mixture of steps and small leaps make a useful walking line. Try singing the line, or moving in one direction through a bar, to check that it connects rather than simply bouncing between roots.</p>
+        <p>The bass part is written between G3 and A4, a little over an octave, so the complete line is easy to inspect in the piano roll. Keep its quarter-note pulse steady while changing velocity gently; that contrast lets the swung cymbal and syncopated chords move around a stable foundation. If a bass note clashes with a comp hit, check the chord tone and where the approach note resolves before adding more layers.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
+        <h2>Give the turnaround a head and a solo</h2>
+        <p>The example is an accompaniment, not a finished song. Write a short head melody over the four changes on another instrument track, using chord tones as resting places and passing tones to connect them. A saxophone, trumpet, or lead synth can carry the line; leave spaces where the piano can answer. Let phrases start a little late or linger over a beat instead of making every note land on the grid.</p>
+        <p>Repeat and develop the head over a longer sequence, leave choruses for a solo, and return to the head for an ending. The four-bar loop is a place to practice the interaction, not a rule for the length of a jazz tune. Vary the comping and drum accents between sections so the arrangement breathes while the harmony remains clear.</p>
+        <p>For a more natural performance, connect a <a href="/blog/use-midi-keyboard-browser">MIDI keyboard</a> and record a phrase over the changes, then correct only the notes that need it. You can also record a real instrument or voice with a microphone; the <a href="/blog/record-vocals-in-browser">recording guide</a> covers the same mic setup. A sung or played phrase can suggest a contour that is harder to find by placing every note by hand.</p>
 
-        <h2>Step 5: Add a melody or solo</h2>
-        <p>On a saxophone, trumpet, or lead synth track, write the head melody in the piano roll by hand, following the chord tones and passing tones the same way you did for the bassline. For a more natural performance, connect a <a href="/blog/use-midi-keyboard-browser">MIDI keyboard</a> and record a solo live over the changes — playing a phrase by ear and correcting a few notes afterward almost always sounds more like jazz than programming every note on a rigid grid.</p>
-        <p>Let the melody phrase loosely around the beat rather than snapping every note to the grid. A phrase that starts a fraction late or lingers slightly on a note is part of what makes a jazz performance feel human instead of sequenced.</p>
-
-        <h2>Step 6: Mix with headroom for dynamics</h2>
-        <p>Jazz mixes rely on natural dynamics far more than most modern genres, so mix with a lighter touch than you would for something like house or trap:</p>
-        <ol>
-          <li>Use light compression on the piano, bass, and lead so the performance's natural dynamics come through instead of getting flattened.</li>
-          <li>Add a short room or hall reverb across the mix bus at a low send level to glue the instruments together, as if they were recorded in the same room.</li>
-          <li>Balance the walking bass under the piano and drums so it's felt as much as heard, and check that the comping never buries the lead melody or solo.</li>
-          <li>Leave a few dB of headroom on the master fader instead of pushing it to full scale — jazz benefits from dynamic range rather than being squashed as loud as possible.</li>
-        </ol>
-        <p>When the balance feels right, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
+        <h2>Keep the ensemble dynamic in the mix</h2>
+        <p>Balance the bass under the piano and drums so its motion is audible without covering the chords. If you add a lead, leave it room above the comping. Listen at a lower level as well as a louder one: a quiet snare accent should contribute to the groove without sounding like a fixed rock backbeat.</p>
+        <p>Use the mixer's <strong>Comp</strong> gently on the piano, bass, or lead if a part needs control, preserving the differences between soft and strong notes. The mixer’s <strong>Rev</strong> is a send to a shared plate reverb; use a little on individual tracks for space. The example already has the EP Glow preset's own reverb, so listen before adding more. Keep the master below full scale with a few dB of headroom rather than chasing maximum loudness.</p>
+        <p>When the balance feels right, export WAV for a clean master or MP3 for sharing; the <a href="/blog/export-song-mp3-wav">export guide</a> explains the options. Projects and recordings stay in the browser, though an explicitly created share link can carry supported song data to someone you choose.</p>
 
         <h2>Frequently asked questions</h2>
-
-        <h3>What chords should I use for a jazz progression?</h3>
-        <p>Start with seventh chords instead of plain triads — major 7th, minor 7th, and dominant 7th are the core building blocks. A ii-V-I progression (for example Dm7, G7, Cmaj7) is the single most common jazz chord movement and a reliable place to start writing from.</p>
-
-        <h3>How do I make my piano roll parts swing?</h3>
-        <p>Turn on the swing control in the piano roll or step grid and set it somewhere around 55-65% as a starting point. Swing delays every second eighth note within its beat, turning even pairs of notes into a long-short feel. Apply it to the ride pattern and any comping or bassline part written in eighth notes for a consistent groove.</p>
-
-        <h3>What makes a walking bassline different from a regular bassline?</h3>
-        <p>A walking bassline moves in a steady stream of quarter notes, mostly stepwise, connecting one chord to the next rather than repeating or sustaining the root. It outlines the harmony continuously instead of just anchoring it, which is what gives jazz its sense of constant forward motion.</p>
-
-        <h3>Can I record a real instrument for the melody instead of programming it?</h3>
-        <p>Yes. Tracks supports microphone recording, so you can record a real saxophone, guitar, or vocal melody directly onto a track, or connect a MIDI keyboard over Web MIDI to play and record a piano or synth solo live. See <a href="/blog/record-vocals-in-browser">How to record vocals in your browser</a> for the recording setup, which works the same way for any mic input.</p>
-
-        <div class="cta-card">
-          <div>
-            <h3>Start building your jazz progression now</h3>
-            <p>Piano roll, swing, drum machine, and a full mixer — everything you need, free in your browser, no account required.</p>
-          </div>
-          <a class="btn-primary" href="/studio">Open the studio →</a>
-        </div>
+        <h3>Which chords make a useful jazz turnaround?</h3>
+        <p>Start with Dm7, G7 and Cmaj7 in C, then add a ninth or thirteenth where it suits the melody. This example adds Am9 as a fourth bar and uses rootless upper voicings because the bass plays the roots.</p>
+        <h3>How can a jazz piano roll part swing?</h3>
+        <p>Choose Straight, Swing 25%, Swing 50% or Swing 75% in the piano roll and press Quantize to apply the chosen swing to note starts. Alternatively, place offbeats by hand, as in the example’s ride pattern, and listen to their relationship with the quarter-note pulse.</p>
+        <h3>Why does a jazz bassline walk?</h3>
+        <p>Walking bass usually moves in quarter notes, outlining the current chord while using passing and approach notes to connect to the next one. In this example each bar ends a semitone from the next root, giving the loop a continuous pull.</p>
+        <h3>Can I record a live jazz melody over the changes?</h3>
+        <p>Yes: record a microphone input for a real instrument or voice, or connect a MIDI keyboard to play an instrument track. Leave some space in the phrase so the comping and ride can still be heard.</p>
+        <div class="cta-card"><div><h3>Play through the jazz changes</h3><p>Open the studio to hear the rhythm section and add a melody of your own.</p></div><a class="btn-primary" href="/studio">Open the studio →</a></div>
       </article>
     </main>
 
