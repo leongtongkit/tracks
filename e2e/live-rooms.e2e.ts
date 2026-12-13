@@ -164,12 +164,12 @@ const gridProbe = () => {
         for (const [et, v] of [...r.events].sort((a, b) => a[0] - b[0])) { if (et >= T) break; if (et > t) { pos += (et - t) * rate; t = et } rate = v }
         pos += Math.max(0, T - t) * rate
         if (!buffers.includes(r.buffer)) buffers.push(r.buffer)
-        return { beats: pos * bpm / 60, buffer: buffers.indexOf(r.buffer), maxRate: Math.max(Math.abs(r.rate0 - 1), ...r.events.map(([, v]) => Math.abs(v - 1))) }
+        return { beats: pos * bpm / 60, buffer: buffers.indexOf(r.buffer), maxRate: Math.max(Math.abs(r.rate0 - 1), ...r.events.map(([, v]) => Math.abs(v - 1))), seconds: r.buffer?.duration ?? 0, startedAt: r.off0 }
       }),
     }
   }
 }
-type ProbeRead = { wall: number; recs: { beats: number; buffer: number; maxRate: number }[] }
+type ProbeRead = { wall: number; recs: { beats: number; buffer: number; maxRate: number; seconds: number; startedAt: number }[] }
 
 /** the room's clock as a listener should follow it: seed, then each tempo anchor, read from a raw room socket */
 async function roomClock(url: string) {
@@ -502,8 +502,9 @@ test.describe.serial('a live set', () => {
     await page.waitForTimeout(1_000)
     const r = await read(page, bpm)
     const newest = (match: (buffer: number) => boolean) => [...r.recs].reverse().find((x) => match(x.buffer))!
-    const ms = wrap(newest((b) => b === 0).beats - newest((b) => b > 0).beats, loopBeats) * 60000 / bpm
-    console.log(`SECOND-LOOP: onset ${ms.toFixed(2)} ms off the first loop's grid after a 40 ms listener clock loss`)
+    const first = newest((b) => b === 0), second = newest((b) => b > 0)
+    const ms = wrap(first.beats - second.beats, loopBeats) * 60000 / bpm
+    console.log(`SECOND-LOOP: onset ${ms.toFixed(2)} ms off the first loop's grid after a 40 ms listener clock loss; first loop ${first.seconds.toFixed(4)} s long, started ${first.startedAt.toFixed(4)} s in; second ${second.seconds.toFixed(4)} s long, started ${second.startedAt.toFixed(4)} s in`)
     expect(Math.abs(ms), 'the second loop plays on the first loop\'s grid').toBeLessThanOrEqual(2)
     probed!.clock.close()
     await page.context().close()

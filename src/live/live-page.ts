@@ -1,4 +1,4 @@
-import { beatAtTime, smoothOffset, type Move, type RoomMessage } from '../worker/room-protocol'
+import { beatAtTime, bestOffset, clockSample, type ClockSample, type Move, type RoomMessage } from '../worker/room-protocol'
 import { gridBeat, gridTime, rebase, steer, type Grid, type Steer } from './grid'
 import { t, translateDom } from '../i18n/i18n'
 import { track } from '../daw/analytics'
@@ -22,6 +22,7 @@ const buffers = new Map<string, Promise<AudioBuffer>>()
 let ctx: AudioContext | undefined, master: Channel | undefined, output: GainNode | undefined, echoBus: GainNode | undefined
 let playing = false, ended = false, seeded = false, offset: number | null = null, maxListeners = 0
 let anchorTime = Date.now(), anchorBeat = 0, bpm = 120, crossfade = 0.5, masterFilter = 0.5
+const pings: ClockSample[] = [] // the last few pings' readings of the room clock; see bestOffset
 // this page's grid (room beat -> its own audio time), set at Play; see grid.ts
 let grid: Grid | undefined, steering: Steer = { lag: null, rate: 1 }, steeredAt = 0
 const LOOKAHEAD = 0.25 // seconds: a loop is started this close to its first beat, so no later rate change can move its onset
@@ -80,6 +81,18 @@ function clearSlot(slot: SlotState): void {
   for (const node of slot.nodes) { try { node.stop() } catch { /* already stopped */ } }
   slot.nodes.clear(); slot.audio = undefined; slot.cursor = undefined
 }
+/**
+ * Decoders differ in how much of the encoder's padding they trim, so a loop can decode a little
+ * shorter than its musical length. Give it a silent tail: it then wraps on the beat rather than
+ * early on every pass, and a loop started part way through lands where the grid says.
+ */
+function toMusicalLength(buffer: AudioBuffer, loop: Loop): AudioBuffer {
+  const frames = Math.round(loop.lengthBeats * 60 / loop.origBpm * buffer.sampleRate)
+  if (!(buffer.length < frames)) return buffer
+  const padded = ctx!.createBuffer(buffer.numberOfChannels, frames, buffer.sampleRate)
+  for (let ch = 0; ch < buffer.numberOfChannels; ch++) padded.copyToChannel(buffer.getChannelData(ch), ch)
+  return padded
+}
 function decode(loop: Loop): Promise<AudioBuffer> {
   const key = `${loop.slot}:${loop.seq}`
   let result = buffers.get(key)
@@ -109,7 +122,7 @@ function decode(loop: Loop): Promise<AudioBuffer> {
         } finally { input.dispose() }
       })
     })
-    result = result.catch(error => { console.error('Live loop decode failed', { slot: loop.slot, seq: loop.seq, format: loop.format, error }); throw error })
+    result = result.then(buffer => toMusicalLength(buffer, loop)).catch(error => { console.error('Live loop decode failed', { slot: loop.slot, seq: loop.seq, format: loop.format, error }); throw error })
     buffers.set(key, result)
   }
   return result
@@ -188,15 +201,16 @@ function connect(): void {
   const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/live/${encodeURIComponent(root.dataset.code ?? '')}`)
   socket = ws
   const ping = () => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'ping', t: Date.now() })) }
-  ws.onopen = () => { ws.send(JSON.stringify({ type: 'hello' })); ping(); setTimeout(ping, 250); setTimeout(ping, 500); pingTimer = setInterval(ping, 30_000) }
+  // a few pings while the page settles, so at least one round trip lands while it is not busy
+  ws.onopen = () => { ws.send(JSON.stringify({ type: 'hello' })); ping(); for (const delay of [250, 500, 2000, 4000]) setTimeout(ping, delay); pingTimer = setInterval(ping, 30_000) }
   ws.onmessage = event => {
     let message: RoomMessage
     try { message = JSON.parse(String(event.data)) as RoomMessage } catch (error) { console.error('Live message decode failed', error); return }
-    if (message.type === 'pong') offset = smoothOffset(offset, message.t, Date.now(), message.doNow)
+    if (message.type === 'pong') { pings.push(clockSample(message.t, Date.now(), message.doNow)); if (pings.length > 6) pings.shift(); offset = bestOffset(pings) }
     else if (message.type === 'seed') {
       for (const slot of slots.values()) { clearSlot(slot); slot.channel?.input.disconnect() }
       slots.clear(); anchorTime = message.barClock.doNow; anchorBeat = message.barClock.beat; bpm = message.barClock.bpm
-      if (offset === null) offset = message.barClock.doNow - Date.now()
+      if (offset === null) offset = message.barClock.doNow - Date.now() // one way only: the first pong replaces it
       regrid()
       for (const loop of message.loops) if (loop.type === 'loop') apply(loop)
       const moves = Object.values(message.stateSnapshot) as Move[]

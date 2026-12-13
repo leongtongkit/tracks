@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { beatAtTime, canWrite, deadlineReason, gateWindow, hashesMatch, listenerFull, nextDeadline, reanchorTempo, sha256, smoothOffset, timeAtBeat, type Move, type RoomMessage } from './room-protocol'
+import { beatAtTime, bestOffset, canWrite, clockSample, deadlineReason, gateWindow, hashesMatch, listenerFull, nextDeadline, reanchorTempo, sha256, timeAtBeat, type Move, type RoomMessage } from './room-protocol'
 import { LiveRoom } from './live-room'
 import { LIVE_MAX_SECONDS, LIVE_OPUS_BPS, LIVE_AAC_BPS } from '../daw/looper/live-client'
 
@@ -30,8 +30,10 @@ describe('room protocol', () => {
     expect(timeAtBeat(8, 1000, 0, 120)).toBe(5000)
     const anchor = reanchorTempo(5000, 1000, 0, 120, 60)
     expect(beatAtTime(9000, anchor.anchorTime, anchor.anchorBeat, anchor.bpm)).toBe(12)
-    expect(smoothOffset(null, 1000, 1100, 1070)).toBe(20)
-    expect(smoothOffset(20, 1000, 1100, 1080)).toBe(22)
+    expect(clockSample(1000, 1100, 1070)).toEqual({ offset: 20, rtt: 100 })
+  })
+  it('reads the room clock from the quickest recent round trip, so a slow reply moves nothing', () => {
+    expect(bestOffset([clockSample(1000, 1040, 1025), clockSample(2000, 2010, 2010), clockSample(3000, 3900, 3050)])).toBe(5)
   })
   it('enforces caps, deadlines, roles, and the sliding window', async () => {
     expect(listenerFull(99)).toBe(false); expect(listenerFull(100)).toBe(true)

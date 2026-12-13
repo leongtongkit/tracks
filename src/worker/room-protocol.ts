@@ -23,7 +23,15 @@ export const LISTENER_CAP = 100
 export const beatAtTime = (time: number, anchorTime: number, anchorBeat: number, bpm: number) => anchorBeat + (time - anchorTime) * bpm / 60_000
 export const timeAtBeat = (beat: number, anchorTime: number, anchorBeat: number, bpm: number) => anchorTime + (beat - anchorBeat) * 60_000 / bpm
 export const reanchorTempo = (time: number, anchorTime: number, anchorBeat: number, bpm: number, nextBpm: number) => ({ anchorTime: time, anchorBeat: beatAtTime(time, anchorTime, anchorBeat, bpm), bpm: nextBpm })
-export const smoothOffset = (previous: number | null, sent: number, received: number, server: number) => previous === null ? server - (sent + received) / 2 : previous * 0.8 + (server - (sent + received) / 2) * 0.2
+/** one ping's reading of the room clock: room time less this page's at the round trip's midpoint, and how long the round trip took */
+export type ClockSample = { offset: number; rtt: number }
+export const clockSample = (sent: number, received: number, server: number): ClockSample => ({ offset: server - (sent + received) / 2, rtt: received - sent })
+/**
+ * The room clock from the last few pings: the quickest round trip's reading. A slow reply (a busy
+ * or background tab, a queued packet) most likely spent its delay on one leg, which moves the
+ * midpoint; an average would let every slow reply move the clock, and the beat grid with it.
+ */
+export const bestOffset = (samples: readonly ClockSample[]) => samples.reduce((best, sample) => sample.rtt < best.rtt ? sample : best).offset
 export const canWrite = (role: Role, type: string) => role === 'performer' ? type !== 'hello' : type === 'hello' || type === 'ping'
 export const hashesMatch = (stored: string | undefined, supplied: string) => {
   if (!stored || stored.length !== supplied.length) return false

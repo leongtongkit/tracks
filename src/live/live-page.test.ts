@@ -16,12 +16,13 @@ let click: () => void
 let starts: ReturnType<typeof vi.fn>
 let nativeDecode: ReturnType<typeof vi.fn>
 let audio: { currentTime: number }
+let sources: Record<string, unknown>[]
 const param = () => ({ value: 0, setTargetAtTime: () => {} })
 const node = () => ({ connect: () => {}, disconnect: () => {}, gain: param(), frequency: param(), Q: param(), delayTime: param() })
 
 beforeEach(async () => {
   vi.resetModules(); vi.useFakeTimers(); vi.setSystemTime(10000); media.fail = false
-  starts = vi.fn(); nativeDecode = vi.fn().mockResolvedValue({ duration: 2 })
+  starts = vi.fn(); nativeDecode = vi.fn().mockResolvedValue({ duration: 2 }); sources = []
   elements = {}
   for (const id of ['live-root', 'song', 'count', 'state', 'play', 'volume']) elements[id] = { dataset: {}, value: '1', addEventListener: (name: string, fn: () => void) => { if (id === 'play' && name === 'click') click = fn } }
   elements['live-root'].dataset = { code: 'ABCDEFGH' } // a room page always carries its code
@@ -32,8 +33,8 @@ beforeEach(async () => {
     state = 'running'; currentTime = 1; destination = node()
     constructor() { audio = this }
     createGain = node; createBiquadFilter = node; createDelay = node
-    createBufferSource() { return { connect: () => {}, start: starts, stop: () => {}, playbackRate: { value: 1, setValueAtTime: () => {} } } }
-    createBuffer(_channels: number, length: number, rate: number) { return { duration: length / rate, copyToChannel: () => {} } }
+    createBufferSource() { const source = { connect: () => {}, start: starts, stop: () => {}, playbackRate: { value: 1, setValueAtTime: () => {} } }; sources.push(source); return source }
+    createBuffer(_channels: number, length: number, rate: number) { return { duration: length / rate, length, sampleRate: rate, copyToChannel: () => {} } }
     decodeAudioData = nativeDecode
     resume() { return Promise.resolve() }
   })
@@ -60,6 +61,15 @@ describe('late live loops', () => {
     await flush()
     expect(starts).toHaveBeenCalledOnce()
     expect(starts).toHaveBeenCalledWith(1, offset)
+  })
+  it('loops a decode that came out short on its musical length, and starts it part way through on the grid', async () => {
+    await join()
+    nativeDecode.mockResolvedValue({ duration: 1.8, length: 180, sampleRate: 100, numberOfChannels: 1, getChannelData: () => new Float32Array(180) })
+    receive({ type: 'loop', slot: 'a', clipId: 'x', lengthBeats: 4, origBpm: 120, format: 'm4a', b64: 'AA==', seq: 2 })
+    await flush()
+    // beat 10 of a 4 beat (2 s) loop is half way: 1 s in, not half of the short 1.8 s decode
+    expect(starts).toHaveBeenCalledWith(1, 1)
+    expect(sources[0].loopEnd).toBe(2)
   })
   it('logs native decode rejection and starts using the fallback', async () => {
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -96,6 +106,14 @@ describe('the listener grid', () => {
     expect(starts).toHaveBeenCalledTimes(2)
     // beat 12 sits at audio time 2 on the grid loop a plays on; placing it by the wall clock would put it 40 ms early
     expect(Math.abs(starts.mock.calls[1][0] - 2)).toBeLessThan(0.002)
+  })
+  it('keeps the room clock when a pong sat in a busy tab, so the loops play on', async () => {
+    await join(); receive(loop('a', 2)); await flush()
+    receive({ type: 'pong', t: Date.now() - 20, doNow: Date.now() - 10 }) // a quick round trip: the room clock is this page's
+    // a pong that waited 4 s in a busy tab reads the room 2 s behind; averaging it in would move the grid past a restart
+    receive({ type: 'pong', t: Date.now() - 4000, doNow: Date.now() - 4000 })
+    vi.advanceTimersByTime(50); await flush()
+    expect(starts).toHaveBeenCalledOnce()
   })
   it('anchors a re-anchor on the room time it carries, so one that reached a busy tab late restarts nothing', async () => {
     await join(); receive(loop('a', 2)); await flush()
