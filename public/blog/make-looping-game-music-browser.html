@@ -82,68 +82,52 @@
         <h1>How to make looping game music in your browser</h1>
         <p class="art-meta">By Tongkit Leong · November 6, 2026 · 7 min read</p>
 
-        <p class="lede">Looping game music is a short piece, usually 8 to 32 bars, whose last bar leads straight back into its first so the seam is never noticed. You can write one for free in the <a href="/studio">Tracks browser studio</a>, then export a WAV and trim it to the exact loop length.</p>
-        <p>Want a head start? <a href="/studio?template=game">Open the game music starter song</a> in the studio and change it as you go.</p>
+        <p class="lede">A game loop has to make its last moment feel like a path back into its first. This four-bar exploration cue uses a small melody, a chord change and a steady groove to make that return easy to hear; you can open it in the <a href="/studio">Tracks browser studio</a> and build a longer level theme from it.</p>
+        <p>For another starting point, <a href="/studio?template=game">open the game music starter song</a> and change it as you go. Unlike <a href="/blog/background-music-for-videos">background music for a video</a>, a game loop may play for ten minutes without a fade, so its seam and its ability to stay comfortable matter as much as its first impression.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>What makes game music loop well?</h2>
-        <p>A player might hear your track for ten minutes on one level. So a good loop has three traits: the end resolves back to the start, nothing in it demands attention, and it has enough small variation that repeats do not feel identical.</p>
-        <p>This is different from <a href="/blog/background-music-for-videos">background music for a video</a>, which plays once and fades out. A game loop never fades out, so the seam is the whole job.</p>
+        <h2>Choose a pace for the player's journey</h2>
+        <p>Match the tempo to the scene. These are starting points, not rules: 60 to 90 BPM can suit menus, exploration and calm towns; 100 to 130 BPM can support platforming, puzzles and light action; 140 BPM and up can add urgency to boss fights, races and chases. The <a href="/blog/bpm-by-genre-cheat-sheet">BPM by genre cheat sheet</a> has more reference speeds.</p>
+        <p>Our cue is in A minor at 128 BPM and uses four bars of 4/4, about 7.5 seconds per pass. That short length makes the return easy to inspect, but it can become tiring in a game: extend the idea to 8 or 16 bars with small changes. At 120 BPM in 4/4, 16 bars last 32 seconds, a useful balance between variety and file size. A two-bar loop can become tiring quickly.</p>
 
-        <h2>Step 1: Pick a tempo and a length</h2>
-        <p>Match tempo to the mood of the scene:</p>
-        <ul>
-          <li><strong>60 to 90 BPM:</strong> menus, exploration, calm towns.</li>
-          <li><strong>100 to 130 BPM:</strong> platforming, puzzles, light action.</li>
-          <li><strong>140 BPM and up:</strong> boss fights, races, chases.</li>
-        </ul>
-        <p>Aim for 8 or 16 bars. At 120 BPM in 4/4, 16 bars lasts 32 seconds, which is long enough to avoid obvious repetition and short enough to keep the file small. The <a href="/blog/bpm-by-genre-cheat-sheet">BPM by genre cheat sheet</a> has more reference speeds.</p>
+        <h2>Make the final harmony point back to the beginning</h2>
+        <p>In the piano roll, give the <strong>Lantern chords</strong> track the Warm Pad preset. Enter one chord per bar: A minor (A3, C4, E4), F major (F3, A3, C4), C major (C3, E3, G3), and E major (E3, G♯3, B3). Hold each for 3.7 beats. The G♯ in the final E major chord is borrowed from A harmonic minor; it leads up to A when the first chord returns.</p>
+        <p>That last chord is a deliberate alternative to the all-natural-minor i–VI–III–VII progression: in A minor, Am–F–C–G also returns to Am, with a gentler pull. Try both and listen to the transition. The guides to <a href="/blog/chord-progressions-piano-roll">chord progressions in the piano roll</a> and <a href="/blog/major-minor-scales-piano-roll">major and minor scales</a> show how to enter chords and choose a key.</p>
+        <p>Add <strong>Walking roots</strong> with the Sub Sine preset. Play A2, F2, C2 and E2 under their respective chords, twice per bar on beats 1 and 3, each 1.6 beats long. The same rhythm in the last and first bars keeps the bass from stumbling at the seam; the changing roots tell the listener where the harmony is going.</p>
 
-        <h2>Step 2: Write chords that come back home</h2>
-        <p>Open the piano roll in the <a href="/studio">studio</a> and write one chord per bar. The trick for looping is to make the final chord pull toward the first. A progression like i, VI, III, VII in a minor key does this naturally, because the last chord sets up the return to i. See <a href="/blog/chord-progressions-piano-roll">chord progressions in the piano roll</a> for how to enter them, and <a href="/blog/major-minor-scales-piano-roll">major vs minor scales</a> if you are choosing a key.</p>
-        <p>Add a bass track that plays the root of each chord. Keep the bass pattern identical on the last bar and the first bar so the rhythm does not stutter at the seam.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-looping-game-music-browser.jpg" width="1280" height="720" loading="lazy" alt="A four-bar game loop in Tracks with the loop region marked on the ruler and Loop turned on: a melody open in the piano roll above chord, bass and 808 drum tracks" />
+          <figcaption>Listen to one pass of a four-bar exploration loop at 128 BPM in A minor: FM Whistle plays the melody, Warm Pad holds A minor, F, C and E major, Sub Sine plays the roots and light 808 drums keep time. The ruler marks the four bars and Loop is on, so in the studio it repeats with no gap.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-looping-game-music-browser.mp3"></audio>
+          <a href="/studio#s=1.7VpLb9s4EP4rxpzZQJQlWdatC-wCBbZAgS62h8AHWqRtIZKokpTTbOD_vhg9bCqha6toi7TRqVb1zYPDmeF8oR5hD4lPoGSFgAT-ZqURqpxVzOxmuZQVEFhXBSTUjwnciQdIHkFJaSBZEtApy1GqyEqp4EDAZIX4mG0RVNYFJAEBLkpIAnwnikq-ZxUktysUFaXQ7e-CqTuhuofGaPIIsoTEqFoQ0IYpA4lHQJQcEhqhMsXSO5R4hIxDAoIvloILDseVfMAVFCKX_AEI3GUoCvqhNDsgUDGT7tDKHhJ6FPnr_ezTLtMmF0AgZUZspXqABHLBUPFeZqlAoUJyhFcyR9XbPMNH78YLcSlf_kWYhoR6BwJSp42TomTrXPB-Sfdsjxp0VqIpmZrmmRLQosiapW7wFf7IxV7kqH4REqjLTGNgHiGVdWkaES5MjVjqE9CVQl8T7yY8HIhldsNybdll95ZZ7-tmfwmrKwKbArFPAq2YySQkcxStzA7R8wMazI1QiDcPFfqWy_uKaY37Xhu52UASeJ5HQAktS1amzQbHmIH7t0XrjnczbyriH0zFXrEo96iVFU0OsyYt0Dj-QJ_7jVTPPWnBmEQDdNCBfYwt5BvZ5NMwgRQzApKQgGFqK4xGdVXWpLh3MuGR1i-v2SSXBu9mhA4M-ZemUhXHV7fAM22kMpkssWtkJlW13gmFQd1JVWN0qx3Tzf9wkTOsHiX2Qq1hRWzprvy79OEqaxIG421k2ftZZF8goYeBpaHgOsNlxAS4vC81KypsVoEl2bk16DZ9JCI7ZTqZdsu6NQxt9WKBJRY1vWuLzSA4aggP_eKHCrB1NhYwPTZC8HWfVuHAehewYYfM_sOiwJzhIkXVjSOdVJs5BdNdom1ZVnbp3LV2zAjgqi6aWNxlBhKIvRisglyeAAhuo9moa3--45CUdZ6T7nSIPHI0tCTAjOmW42E9KJELptuuGfc9vwkExpfxNvuaf2-fW2j1UgJtM_AIyFLoHZrFeGB2TyKTyOsUWWF1yrrkG4mnVDsftaLdmINtWAktzLuSC-wQh6ZVtNW8l3ld9A2wYmVjoaixuXWNSstcHh_E56ZCT6eo3ol8AwQ2Cl_R-akNEPjcnex948LldZKVYHdZuT0JNqfvUHLplNxl293QaOSQta2uCKSyqJ72353CMOYckjc0ticHq3fRQetCWMHuRF21x8m2OQPOafVuvIDAJpdStTHn4k-tn-DZcbgIj8sJPURrUfK33dhU8j_ana9NVWOz7po7AV6jp4-YAQqHlnbjj1qxdbPaSOziBNI8q6wZOl2G6cJbBmCP3Lkot3ia0YhAKY3oOvLxPa9VP9N000K0JNBPcX6TwS2YusAL_wiOYgvsO8GBW_PcCY5OYAsbjMCGF5yIQgscdWB641ydrTd2hm3hxC4vhHgQNercENuLwYY4d-SsbveWUKfX1L0lwRnV7k05qY4iG-3clii2HFlhjWuhdTNM3q5QuknxOQs2vifW8Izw4ijI9bVM8RNTxexDwwotnlj9KJp4gTi9wQAeJ7XQxRPDE3fyB9wpHjK2UXYvm51blC2yzUYvhyieBnjs9_5pfr-OJ9LFM564eMITMWOvIIrLjvmFHfOLW55Ib-KnPLGd9LsZXneHddt7JpL4M0liaLG9E00LwhfMEn3MmSNLjCyvJ5Y4iUwir0Pku7HEIJxo4uuiiXQZhYItwvE0cY7x7caF8ER3Qnu6d2HxlLgaG7ixgcuH-QjsGX9d2HP-xg5sEF-PDf0R2NCNPdK4axS7wdEY8NIGn-VlfhpEG76JwWJYOVb6DOeEq2nZx3o9-9jOqhYtW7cD-w-_vnvjf5WpLH-Ji7TfhZWFl27vrru7w148uI6L-8s76k-3dy-JmD1hWLGTmb00YtbPSi0zs3iZLTTRsklkEnkVItPl3cTKvo2VzRllnKfxeFZGm2Tp2EjovM7xr4cGLqj7kii6Hho7oHP3pR11resc1rkwz411rsy75tYp5hFN115g3Tpl252ZxV48a8_lI7_pH9385l2ZmSG3qdt57OffOf16HOM3YTbf77vEI1mh_Y3T4sRWJm4zcZuJ20zcZhKZRF4Yt8E_mU_k5jWRm5DPvSVLv-HKqR1uHCxg8P2ZE2xdzLi_TDyj2flh4hWK269JnsGD091MYPt8GT23vR6lfD5OeTAm2E7N52ISjQj2YoziYFQ8wnHxiEYpX4xTHo8J9nJMTOjFonF_PHqF6nhURJbjIkJHVs7I0qEXK34QxFE1Ty-WjvvD12tUjyt5OrLm6bgKoleV0LO_oKz6gb4d7_8H">Open this example in the studio</a>
+        </figure>
 
-        <h2>Step 3: Add drums and a small hook</h2>
-        <p>Program a steady drum pattern with the drum machine and keep it simple. A kick on the beat, a snare on 2 and 4, and a hi-hat pattern are enough. If the loop is 16 bars, change the last bar slightly, perhaps a short fill, so the loop has a sense of motion. Our guide to <a href="/blog/how-to-program-drum-fills">programming drum fills</a> shows how, and <a href="/blog/hi-hat-patterns-groove-browser">hi-hat patterns</a> helps keep the groove from feeling stiff.</p>
-        <p>For the melody, use three to five notes and repeat a short phrase. Game themes stick because they are simple. Chiptune-style sounds from the synth fit many games, and the <a href="/blog/make-chiptune-music-browser">chiptune guide</a> covers that sound in detail.</p>
+        <h2>Give the path a memorable voice</h2>
+        <p>Use FM Whistle on <strong>Path melody</strong> for a clear lead distinct from the square-wave sound often associated with chiptune. In bar 1 play A4, C5, D5 and E5, one on each beat; in bar 2 play E5, D5 and C5, letting the C last 1.5 beats. Bar 3 answers with G4, A4, C5 and A4. Bar 4 plays B4, D5, B4 and G♯4, so that final G♯ can rise a semitone into the opening A. All the other lead notes last 0.75 beats.</p>
+        <p>Listen to that last note and the first note together, not just the ending in isolation. The small gap after G♯ gives the return room to breathe, while the repeated notes and similar rhythms make a hook a player can remember. Three to five notes in a phrase can be enough; repeat the idea rather than putting a different tune in every bar. For a different game palette, the <a href="/blog/make-chiptune-music-browser">chiptune guide</a> explores synth sounds inspired by older games.</p>
 
-        <h2>Step 4: Keep the mix quiet and comfortable</h2>
-        <p>Game music sits under footsteps, voices, and effects, and players hear it for hours. Pull the faders down, keep the master well below clipping, and tame harsh highs with a high-cut or gentle EQ. The <a href="/blog/gain-staging-avoid-clipping">gain staging guide</a> explains how to check headroom.</p>
+        <h2>Keep the level moving with light drums</h2>
+        <p>On <strong>Light 808 drums</strong>, place kicks on beats 1 and 3 and snares on 2 and 4 in every bar. Put closed hi-hats halfway between each beat. The backbeat gives movement without a big finish or a crash that makes the repeat sound like a restart; keep the hats quieter than the kick.</p>
+        <p>For a longer 16-bar version, change the last bar slightly with a short fill, while preserving a clear route back to beat 1. The guides to <a href="/blog/how-to-program-drum-fills">programming drum fills</a> and <a href="/blog/hi-hat-patterns-groove-browser">hi-hat patterns</a> offer ways to add variation without making the groove stiff. A simple kick, snare and hat pattern is enough if it leaves the melody space.</p>
+
+        <h2>Audition the seam and leave room for the game</h2>
+        <p>Drag on the arrange-view ruler around the four bars, turn on Loop, and press play. The example already has its four-bar region marked. Listen through the boundary several times: shorten a note that clicks at the cut, remove a last-beat hit that collides with beat 1, and check whether a sustained pad creates a sudden volume jump. For a longer arrangement, a pad can begin in the preceding bar to make a later section's entrance less abrupt; check the actual loop boundary separately.</p>
+        <p>Game music sits under footsteps, voices and effects, and may be heard for hours. Pull the faders down, keep the master below clipping, and use a high-cut or gentle EQ if a sound's highs are harsh. The <a href="/blog/gain-staging-avoid-clipping">gain staging guide</a> explains headroom. Listen at a modest level with representative sound effects as well as on its own; a part that sounds exciting once can become distracting after many passes.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 5: Test the loop before you export</h2>
-        <p>Drag on the ruler in the arrange view to set the loop region around your bars, then press play and listen to the seam several times. Check for these problems:</p>
-        <ul>
-          <li><strong>A click:</strong> a note cut off right at the loop point. Shorten the last note or let it end a hair early.</li>
-          <li><strong>A rhythm stumble:</strong> the last beat and the first beat are too close together, or the last bar has an extra note.</li>
-          <li><strong>A sudden volume jump:</strong> a sustained pad that starts at full volume on bar one. Start it earlier in the previous bar instead.</li>
-        </ul>
-
-        <h2>Step 6: Export and trim to the loop point</h2>
-        <p>When you bounce the song to WAV or MP3, the export keeps a short tail after the last note so reverb and delay can ring out. That is good for a normal song and a problem for a loop, because the tail leaves silence or extra sound after your last bar. Open the WAV in any audio editor and trim it to exactly the loop length, or use your game engine's loop-point settings. The <a href="/blog/export-song-mp3-wav">export guide</a> covers the file formats.</p>
-        <p>Keep reverb and delay short on a loop so the trimmed seam stays clean.</p>
-        <p>Prefer WAV for games. MP3 files carry a small gap at the start and end, which can make a loop audibly hiccup. Your project stays on your device, and nothing is uploaded. Save the <code>.tracks.json</code> project file so you can edit the loop later.</p>
-
-        <h2>Common mistakes</h2>
-        <ul>
-          <li><strong>A loop that ends with a big finish:</strong> a cymbal crash or final chord sounds like an ending, so the loop feels like it restarts rather than continues.</li>
-          <li><strong>Too short:</strong> a 2-bar loop is tiring within a minute. Go to 8 bars or more.</li>
-          <li><strong>Too many ideas:</strong> if every bar differs, players cannot hum it. Repeat a hook.</li>
-          <li><strong>Exporting MP3:</strong> use WAV so the loop point stays sample-accurate.</li>
-        </ul>
+        <h2>Prepare the repeat for a game engine</h2>
+        <p>Use <strong>Export WAV</strong> for a game loop. Tracks renders the whole song and adds a 2.5-second tail for releases, reverb and delay; its rendering also schedules the first note 0.05 seconds into the file. In an audio editor, align the musical start and trim or set loop points to the exact duration of the bars, then audition the resulting file repeatedly in the target engine. At 128 BPM, four bars of 4/4 span 7.5 seconds. The <a href="/blog/export-song-mp3-wav">export guide</a> covers file formats.</p>
+        <p>Keep reverb and delay short and check the cut: removing a tail can itself create a bump, so a loop-point setting or careful tail treatment may be needed. WAV is preferable for sample-accurate loop work; MP3 encoding can introduce padding that produces a hiccup in some playback systems. Use <strong>Save</strong> to keep a <code>.tracks.json</code> project file for later edits. Your project stays on your device.</p>
 
         <h2>Frequently asked questions</h2>
-
-        <h3>How long should game music loop be?</h3>
-        <p>Most background loops run 30 seconds to 2 minutes. Eight to 32 bars at a moderate tempo is a practical range.</p>
-
+        <h3>How long should a game music loop be?</h3>
+        <p>Eight to 32 bars at a moderate tempo is a practical range, and many background loops run from around 30 seconds to two minutes. The four-bar example is a compact starting point: extend it and vary a phrase or drum fill if the repetition becomes obvious.</p>
         <h3>Can I use music I make in Tracks in my game?</h3>
-        <p>Music you compose yourself from your own notes and drum patterns is yours. Check the license on any samples or SoundFont files you import. The <a href="/blog/music-ownership-copyright-explained">music ownership guide</a> has more.</p>
-
-        <h3>Do I need to install anything?</h3>
-        <p>No. Tracks runs in a modern desktop browser with no account or download.</p>
+        <p>Music you compose yourself from your own notes and drum patterns is yours. Check the license on any samples or SoundFont files you import; the <a href="/blog/music-ownership-copyright-explained">music ownership guide</a> has more.</p>
+        <h3>Can I build a game loop without installing software?</h3>
+        <p>Tracks runs in a modern desktop browser with no account or download. You can write the notes there, then export the audio for preparation and testing in your game.</p>
 
         <div class="cta-card">
           <div>
