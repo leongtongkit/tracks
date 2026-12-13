@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>How to make drill music in your browser | Tracks</title>
-    <meta name="description" content="Step-by-step guide to programming drill beats in your browser — sliding 808s, triplet hi-hat patterns, off-beat kicks, and a dark, sparse arrangement, all in the Tracks free studio with no download required." />
+    <meta name="description" content="Make a drill beat in your browser at 142 BPM: an Acid Line bass that slides where notes overlap, a snare on beat 3, clustered 808 kicks, triplet hat rolls and sparse String Ensemble lines, in the free Tracks studio." />
     <link rel="canonical" href="https://freetracks.app/blog/make-drill-music-browser" />
     <meta property="og:title" content="How to make drill music in your browser" />
     <meta property="og:description" content="Program a sliding 808 bassline, triplet hi-hat patterns, an off-beat kick, and a dark string or piano loop from scratch in the Tracks browser studio — no install, no account, no cost." />
@@ -21,15 +21,43 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make drill music in your browser",
-        "description": "Build a complete drill beat in the Tracks browser studio — program an off-beat kick, a sliding 808 bassline, triplet hi-hat patterns, and a dark string or piano loop, then arrange and export.",
+        "description": "Build an 8-bar drill beat in C minor at 142 BPM: a snare on beat 3, clustered 808 kicks, hats with triplet rolls, an Acid Line bass that slides where notes overlap and sparse String Ensemble phrases.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Drill typically runs 130 to 150 BPM, though many producers write it as 65 to 75 BPM in half-time so the triplet hi-hat pattern is easier to place by ear." },
-          { "@type": "HowToStep", "name": "Program the off-beat kick and snare", "text": "Open the 808 or 909 drum machine. Place the snare or clap on beat 3 only, then place kicks in short, syncopated clusters that land ahead of or behind the beat rather than on it, leaving noticeable gaps of silence between hits." },
-          { "@type": "HowToStep", "name": "Program triplet hi-hat patterns", "text": "Fill in closed hi-hats using a triplet subdivision instead of straight 16th notes, then group them into short three- or four-hit runs with a slight velocity taper so they roll rather than tick evenly." },
-          { "@type": "HowToStep", "name": "Write a sliding 808 bassline", "text": "Add a synth track tuned to a sine or lightly saturated low tone. In the piano roll, write a bassline that follows the chord root notes, gliding between notes so the pitch slides continuously, and let single 808 notes ring across several bars." },
-          { "@type": "HowToStep", "name": "Add a dark string or piano loop", "text": "On a separate track, use a string patch, a minor-key piano SoundFont, or an FM bell tone to loop a short, moody phrase in a minor or Phrygian-flavored scale, leaving space between phrases rather than playing continuously." },
-          { "@type": "HowToStep", "name": "Arrange with sparse space", "text": "Structure the beat around a stripped intro, a verse where the drums lock in, and a hook where the 808 and hats sit at their busiest, keeping the arrangement sparser overall than most other trap-adjacent genres." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Compress the 808 for a consistent low end, sidechain it lightly against the kick, keep the triplet hats from clipping with a limiter, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set 142 BPM",
+            "text": "Set the tempo between 130 and 150 BPM in the transport bar. The example uses 142, which feels like 71 because the snare lands once per bar."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Place the snare on beat 3 and cluster the kicks",
+            "text": "Add an 808 drum track, put the snare on step 9 (beat 3) in every bar and place kicks in twos and threes that dodge it, with a quiet ghost snare now and then."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Roll the hats in threes",
+            "text": "On a second drum track, put closed hats on the eighth notes, then switch to the Piano roll view, set Grid to 1/32 and draw short three-hit rolls with rising velocity into the next bar."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add an Acid Line bass that slides",
+            "text": "Add a synth track with the Acid Line preset, which is set to legato with a 70 ms Glide and sounds an octave below the written note. Make notes overlap to slide between them."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Keep the bass off the kick",
+            "text": "Start each slide on a sixteenth no kick uses, such as the and of beat 3, so bass and kick take turns."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Write a sparse string line",
+            "text": "Add a String Ensemble track and write two or three long notes, then leave the rest of the bar empty. Send the strings to the reverb with the Rev dial."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Arrange by removing parts and mix",
+            "text": "Use the M button to try sparser sections, compress the bass with a slow attack, duck it from the drums, keep the hats down, then export a WAV or MP3."
+          }
         ]
       }
     </script>
@@ -64,93 +92,100 @@
         <h1>How to make drill music in your browser</h1>
         <p class="art-meta">By Tongkit Leong · August 5, 2026 · 8 min read</p>
 
-        <p class="lede">Drill runs on an off-beat kick pattern, a sliding 808 bassline, and triplet hi-hat rolls, all sitting in a sparser arrangement than most trap-adjacent genres — and you can program all of it from scratch in the <a href="/studio">Tracks browser studio</a> with no software to install and no account to create.</p>
+        <p class="lede">A drill beat is mostly about what you leave out. A bass that slides, snares that land late, hats that roll in threes and a cold string line with gaps in it, all at around 140 BPM but felt at half that. You can build the whole thing in the <a href="/studio">Tracks browser studio</a> with nothing to install and no account.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a drill beat</h2>
-        <p>Drill shares some DNA with trap — the sliding 808, the half-time snare, the minor-key darkness — but a handful of details set it apart:</p>
+        <h2>Drill at 142 BPM, felt at 71</h2>
+        <p>Most drill is written between 130 and 150 BPM, and 140 to 145 is the usual middle. The beat is felt at half that: the snare falls once per bar, on beat 3, so a 142 BPM project walks like a 71 BPM one. Set the tempo first, in the BPM box of the transport bar. Everything after it (where the hats sit, how long the bass rings) depends on that pulse.</p>
+        <p>The example in this guide is 8 bars at 142 BPM in C minor, and it has four tracks. Each one carries a single job:</p>
         <ul>
-          <li><strong>Off-beat kick placement</strong> — kicks land in short, syncopated clusters that dodge the downbeat rather than anchoring it, leaving deliberate silence around the snare.</li>
-          <li><strong>Triplet hi-hats</strong> — instead of straight 16th-note grids, hats are grouped in threes, giving the beat a rolling, slightly lopsided swing that's the clearest fingerprint of the genre.</li>
-          <li><strong>Sliding 808</strong> — the same gliding bass tone trap uses, but often held longer and left more exposed, since drill arrangements leave it more room to breathe.</li>
-          <li><strong>Sparse, cold arrangement</strong> — drill tends to strip elements out rather than pile them up, favoring space and tension over density.</li>
-          <li><strong>Dark string or piano melody</strong> — short minor-key phrases, often orchestral or piano-based rather than synth plucks, played with noticeable gaps rather than a continuous loop.</li>
+          <li><strong>Sliding bass:</strong> the Acid Line preset, with overlapping notes that glide into each other.</li>
+          <li><strong>Kick and snare:</strong> an 808 drum track, with the snare on beat 3 and the kicks in clusters that dodge it.</li>
+          <li><strong>Hats:</strong> a second 808 drum track, closed hats on the eighth notes with triplet rolls at the end of the bar.</li>
+          <li><strong>Dark strings:</strong> the String Ensemble preset playing short minor phrases with silence between them.</li>
         </ul>
-        <p>Tracks covers all of it out of the box — the 808/909 drum machine for the kick and hats, a subtractive synth for the sliding bass, a piano roll for writing every part, and a mixer with sidechain ducking to keep the low end under control.</p>
+        <p>The chords go Cm for two bars, A flat for two, Cm again, then G minor. Every note is in C natural minor, so nothing needs to be corrected by ear. Each part below says what to draw and why.</p>
 
-        <h2>Step 1: Set your tempo</h2>
-        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar.</p>
-        <ul>
-          <li><strong>Typical range:</strong> 130–150 BPM, which most drill producers write and hear as 65–75 BPM in half-time.</li>
-          <li><strong>140 BPM</strong> is a solid, genre-typical default if you're starting from scratch.</li>
-          <li>Writing at the doubled tempo (rather than the felt half-time tempo) makes it easier to place triplet hi-hat subdivisions precisely on the grid.</li>
-        </ul>
-        <p>Lock the tempo in before programming hats — the triplet feel only reads correctly once the grid and the felt pulse line up.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-drill-music-browser.jpg" width="1280" height="720" loading="lazy" alt="The Tracks studio with the drill beat on four tracks and the Sliding bass Instrument tab open, showing the voice mode set to Legato and the Glide knob at 70 ms, with clustered kicks, triplet hat rolls and sparse strings over eight bars at 142 BPM in C minor" />
+          <figcaption>Listen for the bass sliding between notes where they overlap by a quarter beat (Acid Line is set to legato with Glide at 70 ms), the main snare falling only on beat 3, and the three-hit hat rolls at velocities 0.45, 0.6 and 0.8 tumbling into each new bar.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-drill-music-browser.mp3"></audio>
+          <a href="/studio#s=1.7VxLc9w4Dv4rLpw5LpHU-5bZmapJze4pW3tJ-cBusbtV1mv0cOx1-b9vgZJalKNOCzO7W06sU9pu4AMJQB8B0MozPEAsGBQq1xDDL3WaZTdpcfO3mzwtyhoY7KocYu4KBvf6CeJnqMuyhdhh0OxVhkq95AuDNs31p_SIQkWXQ-wySHQBsYvf6bwq_6EqiD_foaoudNN_zlV9r-vhh6wsK9QvC4jbutMMmlbVvT1dJBBLgWC12t-jxjOkCcQQRcKJIl_BeSOfsjRJi-PNTjUNMLhPUReap6I9AYNKtfsTmnmAmJ91PuzT5ObvaaGBwV61-ljWTxDDAPFQpnuNOnmZoHSmj6otgcExS_EXzq0T4GYe_4WCDcTceWFQNnuzTF2oXaaTcVNf1ANiNOoLMCj3rfnxJ86g0XlqNnvAdeCHTD_oDOFDBl2RNuiZZ9iXXdGaxSe67VCUCwZNVWuVoLD38sIsqweVNZfMOt-0GnwXVu8YHHKUfW27Vm1amgxPdNWeIMagHNKs1TWKt0-ViWX5peqjvO_a8nCA2BUOg1o3ZaEKDDvnmH8PH_J-Lc5t4JkH4p-Yif0ijACCqtyksDI54aBp_CQZNEbQY1Cbr8LZUgZxPogLMcg7ozx_eWGQHUqTT6NP-2ytVash9hi0qj7qtkG8KjU57kw2HNYvzTFRWkJwbgkY6PNH86zWCX71GZK0acu6TcsCeSNt93XXnDSSyP5U1h36tzqpxvwm0Zl6QsP6Qdc7uGO29owAkjo1CXMrcXFloUcv5ukjfnTR9Za1QXlIgF2KWwkZJOWXolF5hZTlDsr85by0udbojnDKm9vJIhocNrKs5lpqvqGwIzKCO0PoPTDbKhKoCXXE4KB1shuSS54VOSbN4LO57Sb9tx4SfY-49oIlpk6umiHVjiotht317C4wJSCpu9w44j5tIYbQCcF6JKNJAIV7Vxq4_uPHBOKiyzI2HBC-w86GIgaqbYfNOI7ELWRaNT1thiPtm52gb1XSp5_59_PXFnpczqCnA4dBWejmhGbRkZjem8qm8j5V7vDpLLsiOZR4VPUlUq86FDrIw7VudPuxSPRjfybm6WP_ND-UWZeP5FepwljIOyS2kWnKrDz_oP8wT-h0kDYnnR2AwaHGr7icaIDBH8PZPjIebm_QrLS6T4vjpOg4X2lGi5qn9HiaG_UXdG2rdwz2ZV69ItD2VKMbswQrsfBcOsgZd_EZdaFYru51V_VnydHw_yVU59ZxGRyysqx7nyf61-b1yaPOFYZ33o7noHSji-TDUDgVyc995Lu26pCsB3JnkHS40mfMgBoLlz7wZ1SkbtW1JbI4g32WVlYZrWTgSOUGYFfdmS6OeJJJ7BLKVg-MfP4-6WqIhamHhnLBDRmMh4ZJ4F5W4I6MNLelPX6WDi1pl4DsW8gWsLcIHC4Be_4iMHcm5Gu4WJOuB3YXl2ztL_RscZ_gDR6SHC1IMRQUV4vFIFrCM-gLUQyXoZfDuAwtnRXevkNaaHTTmAL08x3qm6ci5CqIdkkwNZe_p_v7G1UkN02haj21l319dKm9_Fik7byz7PpS-HVnWZXZ06yv9P5aX_kjNHg_SltpTiarrzSn7KyxlPO-Ul7qK72hUeTe0CgGQ58ovKW-chQf20p3kn5vbeUQw6mvtNpKqzH83lvKsQAZekqJPDlrKu3-cGsq30j1vqlsKm9QZWsqt6byzzWVWiY7J9H6TzSVU6UenSv1wKrrR0HHKuql1XDZLVQ_sf-W-KyZI0mLs6iwZJc7KGlk1iK7hB16JGTvliDsEzYYUIBDwv5CUkwiWrwdwg45J3maC8ImOS0_uKR4m7uUXZIyZCa9DO4tTjRWOcWnBTOgiYcUr0Sk-AgKRQlaXglOCdBMenmf7mwxFFITpDQUFFYTLo2KPZo4hdlEQIsPhdwEMa8iisMlhd0kKa3k9bTyvjFbE4HSUbhPptnab6pttonaD2t1m6htE7VtorZN1N72tGNT2VS-m4kaXnpuI7X3NFLjQivpap8-UjPVyjhUE-cS3Z8NyrxvC7vC7ofXA3MSsFgPLEjAcj2w3dVybxHZm4n7vh9c0Zjjh1LKKwrL48Cra3dJTrkiawN7NKd4VKd4a5wS2Cb89Yv3SV4J1gMHNK8EVK8E1FQJ1689JDklWg8c0aiEQFKcyFIUmuK0UHJOjSXn1GByAhtyGh1yAh9yIiFyMiPyVZQ4e_o5gRQ5jRX50iDM9ZehibzIycTIVzHjLG0IzMhp1MgJ3MgDGjSBujiNuziBvHhEDGhEDmhEDaggUKSgUaQgUKQgUqQgU6RYRZHBpQuLq_A0jhQEjhREjhRkjhTkslEQKFLQKFIQKkfh0aAJ7CVo7CUI7CWIpZ0g13aCXNwJAkUKGkUKAkUKIkUKMkWKVRQ54wFJ4EhJ40g5ceTVekASOVKSOVKuLCMvXr4dHKH1Xll_2P6Lqu9vmrZOi-Pqt6Y_GfGbX4tG57vs1bvTE9b__0ruJ98ai-OQ7KuLqmC6qEKKnC6qwlf3Y7SXtm277vu8lZPu1Vs5vupWTnqvXp8Ox9ehg-1O7i3dyfWPyOgJf_FKzn1rd3LD_zBhruSkdSXnb1dym8qm8t5U_ntXctuN3Fu8kTNFxP_oTm7HD4edE3H6nZz9Sio2AGMNt3AZNhOVU1dgNxLnd24nyQtj_yXQcNE-X1yrt7yA6UXopW3NZ44LsIHV1y2OBWfCzgQ8H36tXcN5NnIBdhaGpfXauLNm97zea4GQi961wvt1C3c3lhF9UfEf">Open this example in the studio</a>
+        </figure>
 
-        <h2>Step 2: Program the off-beat kick and snare</h2>
-        <p>Add a track and open the drum machine. On a 16-step grid representing one bar, place the snare or clap on step 9 — beat 3 — the same half-time anchor trap uses. This single placement sets the foundation; everything else is built around it.</p>
-        <p>Where drill diverges from trap is the kick. Instead of a steady, evenly syncopated pattern, place kicks in short clusters of two or three quick hits that land ahead of or behind the beat, then leave a noticeable stretch of the bar with no kick at all. That silence is intentional — drill kick patterns read as unpredictable and a little off-balance on purpose, rather than locking into a repeatable groove the way a house or trap kick does. Loop just the kick and snare and listen for gaps that feel like held breath rather than a steady pulse.</p>
+        <h2>Kicks and snares that leave holes</h2>
+        <p>Click <strong>+ Drums</strong> to add an 808/909 drum machine track, and pick <strong>808</strong> (the deep, boomy kit) at the top of its editor. Make a clip by double-clicking an empty lane, then build the pattern in the step grid. Its rows start with Kick, Snare, Hat Closed and Hat Open, and each bar is 16 sixteenth-note steps.</p>
+        <p>Put the snare on step 9. That is beat 3, the half-time anchor, and in the example it never moves. Then place the kicks so they dodge it. In bars 1, 3, 5 and 7 the kicks sit on steps 1, 4, 8 and 14: the downbeat, the last sixteenth of beat 1, the last sixteenth of beat 2 and the second sixteenth of beat 4. In bars 2, 4, 6 and 8 they sit on steps 1, 6, 7 and 15: the downbeat, two close together in the middle of beat 2, and one on the &ldquo;and&rdquo; of beat 4. Neither version has a steady kick on every beat. Drill kicks cluster in twos and threes and then leave a stretch of the bar silent, so the pattern sounds a little off balance on purpose.</p>
+        <p>To keep the groove from becoming a loop that repeats exactly, add a second snare hit at a low velocity somewhere away from beat 3. The example puts a quiet one on the &ldquo;and&rdquo; of beat 4 in bars 4 and 8 (velocity 0.55), and an even quieter one in the middle of beat 2 in bar 6 (0.45). A hit like that works as a ghost note: you feel it more than hear it. Each pad in the drum editor also has Level, Tune and Decay (0.2 to 3) controls, so a longer Decay on the kick lets it ring out if the low end feels thin.</p>
+        <p>One 808 crash on the first beat of bar 1 opens the loop. After that the drums stay plain.</p>
 
-        <h2>Step 3: Program triplet hi-hat patterns</h2>
-        <p>This is the single most identifiable element of a drill beat. Instead of filling the 16-step grid with straight subdivisions, group your hi-hat hits in threes — a triplet feel — so the hats roll unevenly against the underlying 16th-note grid instead of ticking in lockstep with it.</p>
-        <p>A common approach: place a hi-hat, skip a fraction of a step, place another, skip again, place a third, then rest before the next triplet group starts. If your version of Tracks' step grid is set to straight 16ths, you can approximate the same feel by grouping three consecutive quick hits together and leaving the next one or two steps empty, repeating that three-hits-then-rest shape across the bar. Taper the velocity down slightly across each triplet group so it rolls rather than sounding like three identical clicks.</p>
+        <h2>Hi-hats that roll in threes</h2>
+        <p>The hats are what people hear first. Straight sixteenths sound like trap. Drill hats ride on the eighth notes with a short burst of triplets now and then, three hits in the time of two, so the roll tumbles forward unevenly.</p>
+        <p>The step grid only has sixteenth-note steps, so for the rolls switch the drum clip to the <strong>Piano roll</strong> view (the button next to <strong>Grid</strong> above the clip). That view lets you draw drum hits at any time, not only on steps. The <strong>Grid</strong> menu there offers 1/4, 1/8, 1/16 and 1/32, with 1/16 the default. Choose <strong>1/32</strong> for the rolls: it is the closest setting to a triplet, and it puts hits 0.125 of a beat apart.</p>
+        <p>There is no triplet snap in Tracks, and 1/32 is a little tighter than a true triplet. The example uses real triplet spacing, 1/6 of a beat apart, so it sounds slightly looser than what you will get by clicking at 1/32. For a roll across the last half beat of a bar, click hits on neighbouring 1/32 squares: three in a row, or four for a faster flutter. That is a straight 32nd-note roll rather than a triplet, and it still reads as drill. Do not press <strong>Quantize</strong> after drawing the rolls, because it snaps every note start to the grid and flattens the roll.</p>
+        <p>Give each roll a rising velocity (0.45, 0.6 and 0.8 in the example’s end-of-bar rolls) in the velocity lane under the piano roll, where each note&rsquo;s velocity can be dragged. Rising hits sound like a push into the next bar, and identical hits sound like a machine. The eighth notes between rolls alternate between 0.6 and 0.42, which keeps the main hat pulse bouncing.</p>
+        <h3>Gaps and the open hat</h3>
+        <p>Bars 2, 4, 6 and 8 take out the hat on the &ldquo;and&rdquo; of beat 2 and put a second three-hit roll there. Bars 4 and 8 swap the closed hat on beat 4 for a Hat Open hit and roll right after it. Use the open hat once or twice per phrase, never every bar, and let the silence around the rolls do the work.</p>
 
-        <h3>Open hats and rests</h3>
-        <p>Use open hi-hats sparingly — one per bar is usually enough — to punctuate the end of a triplet run. Leave real silence between hi-hat groups rather than filling every gap; the space is as much a part of the drill hi-hat sound as the triplets themselves.</p>
+        <h2>A bass that slides from note to note</h2>
+        <p>Add a synth track with <strong>+ Synth</strong>, then open the preset list on the Instrument tab and pick <strong>Acid Line</strong> from the bass group. It is the one bass preset that already carries a glide: its voice mode is <strong>legato</strong> and its <strong>Glide</strong> knob sits at 70 ms. You can find both in the <strong>Voice + FM</strong> panel of the Instrument tab. In the example this is the first track, so the Instrument tab opens on its Glide knob.</p>
+        <p>Acid Line sounds one octave below the note you write. A C3 on the piano roll sounds as C2, so the whole bass sounds between C2 and B flat 2: low enough to carry weight, high enough to stay clear. The preset is a growly saw wave with a resonant filter, not a pure sine. If you want a cleaner, rounder sub, choose Sub Sine instead, which sounds two octaves below the written note (write it at C4 to hear C2), and switch the voice mode to <strong>legato</strong> yourself. Then raise <strong>Glide</strong> until the slide is long enough to hear. The default is 50 ms and the knob goes up to 2 seconds, so try 100 ms or more and listen.</p>
+        <h3>Overlap is what makes the slide</h3>
+        <p>In <strong>poly</strong> mode every note gets its own voice and nothing slides. In <strong>legato</strong> mode, a note that starts while another is still sounding does not restart the envelope: the pitch moves from the old note to the new one over the Glide time. <strong>mono</strong> mode glides the same way but restarts the envelope on each new note. So the slide is drawn, not switched on: make two notes overlap, even by a sixteenth of a beat.</p>
+        <p>The example does this in every bar pair. In bar 1 a C3 holds until three-quarters of the way through beat 3, but an E flat 3 starts on the &ldquo;and&rdquo; of beat 3, so the pitch climbs a minor third. The E flat is still sounding when the next C3 starts in bar 2, so it slides back down. Later in bar 2 the bass jumps up a fifth to G3 the same way. Under the A flat chord a G3 slips down a semitone from the A flat, and at the end of bar 4 the A flat 3 falls to C3, a long slide down a minor sixth. Bars 7 and 8 over G minor use the same overlaps. A longer overlap (a half beat or more) gives a lazier slide, and a short one almost sounds like a bend. Notes that touch end to end, with no overlap, do not slide at all.</p>
+        <h3>Keep the bass off the kick</h3>
+        <p>Because the kicks are syncopated, check that a bass note does not start at the exact moment a kick lands. When they collide, the low end turns into one muddy thump. Move the bass note a sixteenth later so the two take turns. In the example every slide starts on the &ldquo;and&rdquo; of beat 3, a spot no kick uses, and the only bass notes that land with a kick are the downbeats.</p>
 
-        <h2>Step 4: Write a sliding 808 bassline</h2>
-        <p>Add a new instrument track and open the subtractive synth. Set the oscillator to a sine wave, with a touch of saturation from the distortion effect if you want extra grit, and keep the filter open so the low end stays full.</p>
-        <p>Open the piano roll on the 808 track and write a bassline that follows your chord progression's root notes. Where drill differs from trap is duration — let 808 notes ring out across a full bar or more rather than chopping them up, and use pitch glides between notes a semitone or wider apart so the transitions slide instead of cut. A drill 808 often carries a section almost entirely on its own, with the kick pattern built around it rather than the other way around.</p>
-
-        <h3>Leaving room for the kick pattern</h3>
-        <p>Because the kick clusters in step 2 are syncopated and sparse, make sure your 808 note changes don't collide with a kick hit — offset them by a sixteenth note where they'd otherwise land together, so the low end reads as one coherent movement instead of two competing hits.</p>
-
-        <h2>Step 5: Add a dark string or piano loop</h2>
-        <p>On a separate track, use a string patch, an FM bell tone, or a minor-key piano SoundFont for the melodic layer. See <a href="/blog/soundfont-instruments-explained">SoundFont instruments explained</a> for loading a realistic string or piano sound instead of a fully synthesized one. Drill melodies tend to favor minor and Phrygian-flavored scales — the same flattened second and sixth degrees that give trap its tension work here too, often with a more orchestral, cinematic color.</p>
-        <p>Write a short two- to four-note phrase and, unlike a continuously looping trap pluck, leave real gaps between repetitions of the phrase rather than looping it back to back. That space is part of what makes drill feel colder and more spacious than trap even at a similar tempo.</p>
+        <h2>A cold melody with space in it</h2>
+        <p>Add another <strong>+ Synth</strong> track and choose <strong>String Ensemble</strong> from the strings group. It sounds at the written note with a fainter layer one octave below. Choir Aahs is a good alternative if you want a more human, ghostly color. For a more realistic orchestral sound, see <a href="/blog/soundfont-instruments-explained">SoundFont instruments explained</a> for loading a string or piano bank of your own.</p>
+        <p>Write a phrase of two or three long notes and then stop. The example&rsquo;s first phrase is G4 for a beat and a half, E flat 4 for another beat and a half, and D4 for two beats at the start of bar 2, which leaves the rest of that bar empty. Over the A flat chord it moves to A flat 4, F4 and G4. Strings take about a third of a second to swell (String Ensemble has a 0.35 s attack), so notes shorter than a beat never fully open up. The minor scale already gives the sadness, and leaving most of each bar empty gives the cold. For more menace, drill melodies often lean on the flattened second of the scale (D flat in C), which this example skips to stay in plain C minor. A phrase that loops back to back loses it.</p>
+        <p>In bars 5 to 8 the melody starts higher (C5, then B flat 4), which gives the second half a lift without any new instrument. Send the strings to the reverb with the <strong>Rev</strong> dial in the mixer (0.3 in the example) so the notes trail off into the gaps.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 6: Arrange with sparse space</h2>
-        <p>Drill arrangements generally stay sparser for longer than trap arrangements do. A workable structure:</p>
+        <h2>Arranging a drill beat by taking things away</h2>
+        <p>Drill gets heavier by removing things, not by adding them. A structure that works, with the 8-bar example as the loop you can stretch out:</p>
         <ol>
-          <li><strong>Intro (4–8 bars):</strong> string or piano loop alone, maybe with the 808 entering late, no drums yet.</li>
-          <li><strong>Verse (8–16 bars):</strong> kick and snare pattern enters, triplet hats stay minimal at first.</li>
-          <li><strong>Build (2–4 bars):</strong> hi-hat density increases, but resist the urge to add many more layers — drill builds tension through rhythm more than through stacking new elements.</li>
-          <li><strong>Hook (8–16 bars):</strong> full kick, snare, hat, 808, and melody together, still leaving audible gaps rather than filling every beat.</li>
-          <li><strong>Breakdown (4–8 bars):</strong> strip back to 808 and melody before the final section.</li>
+          <li><strong>Intro (4 to 8 bars):</strong> the strings alone, or the strings with the bass entering late. No drums yet.</li>
+          <li><strong>Verse (8 to 16 bars):</strong> the kick and snare come in. Keep the hats to plain eighths, with no rolls.</li>
+          <li><strong>Build (2 to 4 bars):</strong> the hat rolls get denser. Resist new layers; the build comes from the rhythm.</li>
+          <li><strong>Hook (8 to 16 bars):</strong> everything plays, but with audible gaps and no filled beats.</li>
+          <li><strong>Breakdown (4 to 8 bars):</strong> pull back to the bass and strings before the last section.</li>
         </ol>
-        <p>Use the Tracks timeline to duplicate sections and mute individual tracks so you can compare a sparser arrangement against a fuller one before committing — with drill, the sparser version is usually the right call.</p>
+        <p>Use the <strong>M</strong> (mute) button on each track in the arrangement to try the sparse version and the fuller one side by side. With drill, the thinner version usually wins.</p>
 
-        <h2>Step 7: Mix and export</h2>
-        <p>Before exporting, balance levels in the Tracks mixer:</p>
+        <h2>Holding the low end together</h2>
+        <p>Open the <strong>Mixer</strong> tab and look at the bass track first.</p>
         <ol>
-          <li>Compress the 808 with a moderate ratio and a slower attack so the front of each slide stays punchy while the sustained tail evens out.</li>
-          <li>If the 808 and kick clash, add a light sidechain duck on the 808 triggered by the kick — see <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for how to set it up in Tracks.</li>
-          <li>Keep an ear on the triplet hi-hat runs; fast clustered hits can clip if they're too hot. A limiter on the drum bus or master track keeps the peaks in check.</li>
-          <li>Send the string or piano loop to a reverb bus for atmosphere, but keep the wet level moderate so the phrase stays defined against the sparse arrangement.</li>
+          <li>Turn <strong>Comp</strong> on for the bass with a moderate <strong>Rat</strong> (ratio) and a slow <strong>Atk</strong> (attack), so the front of every slide keeps its punch while the held tail levels out.</li>
+          <li>If the bass and kick fight, set the bass track&rsquo;s <strong>Duck</strong> source to the drum track, so the bass dips whenever it plays. In the example the kick and snare share one track, so the bass dips on the snare as well. <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> covers the settings.</li>
+          <li>Watch the hat rolls. Fast bunches of hits can push the peaks up. There is no separate limiter to add, because the master bus has a built-in one that protects the sum, but turning the hats track down a little is better than relying on it.</li>
+          <li>Keep the reverb on the strings low so the phrase stays clear against the sparse drums.</li>
         </ol>
-        <p>Once the balance feels right, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the whole time; Tracks never uploads it anywhere.</p>
+        <p>When the balance feels right, export to WAV for a clean master or MP3 to share. <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> has the full walkthrough. Your project stays in your browser the whole time, and Tracks never uploads it.</p>
 
         <h2>Frequently asked questions</h2>
 
         <h3>What BPM is drill music?</h3>
-        <p>Most drill sits between 130 and 150 BPM on the grid, with 140 BPM a common default, similar to trap. Because of the half-time snare and off-beat kick, it's usually felt closer to 65–75 BPM — the difference from trap is more about the triplet hi-hat feel and sparser arrangement than the tempo itself.</p>
+        <p>Most drill sits between 130 and 150 BPM on the grid, with 140 to 145 BPM common, similar to trap. Because the snare lands once per bar, it feels closer to 65 to 75 BPM. The difference from trap is more about the triplet hat rolls and sparse arrangement than the tempo itself.</p>
 
-        <h3>What makes drill hi-hats sound different from trap hi-hats?</h3>
-        <p>Drill hats are grouped in triplets rather than straight 16th-note rolls, which gives them a rolling, slightly uneven feel instead of a smooth, evenly accelerating roll. Combined with more rests between groups, this triplet pattern is the fastest way to tell a drill beat apart from a trap beat at a glance — or a listen.</p>
+        <h3>How do I make the 808 slide in Tracks?</h3>
+        <p>Use a preset with a legato voice mode, such as Acid Line, or switch any synth track to <strong>legato</strong> in the Voice + FM panel, then draw notes that overlap. The <strong>Glide</strong> knob sets how long the slide takes. Notes that do not overlap will not slide.</p>
 
-        <h3>Do drill and trap use the same 808 technique?</h3>
-        <p>Yes — both rely on a sliding sine-wave bass built with pitch glides between notes in the piano roll. The main difference is how it's used: drill 808s tend to hold longer notes with more space around them, letting the bass carry a section largely on its own, while trap 808s often move more actively alongside a busier drum pattern.</p>
+        <h3>What makes drill hi-hats different from trap hi-hats?</h3>
+        <p>Drill hats are grouped in triplets over eighth notes, which gives them a rolling, slightly uneven feel, instead of an evenly accelerating run of sixteenths. Combined with more rests between groups, that triplet pattern is the quickest way to tell a drill beat from a trap beat.</p>
+
+        <h3>Can Tracks draw true triplet hi-hats?</h3>
+        <p>Not on a grid: the piano roll&rsquo;s Grid menu goes to 1/32 but has no triplet option. Set it to 1/32 and place three hits across a half beat for a close match. The example file uses exact triplet spacing, but the 1/32 version already sounds like drill at 142 BPM.</p>
 
         <h3>Do I need real drill drum samples?</h3>
-        <p>No. Tracks' built-in 808 and 909 drum machines cover the kick, snare, clap, and hi-hat sounds drill is built on, and the sampler lets you load your own one-shots if you want a specific tone. Drill is defined much more by its rhythm — the off-beat kicks, the triplet hats, the space between hits — than by any particular sample pack.</p>
+        <p>No. The built-in 808 and 909 kits cover the kick, snare, clap and hat sounds drill is built on, and <strong>+ Sampler</strong> lets you load your own one-shot and play it across the keys if you want a specific tone. <strong>+ Pads</strong> gives you a 16-pad bank for finger-drumming your own samples. Drill is defined much more by its rhythm than by any sample pack.</p>
 
         <div class="cta-card">
           <div>
             <h3>Start building your drill beat now</h3>
-            <p>Drum machine, synth, piano roll, and mixer — everything you need, free in your browser, no account required.</p>
+            <p>Drum machine, synth, piano roll, and mixer. Everything you need, free in your browser, no account required.</p>
           </div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
