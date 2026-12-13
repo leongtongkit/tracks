@@ -3,7 +3,7 @@
 // file stays small enough to read and edit by hand.
 
 import { PRESETS } from '../patch/presets'
-import { MAX_EQ_BANDS, beatsPerBar, defaultProject, newId, newTrack, type EqBand, type KeySig, type Project, type TrackData } from './project'
+import { MAX_EQ_BANDS, beatsPerBar, defaultProject, newId, newTrack, type EqBand, type KeySig, type MixerState, type Project, type TrackData } from './project'
 
 /** One note: start beat, MIDI pitch, length in beats, velocity 0..1. */
 export type ExampleNote = [number, number, number, number]
@@ -20,6 +20,18 @@ export interface ExampleTrack {
   pan?: number
   /** the mixer EQ, replacing the default three bands (gain only counts on shelf and peaking bands) */
   eq?: Omit<EqBand, 'on'>[]
+  /** turn the channel compressor on with these settings (threshold dB, ratio, attack/release s, makeup gain) */
+  comp?: Omit<MixerState['comp'], 'on'>
+  /** turn the noise gate on (threshold 0..0.3 of full level, floor gain 0..1) */
+  gate?: Omit<MixerState['gate'], 'on'>
+  /** turn the de-esser on (amount 0..1, freq Hz) */
+  deEss?: Omit<MixerState['deEss'], 'on'>
+  /** reverb send 0..1 */
+  reverb?: number
+  /** delay send 0..1 */
+  delay?: number
+  /** sidechain: dip this track by amount 0..1 whenever the named track plays */
+  duck?: { by: string; amount: number }
   notes: ExampleNote[]
 }
 
@@ -54,6 +66,12 @@ export function buildExample(spec: ExampleSong): Project {
     if (t.volume !== undefined) track.mixer.volume = t.volume
     if (t.pan !== undefined) track.mixer.pan = t.pan
     if (t.eq) track.mixer.eq = exampleEq(t.name, t.eq)
+    const m = track.mixer
+    if (t.comp) m.comp = { on: true, ...within(t.name, 'comp', t.comp, { threshold: [-60, 0], ratio: [1, 20], attack: [0.001, 0.3], release: [0.02, 1], makeup: [0.25, 4] }) }
+    if (t.gate) m.gate = { on: true, ...within(t.name, 'gate', t.gate, { threshold: [0, 0.3], floor: [0, 1] }) }
+    if (t.deEss) m.deEss = { on: true, ...within(t.name, 'deEss', t.deEss, { amount: [0, 1], freq: [2000, 12000] }) }
+    if (t.reverb !== undefined) m.sendA = within(t.name, 'send', { reverb: t.reverb }, { reverb: [0, 1] }).reverb
+    if (t.delay !== undefined) m.sendB = within(t.name, 'send', { delay: t.delay }, { delay: [0, 1] }).delay
     const notes = t.notes.map(([start, pitch, dur, vel]) => {
       if (!(start >= 0 && start < len && dur > 0 && start + dur <= len + 4)) throw new Error(`track "${t.name}": note at beat ${start} is outside the ${spec.bars} bars`)
       if (!(Number.isInteger(pitch) && pitch >= 0 && pitch <= 127 && vel > 0 && vel <= 1)) throw new Error(`track "${t.name}": note ${pitch}/${vel} at beat ${start} is not a valid pitch and velocity`)
@@ -61,6 +79,12 @@ export function buildExample(spec: ExampleSong): Project {
     })
     track.clips = [{ id: newId(), start: 0, length: len, notes }]
     return track
+  })
+  spec.tracks.forEach((t, i) => {
+    if (!t.duck) return
+    const source = p.tracks[spec.tracks.findIndex(o => o.name === t.duck!.by)]
+    if (!source || source === p.tracks[i]) throw new Error(`track "${t.name}": duck needs another track's name, not "${t.duck.by}"`)
+    p.tracks[i].mixer.duck = { source: source.id, amount: within(t.name, 'duck', { amount: t.duck.amount }, { amount: [0, 1] }).amount }
   })
   return p
 }
@@ -74,4 +98,13 @@ function exampleEq(track: string, bands: Omit<EqBand, 'on'>[]): EqBand[] {
     if (!ok) throw new Error(`track "${track}": EQ band ${JSON.stringify(b)} needs a type, freq 20..20000, gain -18..18 and q 0.1..18`)
     return { type: b.type, freq: b.freq, gain: b.gain, q: b.q, on: true }
   })
+}
+
+/** every listed setting present and inside the studio's range, else a plain refusal */
+function within<T extends Record<string, number>>(track: string, what: string, v: T, ranges: Record<keyof T, [number, number]>): T {
+  for (const [k, [lo, hi]] of Object.entries(ranges) as [string, [number, number]][]) {
+    const x = v[k]
+    if (!(typeof x === 'number' && x >= lo && x <= hi)) throw new Error(`track "${track}": ${what}.${k} must be ${lo}..${hi}, not ${x}`)
+  }
+  return Object.fromEntries(Object.keys(ranges).map(k => [k, v[k]])) as T
 }

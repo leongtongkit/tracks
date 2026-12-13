@@ -40,6 +40,21 @@ describe('guide standard', () => {
     expect(() => buildExample(song([]))).toThrow(/1..8 bands/)
   })
 
+  test('an example track can set its compressor, gate, de-esser, sends and sidechain inside the studio ranges', () => {
+    const kick = { name: 'Kick', kit: '909', notes: [[0, 36, 0.5, 0.9]] }
+    const pad = (extra) => ({ name: 'Pad', preset: 'Warm Pad', notes: [[0, 60, 4, 0.7]], ...extra })
+    const song = (tracks) => ({ name: 'Mix', bpm: 120, key: { root: 0, scale: 'major' }, bars: 1, tracks })
+    const p = buildExample(song([kick, pad({ comp: { threshold: -24, ratio: 4, attack: 0.02, release: 0.2, makeup: 1.5 }, gate: { threshold: 0.05, floor: 0 }, deEss: { amount: 0.6, freq: 7000 }, reverb: 0.3, delay: 0.2, duck: { by: 'Kick', amount: 0.7 } })]))
+    const m = p.tracks[1].mixer
+    expect(m.comp).toEqual({ on: true, threshold: -24, ratio: 4, attack: 0.02, release: 0.2, makeup: 1.5 })
+    expect(m.gate.on && m.deEss.on).toBe(true)
+    expect([m.sendA, m.sendB]).toEqual([0.3, 0.2])
+    expect(m.duck).toEqual({ source: p.tracks[0].id, amount: 0.7 })
+    expect(() => buildExample(song([kick, pad({ comp: { threshold: -24, ratio: 40, attack: 0.02, release: 0.2, makeup: 1 } })]))).toThrow(/comp.ratio must be 1..20/)
+    expect(() => buildExample(song([kick, pad({ reverb: 2 })]))).toThrow(/send.reverb/)
+    expect(() => buildExample(song([kick, pad({ duck: { by: 'Nobody', amount: 0.5 } })]))).toThrow(/another track/)
+  })
+
   const rebuilt = posts.map(p => p.slug).filter(slug => !pending.has(slug))
   test.each(rebuilt)('%s carries its own picture or sound made in Tracks', (slug) => {
     const body = article(slug)
