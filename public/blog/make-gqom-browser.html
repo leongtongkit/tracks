@@ -21,14 +21,38 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to make gqom in your browser",
-        "description": "Build a complete gqom track in the Tracks browser studio — program the stripped-back syncopated kick pattern, build dark atmospheric pads, layer heavy sub bass, and arrange and export the track.",
+        "description": "Build a four-bar gqom loop in the Tracks browser studio: a broken 808 kick that moves across the bar, a centred Sub Sine that hits with each kick and a Warm Pad A minor chord, then stretch it into a sparse arrangement and export it.",
         "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Gqom typically sits between 122 and 128 BPM." },
-          { "@type": "HowToStep", "name": "Program the syncopated kick pattern", "text": "Build a sparse, off-grid kick pattern in the drum machine that avoids a standard four-on-the-floor pulse, the rhythmic foundation almost every gqom track shares." },
-          { "@type": "HowToStep", "name": "Build dark atmospheric pads", "text": "Layer a slow-moving, minor-key pad in the subtractive synth to fill the space the sparse drums leave open." },
-          { "@type": "HowToStep", "name": "Add heavy sub bass", "text": "Program a low, mono sub bassline that locks to the kick pattern rather than competing with it." },
-          { "@type": "HowToStep", "name": "Layer vocal chants and percussion", "text": "Chop chants, whistles, or found-sound percussion into the sampler and scatter them across the pattern for texture." },
-          { "@type": "HowToStep", "name": "Arrange and export", "text": "Structure the track around loop-based repetition and tension rather than a verse-chorus form, then export to WAV or MP3." }
+          {
+            "@type": "HowToStep",
+            "name": "Set the tempo and key",
+            "text": "Set the studio to 124 BPM in A minor; gqom usually sits around 122 to 126 BPM."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Program the broken kick",
+            "text": "On an 808 drum track, place kicks on steps 2, 7 and 12 in bar 1, 3, 8 and 14 in bar 2, 2, 7 and 13 in bar 3 and 3, 10 and 15 in bar 4, counting step 1 as the start of the bar."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Add quiet rim and hats",
+            "text": "Add a Rimshot on steps 5 and 11 and a closed hat on steps 4 and 12 of every bar, quieter than the kick."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Double each kick with a sub",
+            "text": "On a Sub Sine track panned centre, write a short A3 at each kick start; it sounds two octaves lower, at A1."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Hold a dark chord",
+            "text": "On a Warm Pad track, hold A3, C4 and E4 across the four bars at a low level so the kicks stay clear."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Punctuate and arrange",
+            "text": "Record or import a chant or found sound, chop it with Slice to pads, use it sparingly, then build the track by repeating the loop and taking parts out before you export WAV or MP3."
+          }
         ]
       }
     </script>
@@ -63,75 +87,66 @@
         <h1>How to make gqom in your browser</h1>
         <p class="art-meta">By Tongkit Leong · August 25, 2026 · 8 min read</p>
 
-        <p class="lede">Gqom is built from a stripped-back, syncopated kick pattern, dark minor-key pads, and a heavy mono sub bass that leaves most of the beat empty on purpose — and you can put all three together from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
+        <p class="lede">A gqom groove can feel heavy while leaving much of the bar empty. This four-bar example pairs a broken 808 kick with a low sub and a sustained minor chord in the <a href="/studio">Tracks browser studio</a>; use it as a starting point for a longer, sparse arrangement.</p>
 
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a gqom track</h2>
-        <p>Gqom emerged from Durban, South Africa, and it sounds unlike almost anything else in club music: raw, minimal, and deliberately unpolished, built around repetition and negative space rather than melody or a conventional groove. A handful of elements show up in nearly every gqom track:</p>
+        <h2>Hear the gaps in the 808 pattern</h2>
+        <p>Gqom emerged from Durban, South Africa. Its raw, minimal sound often relies on repetition, syncopated kicks, dark textures and negative space rather than a conventional four-on-the-floor pulse. Chants, whistles and found percussion can punctuate the groove, but they need not fill every gap. Long passages of kick and sub alone can carry tension.</p>
+        <p>Open <a href="/studio">Tracks</a>, set the transport <strong>BPM</strong> to 124, and choose A minor for this example. Gqom commonly sits around 122–126 BPM; up to 128 BPM gives a faster, more driving feel. At 124 there is room for the individual kicks to register while the loop keeps moving.</p>
+        <p>Add a <strong>+ Drums</strong> track, select the 808 kit and name it Broken 808 drums. Open its clip in the piano roll. Count each bar as sixteen equal sixteenth-note steps, with step 1 at the start of the bar. Place the kick at these steps:</p>
         <ul>
-          <li><strong>A syncopated, off-grid kick</strong> — instead of a steady four-on-the-floor pulse, the kick lands in an irregular, shifting pattern that avoids obvious downbeats.</li>
-          <li><strong>Dark, minor-key pads</strong> — slow, droning synth or string-style textures that sit low in the mix and give the track its unsettled, tense mood.</li>
-          <li><strong>Heavy mono sub bass</strong> — a deep, undistorted low end that locks tightly to the kick rather than moving independently.</li>
-          <li><strong>Raw vocal chants and found percussion</strong> — short chanted phrases, whistles, or scraped and knocked sounds scattered through the arrangement for texture rather than melody.</li>
-          <li><strong>Extreme minimalism</strong> — long stretches of the track can run on just kick and sub, with elements added and removed rather than layered up continuously.</li>
+          <li>Bar 1: <strong>2, 7, 12</strong>.</li>
+          <li>Bar 2: <strong>3, 8, 14</strong>.</li>
+          <li>Bar 3: <strong>2, 7, 13</strong>.</li>
+          <li>Bar 4: <strong>3, 10, 15</strong>.</li>
         </ul>
-        <p>Tracks covers this end to end — the drum machine for the syncopated kick pattern, the subtractive synth for pads and sub bass, and the 16-pad sampler for chopping and triggering chants and percussion.</p>
+        <p>These hits sit on the sixteenth-note grid but away from many quarter-note beats; “offbeat” here does not mean unsnapped timing. The gaps and the changing final hit make the four bars repeat without becoming a steady house kick. Loop it before adding anything else, and try moving one hit by a sixteenth if you want a different asymmetry. The <a href="/blog/quantize-swing-groove-explained">quantize and swing guide</a> explains further timing changes.</p>
+        <p>Add a Rimshot on steps 5 and 11 of every bar, and a closed hat on steps 4 and 12. Keep both quieter than the kick: the example uses velocities of 0.58 and 0.42 respectively, while kick velocities vary from 0.78 to 0.90. The rim answers the low hits and the hats mark space without becoming a continuous stream. Removing one of these accents can make the kick feel even more exposed.</p>
 
-        <h2>Step 1: Set your tempo</h2>
-        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. Gqom sits in a fairly narrow window:</p>
-        <ul>
-          <li><strong>Most gqom:</strong> 122–126 BPM. The pocket where the syncopated kick pattern feels heaviest.</li>
-          <li><strong>Faster, more driving styles:</strong> up to 128 BPM.</li>
-        </ul>
-        <p>124 BPM is a safe default — fast enough to feel propulsive, slow enough that the sparse kick pattern still has room to breathe.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-gqom-browser.jpg" width="1280" height="720" loading="lazy" alt="The Tracks studio with a four-bar 124 BPM gqom loop: Broken 808 drums, Sub Sine bass and Warm Pad atmosphere tracks, and the drum clip open in its piano roll with three kicks per bar in shifting positions, a rimshot and a closed hat." />
+          <figcaption>Listen to the 124 BPM loop: the 808 kick changes position across four bars while the centred Sub Sine follows each hit. Warm Pad holds an A minor chord above the gaps.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-gqom-browser.mp3"></audio>
+          <a href="/studio#s=1.7VpLj9s2EP4rxpwZQ5L1sm4JUBQ5FCiQoj0EPtAiZQuWSIWkvLtd-L8XQ1G25Ni1VTRFmvVpJWvemhnON9pX2EMWEBC05pDBz19kPdMNzfmsFLP3s7oUUgGBdVND5gchgR1_gewVlJQGsiUBndMKOTvKAwFT1vxTuUEi0daQhQQYF5CF-IzXjfyFNpB9XiErF1x31zVVO67cTSVlg_xSQGZUywloQ5WBzCPABYPMj1GYovkOOV6hZJBBxJbMKwoKR28-KLnjYpZ66YypttZAYFciP_S3DTX5FlXtIfOPfB9FaYBATg3fSPUCGbSaYxj2ssw5kteSIWEjqxcgsKlKvPXmXoSePP-OZBoy3zsQkDq3NnJB1xVnvUdPdI8SNH0CAjI39tYjoHld2ouiFN0vFd_zCqUnBFpRaozKK-SyFcYazbhpkdQPCOhGccqQODocyEBpQSv9I2tdEShqpD3XragppU1xxhuzhQzfSVFWhiskNy8NmlbJp4ZqzIi8NbIoIAs9zyOguJaCity-3RSzb_--7qzx5gtbDb9hGtrbg32OUmlt85fanMCksGb6EQHtnFP4N4hGtpyRB446PFEfCFSFtOnUxxQjZ73kkEUEDFUbbjSKa0qb295JhUc6yzz7li5J8OYTZGDMn22dKoaPPgMrtZHKlFJgzyhNrlq9tZWTb6VqbcVtaVdLjFcUi0fxPVdrWJEhtyt-9w6ZKm3GYMSNFL2ddfkMmX8YaRozrkt0IyXA5JPQtG6wVYUDTmfWmKsPRXrKmaM6TLajE5fZwgFbbFvXBptBOJLQeT8WgJ3TeplEBArO2brPrJN2TDIXsTGzLv_kLs1zlDw0eYGJU1Pt8mxDS-H8c30dE8L1xOwVdqWBDFIvhUFBLk8ESNwF04rrLj8yyERbVcQdDbFHjoqWBKgxzhnPW6ALFae665lp3_CtJxhdyrrks38_f62hk-sT6JqBR0AKrreoFpsrJveD5cHyNllWWJ2yFayQeEx1w1HH6sYb7MKKa24-CsafuxOxLp-7at7Lqq379tdQYTXULba2vtPISh5v-BdboadjVG95VQCBQuEjf3FqAwS-uMOvn-vQPcfZcLorxebEaI_fMefyIue23GzHSuMLvEOtKwK5rJvz7rtVGMaKQfbOT4-Dw2LUu_xR60Kymu5423SnycaeANekenMvJFBUUqou5oz_pM_PHnqcLqKjO5GH1JoL9t6NTYJ96N58a5oWm7Vr7gRYi5a-YgYonFq6F3-Uiq2btkZiFyeQV2UzGKAL6tG4KDwYztsVFxs8y_yYgJCGu47sns8DnFZa1V-6eWERE-jPDZvDPXlykTwMjuRhMKD3L8pOjsRROiSe3zIlGZIHV8ivSA-umD4Qn4Z30F9zNbxp_XJEPU36JFej266OIhlPi2Q80fbkdo6NIp9Oy8l0ojnLKb4up-Wk700LpT-5oC5X1JVI-tdq5HIk_ak57y8mORvefrHJGcO0aE6tKj-6GZ80PKzwvNFca4trPq9QQLev8NYs8vLgtK_41K5nn0rBZ-sOi7plhX4RZnt1WdEzjRcWTsI3WFh0qnoU_y74Wxi__F8sD36QlYUf3VpZ3LmwCM82EGnkVhB-8FhYPBYWj4XFY2HxYHmwfG8Li-SxsHhbC4uQ0mWSePE_XFiEp5E9Sq5giPkt8ji-hvqviL-G-u-wJrotfmROcoe3Q3PSidFZTovOAH3eYcwIfd7zqsLb1o_NiW4rCK7DtyAOWRgl7ATf_qCqnv1K2YyaWupmyxW_F8T1rGMQ19gf_vuPzu_8cDBIRdEFYBOdgE0wAjbpGE5N0ntb7WKAp-Kh2vjHQXHJVyguOfvwjB-S7wByS4fLojGM8-fpOYrzEbsxN2JrhwMs6QPCfWMI1xXIIBIXEFz4vUE49085HYLrYKfDcPHA6geIe7A8WN4Gy78G4nDZ_kBxbwnFFYs85NRnE1CcG9u7Cf7CmD_85nyJFo-Ju2nDAe1XaGDVH0rdEfUX">Open this example in the studio</a>
+        </figure>
 
-        <h2>Step 2: Program the syncopated kick pattern</h2>
-        <p>Add a track and open the Tracks drum machine. Resist the pull toward a standard four-on-the-floor pattern — gqom's identity comes from kicks landing in unexpected places across the bar, closer to a broken, tumbling rhythm than a dance-floor pulse.</p>
-        <p>Start with two or three kick hits per bar, placed off the obvious downbeats, then loop the pattern and nudge individual hits earlier or later until it feels asymmetric but repeatable. Leave real silence between hits; the pattern should feel like it could fall apart but never quite does. See <a href="/blog/quantize-swing-groove-explained">Quantize and swing explained</a> for more on pushing hits off-grid deliberately rather than by accident.</p>
+        <h3>Give the low kick room to speak</h3>
+        <p>A short, dry low kick is a useful starting point for this sound. The 808 kit supplies the kick in this example; avoid drowning it in reverb or distortion, and let the sub add weight underneath. If you design a kick with a synth instead, a fast pitch envelope and short decay can make its attack more percussive. Listen to the kick and bass together as well as separately: a long ringing kick can obscure the next syncopated hit.</p>
 
-        <h3>Keep the kick tuned low and dry</h3>
-        <p>Gqom kicks are typically tuned lower and drier than a house or techno kick — short decay, minimal ringing, almost no reverb. Use the drum machine's 808-style kick or the subtractive synth tuned down with a fast pitch envelope, and keep any distortion subtle. The weight should come from the sub bass underneath it, not from the kick itself.</p>
+        <h2>Double each kick with a centred sub</h2>
+        <p>Add a synth track named Sub Sine bass and choose <strong>Sub Sine</strong>. Draw A3 (MIDI 57) at exactly the same twelve starts as the kicks, each 0.45 beats long. The preset sounds two octaves below the written piano-roll note, so A3 is heard at A1. Its sine oscillator gives the low end little upper harmonic content. The example uses velocities from 0.66 to 0.78 and leaves silence between notes instead of writing a separate busy bass melody.</p>
+        <p>Set the track's <strong>Pan</strong> to centre. A single centred Sub Sine voice is already mono; there is no mono switch to find. Alternatively, try a single held low note underneath the pattern, but compare it with the kick-matched version to hear how much more continuous the low end becomes. Use headphones or speakers that can reproduce bass, and check at a moderate level: an inaudible sub on small speakers does not mean the part is absent.</p>
+        <p>If the two low sounds blur together, lower the bass level or shorten its notes first. For another option, the mixer’s <strong>Duck</strong> section lets you select the drum track as the source and adjust <strong>Amt</strong> to dip the sub when that track plays; because the source is the whole drum track, its rim and hats can also trigger the dip. For more on the technique, see <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a>.</p>
 
-        <h2>Step 3: Build dark atmospheric pads</h2>
-        <p>Open the subtractive synth and build a slow-moving pad in a minor key. Use a low-pass filter with a slow attack so notes swell in rather than snap on, and hold long chords or even a single sustained note across several bars rather than writing a chord progression. See <a href="/blog/synth-sound-design-subtractive-fm">Subtractive and FM sound design explained</a> for the filter and envelope basics.</p>
-        <p>Keep the pad low in the mix and centered rather than wide — gqom's atmosphere is meant to feel oppressive and close, not spacious. A touch of reverb helps it sit behind the drums without disappearing entirely.</p>
-
-        <h2>Step 4: Add heavy sub bass</h2>
-        <p>Program a bassline using the subtractive synth tuned an octave or two below the kick, with the filter closed down so almost no harmonic content survives above the fundamental. Keep the part mono and locked rhythmically to the kick pattern — in most gqom tracks the sub either doubles the kick's rhythm exactly or holds a single sustained note underneath it, rather than moving independently.</p>
-        <p>Use a sidechain to gently duck the sub whenever the kick hits, which keeps the low end from turning to mud even with both elements this heavy. See <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for how to set that up in the Tracks mixer.</p>
+        <h2>Hold a dark chord over the broken rhythm</h2>
+        <p>Add Warm Pad atmosphere and select <strong>Warm Pad</strong>. Draw A3, C4 and E4 together from the beginning for 15.5 beats: these are the notes of A minor, and this preset sounds at their written octave. Its slow attack lets the chord swell behind the drums; its release carries the sound after the notes end. Keep its channel level low enough for the kicks to remain clear. The example uses volume 0.42, velocity 0.60 and centred pan.</p>
+        <p>Warm Pad already has a wide, chorused character and reverb, even with its channel panned to centre. For a closer, less spacious texture, reduce its effects or choose a simpler sound; a small amount of reverb can still place the pad behind the drums. A single sustained note can work in place of a chord, and holding the same harmony for several bars keeps the rhythmic interruptions in focus. For shaping a pad yourself, the <a href="/blog/synth-sound-design-subtractive-fm">subtractive and FM guide</a> covers filters and envelopes: a low-pass filter and slow amplitude attack are useful starting points.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
 
-        <h2>Step 5: Layer vocal chants and percussion</h2>
-        <p>Record or bring in short vocal chants, whistles, or knocked and scraped percussion sounds, and load them into the <a href="/studio">Tracks</a> 16-pad sampler. Chop a chant into a short phrase or two, assign it to a pad, and scatter it sparingly through the arrangement rather than looping it constantly — gqom uses these elements as punctuation, not as a hook. See <a href="/blog/sample-chopping-flip">How to chop and flip a sample</a> for the full sampler workflow.</p>
-        <p>Found-sound textures work well here too — a knock, a scrape, a short vocal shout recorded through a mic — since gqom's raw, unpolished character is part of its appeal rather than something to smooth over.</p>
+        <h2>Use voices and found sounds as punctuation</h2>
+        <p>The example deliberately contains no vocal or found recording, so the kick, rim, hat and pad can be heard clearly. To extend it, record a short chant or a knock or scrape with a microphone on an audio track, or import your own audio. Open the audio clip and use <strong>Slice to pads</strong> to chop it at transients into a new 16-pad track, or add <strong>+ Pads</strong> and load an audio file onto a pad. The pads can be sequenced in clips. See <a href="/blog/sample-chopping-flip">How to chop and flip a sample</a> for the fuller workflow.</p>
+        <p>Place a short phrase, whistle or hit only occasionally, leaving the kick pattern audible between appearances. A rough recording can contribute to the raw character; it does not have to become a constantly repeating melodic hook. Experiment with a second phrase as an answer near the end of a longer section, then remove it again so its return has impact.</p>
 
-        <h2>Step 6: Arrange and export</h2>
-        <p>Gqom arrangements build tension through subtraction and addition rather than a traditional build-drop structure. A workable shape looks like this:</p>
-        <ol>
-          <li><strong>Intro (8–16 bars):</strong> kick and sub alone, establishing the syncopated pattern before anything else enters.</li>
-          <li><strong>First section (16–32 bars):</strong> pad enters, then chants and percussion layer in gradually.</li>
-          <li><strong>Stripped-back section (8–16 bars):</strong> pull most elements back out, leaving just kick, sub, and maybe one chant, to reset the tension.</li>
-          <li><strong>Second section (16–32 bars):</strong> the full arrangement returns, often with a new chant or percussion variation.</li>
-          <li><strong>Outro (8 bars):</strong> strip back to kick and sub and let the pattern run out rather than fading smoothly.</li>
-        </ol>
-        <p>Block these sections out on the Tracks timeline before polishing any individual part — see <a href="/blog/song-structure-arrangement">How to arrange a song</a> for more on building a structure from loops, and <a href="/blog/make-amapiano-browser">How to make amapiano in your browser</a> for another South African genre built around space and groove rather than density.</p>
-        <p>When the balance feels right, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
+        <h2>Stretch the four-bar cell through subtraction</h2>
+        <p>The example is a loop rather than a finished arrangement. Build a longer track on the timeline by repeating the four-bar cell and bringing parts in and out. An eight- or sixteen-bar intro of kick and sub establishes the pattern before the pad arrives. In the next 16–32 bars, let the pad enter and gradually introduce a chant or extra percussion.</p>
+        <p>For a contrasting eight- or sixteen-bar passage, remove most of the layers and leave the kick, sub and perhaps one chant. Bring the fuller arrangement back for another 16–32 bars, with a different percussion accent or vocal phrase. An eight-bar outro can return to kick and sub and let the pattern run out. These are starting lengths, not rules: listen for when repetition has created enough tension before adding or removing something.</p>
+        <p>Block out the sections before polishing individual sounds, and keep the sparse passages as deliberate choices. The <a href="/blog/song-structure-arrangement">arrangement guide</a> covers building sections from loops; <a href="/blog/make-amapiano-browser">the amapiano guide</a> offers another South African approach to space and groove. When the balance feels right, use <strong>Export WAV</strong> for a clean file or export MP3 for sharing; the <a href="/blog/export-song-mp3-wav">export guide</a> walks through the options.</p>
 
         <h2>Frequently asked questions</h2>
 
         <h3>What BPM is gqom?</h3>
-        <p>Most gqom sits between 122 and 126 BPM, with faster, more driving styles pushing up to 128 BPM. 124 BPM is a reliable starting point.</p>
+        <p>A useful starting range is 122–126 BPM, with faster variations reaching around 128 BPM. This example uses 124 BPM, leaving space for the syncopated hits.</p>
 
         <h3>Why doesn't gqom use a four-on-the-floor kick?</h3>
-        <p>Gqom's identity comes from its syncopated, off-grid kick pattern rather than a steady dance-floor pulse. That irregularity is what separates it from house or techno, and it's usually the first thing listeners notice.</p>
+        <p>A broken, syncopated kick is a common part of gqom's identity and creates a different pull from a regular house pulse. Try listening to the empty spaces as carefully as the hits: they make each return more striking.</p>
 
         <h3>Do I need real South African samples to make gqom?</h3>
-        <p>No — you can record your own chants, knocks, and percussion through a mic directly into Tracks and chop them in the sampler. What matters is the raw, sparse character of the arrangement, not where the sounds came from.</p>
+        <p>No. You can record your own chants, knocks or percussion and slice an audio clip to pads in Tracks. The sparse placement and character of the sounds matter more to this exercise than where the recording was made.</p>
 
         <h3>Why does my gqom track feel too busy?</h3>
-        <p>Gqom relies on space as much as sound, so if a track feels too busy, try removing elements rather than adding variation. Long stretches of just kick and sub are normal, not a sign something is missing.</p>
+        <p>Try removing a hat, chant or chord before adding another variation. Long stretches of kick and sub can be intentional, and a sound that returns after a gap may feel stronger than one that plays continuously.</p>
 
         <div class="cta-card">
           <div>
