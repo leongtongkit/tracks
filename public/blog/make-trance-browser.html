@@ -18,19 +18,47 @@
     <link rel="stylesheet" href="/site.css" />
     <script type="application/ld+json">
       {
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        "name": "How to make trance music in your browser",
-        "description": "Build a complete trance track in the Tracks browser studio — program a driving four-on-the-floor kick, a rolling 16th-note bassline, a euphoric arpeggiated lead, and a long build-breakdown-drop arrangement, then mix and export.",
-        "step": [
-          { "@type": "HowToStep", "name": "Set your tempo", "text": "Open Tracks and set the BPM in the transport bar. Trance typically runs 130 to 140 BPM, with 138 BPM a dependable starting point." },
-          { "@type": "HowToStep", "name": "Program the driving kick", "text": "Open the 808 or 909 drum machine and place a kick on every quarter note — steps 1, 5, 9, and 13 of a 16-step grid. Trance kicks are punchy and tight so they leave room for the bassline and lead sitting above them." },
-          { "@type": "HowToStep", "name": "Write a rolling 16th-note bassline", "text": "Add a synth track and open the piano roll. Write a single repeating note on every sixteenth step, tightly gated so it pulses under the kick instead of sustaining through it." },
-          { "@type": "HowToStep", "name": "Build a euphoric arpeggiated lead", "text": "On a second synth track, write a short chord shape, then program it as a fast repeating arpeggio across an octave or two. This rising-and-falling arpeggio is the genre's signature hook." },
-          { "@type": "HowToStep", "name": "Add a supersaw pad for width", "text": "Layer a wide, detuned supersaw-style pad under the arpeggio using the subtractive synth's unison and detune controls, then push it back in the mix with EQ so it fills space without covering the lead." },
-          { "@type": "HowToStep", "name": "Automate the breakdown and buildup", "text": "In the timeline, mute the kick and bass through a breakdown section, automate a rising filter cutoff and a snare or white-noise riser through the final bars, then bring the full arrangement back in for the drop." },
-          { "@type": "HowToStep", "name": "Mix and export", "text": "Balance the kick and bassline first, sidechain the pad and bass to the kick for pump, keep the lead bright and up front, then export to WAV or MP3." }
-        ]
+              "@context": "https://schema.org",
+              "@type": "HowTo",
+              "name": "How to make trance music in your browser",
+              "description": "Build an eight-bar trance phrase in the Tracks browser studio at 138 BPM: a four-on-the-floor kick with offbeat hats, a rolling bass between the kicks, a bright lead, a held pad, and a breakdown and drop.",
+              "step": [
+                      {
+                              "@type": "HowToStep",
+                              "name": "Start at 138 BPM in a minor key",
+                              "text": "Set the tempo to 138 BPM and the key to A minor in the transport bar."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Make the kick and hats pull forward",
+                              "text": "On a 909 drum track, put a kick on every beat and an open hi-hat on each offbeat between them."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Fit a rolling bass between the kicks",
+                              "text": "On a Fat Saw bass track, place short notes on the three sixteenths after each kick and rest on the kick itself, so the bass rolls without masking it."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Turn four chords into a bright lead",
+                              "text": "On a Fifth Stack lead track, play each chord's notes as a repeating run of short eighth notes, written by hand in the piano roll, and give it some reverb and delay send."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Hold the harmony under the lead",
+                              "text": "Add a Warm Pad track that holds the same four chords as long notes, with a little reverb send."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Stretch the phrase into a breakdown and drop",
+                              "text": "Remove or mute the kick and bass for a breakdown, let the pad and lead carry it, draw a rising Reverb send in automation or add the Riser preset before the drop, then bring everything back."
+                      },
+                      {
+                              "@type": "HowToStep",
+                              "name": "Give the layers space before export",
+                              "text": "Check the kick against the bass, use the mixer's Duck section with a separate kick track as its source if you want the bass or pad to pump, then export WAV or MP3."
+                      }
+              ]
       }
     </script>
     <script type="application/ld+json">
@@ -64,100 +92,77 @@
         <h1>How to make trance music in your browser</h1>
         <p class="art-meta">By Tongkit Leong · August 21, 2026 · 8 min read</p>
 
-        <p class="lede">Trance is built on a driving four-on-the-floor kick, a rolling sixteenth-note bassline, a euphoric arpeggiated lead, and a long build-breakdown-drop arrangement — and you can program all of it from scratch in the <a href="/studio">Tracks browser studio</a> in an afternoon, with no software to install and no account to create.</p>
-
+        <p class="lede">A trance groove can feel both relentless and spacious: the kick marks every beat while short bass notes fill the gaps, a bright arpeggio moves above them, and long chords give the melody room to bloom. Build the eight-bar phrase below in the <a href="/studio">Tracks browser studio</a>, then use it as the starting point for a longer build, breakdown and drop. There is no software to install or account to create.</p>
         <div class="ad-slot" data-ad-slot="blog-top" aria-hidden="true"></div>
 
-        <h2>The anatomy of a trance track</h2>
-        <p>Trance shares its four-on-the-floor foundation with house and techno, but it gets its identity from melody and emotional payoff rather than groove or minimalism. A few traits set it apart:</p>
-        <ul>
-          <li><strong>A tight, punchy kick</strong> — leaner than a techno kick, carved out with EQ to leave room for a busy bassline and lead sitting above it.</li>
-          <li><strong>A rolling sixteenth-note bassline</strong> — a single pulsing note gated tightly to the tempo, driving the track forward without adding melody of its own.</li>
-          <li><strong>A euphoric arpeggiated lead</strong> — a fast, rising-and-falling arpeggio built from a simple chord shape, usually the track's main hook.</li>
-          <li><strong>Wide supersaw pads</strong> — detuned, unison-stacked synth chords that fill out the stereo field behind the lead.</li>
-          <li><strong>A long build-breakdown-drop arrangement</strong> — trance is built for the emotional payoff of a breakdown resolving into a drop, more than for a verse-chorus structure.</li>
-        </ul>
-        <p>Tracks has everything this needs built in — the 808/909 drum machine for the kick, a subtractive synth with unison and detune for the pads, a piano roll for writing the bassline and arpeggio, and automation for the filter sweeps and risers that carry a trance arrangement.</p>
+        <h2>Start with the trance pulse at 138 BPM</h2>
+        <p>Set the transport's BPM to 138 and use 4/4. The example is in A minor, with eight bars divided into four two-bar chord spans: Am, F, C and G. This gives the bass and lead a harmonic path without interrupting the steady dance pulse. Trance shares its four-on-the-floor foundation with house and techno, but melody, wide synth layers and the anticipation of a breakdown resolving into a drop are central to its character.</p>
+        <p>Tempo changes the urgency of the same notes. Progressive and uplifting tracks often sit around 130–136 BPM; classic and main-room trance often lands around 136–140 BPM, making 138 a useful starting point. Harder or psy-leaning tracks may push toward 140–145 BPM. Choose a tempo before writing the bass and arpeggio so that their subdivisions feel right together; try a few BPM either way before committing to a longer arrangement.</p>
+        <p>The example is a loop of the full groove, not a finished club arrangement. Its four tracks are Trance lead, Rolling bass, Trance pad and 909 groove. Open the example and listen to how the parts occupy different lengths of time: the drum hits mark the beat, the bass fills the spaces, the lead repeats notes from each chord, and the pad holds those chords over two bars.</p>
 
-        <h2>Step 1: Set your tempo</h2>
-        <p>Open the <a href="/studio">Tracks studio</a> and set the BPM in the transport bar. Trance covers a fairly narrow, well-established tempo range:</p>
-        <ul>
-          <li><strong>Progressive / uplifting trance:</strong> 130–136 BPM. Slightly more laid-back, with room for the groove to breathe.</li>
-          <li><strong>Classic / main-room trance:</strong> 136–140 BPM. 138 BPM is a dependable starting point for the genre's default feel.</li>
-          <li><strong>Hard / psy-leaning trance:</strong> 140–145 BPM. Faster and more relentless, closer to techno's energy.</li>
-        </ul>
-        <p>Pick a tempo before writing anything else — the rolling bassline and arpeggio only lock together at the right speed, and even a few BPM off changes how urgent the track feels.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/make-trance-browser.jpg" width="1280" height="720" loading="lazy" alt="Tracks studio with an eight-bar trance phrase in A minor at 138 BPM on Trance lead, Rolling bass, Trance pad and 909 groove tracks, with the lead's repeating eighth-note run open in the piano roll." />
+          <figcaption>Eight bars of trance in A minor at 138 BPM. The 909 groove keeps a kick on every beat with open hats between; the Rolling bass (Fat Saw) fills the three sixteenths after each kick; the Trance pad (Warm Pad) holds the chords; and the Trance lead (Fifth Stack), open in the piano roll, runs through each chord in eighth notes, with reverb and delay for the wash.</figcaption>
+          <audio controls preload="none" src="/media/guides/make-trance-browser.mp3"></audio>
+          <a href="/studio#s=1.7VzbbuM4Ev2VgM_qQKRult56gB2gHwZYbA92Hxp5oC3aFqLb6JJONsi_L0oXW3J0EtdOd0-m46eO21WHhzTrkKyi9CjuRKQskevMiEj8Xul8Y66S_OrjVZbkRSUssS4zEUlnZYlb8yCiR1EVRSOi0BL1Rqfk1Vs-WaJJMvM52ZFR3mYici0Rm1xELn1nsrL4TZci-nJDriY3df93pqtbUw0f0qIoyb_IRdRUrbFE3eiqEZFtCZPHInIUgVV6c0sejyKJRSS0reRaGS1Oe5IaHQtL3CbkKuqHvNkLS5S62eyplTsRyYPLr8m22V99bvTmVlhioxuzK6oHEYkB5K5INoa8siIm-7JIH4QldmlCH-1r26O-3P-bzGoRSfvJEkW96ViaXK9TE499-qrvCKHWX4Ulik3TfbQtUZss6f7YJnn_P6m5MymhB5Zo86SmcXkUm6LNm457bJqWTKWyRF1WxDSyr72nJ4vZaDA26k8a9bw_0epWp_WP6euNJbYZ2Z62XekmKboJHpuy2YuIfpNtkjamIvPmoSRqafG11HVNP3rbFNutiDxl25aoTF3kNI1EJK89mn93H7OejX3tdPHwO03E7uNT9z2h6qybwbqbEzQpOprSs0Q9dK6if5U343JirgZr92j9ZIl0W3TTaRxTGrmul0ZEniUaXe1MUxNcmXRT3D42YVs9M7v7lZYQ7GsGBo35fRepVUxffRFxUjdF1SRFTqqRNJuqrfeGJGSzL6qWxrfc67r7n9ikmoKnMnemWosba-o9hP_wG8ZV0s0YGvGmyEeeWXIvIvk0a2nuuE6oGytLxMXXvNZZSWLlTjwHWnOvcShWxzlzaI4m26ETM5GaDODUq270jrTAPQCQFPadn_mTcvY_syW2xsTrcVodHBXp3jBcc8Z18l8zzPEN4U75OjRrMl0Pk2ynk3zoXC_rimaDiKs268bhNmlEJFb2SkyiMTwakHE_kh1c_-enWER5m6bWsDL4tnVoKLSEbpqhM7btUBdSo-teMFej3nc9oaHVcT_zun-_PG-hx5WW6JXAtkSRm3pPzdJA0sy-uFxc3qfLDUVn0ebxtqA1qt8b9a7DFockuDK1aT7lsbnvl8Msue-j-a5I216FaNkvdd41kbWkbKPUFGlx-GD-6EL0uIjWe5NuhSW2FX0lnaMOWOKPYekbJY_6N3iWRt8m-e7oaNvPPMNFz32y288b9Rd8p63eWGJTZOWJgjb7isYxjUX0Qa4O2wZnJl5ypl1klulb05b9WrLrFgCEal_briW2aVFU_aDH5h_16cqjD3sL79Adzybr2uTxx34R6D_8MlIo2qZsSbMHjbdE3BLfR5oIFe1c-t__gE0KrtumIDG3xCZNysk22t46Sge-I6a77tTkO1rQHDomFI0ZhPnwfdx2GxSH5ky_YfBDS4w7OdVN5MG4Wx6fmQfqYO67E3O5aOwvY0setuLwVjxsh8Pb4WG7HN4uD3vZGPD2eNg-h7fPww44vAMe9orDe8XDDheNg2XskBk7rMCU3MhcDk1AXTJjU7KCUzKjUy6HJ-LOjE_JClDJjFC5bI24M2NULgcpQmdGqWSFqWTGqVwOVMSdGalyOVQRd2asquVYBdwVM1YVaxlV3HV0OVYRd2asKtZSqpixqpZjFXFHsSoB-rK1C9BRrCJ0VqwqFKsIfTlWEXcUqwidFasKxSpCX45VxB3FKkB3WLHqoFhF6MuxCrg7KFZn6Dd05qlNXXeZtS83BNBt9kM7VMqP42PO_F9Fmib57mrdJ0PPS5rr5upzl9qdJMwHgO-dMP8gn2WRP8jX8sjOJI_sTvPI7tk584V2X232HSTNQ-80Z65Oc-bemUlzZ8yCj0lzf0iDy8WkuRxz7KvBnPxG-_eWNu8n7iFrTkMxps3deSL7L86cn7i5Ezd_KXXunabOxzzLkDt3gtPk-TQPfkmev5Es5cXl4vIGXS7J8588eX7MnH_rtHm8cl1X-4qRNr-eHA9pNIY9Ay3Q49YdZc6XzYOZdcBCl0w2ksVGMtkoJhvFYqOYbBwmG4fFxmGycZlsXBYbl8nGY7LxWGw8JhufycZnsfGZbAImm4DFJmCyWSE2Etm_Zh7MrAEbgB4y2YQsNiGTjYRijB04fCSUY4QP9Rg7sAhBRUb4UJKxA4sQFGWED1UZO7AIQV1G-FCYsQOLEJRmhA-1GTuwCEF1RvhInh0fOrxmH8zNlwlBfKTQLziwCCGNhvhIpF9wYBFCMg3xkU6_4MAihJQa4Suk1C84cAgppNQQHyn1Cw4sQkipIT5S6hccWISQUkN8pNQvOLAIIaWG-FCpHejwmn0wNwfCiPChUmMHFiGo1AgfbqSxA4sQ3EojfLiXxg4sQnA3jfDhdho7sAjBDTXChztq7MAiBPfUAN-Be2rswCHkwD01wod7auzAIgT31DN8WIzdumslV9v42QNM5fnPL_1HV9nVPzv7SS22_IueXfpA1dWXHyTyjtVJNatOrviPLx0rsa82O60A-9Nm_Z-mFCuDk-eXOk6zWqw8rxYbDqXVsRC76iur8np1Wojtyr39zzcr2srr91eD_cGPLr34DNL44NFbK8AOT3f29de-aDxUYP0J60sJ9uJycXkfLt-sBOuuLiXYt1iC7S9ofacqrPHMVjmbFf_hpeD6uF_3guXzwJItLRRn27rLtqslDuBMsmgL-C7ZIr6Hi_9TY4qhs409xTFGhVz3TxuHDGNfnXUyi7UKVOBvjiez0A6vdlVR3JnjyazfYKCT2ac8aeansrbfS_59Xynx4w5HP8mRzLWfHclWl1dK_NznssvF2MmpLLTDy6ns4nJx-Zu5fLNTWXA5lL3FQ9n3O5GtbT8OgrX__7xOQi1VcsPpIQvUZyZ1X296EjkfGVV-OMjoTRLns0BXqAAL53xkdBeKg4zeOHE-C1RWByy885FRfZyDjN5McT4LVBQHLILzkVF1m4OM3mBxPgtU0gYswvORUW2agwxfdMGQAa7CcCSGqzEckZEMlYE3NRERhs7AS5csbPjqDAYRptZIhtjAe5MsbNRJht6g-5KQCENx0NVHHjbqJEN00JVHSIQhO-j2Ig8bLfwM4UG3FhERxRAedAGRh406ydneMIVHMYQH3SHkYaNOMoQH3h1ERBjCA68BsrBRJxnCA6__ISIM4YE3-VjYqJMM4YE3-BARhvDAy3gsbNBJhyE88BIeOhkwhAfep2Nhzzr5rGRzM6YR-6Ti_wA">Open this example in the studio</a>
+        </figure>
 
-        <h2>Step 2: Program the driving kick</h2>
-        <p>Add a track and open the drum machine. On a 16-step grid, place the kick on steps 1, 5, 9, and 13 — one hit on every quarter note. Unlike techno, trance kicks are usually shorter and tighter, since the sixteenth-note bassline and busy lead above them need clear space rather than a kick that dominates the low end.</p>
-        <p>Loop the kick alone and check that the tail decays well before the next hit lands. If it's blurring into the following sixteenth notes of the bassline once you add it, shorten the decay or pull back the sub content slightly.</p>
+        <h2>Make the kick and hats pull forward</h2>
+        <p>Add a drum track and choose the 909 kit; the 808 is another option if its sound suits your track. In the 16-step drum grid, put a kick on steps 1, 5, 9 and 13: that is one hit on every quarter note. Repeat the bar across the eight-bar phrase. Place an open hat halfway between each pair of kicks, and add a clap on beats 2 and 4. The hats make the spaces between kicks audible, while the clap gives the loop a clear backbeat.</p>
+        <p>A tight, punchy kick leaves more room for the bass and busy lead than a long tail that fills every gap. Loop the kick on its own and listen to the decay before adding other parts. If the low end blurs when the bass arrives, choose a shorter sound or reduce overlapping low frequencies with EQ; compare the full loop at a comfortable level rather than judging the kick in isolation. An emphatic kick does not need to be the loudest possible sound.</p>
+        <p>For variation in a longer arrangement, bring in the hats and clap after the kick has established the beat, or remove them before a transition. Leave the quarter-note pattern easy to follow even when adding fills. A crash can mark a new section, but it is the repeated relationship between kick and offbeat hat that keeps this example moving.</p>
 
-        <h2>Step 3: Write a rolling sixteenth-note bassline</h2>
-        <p>Add a new instrument track and open the subtractive synth. Set the oscillator to a sawtooth wave and shape it with a fairly bright low-pass filter — trance basslines need enough top end to cut through a dense mix.</p>
-        <p>Open the piano roll and write a single note repeated on every sixteenth step for a bar or two, then loop that pattern for the whole main section. Gate each note short and tight so it pulses rather than sustains — this rolling pulse is what gives trance its forward momentum, distinct from techno's sparser, more spaced-out bassline.</p>
+        <h2>Fit a rolling bass between the kicks</h2>
+        <p>Add an instrument track, choose the bass preset <strong>Fat Saw</strong>, and open its piano roll. Its saw oscillators and filtered tone provide a solid starting point for the short repeating notes. For the first two bars place A notes at each beat's three sixteenth-note subdivisions after the kick: the “e”, “and” and “a”. Keep each note short, at 0.18 beats in the example, so the next kick has a little space.</p>
+        <p>Move the repeated bass note to F for bars 3–4, C for bars 5–6 and G for bars 7–8, following the roots of the pad chords. This is a rolling sixteenth-note rhythm with a rest on the beat, rather than a note on every subdivision. To experiment, fill every sixteenth step for a bar or two, then remove the notes on the kicks and compare the low end. Tight grid placement makes the relationship easier to hear and keeps the pattern from dragging.</p>
+        <p>The saw wave gives the bass upper harmonics that can cut through a dense mix. If you edit the sound, try a fairly bright low-pass filter, then adjust by ear in the full arrangement. Check whether the kick and bass mask each other before raising either level. Many producers rest or duck the bass note at each kick; the rests in this example already make room for the transient, even before any ducking is added.</p>
 
-        <h3>Keeping it locked to the kick</h3>
-        <p>Quantize the bassline tightly to the grid so every note lines up exactly with the sixteenth-note subdivisions, and check that the note falling on each kick hit doesn't clash — many producers rest or duck the bass note that lands directly on the kick to keep the low end from getting crowded.</p>
+        <h2>Turn four chords into a bright lead</h2>
+        <p>The <strong>Fifth Stack</strong> lead uses two saw oscillators and a bright filter. Add it on a synth track and open the piano roll. For bars 1–2, play A4, C5, E5, C5, A4, C5, E5, C5 as eight short eighth notes in each bar. These are the notes of Am, spread out as a rising and falling arpeggio instead of played at once.</p>
+        <p>In bars 3–4 use A4, C5 and F5 for F major; in bars 5–6 use G4, C5 and E5 for C major; and in bars 7–8 use G4, B4 and D5 for G major. Repeat the same low–middle–high–middle shape twice per bar. The inversions keep the whole lead within one octave while the changing chord tones give the eight-bar loop direction. Notes last 0.35 beats in the example, leaving a gap before the next eighth note.</p>
+        <p>A trance hook can also use straight sixteenth notes and range across one or two octaves. Start from three or four chord tones in a minor key, spread them into a repeating single-note pattern, and listen for a contour you can remember. A bright sawtooth or square sound with a snappy envelope keeps fast notes distinct; if delay blurs the pattern, reduce it or leave more space between notes. The example uses a 0.18 delay send and a 0.22 reverb send for extra space around the lead.</p>
+        <p>Keep the hook forward enough to be heard over the pad. Change a few notes at the end of a phrase, or leave a brief rest before it repeats, rather than adding a second melody immediately. Once the basic pattern works, a counter-melody can answer it in a later drop without making every section equally busy.</p>
 
-        <h2>Step 4: Build a euphoric arpeggiated lead</h2>
-        <p>On a second synth track, start by writing a simple chord shape in the piano roll — three or four notes from a minor key work well for the genre's signature emotional lift. Then convert that chord into an arpeggio by spreading the notes out into a fast, repeating up-and-down pattern across one or two octaves, usually in straight sixteenth notes.</p>
-        <p>Use a bright sawtooth or square wave with a short, snappy envelope so each note in the arpeggio is clearly audible rather than blurring into the next. This arpeggiated lead is the part most listeners remember from a trance track, so give it room in the mix — a touch of delay synced to the tempo adds width without crowding it.</p>
-
-        <h2>Step 5: Add a supersaw pad for width</h2>
-        <p>Add a third synth track for a wide pad sitting behind the arpeggio. In the subtractive synth, stack multiple detuned voices in unison mode and spread the detune amount until the tone feels big and shimmering rather than out of tune. Play the same chord shape from Step 4 as long, sustained notes instead of an arpeggio.</p>
-        <p>Push the pad back in the mix with a gentle EQ cut in the same range as the lead arpeggio, so it fills out the stereo field and adds emotional weight without fighting the lead for attention.</p>
-
-        <h2>Step 6: Automate the breakdown and buildup</h2>
-        <p>The build-breakdown-drop arc is trance's main storytelling tool. In the Tracks timeline, mute or remove the kick and bassline for a breakdown section, leaving the pad and lead to carry the emotional peak on their own. Automate a slow low-pass filter opening on the pad through the breakdown to build anticipation.</p>
-        <p>In the final four to eight bars before the drop, bring in a snare roll or a white-noise riser with a rising pitch or filter sweep, then cut everything out for a single beat of silence right before the kick and bassline return at full strength. That silence is what makes the drop land. See <a href="/blog/automation-in-your-mix">How to use automation to make your mix move</a> for more on drawing these automation curves in Tracks.</p>
+        <h2>Hold the harmony under the arpeggio</h2>
+        <p>Add <strong>Warm Pad</strong> on a separate instrument track. This preset layers detuned saw voices in unison, with a slow attack and release, so it gives the sustained chords a wide, soft edge behind the lead. Enter A3–C4–E4 for Am in bars 1–2, F3–A3–C4 for F in bars 3–4, C3–E3–G3 for C in bars 5–6 and G3–B3–D4 for G in bars 7–8. Each chord lasts 7.8 beats, nearly two full bars.</p>
+        <p>The pad and lead use the same harmony in different ways: one sustains the chord while the other picks out its tones in sequence. This distinction matters when the mix gets crowded. Lower the pad before turning the lead up, and try a gentle EQ cut in the range where the lead needs to be heard. The example gives the pad a 0.18 reverb send as well as the spacious character already in its preset.</p>
+        <p>To design a wider supersaw-style layer yourself, start with saw waves, stack voices in unison and gradually increase detune until the sound shimmers without feeling excessively out of tune. Compare it with the lead playing: width should fill the sides and add emotional weight without covering the hook. Long notes also expose a slow attack, so let the pad have enough time to reach its full level before deciding it is too quiet.</p>
 
         <div class="ad-slot" data-ad-slot="blog-bottom" aria-hidden="true"></div>
-
-        <h2>Step 7: Arrange the full track</h2>
-        <p>A club-ready trance arrangement is long and builds toward its payoff, structured for DJ mixing rather than a pop verse-chorus shape. A common layout looks like this:</p>
+        <h2>Stretch the eight bars into a breakdown and drop</h2>
+        <p>Use the loop as the main section of a longer track. The familiar trance arc creates contrast by stripping away the rhythmic foundation, letting the harmony expand, and then returning the kick and bass. In the timeline, remove or mute the kick and bass for a breakdown and leave the pad and lead to carry the emotional peak. Tracks can automate channel volume, EQ and effect sends: draw a gradual rise in the pad's <strong>Reverb send</strong>, for example, to make the space grow. See <a href="/blog/automation-in-your-mix">How to use automation to make your mix move</a> for drawing curves.</p>
+        <p>In the final four to eight bars before a drop, introduce a snare roll or a white-noise riser. A rising pitch or filter sweep is another way to build tension; shape the sound as needed, or use the Riser or Sweep Noise preset. Try cutting everything for a single beat before the kick and bass return. That moment of silence gives the drop a stronger contrast, but compare it with an uninterrupted return to see which suits the melody.</p>
+        <h3>A club-length path through the phrase</h3>
+        <p>A common DJ-friendly layout uses sections in multiples of eight or sixteen bars. These lengths are conventions rather than rules; adjust them to the musical idea and leave enough time for the transitions to register.</p>
         <ol>
-          <li><strong>Intro (16–32 bars):</strong> kick and a stripped-down bassline, giving a DJ room to beatmatch and mix in.</li>
-          <li><strong>First build (16–32 bars):</strong> bring in the full bassline, then the arpeggio and pad, layering up toward the first drop.</li>
-          <li><strong>First drop / main section (32–64 bars):</strong> full arrangement — kick, bassline, arpeggio, and pad all playing together.</li>
-          <li><strong>Breakdown (16–32 bars):</strong> drums and bass drop out, pad and lead carry the emotional peak, filter opens gradually.</li>
-          <li><strong>Second buildup (8–16 bars):</strong> riser, snare roll, and filter sweep leading into the second drop.</li>
-          <li><strong>Second drop (32–64 bars):</strong> full arrangement returns, often with a small variation or an added counter-melody.</li>
-          <li><strong>Outro (16–32 bars):</strong> strip back to kick and bassline alone so a DJ has room to mix out.</li>
+          <li><strong>Intro, 16–32 bars:</strong> kick and a stripped-down bassline give a DJ space to beatmatch and mix in.</li>
+          <li><strong>First build, 16–32 bars:</strong> introduce the full bassline, then the arpeggio and pad, adding layers toward the first drop.</li>
+          <li><strong>First drop, 32–64 bars:</strong> play the full kick, bass, lead and pad together, with small variations to keep the repetition alive.</li>
+          <li><strong>Breakdown, 16–32 bars:</strong> remove drums and bass; let the pad and lead take the emotional focus while the space grows.</li>
+          <li><strong>Second buildup, 8–16 bars:</strong> add a riser, snare roll or sweep and increase anticipation before the return.</li>
+          <li><strong>Second drop, 32–64 bars:</strong> bring back the full arrangement, perhaps with a variation or counter-melody.</li>
+          <li><strong>Outro, 16–32 bars:</strong> strip back to kick and bass, leaving a clear section for a DJ to mix out.</li>
         </ol>
-        <p>These lengths are conventions rather than rules, but keeping sections in multiples of 8 or 16 bars makes the track far easier for other producers or DJs to mix.</p>
+        <p>The example's eight bars cover the sound of the full groove, not those section lengths. Copy and vary the musical material when building a longer arrangement, and make each transition deliberate: if every layer plays at full intensity throughout, there is less contrast left for the breakdown and return.</p>
 
-        <h2>Step 8: Mix and export</h2>
-        <p>Before you export, spend a few minutes balancing levels in the Tracks mixer:</p>
-        <ol>
-          <li>Balance the kick and bassline first so they share the low end without masking each other — this relationship carries the entire groove.</li>
-          <li>Sidechain the bassline and pad to the kick so the low end ducks on every beat, creating the pumping feel that's core to the genre. See <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for how to set it up.</li>
-          <li>Keep the arpeggiated lead bright and forward — a touch of reverb and tempo-synced delay adds space without burying it.</li>
-          <li>Use a gentle bus compressor across the full mix during the main sections to glue everything together, then ease off during the breakdown so the pad and lead can breathe.</li>
-        </ol>
-        <p>When the balance feels right at a comfortable volume, export to WAV for a clean master file or MP3 to share online — see <a href="/blog/export-song-mp3-wav">How to export your song to MP3 or WAV</a> for the full walkthrough. Your project stays in your browser the entire time; Tracks never uploads it anywhere.</p>
+        <h2>Give the trance layers space before export</h2>
+        <p>Balance kick and bass first in the Tracks mixer. If they mask each other, check the bass rests and reduce the level or low frequencies of the part that is taking too much space. Tracks' <strong>Duck</strong> section can dip one track whenever a chosen source track plays. For a kick-driven pump, use a separate kick track as the source for the bass or pad; using a drum track that also contains hats and claps would trigger ducking from those hits too. See <a href="/blog/sidechain-compression-explained">Sidechain compression explained</a> for more on the effect.</p>
+        <p>Keep the lead bright and audible, with enough delay and reverb to add space but not so much that the repeated notes disappear. A gentle compressor on a group bus can glue the full mix together during a main section; ease off during the breakdown so the pad and lead can breathe. Channel compressors can also tame individual peaks, but listen before applying more compression automatically. Check the whole track quietly as well as at your working level: the hook and the relationship between kick and bass should still be clear.</p>
+        <p>When the balance feels right, export a WAV for a clean master file or an MP3 for sharing. The <a href="/blog/export-song-mp3-wav">MP3 and WAV export guide</a> walks through the options. Your project stays in your browser; Tracks does not upload it as part of making the song.</p>
 
         <h2>Frequently asked questions</h2>
-
         <h3>What BPM is trance?</h3>
-        <p>Most trance runs between 130 and 140 BPM. Progressive and uplifting trance tend to sit lower, around 130–136 BPM, classic main-room trance sits around 136–140 BPM, and harder, psy-leaning trance pushes toward 140–145 BPM. 138 BPM is a safe, versatile starting point if you're not aiming at a specific subgenre.</p>
-
-        <h3>What's the difference between trance and house or techno?</h3>
-        <p>All three use a four-on-the-floor kick, but trance is built around melody and emotional arc — a rolling bassline, an arpeggiated lead, and a breakdown-to-drop structure — where house leans warmer and groove-focused and techno leans darker and more repetitive with movement driven by filter automation rather than melody.</p>
-
-        <h3>How do I get the classic trance arpeggio sound?</h3>
-        <p>Start from a simple chord in the piano roll, then rewrite it as a single-note pattern that cycles through the chord tones quickly in a fixed rhythm, usually straight sixteenth notes across one or two octaves. Pair a bright sawtooth or square oscillator with a short, snappy amplitude envelope so each note stays clearly defined instead of blurring together.</p>
-
-        <h3>Why does my breakdown feel flat?</h3>
-        <p>A flat breakdown is usually missing contrast — if the kick and bassline keep playing underneath the pad and lead, there's nothing for the drop to resolve. Mute the drums and bass entirely for the breakdown, let the pad and arpeggio carry it alone, and automate a filter or reverb send opening gradually so the section feels like it's expanding toward the drop rather than just sitting still.</p>
-
-        <h3>Can I use a MIDI keyboard to play the pad chords instead of clicking them in?</h3>
-        <p>Yes. Tracks supports Web MIDI, so if you have a MIDI keyboard connected over USB you can play the pad and lead chords live and record the performance directly into the piano roll. See <a href="/blog/use-midi-keyboard-browser">How to use a MIDI keyboard in a browser DAW</a> for the setup steps. Playing the chord changes by hand often makes the transitions between the breakdown and the drop feel more natural than programming every note by hand.</p>
-
+        <p>Much trance sits around 130–140 BPM, though harder and psy-leaning tracks can go faster. Progressive and uplifting examples often sit around 130–136, while classic main-room tracks often use 136–140. Try 138 BPM for a versatile starting point and adjust to the energy of the pattern.</p>
+        <h3>How does trance differ from house or techno?</h3>
+        <p>All three often use a four-on-the-floor kick, but trance frequently puts an arpeggiated melody and a long breakdown-to-drop arc at the center. House often emphasizes groove, while techno frequently builds repetition and movement through sound design and filtering. The boundaries are flexible, and individual tracks can borrow from all three.</p>
+        <h3>How do I make a classic trance arpeggio?</h3>
+        <p>Choose a chord in the piano roll and turn its notes into a repeating single-note pattern. Try a bright saw or square sound, short notes and straight sixteenth notes across one or two octaves; the example instead uses eighth notes within one octave. Leave enough space that the delay does not obscure the rhythm.</p>
+        <h3>Why does my trance breakdown feel flat?</h3>
+        <p>It may need more contrast with the section before it. Remove the kick and bass for a while, let the pad and lead carry the harmony, and gradually change a reverb send or EQ to make the space evolve. A riser or short silence can then prepare the return without requiring more layers throughout the breakdown.</p>
+        <h3>Can I play trance pad chords with a MIDI keyboard?</h3>
+        <p>Yes: Tracks supports a connected MIDI keyboard for playing and recording into an armed track. Playing the chords by hand can make transitions feel more natural, and you can edit the recorded notes afterward. See <a href="/blog/use-midi-keyboard-browser">How to use a MIDI keyboard in a browser DAW</a> for setup.</p>
         <div class="cta-card">
-          <div>
-            <h3>Start building your trance track now</h3>
-            <p>Drum machine, unison synth pads, piano roll, and automation — everything you need, free in your browser, no account required.</p>
-          </div>
+          <div><h3>Build your own trance phrase</h3><p>Explore drum patterns, synth pads, piano roll notes and automation in the free browser studio.</p></div>
           <a class="btn-primary" href="/studio">Open the studio →</a>
         </div>
       </article>
