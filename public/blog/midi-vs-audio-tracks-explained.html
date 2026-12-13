@@ -68,6 +68,14 @@
         <p>An audio track contains a waveform: real, captured sound, sample by sample. There's no instrument standing between the data and what you hear — the recording <em>is</em> the sound. You can process it (EQ it, compress it, time-stretch it), but you can't ask it to play a different note the way you'd drag a MIDI note in the piano roll. If a vocal take is flat, you fix the pitch after the fact with a tool built for that job, you don't rewrite the "notes."</p>
         <p>That one distinction — editable instructions vs. a fixed recording — explains almost every practical difference below.</p>
 
+        <p>In this example, the piano roll shows the editable MIDI notes, while the recording lets you hear the same four bars as audio.</p>
+        <figure class="guide-example">
+          <img src="/media/guides/midi-vs-audio-tracks-explained.jpg" width="1280" height="720" loading="lazy" alt="Tracks piano roll showing a twelve-note melody in C major on a track called Keys melody, at 100 BPM, with a velocity bar under every note." />
+          <figcaption>The Keys melody open in the piano roll: twelve notes, C E G, A G E, F E D, G E C, each with its velocity as a bar underneath. Any of them can still be moved to another pitch, shifted, lengthened or played softer. The recording below is the same four bars as audio: you can cut it and move it, but no single note inside it can be changed.</figcaption>
+          <audio controls preload="none" src="/media/guides/midi-vs-audio-tracks-explained.mp3"></audio>
+          <a href="/studio#s=1.7VZNb-M2EP0rwZzZgJIlx9Ztu10UQbFAgRa9BD4w4thmTZFaknLiBv7vxZC0LMfZoEXR0-7JovnefHH4OC-wh6ZkYESH0MDn-5_ubzrUVh5ulLn5CAwe-w6agnMGOzxA8wLO2gANZ-BboYnUiT-tgyODoDr8TW0IZIYOmoqBRANNRXvY9faz6KF5WBEVDfr03Qm3Q5cX2tqe-NZAE9yADHwQLvlDI6Ep5mTMiXZHjBdQEhrASizKxWwNYyK_4MHnRIDBThEV_MGELTDoRWi35GUPTTFSPv1687O2T8CgFQE31h2goZw9MNhb1SIxOisJ21tNdjda0ZLf8pryeP6DYJ7KdWRgfRsjRCMeNcpTPk9iTxa8MggMbBvimsqJnYofa9qiD4171GT-jsFglKeivEBrBxNi4BLDQNCiZOB7h0ISuD4e2de8BqeE2eip5-Jdz-V_8LwW2k8SFk__W74rBuuOsK-ydiIom6l92MaEyiN51AEdEcKhp-C0feqFp5Nuh2DXa2iqklreobdGmDYe8oJacP-hS_Hw27KOd-J3akZaz44RQGZFF7tYxN7gMwYx0iUDH4E1A5dCn8aS0UVGVyd0Bs-ORwZ6bWNTXXaREwGhqRkE4TYYPFnrVWxyfvbAWYqLx2N6ywK__Rc2qOjP8a46SVsPIJUP1gVlDemGCq0b_BYdVXVr3UDl7bfCx38kakFXyOEe3SOs2JSdBSA3kHQqtgxVIlhzirNTz9AUxwtPl8RHRWksGEj7ZLzoepKrasLMYV3ozakSd5OmOXH4LUlZzuHS14lWTWjzqF4bUoSzBTrzlPylARLPmORdzWCNKB9PbVWPXOqwXLBLjVR_0bWgqkhsyfQ05rKkzumEz322Ecrkfk7iXlJHgHRDF2uxUwEaWPAFTK7k8gwgcKpmNJc-7yU0ZtCa5fdhztnoaMlAhJDTidfBoUbhk3QuTqofC0H1FTJ1X_x9uPaQ7BYMkhxwBtag35Jbqgd193fKd8q3SVnR7bSDkWtLz1SakBI1Dzokww49hnsjkRTiGKUi3ea91UN3EsBemOihG0jcslB5q-24wC_xhp6fUb9FTXPY2tFWMTvLAIMv2exJuCi9zOxR7JTZnImcXzGXbzK3arO9dDp_gzv1umLQ2q5_rb9bR2XUEpofisU4O8wutKu4kC6CdWKHQ5-ek018A75mld_yisFaW-tSzSV-8v4VXozTRT2mU3NCezTyQx6cjPwxnfwQ-iHEETyKOwM5UKQv1AGOppZ08KNVkm4xBEsqzqDVqp9M0ctqPkfkM5gO3RrNhl6zYs7A2IBZkcd9ObjYjXlUINk_DXF1bN-ELK6R1YicT5FlRpZn5N2IXEyR1bXN5dn7BFhfA88m5xPg_Nr3OcrFBLi4tli_nfjy3cSnFeLXzss30ynK9_KZhlnM_nHZi-raPZ_WfUX3xqP3cUB7SMuoTWkm-Bs">Open this example in the studio</a>
+        </figure>
+
         <h2>MIDI and audio tracks in Tracks</h2>
         <p>Tracks separates track types along exactly this line:</p>
         <div class="table-scroll">
@@ -120,7 +128,7 @@
         <h2>Frequently asked questions</h2>
 
         <h3>Can I convert a MIDI track into an audio track?</h3>
-        <p>Not by flipping a switch on the track itself, but the effect is the same as exporting: bounce the song (or export stems) to WAV, and the rendered file is audio you can bring back in as a new audio track if you need to treat it that way — for example, to chop it in the sampler.</p>
+        <p>You can use Freeze on the track to play a rendered audio version and unfreeze it to edit the notes again. You can also bounce the song (or export stems) to WAV, and the rendered file is audio you can bring back in as a new audio track if you need to treat it that way — for example, to chop it in the sampler.</p>
 
         <h3>Why does my recorded vocal sound different from a MIDI instrument playing the same melody?</h3>
         <p>Because a MIDI track sends note events to a synth or SoundFont that generates a tone from scratch, while an audio track plays back the exact recorded waveform. A synth can only approximate a voice — an audio recording of an actual voice doesn't need to approximate anything.</p>
