@@ -143,6 +143,27 @@ const gridProbe = () => {
   w.__recs = []; w.__skew = 0
   const realNow = Date.now.bind(Date)
   Date.now = () => realNow() + w.__skew
+  // the page's own reading of the room clock, taken from its pongs as the page takes it: the quickest of
+  // the last 6, and before any pong the seed's one-way reading. On a CI runner two readings of the room
+  // clock (this page's and the test's own socket's) differ by several ms and move as new pongs come in
+  const pongs: { offset: number; rtt: number }[] = []
+  let seedOffset: number | null = null
+  const desc = Object.getOwnPropertyDescriptor(WebSocket.prototype, 'onmessage')!
+  Object.defineProperty(WebSocket.prototype, 'onmessage', {
+    set(fn) {
+      desc.set!.call(this, (e: MessageEvent) => {
+        try {
+          const m = JSON.parse(String(e.data)) as { type?: string; t?: number; doNow?: number; barClock?: { doNow: number } }
+          if (m.type === 'pong' && typeof m.t === 'number' && typeof m.doNow === 'number') { const now = Date.now(); pongs.push({ offset: m.doNow - (m.t + now) / 2, rtt: now - m.t }); if (pongs.length > 6) pongs.shift() }
+          if (m.type === 'seed' && m.barClock && seedOffset === null) seedOffset = m.barClock.doNow - Date.now()
+        } catch { /* not ws json */ }
+        fn?.(e)
+      })
+    },
+    get() { return desc.get!.call(this) },
+    configurable: true,
+  })
+  const pageOffset = () => pongs.length ? pongs.reduce((best, p) => p.rtt < best.rtt ? p : best).offset : seedOffset ?? 0
   const start = AudioBufferSourceNode.prototype.start
   AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, when?: number, offset?: number, ...rest: unknown[]) {
     // the rec holds the param itself: WebKit hands out a new wrapper for an unreferenced param, so a tag set on it would be lost
@@ -160,6 +181,7 @@ const gridProbe = () => {
     const T = w.__recs.length ? w.__recs[w.__recs.length - 1].ctx.currentTime : 0
     return {
       wall: realNow(),
+      room: Date.now() + pageOffset(),
       recs: w.__recs.map((r) => {
         let pos = r.off0, t = r.t0, rate = r.rate0
         for (const [et, v] of [...r.events].sort((a, b) => a[0] - b[0])) { if (et >= T) break; if (et > t) { pos += (et - t) * rate; t = et } rate = v }
@@ -170,14 +192,16 @@ const gridProbe = () => {
     }
   }
 }
-type ProbeRead = { wall: number; recs: { beats: number; buffer: number; maxRate: number; seconds: number; startedAt: number }[] }
+type ProbeRead = { wall: number; room: number; recs: { beats: number; buffer: number; maxRate: number; seconds: number; startedAt: number }[] }
 
 /** the room's clock as a listener should follow it: seed, then each tempo anchor, read from a raw room socket */
 async function roomClock(url: string) {
   let anchor: { doNow: number; beat: number; bpm: number } | null = null
   const pongs: ClockSample[] = []
   const off = () => pongs.length ? bestOffset(pongs) : 0 // the quickest round trip, as the listener reads it: a reply held up in this busy test process moves nothing
-  const beatAt = (wall: number) => anchor ? anchor.beat + (wall + off() - anchor.doNow) * anchor.bpm / 60000 : NaN
+  /** the room's beat at room time `room` (ms), on the anchors this socket received */
+  const beatAtRoom = (room: number) => anchor ? anchor.beat + (room - anchor.doNow) * anchor.bpm / 60000 : NaN
+  const beatAt = (wall: number) => beatAtRoom(wall + off())
   /** each tempo anchor: when it came (local ms) and how far it moved the room clock (ms) */
   const anchors: { at: number; ms: number }[] = []
   const ws = new WebSocket(url.replace(/^http/, 'ws'))
@@ -198,6 +222,7 @@ async function roomClock(url: string) {
   const keepAlive = setInterval(ping, 15_000)
   return {
     beatAt,
+    beatAtRoom,
     anchors,
     close: () => { clearInterval(keepAlive); ws.close() },
   }
@@ -427,8 +452,10 @@ test.describe.serial('a live set', () => {
   })
 
   // The stall tests share one probed listener (gridProbe) and a raw room socket
-  // beside it reading the room's clock, so each reading is what the page's loops
-  // actually play against where the room says the beat is: never the page's own view.
+  // beside it receiving the room's beat anchors, so each reading is what the page's loops
+  // actually play against where the room says the beat is: the anchors are never the page's own.
+  // Room time is the page's own reading of the room clock (its pongs, read as it reads them):
+  // the socket's second reading would add its own error of several ms on a busy CI runner.
   let probed: { page: Page; clock: Awaited<ReturnType<typeof roomClock>>; bpm: number; loopBeats: number; base: number } | undefined
   const read = (page: Page, bpm: number) => page.evaluate((b) => (window as unknown as { __read: (bpm: number) => unknown }).__read(b), bpm) as Promise<ProbeRead>
   const wrap = (beats: number, loopBeats: number) => ((beats % loopBeats) + loopBeats * 1.5) % loopBeats - loopBeats / 2
@@ -436,10 +463,15 @@ test.describe.serial('a live set', () => {
   const lag = async () => {
     const { page, clock, bpm, loopBeats } = probed!
     const r = await read(page, bpm)
-    return { ms: wrap(clock.beatAt(r.wall) - r.recs[r.recs.length - 1].beats, loopBeats) * 60000 / bpm, starts: r.recs.length, maxRate: Math.max(...r.recs.map((x) => x.maxRate)) }
+    return { ms: wrap(clock.beatAtRoom(r.room) - r.recs[r.recs.length - 1].beats, loopBeats) * 60000 / bpm, starts: r.recs.length, maxRate: Math.max(...r.recs.map((x) => x.maxRate)) }
   }
   const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
   const settled = async (n: number) => { const v: number[] = []; for (let i = 0; i < n; i++) { v.push((await lag()).ms); await probed!.page.waitForTimeout(250) } return median(v) }
+  /** waits (at most 30 s) until two medians 2 s apart agree within 1 ms: the page has eased onto its latest pong */
+  const steady = async () => {
+    const until = Date.now() + 30_000
+    for (let last = await settled(8); Date.now() < until;) { const now = await settled(8); if (Math.abs(now - last) <= 1) return; last = now }
+  }
   /** the performer's audio clock reads `ms` further behind wall time, as after a stalled audio thread (0 puts it back) */
   const stallPerformer = (ms: number) => performer!.page.evaluate((add) => {
     type Tr = { positionBeat: (now?: number) => number; __base?: (now?: number) => number; __lag?: number }
@@ -464,7 +496,8 @@ test.describe.serial('a live set', () => {
     const page = await openListener(performer!.url, browser, gridProbe)
     expect(await waitAudible(page), 'the probed listener hears the loop').toBe(true)
     probed = { page, clock: await roomClock(performer!.url), bpm, loopBeats, base: 0 }
-    await page.waitForTimeout(6_000) // both clocks settle on their pongs
+    await page.waitForTimeout(6_000) // the page's last start-up pong comes 4 s in
+    await steady()
     probed.base = await settled(12)
     const before = (await lag()).starts
     await stallPerformer(50)
