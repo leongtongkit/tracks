@@ -47,6 +47,7 @@ function openTab({ storedConsent = null, eu = false, meta = false, quiet = false
 
   const makeBox = () => {
     const box = makeEl('div')
+    box.remove = () => { const i = body.children.indexOf(box); if (i !== -1) body.children.splice(i, 1) }
     box.querySelector = (sel) => {
       if (!buttons[sel]) {
         buttons[sel] = { ...makeEl('button'), _click: null }
@@ -72,7 +73,7 @@ function openTab({ storedConsent = null, eu = false, meta = false, quiet = false
       head, body, documentElement: html,
       currentScript: { hasAttribute: (name) => name === 'data-quiet' && quiet },
       createElement: (tag) => (tag === 'div' ? makeBox() : makeEl(tag)),
-      getElementById: () => null,
+      getElementById: (id) => [...head.children, ...body.children].find((el) => el.id === id) || null,
       addEventListener(type, fn) { (docListeners[type] = docListeners[type] || []).push(fn) },
       // ads.js asks "is adsbygoogle already on the page?" before injecting
       querySelector: (sel) =>
@@ -181,6 +182,20 @@ describe('European Google consent', () => {
     const tab = openTab({ eu: true, meta: true })
     vi.advanceTimersByTime(10000)
     expect(tab.panelsShown()).toBe(1)
+  })
+  it('applies a stored grant to Zaraz but keeps ads paused after fallback', () => {
+    const tab = openTab({ eu: true, meta: true, storedConsent: true })
+    vi.advanceTimersByTime(8000)
+    expect(tab.set).toHaveBeenLastCalledWith({ a1: true })
+    expect(tab.ctx.adsbygoogle.pauseAdRequests).toBe(1)
+  })
+  it('accepts a late CMP answer and closes the fallback panel', () => {
+    const tab = openTab({ eu: true, meta: true, cmp: true, cmpDelay: 20000 })
+    vi.advanceTimersByTime(20000)
+    expect(tab.panelsShown()).toBe(1)
+    tab.answer(answer(true))
+    expect(tab.panelsShown()).toBe(0)
+    expect(tab.ctx.adsbygoogle.pauseAdRequests).toBe(0)
   })
   it('can find a CMP installed after startup', () => {
     const tab = openTab({ eu: true, meta: true, cmp: true, cmpDelay: 500 })

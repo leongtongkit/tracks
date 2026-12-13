@@ -34,6 +34,7 @@
     'studio': '',        // in-studio corner unit
   };
 
+  // Both scripts are deferred; consent.js must run first.
   var europe = !!(window.tracksConsent && window.tracksConsent.europe);
   var euGranted = false;
   var CONSENT_KEY = 'jfound_cookie_consent';
@@ -121,6 +122,6 @@
   //     consent.js dispatches this custom event right after it writes the key —
   //     without it, clicking ALLOW would show no ads until the next navigation.
   //   • other tabs: 'storage' fires there, so they pick the choice up too.
-  window.addEventListener(CONSENT_EVENT, function (e) { if (europe) euGranted = !!(e && e.detail && e.detail.analytics); run(); });
+  window.addEventListener(CONSENT_EVENT, function (e) { if (europe) euGranted = !!(e && e.detail && e.detail.analytics && (e.detail.source === 'google' || e.detail.gdprApplies === false)); run(); });
   window.addEventListener('storage', function (e) { if (!europe && e.key === CONSENT_KEY) run(); });
 })();

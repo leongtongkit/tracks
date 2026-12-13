@@ -16,6 +16,14 @@
   var EU = document.documentElement.getAttribute('data-eu') === '1';
   var META = document.querySelector('meta[name="google-adsense-account"]');
   var GOOGLE_CMP = EU && !QUIET && !!(META && META.getAttribute('content'));
+  var gdprApplies = null;
+  var decided = false;
+
+  function dispatchConsent(analytics, source) {
+    var detail = { analytics: analytics, source: source };
+    if (GOOGLE_CMP) detail.gdprApplies = gdprApplies;
+    try { window.dispatchEvent(new CustomEvent(EVENT, { detail: detail })); } catch (_) {}
+  }
 
   function readChoice() {
     try {
@@ -24,13 +32,14 @@
     } catch (_) { return null; }
   }
   function writeChoice(analytics) {
+    if (GOOGLE_CMP && decided) return;
     try {
       localStorage.setItem(KEY, JSON.stringify({ v: 2, essential: true, analytics: analytics, savedAt: new Date().toISOString() }));
     } catch (_) {}
     // The 'storage' event fires only in OTHER same-origin tabs, never the one that
     // wrote — so tell this tab explicitly, or ads.js won't act on ALLOW until the
     // next navigation.
-    try { window.dispatchEvent(new CustomEvent(EVENT, { detail: { analytics: analytics } })); } catch (_) {}
+    dispatchConsent(analytics, 'panel');
     applyToZaraz(analytics);
   }
 
@@ -136,7 +145,7 @@
 
   if (GOOGLE_CMP) {
     window.dataLayer = window.dataLayer || [];
-    function gtag() { window.dataLayer.push(arguments); }
+    var gtag = function () { window.dataLayer.push(arguments); };
     gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', wait_for_update: 500 });
     (window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1;
     if (!document.querySelector('script[src*="adsbygoogle.js"]')) {
@@ -146,39 +155,42 @@
       script.crossOrigin = 'anonymous';
       document.head.appendChild(script);
     }
-    var decided = false;
     var fellBack = false;
-    function fallback() {
+    var fallback = function () {
       if (fellBack || decided) return;
       fellBack = true;
       var saved = readChoice();
       if (saved) {
         applyToZaraz(saved.analytics);
-        try { window.dispatchEvent(new CustomEvent(EVENT, { detail: { analytics: saved.analytics } })); } catch (_) {}
-      } else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showPanel);
+        dispatchConsent(saved.analytics, 'panel');
+      } else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { if (!decided) showPanel(); });
       else showPanel();
-    }
-    function decide(granted) {
+    };
+    var decide = function (granted) {
       decided = true;
+      var panel = document.getElementById('consent-mod');
+      if (panel) panel.remove();
       applyToZaraz(granted);
       var v = granted ? 'granted' : 'denied';
       gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
-      try { window.dispatchEvent(new CustomEvent(EVENT, { detail: { analytics: granted, source: 'google' } })); } catch (_) {}
-    }
+      dispatchConsent(granted, 'google');
+    };
     suppress();
     var elapsed = 0;
-    function waitForCmp() {
+    var waitForCmp = function () {
       if (typeof window.__tcfapi === 'function') {
         window.__tcfapi('addEventListener', 2, function (tcData, success) {
           if (!success || !tcData) return;
-          if (tcData.gdprApplies === false) fallback();
+          if (tcData.gdprApplies === false) { gdprApplies = false; fallback(); }
           else if (tcData.eventStatus === 'tcloaded' || tcData.eventStatus === 'useractioncomplete') {
             decide(!!(tcData.purpose && tcData.purpose.consents && tcData.purpose.consents[1]));
           }
         });
-      } else if (elapsed >= 8000) fallback();
-      else { elapsed += 250; setTimeout(waitForCmp, 250); }
-    }
+      } else if (elapsed >= 8000) {
+        fallback();
+        if (elapsed < 68000) { elapsed += 1000; setTimeout(waitForCmp, 1000); }
+      } else { elapsed += 250; setTimeout(waitForCmp, 250); }
+    };
     waitForCmp();
     return;
   }
