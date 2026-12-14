@@ -510,6 +510,11 @@ test.describe.serial('a live set', () => {
     const before = (await lag()).starts
     await stallPerformer(50)
     const t0 = Date.now()
+    await performer!.page.evaluate(() => {
+      const w = window as unknown as { __clockSamples: [number, number][]; __clockTimer: number; __tracksApp: { audioCtx(): AudioContext | null } }
+      w.__clockSamples = []
+      w.__clockTimer = window.setInterval(() => { const c = w.__tracksApp.audioCtx(); if (c) w.__clockSamples.push([Date.now(), c.currentTime]) }, 250)
+    })
     let moved = 0, caughtUp = -1, reads = 0
     const recent: number[] = [], trace: string[] = []
     while (Date.now() - t0 < 75_000) {
@@ -523,13 +528,23 @@ test.describe.serial('a live set', () => {
     }
     const end = await lag()
     const sent = await performer!.page.evaluate(() => ({ at: (window as unknown as { __tempoSent?: number[] }).__tempoSent ?? [], playing: (window as unknown as { __tracksApp: { transport: { playing: boolean } } }).__tracksApp.transport.playing }))
+    const clockSamples = await performer!.page.evaluate(() => {
+      const w = window as unknown as { __clockSamples: [number, number][]; __clockTimer: number }
+      clearInterval(w.__clockTimer)
+      return w.__clockSamples
+    })
+    if (clockSamples.length) {
+      const [wall, audio] = clockSamples[0]
+      console.log(`STALL-50 performer audio slip every 5 s (wall minus audio): ${clockSamples.filter((_, i) => i % 20 === 0).map(([w, a]) => ((w - wall) - (a - audio) * 1000).toFixed(1)).join(' ')} ms`)
+    }
     console.log(`STALL-50 performer: playing ${sent.playing}, beats sent since the stall: ${sent.at.filter((x) => x >= t0).map((x) => `+${((x - t0) / 1000).toFixed(1)} s`).join(', ') || 'none'}`)
     console.log(`STALL-50: moved ${moved.toFixed(1)} ms, back within 3 ms after ${(caughtUp / 1000).toFixed(1)} s, sources ${before} -> ${end.starts}, largest rate change ${(end.maxRate * 100).toFixed(3)}%; lag every 5 s: ${trace.join(' ')}; room anchors since the stall: ${probed.clock.anchors.filter((a) => a.at >= t0).map((a) => `+${((a.at - t0) / 1000).toFixed(1)} s ${a.ms.toFixed(1)} ms`).join(', ') || 'none'}`)
     expect(Math.abs(moved), `the re-anchor reached the listener's room clock (largest move ${moved.toFixed(1)} ms)`).toBeGreaterThanOrEqual(30)
     expect(caughtUp, `listener eased back within 3 ms of the room clock (last ${median(recent).toFixed(1)} ms)`).toBeGreaterThan(0)
     expect(caughtUp, 'caught up within 60 s of the stall').toBeLessThanOrEqual(60_000)
     expect(end.starts, 'no loop restarted while easing').toBe(before)
-    expect(end.maxRate, 'never eased by more than 0.1%').toBeLessThanOrEqual(0.001 + 1e-9)
+    // AudioParam.value is float32: the exact 1.001 cap is represented slightly above 1.001.
+    expect(end.maxRate, 'never eased by more than 0.1%').toBeLessThanOrEqual(Math.fround(1.001) - 1 + 1e-9)
   })
 
   test('a stall past a quarter second still re-sets the listener grid and restarts its loops', async () => {
