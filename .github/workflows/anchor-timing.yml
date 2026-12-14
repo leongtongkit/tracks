@@ -1,0 +1,40 @@
+name: Check isolated runner
+on:
+  push:
+    branches: [sandbox/anchor-timing]
+permissions: {}
+jobs:
+  preflight:
+    if: github.repository == 'leongtongkit/tracks' && github.event.repository.private == false && github.event.repository.fork == false && github.ref == 'refs/heads/sandbox/anchor-timing'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Check runner isolation and cleanup
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = leongtongkit/tracks
+          test "$(uname -m)" = x86_64
+          . /etc/os-release
+          test "$ID" = ubuntu
+          test "$VERSION_ID" = 26.04
+          printf 'os=%s image=%s version=%s kernel=%s\n' "$PRETTY_NAME" "${ImageOS:-unknown}" "${ImageVersion:-unknown}" "$(uname -r)"
+          printf 'historical_image=20261129.15.1 mismatch=%s\n' "$([ "${ImageVersion:-unknown}" = 20261129.15.1 ] && echo no || echo yes)"
+          export BUNDLE_DIR="$RUNNER_TEMP/isolation"
+          export RESULT_DIR="$RUNNER_TEMP/results"
+          export TEST_HOME="$RUNNER_TEMP/empty-home"
+          export DIAG_PATH=/usr/sbin:/usr/bin:/sbin:/bin
+          mkdir -m 700 "$BUNDLE_DIR" "$RESULT_DIR" "$TEST_HOME"
+          git init -q bundle
+          git -C bundle fetch -q --depth=1 https://github.com/leongtongkit/tracks.git "$GITHUB_SHA"
+          test "$(git -C bundle rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          for file in namespace-init.sh run-isolated.sh preflight.py observe-namespace.py; do
+            git -C bundle show "FETCH_HEAD:diagnostics/$file" > "$BUNDLE_DIR/$file"
+          done
+          for script in namespace-init.sh run-isolated.sh; do
+            refusal=0
+            bash "$BUNDLE_DIR/$script" > /dev/null 2>&1 || refusal=$?
+            test "$refusal" -eq 125
+          done
+          printf '%s\n' 'STANDALONE-REFUSAL {"namespaceInit":true,"testRunner":true}'
+          python3 "$BUNDLE_DIR/observe-namespace.py" proof
