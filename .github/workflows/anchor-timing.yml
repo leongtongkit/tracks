@@ -1,4 +1,4 @@
-name: Check isolated runner
+name: Check isolated runner tool versions
 on:
   push:
     branches: [sandbox/anchor-timing]
@@ -7,9 +7,14 @@ jobs:
   preflight:
     if: github.repository == 'leongtongkit/tracks' && github.event.repository.private == false && github.event.repository.fork == false && github.ref == 'refs/heads/sandbox/anchor-timing'
     runs-on: ubuntu-26.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - name: Check runner isolation and cleanup
+      - name: Select Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+          token: ''
+      - name: Check isolated versions and cleanup
         shell: bash
         run: |
           set -euo pipefail
@@ -20,6 +25,10 @@ jobs:
           test "$VERSION_ID" = 26.04
           printf 'os=%s image=%s version=%s kernel=%s\n' "$PRETTY_NAME" "${ImageOS:-unknown}" "${ImageVersion:-unknown}" "$(uname -r)"
           printf 'historical_image=20261129.15.1 mismatch=%s\n' "$([ "${ImageVersion:-unknown}" = 20261129.15.1 ] && echo no || echo yes)"
+          test "$PRETTY_NAME" = 'Ubuntu 26.04.1 LTS'
+          test "${ImageOS:-}" = ubuntu26
+          test "${ImageVersion:-}" = 20261129.15.1
+          test "$(node --version)" = v22.23.5
           export BUNDLE_DIR="$RUNNER_TEMP/isolation"
           export RESULT_DIR="$RUNNER_TEMP/results"
           export TEST_HOME="$RUNNER_TEMP/empty-home"
@@ -37,4 +46,28 @@ jobs:
             test "$refusal" -eq 125
           done
           printf '%s\n' 'STANDALONE-REFUSAL {"namespaceInit":true,"testRunner":true}'
+          git -C bundle show FETCH_HEAD:package-lock.json > "$RUNNER_TEMP/source-lock.json"
+          mkdir -m 700 "$BUNDLE_DIR/tools"
+          cp "$(command -v node)" "$BUNDLE_DIR/tools/node"
+          (
+            cd "$BUNDLE_DIR/tools"
+            python3 - "$RUNNER_TEMP/source-lock.json" <<'PYLOCK'
+          import json, pathlib, re, sys
+          source = json.loads(pathlib.Path(sys.argv[1]).read_text())
+          root = {'name': 'tool-check', 'version': '1.0.0', 'dependencies': {'@playwright/test': '1.65.1'}}
+          packages = {'': root}
+          for name in ('@playwright/test', 'playwright', 'playwright-core'):
+              key = 'node_modules/' + name
+              record = source['packages'][key]
+              url = 'https://registry.npmjs.org/' + name + '/-/' + name.split('/')[-1] + '-1.65.1.tgz'
+              if record['version'] != '1.65.1' or record['resolved'] != url or not re.fullmatch('sha512-[A-Za-z0-9+/]{86}==', record['integrity']):
+                  sys.exit('Unexpected package lock')
+              packages[key] = {k: record[k] for k in ('version', 'resolved', 'integrity', 'dependencies') if k in record}
+          pathlib.Path('package.json').write_text(json.dumps(root))
+          pathlib.Path('package-lock.json').write_text(json.dumps(dict(lockfileVersion=3, packages=packages)))
+          PYLOCK
+            npm ci --ignore-scripts --no-audit --no-fund > "$RUNNER_TEMP/install.log" 2>&1
+            PLAYWRIGHT_BROWSERS_PATH="$PWD/browsers" ./node node_modules/playwright/cli.js install chromium --only-shell >> "$RUNNER_TEMP/install.log" 2>&1
+          )
           python3 "$BUNDLE_DIR/observe-namespace.py" proof
+          echo 'TOOLCHAIN verified Ubuntu 26.04.1 x64 image 20261129.15.1 Node 22.23.5 Playwright 1.65.1 Chromium 159.0.8154.6 revision 1255'

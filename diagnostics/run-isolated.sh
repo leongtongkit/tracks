@@ -18,4 +18,15 @@ prove_teardown() {
   exit 125
 }
 test "$RUN_MODE" = proof
+(
+  cd "$BUNDLE_DIR/tools"
+  test "$(./node --version)" = v22.23.5
+  test "$(./node -p 'process.platform + "-" + process.arch')" = linux-x64
+  test "$(./node node_modules/playwright/cli.js --version)" = 'Version 1.65.1'
+  test "$(./node -p 'require("./node_modules/@playwright/test/package.json").version')" = 1.65.1
+  shell=browsers/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+  test -x "$shell"
+  version=$("$shell" --version)
+  test "${version##* }" = 159.0.8154.6
+)
 prove_teardown
