@@ -17,13 +17,14 @@ let starts: ReturnType<typeof vi.fn>
 let nativeDecode: ReturnType<typeof vi.fn>
 let audio: { currentTime: number }
 let onSourceCreate: () => void
+let onSourceConnect: () => void
 let sources: Record<string, unknown>[]
 const param = () => ({ value: 0, setTargetAtTime: () => {} })
 const node = () => ({ connect: () => {}, disconnect: () => {}, gain: param(), frequency: param(), Q: param(), delayTime: param() })
 
 beforeEach(async () => {
   vi.resetModules(); vi.useFakeTimers(); vi.setSystemTime(10000); media.fail = false
-  starts = vi.fn(); nativeDecode = vi.fn().mockResolvedValue({ duration: 2 }); sources = []; onSourceCreate = () => {}
+  starts = vi.fn(); nativeDecode = vi.fn().mockResolvedValue({ duration: 2 }); sources = []; onSourceCreate = () => {}; onSourceConnect = () => {}
   elements = {}
   for (const id of ['live-root', 'song', 'count', 'state', 'play', 'volume']) elements[id] = { dataset: {}, value: '1', addEventListener: (name: string, fn: () => void) => { if (id === 'play' && name === 'click') click = fn } }
   elements['live-root'].dataset = { code: 'ABCDEFGH' } // a room page always carries its code
@@ -34,7 +35,7 @@ beforeEach(async () => {
     state = 'running'; currentTime = 1; destination = node()
     constructor() { audio = this }
     createGain = node; createBiquadFilter = node; createDelay = node
-    createBufferSource() { onSourceCreate(); const source = { connect: () => {}, start: starts, stop: () => {}, playbackRate: { value: 1, setValueAtTime: () => {} } }; sources.push(source); return source }
+    createBufferSource() { onSourceCreate(); const source = { connect: () => onSourceConnect(), disconnect: () => {}, start: starts, stop: () => {}, playbackRate: { value: 1, setValueAtTime: () => {} } }; sources.push(source); return source }
     createBuffer(_channels: number, length: number, rate: number) { return { duration: length / rate, length, sampleRate: rate, copyToChannel: () => {} } }
     decodeAudioData = nativeDecode
     resume() { return Promise.resolve() }
@@ -49,10 +50,11 @@ async function join() {
   click(); await flush()
 }
 describe('late live loops', () => {
-  it('keeps the launch phase on the grid if the audio clock advances while a source is created', async () => {
+  it.each(['creation', 'connection'])('keeps the launch phase on the grid if the audio clock advances during source %s', async (during) => {
     await join()
     const block = 128 / 44100
-    onSourceCreate = () => { audio.currentTime += block }
+    if (during === 'creation') onSourceCreate = () => { audio.currentTime += block }
+    else onSourceConnect = () => { audio.currentTime += block }
     receive({ type: 'loop', slot: 'a', clipId: 'x', lengthBeats: 4, origBpm: 120, format: 'opus', b64: 'AA==', seq: 2 })
     await flush()
     expect(starts).toHaveBeenCalledOnce()

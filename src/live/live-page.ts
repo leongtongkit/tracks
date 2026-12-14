@@ -144,9 +144,6 @@ function tick(): void {
       const g = grid
       if (!playing || !g || slot.generation !== generation || slot.loop !== expected || slot.launch === undefined || slot.audio || slot.cursor === undefined) return
       const source = ctx!.createBufferSource()
-      const at = ctx!.currentTime, current = gridBeat(g, at), startBeat = Math.max(current, slot.launch)
-      if (slot.stop !== undefined && startBeat >= slot.stop) { slot.cursor = undefined; return }
-      const phase = ((startBeat - slot.launch) % loop.lengthBeats + loop.lengthBeats) % loop.lengthBeats
       // loop on the MUSICAL length, never the decoded length: Firefox decodes
       // an M4A with the encoder's padding still attached as silent tail (~19 ms
       // longer than the music) while other decoders trim it — the music starts
@@ -157,7 +154,11 @@ function tick(): void {
       source.buffer = buffer; source.loop = true
       source.loopStart = 0; source.loopEnd = span
       source.playbackRate.value = g.bpm / loop.origBpm * g.rate
-      source.connect(channelFor(slot).input); slot.audio = source; slot.nodes.add(source)
+      source.connect(channelFor(slot).input)
+      const at = ctx!.currentTime, current = gridBeat(g, at), startBeat = Math.max(current, slot.launch)
+      if (slot.stop !== undefined && startBeat >= slot.stop) { source.disconnect(); slot.cursor = undefined; return }
+      const phase = ((startBeat - slot.launch) % loop.lengthBeats + loop.lengthBeats) % loop.lengthBeats
+      slot.audio = source; slot.nodes.add(source)
       source.onended = () => { slot.nodes.delete(source); if (slot.audio === source) slot.audio = undefined }
       source.start(Math.max(at, gridTime(g, startBeat)), phase / loop.lengthBeats * span)
       if (slot.stop !== undefined) source.stop(Math.max(ctx!.currentTime, gridTime(g, slot.stop)))
