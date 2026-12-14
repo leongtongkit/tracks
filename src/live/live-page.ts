@@ -143,7 +143,8 @@ function tick(): void {
     void decode(loop).then(buffer => {
       const g = grid
       if (!playing || !g || slot.generation !== generation || slot.loop !== expected || slot.launch === undefined || slot.audio || slot.cursor === undefined) return
-      const current = gridBeat(g, ctx!.currentTime), startBeat = Math.max(current, slot.launch)
+      const source = ctx!.createBufferSource()
+      const at = ctx!.currentTime, current = gridBeat(g, at), startBeat = Math.max(current, slot.launch)
       if (slot.stop !== undefined && startBeat >= slot.stop) { slot.cursor = undefined; return }
       const phase = ((startBeat - slot.launch) % loop.lengthBeats + loop.lengthBeats) % loop.lengthBeats
       // loop on the MUSICAL length, never the decoded length: Firefox decodes
@@ -153,12 +154,12 @@ function tick(): void {
       // never plays
       const passSeconds = loop.lengthBeats * 60 / loop.origBpm
       const span = Math.min(buffer.duration, passSeconds)
-      const source = ctx!.createBufferSource(); source.buffer = buffer; source.loop = true
+      source.buffer = buffer; source.loop = true
       source.loopStart = 0; source.loopEnd = span
       source.playbackRate.value = g.bpm / loop.origBpm * g.rate
       source.connect(channelFor(slot).input); slot.audio = source; slot.nodes.add(source)
       source.onended = () => { slot.nodes.delete(source); if (slot.audio === source) slot.audio = undefined }
-      source.start(Math.max(ctx!.currentTime, gridTime(g, startBeat)), phase / loop.lengthBeats * span)
+      source.start(Math.max(at, gridTime(g, startBeat)), phase / loop.lengthBeats * span)
       if (slot.stop !== undefined) source.stop(Math.max(ctx!.currentTime, gridTime(g, slot.stop)))
     }).catch(error => { console.error('Live loop playback failed', { slot: loop.slot, seq: loop.seq, error }); if (slot.generation === generation) { clearSlot(slot); slot.cursor = slot.launch } })
   }
