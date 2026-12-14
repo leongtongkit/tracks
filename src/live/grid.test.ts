@@ -48,6 +48,24 @@ describe('the listener grid', () => {
     const trace = simulate(0, 30, noise)
     expect(Math.max(...trace.map((step) => Math.abs(step.lag)))).toBeLessThan(0.002)
   })
+  it('keeps easing without a restart when a listener interruption follows a performer stall', () => {
+    let lag = -0.05, state: Steer = { lag: null, rate: 1 }, caughtUp = -1
+    for (let step = 0; step < 2000; step++) {
+      const t = step * 0.05
+      if (step === 540) lag += 0.042 // listener clock loses 42 ms at 27 s
+      if (step === 748) lag -= 0.010 // room re-anchors another 10 ms at 37.4 s
+      const next = steer(state, lag, 0.05)
+      expect(next).not.toBe('snap')
+      if (next === 'snap') throw new Error('unexpected restart')
+      state = next
+      expect(Math.abs(state.rate - 1)).toBeLessThanOrEqual(EASE_CAP + 1e-12)
+      lag -= (state.rate - 1) * 0.05
+      if (t >= 37.4 && caughtUp < 0 && Math.abs(lag) <= 0.003) caughtUp = t
+    }
+    expect(caughtUp).toBeGreaterThanOrEqual(37.4)
+    expect(Math.abs(lag)).toBeLessThan(0.003)
+    console.log(`Combined synthetic disturbances: within 3 ms after ${caughtUp.toFixed(1)} s`)
+  })
   it('re-sets the grid past a quarter second instead of easing', () => {
     expect(steer({ lag: 0, rate: 1 }, 0.3, 0.05)).toBe('snap')
     expect(steer({ lag: 0, rate: 1 }, -0.3, 0.05)).toBe('snap')

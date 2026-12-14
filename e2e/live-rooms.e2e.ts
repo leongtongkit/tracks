@@ -190,17 +190,19 @@ const gridProbe = () => {
     return {
       wall: realNow(),
       room: Date.now() + pageOffset(),
+      audioTime: T,
+      audioState: ctx?.state ?? 'none',
       recs: w.__recs.map((r) => {
         let pos = r.off0, t = r.t0, rate = r.rate0
         for (const [et, v] of [...r.events].sort((a, b) => a[0] - b[0])) { if (et >= T) break; if (et > t) { pos += (et - t) * rate; t = et } rate = v }
         pos += Math.max(0, T - t) * rate
         if (!buffers.includes(r.buffer)) buffers.push(r.buffer)
-        return { beats: pos * bpm / 60, buffer: buffers.indexOf(r.buffer), maxRate: Math.max(Math.abs(r.rate0 - 1), ...r.events.map(([, v]) => Math.abs(v - 1))), seconds: r.buffer?.duration ?? 0, startedAt: r.off0 }
+        return { beats: pos * bpm / 60, rate, buffer: buffers.indexOf(r.buffer), maxRate: Math.max(Math.abs(r.rate0 - 1), ...r.events.map(([, v]) => Math.abs(v - 1))), seconds: r.buffer?.duration ?? 0, startedAt: r.off0 }
       }),
     }
   }
 }
-type ProbeRead = { wall: number; room: number; recs: { beats: number; buffer: number; maxRate: number; seconds: number; startedAt: number }[] }
+type ProbeRead = { wall: number; room: number; audioTime: number; audioState: string; recs: { beats: number; rate: number; buffer: number; maxRate: number; seconds: number; startedAt: number }[] }
 
 /** the room's clock as a listener should follow it: seed, then each tempo anchor, read from a raw room socket */
 async function roomClock(url: string) {
@@ -471,7 +473,7 @@ test.describe.serial('a live set', () => {
   const lag = async () => {
     const { page, clock, bpm, loopBeats } = probed!
     const r = await read(page, bpm)
-    return { ms: wrap(clock.beatAtRoom(r.room) - r.recs[r.recs.length - 1].beats, loopBeats) * 60000 / bpm, starts: r.recs.length, maxRate: Math.max(...r.recs.map((x) => x.maxRate)) }
+    return { ms: wrap(clock.beatAtRoom(r.room) - r.recs[r.recs.length - 1].beats, loopBeats) * 60000 / bpm, starts: r.recs.length, maxRate: Math.max(...r.recs.map((x) => x.maxRate)), reading: r }
   }
   const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
   const settled = async (n: number) => { const v: number[] = []; for (let i = 0; i < n; i++) { v.push((await lag()).ms); await probed!.page.waitForTimeout(250) } return median(v) }
@@ -516,9 +518,11 @@ test.describe.serial('a live set', () => {
       w.__clockTimer = window.setInterval(() => { const c = w.__tracksApp.audioCtx(); if (c) w.__clockSamples.push([Date.now(), c.currentTime]) }, 250)
     })
     let moved = 0, caughtUp = -1, reads = 0
-    const recent: number[] = [], trace: string[] = []
+    const recent: number[] = [], trace: string[] = [], listenerSamples: ProbeRead[] = []
     while (Date.now() - t0 < 75_000) {
-      recent.push((await lag()).ms - probed.base); if (recent.length > 8) recent.shift()
+      const sample = await lag()
+      listenerSamples.push(sample.reading)
+      recent.push(sample.ms - probed.base); if (recent.length > 8) recent.shift()
       // medians over the last 2 s only: one stray reading is neither the move nor the catch-up
       const level = recent.length === 8 ? median(recent) : 0
       if (reads++ % 20 === 0) trace.push(level.toFixed(1))
@@ -537,6 +541,20 @@ test.describe.serial('a live set', () => {
       const [wall, audio] = clockSamples[0]
       console.log(`STALL-50 performer audio slip every 5 s (wall minus audio): ${clockSamples.filter((_, i) => i % 20 === 0).map(([w, a]) => ((w - wall) - (a - audio) * 1000).toFixed(1)).join(' ')} ms`)
     }
+    // Diagnostic only: retain every reading; a disturbance never skips or passes this test.
+    // Compare medians of three samples on either side: clock and source must show the
+    // same >=15 ms wall-relative jump within 5 ms (plus the maximum rate correction).
+    const listenerRaw = listenerSamples.map((r) => [r.wall, r.room, r.audioTime, r.audioState, r.recs.at(-1)?.beats, r.recs.at(-1)?.rate, r.recs.length, Math.max(...r.recs.map((x) => x.maxRate))])
+    console.log(`STALL-50 listener raw [wall,room,audio,state,beat,rate,sources,maxRate]: ${JSON.stringify(listenerRaw)}`)
+    const offsets = listenerSamples.map((r) => ({ wall: r.wall, audio: r.wall - r.audioTime * 1000, source: r.wall - r.recs[r.recs.length - 1].beats * 60000 / bpm }))
+    const disturbances: { before: number; after: number; audioMs: number; sourceMs: number }[] = []
+    for (let i = 3; i + 2 < offsets.length; i++) {
+      const before = offsets.slice(i - 3, i), after = offsets.slice(i, i + 3)
+      const da = median(after.map((x) => x.audio)) - median(before.map((x) => x.audio))
+      const ds = median(after.map((x) => x.source)) - median(before.map((x) => x.source))
+      if (Math.abs(da) >= 15 && Math.sign(da) === Math.sign(ds) && Math.abs(da - ds) <= 5 + (after[2].wall - before[0].wall) * 0.001) disturbances.push({ before: before[0].wall, after: after[2].wall, audioMs: da, sourceMs: ds })
+    }
+    console.log(`STALL-50 listener disturbance candidates: ${JSON.stringify(disturbances)}`)
     console.log(`STALL-50 performer: playing ${sent.playing}, beats sent since the stall: ${sent.at.filter((x) => x >= t0).map((x) => `+${((x - t0) / 1000).toFixed(1)} s`).join(', ') || 'none'}`)
     console.log(`STALL-50: moved ${moved.toFixed(1)} ms, back within 3 ms after ${(caughtUp / 1000).toFixed(1)} s, sources ${before} -> ${end.starts}, largest rate change ${(end.maxRate * 100).toFixed(3)}%; lag every 5 s: ${trace.join(' ')}; room anchors since the stall: ${probed.clock.anchors.filter((a) => a.at >= t0).map((a) => `+${((a.at - t0) / 1000).toFixed(1)} s ${a.ms.toFixed(1)} ms`).join(', ') || 'none'}`)
     expect(Math.abs(moved), `the re-anchor reached the listener's room clock (largest move ${moved.toFixed(1)} ms)`).toBeGreaterThanOrEqual(30)
